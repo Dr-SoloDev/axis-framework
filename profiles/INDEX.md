@@ -300,7 +300,7 @@ solocorp-mark-workflow, content creation pipeline
 - **07 alias:** Build → owner Engineering (ช่างฟูล) — CTO ประสาน ไม่ implement
 - **10 alias:** QA → owner QA-ทีม — CTO เคารพ verdict ห้าม override
 - **Dual-run:** `engineering` + `qa` preserved 100% — `cto` shadow 10% (`profiles/cto/routing.yaml`, evidence `bus/evidence/cto-migration/20261113/dual-run-20calls.json`)
-- **Legal truth:** `profiles/cto/CTO.SOUL.md` + `profiles/cto/ROUTING_MATRIX.md` (DRAFT — CEO+Owner เซ็น L5 ก่อนบังคับใช้)
+- **Legal truth:** `profiles/cto/CTO.SOUL.md` + `profiles/cto/ROUTING_MATRIX.md` (EFFECTIVE 2026-11-13 — review 2027-02-11)
 
 ---
 

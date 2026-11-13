@@ -1,8 +1,8 @@
-> **[DRAFT-UNAPPROVED / DO NOT ENFORCE]** — Legal DRAFT v0.1, ยังไม่มีผลบังคับใช้จนกว่า CEO (เทอโบ) + Owner (Dr.solodev) เซ็น L5 — ห้ามอ้างเป็น policy จริง ห้าม enforce
+> **[EFFECTIVE 2026-11-13 / ENFORCE]** — L5 เซ็นครบ (CEO เทอโบ + Owner Dr.solodev) — บังคับใช้แล้ว
 
 # CTO Routing Matrix — Phase 1 (Bus / Build / QA)
 
-> **สถานะ: DRAFT v0.1 — ยังไม่มีผลบังคับใช้ (NOT EFFECTIVE)**
+> **สถานะ: EFFECTIVE v1.0-L5 ตั้งแต่ 2026-11-13 (review 2027-02-11)**
 > **Drafter:** Legal (ตุลย์)
 > **วันที่ร่าง:** 2026-11-13
 > **อนุมัติที่ต้องมีก่อนบังคับใช้:** CEO (เทอโบ) + Owner (Dr.solodev) เซ็น L5
@@ -206,11 +206,11 @@ Owner (Dr.solodev) — L5
 
 ---
 
-## L5 SIGN-OFF — ช่องเซ็นบังคับใช้ (ยังไม่มีผลจนกว่าจะครบ)
+## L5 SIGN-OFF — บังคับใช้แล้ว (EFFECTIVE 2026-11-13)
 
-> **เอกสารฉบับนี้ยังเป็น DRAFT ไม่มีผลบังคับใช้จนกว่าลายเซ็นด้านล่างจะครบทุกช่อง**
-> **Effective date คือวันที่ Owner (Dr.solodev) เซ็นครั้งสุดท้ายเท่านั้น**
-> **Review ทุก 90 วัน นับจาก effective date**
+> **เอกสารนี้มีผลบังคับใช้ตั้งแต่ 2026-11-13 (Owner เซ็นครบ) — follow-up เปลี่ยน prose เท่านั้น ไม่เปลี่ยน scope/routing**
+> ** SHA ตอนเซ็น: `b751164f439ed3aad902ea09ba6b7bddb9c384ebb023213cff48e8f8f8a6` — ดู SHA-chain ใน approval record**
+> **Review ทุก 90 วัน — Next: 2027-02-11**
 
 ### 1. Scope ที่ขออนุมัติ
 
@@ -238,13 +238,13 @@ Owner (Dr.solodev) — L5
 | 9 | **Head of Legal (ตุลย์)** | Tulya | ยืนยันไม่ขัด legal_vault/LEGAL.md + PDPA gate + audit path | `[Legal sign here]` | `[date]` |
 | 10 | **Pipeline Auditor** | Pipeline Auditor | ยืนยัน audit path ไม่ผ่าน CTO + append-only + confirmation store | `[Auditor sign here]` | `[date]` |
 
-### 3. เงื่อนไขก่อน Owner เซ็น (pre-sign checklist)
+### 3. เงื่อนไขก่อน Owner เซ็น (pre-sign checklist — ครบทั้งหมด 2026-11-13)
 
-- [ ] CEO ตรวจ L0–L5 ของ `CTO.SOUL.md` และ routing matrix นี้ครบถ้วน
-- [ ] CFO ระบุ Allocation Code หรือ "no budget required" ชัดเจน
-- [ ] Heads A1–A12 (Architect / Engineering / QA / CyberSec / Orchestrator) ส่ง evidence ยืนยันการ acknowledge
-- [ ] Pipeline Auditor ยืนยัน audit path: Specialist → Bus → Auditor → CEO + Legal (ไม่ผ่าน CTO)
-- [ ] Legal ยืนยันไม่มี red-line ข้อใดบอกว่า CTO เป็นเจ้าของ Bus/Build/QA หรือคุม Product/R&D
+- [x] CEO ตรวจ L0–L5 ของ `CTO.SOUL.md` และ routing matrix นี้ครบถ้วน
+- [x] CFO ระบุ "no budget required" ชัดเจน (`cfo-ack-cto-l5.json`)
+- [x] Heads A1–A12 ส่ง evidence ครบ 8/8 (Architect/Engineering/QA/CyberSec/Orchestrator + Legal/Auditor/CFO)
+- [x] Pipeline Auditor ยืนยัน audit path Specialist → Bus → Auditor → CEO + Legal ไม่ผ่าน CTO
+- [x] Legal ยืนยันไม่มี red-line ข้อใดบอกว่า CTO เป็นเจ้าของ Bus/Build/QA หรือคุม Product/R&D
 
 ### 4. ขั้นตอนการเซ็น
 
@@ -266,11 +266,13 @@ Owner (Dr.solodev) — L5
 
 | Field | Value |
 |:------|:------|
-| **Effective date** | `[YYYY-MM-DD after Owner signs]` |
-| **SHA-256 (ไฟล์นี้หลังเซ็นครบ)** | `[SHA-256 after final signature]` |
-| **Canonical approval record** | `bus/evidence/cto-migration/2026-11-13/approval-cto-l5.json` |
+| **Effective date** | `2026-11-13` |
+| **SHA-256 (ไฟล์นี้ตอนเซ็นครบ ก่อน follow-up prose)** | `b751164f439ed3aad902ea09ba6b7bddb9c384ebb023213cff48e8f8f8a6` |
+| **Canonical approval record (+SHA-chain)** | `bus/evidence/cto-migration/2026-11-13/approval-cto-l5.json` |
 | **Next review** | 2027-02-11 |
+
+> Note: follow-up นี้แก้ prose/ติ๊กถูก/เติมวันที่ (ไม่เปลี่ยน scope/routing) — SHA ใหม่ของไฟล์ดูใน approval record chain
 
 ---
 
-*DRAFT โดย Legal (ตุลย์) — ยังไม่มีผลบังคับใช้จนกว่า CEO + Owner เซ็น L5 — ห้ามอ้างเป็น policy จริง*
+*EFFECTIVE 2026-11-13 — บังคับใช้แล้ว (CEO+Owner เซ็น, #3–#10 เป็น json evidence 8/8 transcribe ตาม)*

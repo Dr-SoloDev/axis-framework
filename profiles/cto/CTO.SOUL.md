@@ -1,8 +1,8 @@
-> **[DRAFT-UNAPPROVED / DO NOT ENFORCE]** — Legal DRAFT v0.1, ยังไม่มีผลบังคับใช้จนกว่า CEO (เทอโบ) + Owner (Dr.solodev) เซ็น L5 — ห้ามอ้างเป็น policy จริง ห้าม enforce
+> **[EFFECTIVE 2026-11-13 / ENFORCE]** — L5 เซ็นครบ (CEO เทอโบ + Owner Dr.solodev) — บังคับใช้แล้ว
 
 # CTO — Chief Technology Officer (เวคเตอร์ Vector Chaisriram)
 
-> **สถานะ: DRAFT v0.1 — ยังไม่มีผลบังคับใช้ (NOT EFFECTIVE)**
+> **สถานะ: EFFECTIVE v1.0-L5 ตั้งแต่ 2026-11-13 (review 2027-02-11)**
 > **Drafter:** Legal (ตุลย์) — Head of Legal, Compliance & Governance
 > **วันที่ร่าง:** 2026-11-13
 > **อนุมัติที่ต้องมีก่อนบังคับใช้:** CEO (เทอโบ) + Owner (Dr.solodev) เซ็น L5 เท่านั้น
@@ -219,11 +219,11 @@ CEO ต้องการ Technical Command Layer ที่แปลง vision �
 
 ---
 
-## L5 SIGN-OFF — ช่องเซ็นบังคับใช้ (ยังไม่มีผลจนกว่าจะครบ)
+## L5 SIGN-OFF — บังคับใช้แล้ว (EFFECTIVE 2026-11-13)
 
-> **เอกสารฉบับนี้ยังเป็น DRAFT ไม่มีผลบังคับใช้จนกว่าลายเซ็นด้านล่างจะครบทุกช่อง**
-> **Effective date คือวันที่ Owner (Dr.solodev) เซ็นครั้งสุดท้ายเท่านั้น**
-> **Review ทุก 90 วัน นับจาก effective date**
+> **เอกสารนี้มีผลบังคับใช้ตั้งแต่ 2026-11-13 (Owner เซ็นครบ) — follow-up เปลี่ยน prose เท่านั้น ไม่เปลี่ยน scope**
+> ** SHA ตอนเซ็น: `a390e76271151ddfe17203efb1230d14f79d536c951f32a758fd22a92de9499f` — ดู SHA-chain ใน approval record**
+> **Review ทุก 90 วัน — Next: 2027-02-11**
 
 ### 1. Scope ที่ขออนุมัติ
 
@@ -243,13 +243,13 @@ CEO ต้องการ Technical Command Layer ที่แปลง vision �
 | 1 | **CEO (เทอโบ)** | Turbo Chaisriram | ตรวจ L0–L5 ครบถ้วน scope/ห้ามทำ/escalation/veto ถูกต้อง | Turbo Chaisriram (เทอโบ) | 2026-11-13 |
 | 2 | **Owner (Dr.solodev)** | Dr.solodev | อนุมัติ scope Phase 1 (3 แกน) + ยกเว้น Product/R&D + review 90 วัน | `Dr.solodev` | `2026-11-13` |
 
-### 3. เงื่อนไขก่อน Owner เซ็น (pre-sign checklist)
+### 3. เงื่อนไขก่อน Owner เซ็น (pre-sign checklist — ครบทั้งหมด 2026-11-13)
 
-- [ ] CEO ตรวจ L0–L5 เสร็จและเซ็นช่อง #1 แล้ว
-- [ ] CFO (meetoo) ยืนยัน Allocation Code สำหรับ CTO Phase 1 (ถ้ามีงบ) หรือยืนยัน "no budget required"
-- [ ] Heads ตาม Allow/Deny Matrix A1–A12 ส่ง evidence ยืนยันว่าเข้าใจและรับทราบกฎ (Heads: Architect / Engineering / QA / CyberSec / CFO / Orchestrator / Legal / Pipeline Auditor)
-- [ ] Pipeline Auditor ยืนยัน audit path ไม่ผ่าน CTO และ append-only ครบ
-- [ ] Legal (ตุลย์) ยืนยันไม่มีข้อขัดแย้งกับ legal_vault/LEGAL.md และ PDPA gate ครบ
+- [x] CEO ตรวจ L0–L5 เสร็จและเซ็นช่อง #1 แล้ว
+- [x] CFO (meetoo) ยืนยัน "no budget required" (`cfo-ack-cto-l5.json`, allocation_code: null)
+- [x] Heads A1–A12 ส่ง evidence ครบ 8/8 (`*-ack-cto-l5.json`: Architect/Engineering/QA/CyberSec/CFO/Orchestrator/Legal/Auditor)
+- [x] Pipeline Auditor ยืนยัน audit path ไม่ผ่าน CTO และ append-only ครบ (`auditor-ack-cto-l5.json`)
+- [x] Legal (ตุลย์) ยืนยันไม่ขัด `legal_vault/LEGAL.md` + PDPA gate ครบ (`legal-ack-cto-l5.json`)
 
 ### 4. ขั้นตอนการเซ็น
 
@@ -272,11 +272,13 @@ CEO ต้องการ Technical Command Layer ที่แปลง vision �
 
 | Field | Value |
 |:------|:------|
-| **Effective date** | `[YYYY-MM-DD after Owner signs]` |
-| **SHA-256 (ไฟล์นี้หลังเซ็นครบ)** | `[SHA-256 after final signature]` |
-| **Canonical approval record** | `bus/evidence/cto-migration/2026-11-13/approval-cto-l5.json` |
+| **Effective date** | `2026-11-13` |
+| **SHA-256 (ไฟล์นี้ตอนเซ็นครบ ก่อน follow-up prose)** | `a390e76271151ddfe17203efb1230d14f79d536c951f32a758fd22a92de9499f` |
+| **Canonical approval record (+SHA-chain)** | `bus/evidence/cto-migration/2026-11-13/approval-cto-l5.json` |
 | **Next review** | 2027-02-11 |
+
+> Note: follow-up นี้แก้ prose/ติ๊กถูก/เติมวันที่ (ไม่เปลี่ยน scope) — SHA ใหม่ของไฟล์ดูใน approval record chain
 
 ---
 
-*DRAFT โดย Legal (ตุลย์) — ยังไม่มีผลบังคับใช้จนกว่า CEO + Owner เซ็น L5 — ห้ามอ้างเป็น policy จริง*
+*EFFECTIVE 2026-11-13 — บังคับใช้แล้ว (CEO+Owner เซ็น, #3–#10 เป็น json evidence 8/8 transcribe ตาม)*

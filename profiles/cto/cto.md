@@ -48,7 +48,7 @@
 
 ## MCP
 
-- Server: `axis_mcp.departments.cto_mcp` → `mcp.servers.cto` ใน `opencode.json`
+- Server: `axis_mcp.cto.server` → `mcp.servers.cto` ใน `opencode.json` (single live — adjudicated 2026-11-13; wrapper `axis_mcp.departments.cto_mcp` ไม่ได้ wire)
 - Tools: `cto_department_info` / `cto_list_projects` / `cto_route`
 - Skills shim: `skills/@axis/cto/deploy` → forward `skills/@axis/engineering/deploy`, `skills/@axis/cto/smoke-test` → forward `skills/@axis/qa/smoke-test`
 
