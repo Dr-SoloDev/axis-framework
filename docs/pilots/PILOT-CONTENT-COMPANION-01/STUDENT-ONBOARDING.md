@@ -14,7 +14,7 @@ A **6-week bounded pilot** to make Hook Studio a **standalone Content MCP client
 2. **Availability**: ~20–25 hours/week for 6 weeks (Dec 1 – Jan 9), with weekly demo.
 3. **Repo access**: work in a private fork/branch `pilot/content-companion`; no merge to `main`.
 4. **Privacy**: make the public repo private or redact personal data (artifact URLs, Metricool brand id, user profile) before sharing.
-5. **CLA/license**: Legal will send the agreement; **no code contribution before it is signed**. Ownership/credit will be agreed in writing.
+5. **CLA/license**: Legal will send the agreement; **no code contribution before it is signed**. Complete [STUDENT-LEGAL-QUESTIONNAIRE.md](STUDENT-LEGAL-QUESTIONNAIRE.md) by **2026-12-03**; ownership/credit will be agreed in writing, with confidentiality.
 6. **Acknowledge the guardrails**: no publish, no approval, no finance, no direct writes to the Content Vault, no generic MCP calls.
 7. **Demo plan** for G1: connect → create script → save version → visual prompts.
 

@@ -68,7 +68,8 @@ Those require a separate decision after G3, with Legal and Owner sign-off.
 
 ## Follow-up
 
-- G0: charter, tool allowlist, legal/security pre-check, student spec, user scenarios, QA template.
+- 2026-11-28: Legal **GO WITH CONDITIONS**, Security **G0 conditional / G2 NO-GO as-is**, QA and Content **NEEDS WORK**; templates and scenarios revised. See `docs/pilots/PILOT-CONTENT-COMPANION-01/reviews/`.
+- G0: charter, tool allowlist, legal/security pre-check, student spec, user scenarios, QA template, CLA/redaction.
 - G2: P1 security fixes, assert-based tests, CI, gate panel.
 - G3: decision memo — embed (Option B), keep companion (Option A), or stop.
 - Any expansion of tool allowlist requires CEO approval and an ADR amendment.

@@ -6,10 +6,10 @@
 
 | Gate | Date | Owner | Status | Evidence |
 |:--|:--|:--|:--|:--|
-| G0 — Charter & readiness | 2026-12-05 | CEO | Open | [G0-CHECKLIST.md](G0-CHECKLIST.md) |
-| G1 — MCP client + script + visual | 2026-12-19 | CTO | Not started | `bus/evidence/pilot-content-companion/G1/` |
-| G2 — Gate + task + security/CI | 2027-01-02 | CTO + QA | Not started | `bus/evidence/pilot-content-companion/G2/` |
-| G3 — User test + decision | 2027-01-09 | CEO | Not started | `bus/evidence/pilot-content-companion/G3/` |
+| G0 — Charter & readiness | 2026-12-05 | CEO | **Conditional GO — hard blockers open** | [G0-CHECKLIST.md](G0-CHECKLIST.md) |
+| G1 — MCP client + script + visual | 2026-12-19 | CTO | Blocked (G0) | `bus/evidence/pilot-content-companion/G1/` |
+| G2 — Gate + task + security/CI | 2027-01-02 | CTO + QA | Blocked (G0) | `bus/evidence/pilot-content-companion/G2/` |
+| G3 — User test + decision | 2027-01-09 | CEO | Blocked (G0) | `bus/evidence/pilot-content-companion/G3/` |
 
 ## 2. Epics
 
@@ -39,6 +39,10 @@ Status values: `Not started` · `In progress` · `Blocked` · `Done` · `Dropped
 | R6 | Legal/IP unclear | M | H | CLA before code; Legal at G0 | Legal | Open |
 | R7 | Student availability | M | M | Weekly milestones + buffer | CTO | Open |
 | R8 | MCP SDK compatibility | M | M | Spike week 1; minimal JSON-RPC fallback | Student/CTO | Open |
+| R9 | Import XSS / `hs://app` traversal | H | H | ID/URL/thumb allowlist; escaping; relative+realpath; P1 before G2 | CyberSec | Open |
+| R10 | No inbound licence / public personal data | H | H | CLA before code; redaction; repo private | Legal | Open |
+| R11 | Version/source-filename/gate semantics | H | M | Content review rules; one head; gate `review_required`; parity test | Content | Open |
+| R12 | QA matrix not assertion-grade | M | M | Revised template; seal expected values; clean-clone checks | QA | Revised |
 
 L/I = likelihood/impact (H/M/L).
 
@@ -48,6 +52,10 @@ L/I = likelihood/impact (H/M/L).
 |:--|:--|:--|:--|
 | 2026-11-28 | Approve CCP-01 bounded pilot | Owner | Companion only; no merge |
 | 2026-11-28 | Charter + ADR-041 + allowlist drafted | CEO | G0 prep |
+| 2026-11-28 | Legal review: GO WITH CONDITIONS | Legal | CLA/redaction/notices/NDA before code |
+| 2026-11-28 | Security review: G0 conditional; G2 NO-GO as-is | CyberSec | R1–R6 conditions; EOL acceptance expires 2027-01-02 |
+| 2026-11-28 | QA review: NEEDS WORK | QA | Template revised to assertion-grade |
+| 2026-11-28 | Content review: NEEDS WORK | Content | Version/source-filename/gate rules corrected |
 | | | | |
 
 ## 5. Weekly dashboard (5 lines)
@@ -61,8 +69,18 @@ Blockers: ...
 Next gate: Gx — date
 ```
 
-## 6. Change log
+## 6. Reviews
+
+| Review | Verdict | Link |
+|:--|:--|:--|
+| Legal 01 | GO WITH CONDITIONS | [reviews/LEGAL-REVIEW-01.md](reviews/LEGAL-REVIEW-01.md) |
+| Security 01 | G0 conditional; G2 NO-GO as-is | [reviews/SECURITY-REVIEW-01.md](reviews/SECURITY-REVIEW-01.md) |
+| QA 01 | NEEDS WORK → revised | [reviews/QA-REVIEW-01.md](reviews/QA-REVIEW-01.md) |
+| Content 01 | NEEDS WORK → revised | [reviews/CONTENT-REVIEW-01.md](reviews/CONTENT-REVIEW-01.md) |
+
+## 7. Change log
 
 | Date | Change | Approved by |
 |:--|:--|:--|
 | 2026-11-28 | Pilot folder created | CEO |
+| 2026-11-28 | Legal/Security/QA/Content reviews recorded; templates revised | CEO |

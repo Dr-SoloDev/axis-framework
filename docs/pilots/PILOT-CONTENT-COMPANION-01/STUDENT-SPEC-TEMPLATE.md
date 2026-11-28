@@ -52,11 +52,26 @@
 
 ## 6. Security & reliability
 
-- MCP client in main process; one IPC channel per tool; no generic call.
-- No secrets in renderer/logs.
+- MCP client in main process; **literal tool map**; one IPC channel per tool; no generic call.
+- Preload surface = content channels only; remove `ai:*`, `local:*`, `backup:*`, `file:*`, `videos:drag` from the pilot build.
+- Pilot build strips Metricool, post buttons, external upload links, and any approve/publish affordance.
+- `hs://app` handler uses `path.relative` + `realpath`, rejects traversal/symlinks.
+- No secrets in renderer/logs; no plaintext key fallback; no remote CDN/fonts; CSP hardened.
 - Sidecar launch command fixed; error state + retry.
 - No publish/approval/finance.
 - P1 fixes acknowledged: import XSS, `hs://app` path traversal, Electron EOL risk.
+
+## 6.1 Must reflect these engine truths
+
+- `edit_note` is mandatory before save.
+- `campaign_id` is hard-required as raw `hs-<id>`; no standalone artifact.
+- Rebinding `source_filename` to the newest returned filename after every save; one head, no sibling fork.
+- Version comes from the **last call response or gate response**; never a cached script version.
+- Gate is expected to be `review_required` throughout the pilot; goal is comprehension, never clearing.
+- Visual prompts are client-mapped to sections; no section id/script dependency; no gate-freshness promise.
+- `review_publish_gate` is refreshed on demand; never polled.
+- Saves must descend from `create_video_script`; no draft import as v1.
+- Trust surface: `review_required`, raw `publish_action`, failed checks + `detail`, `approved_version` none, `published: false`, “Vault is of record”, filename copyable; no local approve toggle.
 
 ## 7. Test plan (minimum)
 

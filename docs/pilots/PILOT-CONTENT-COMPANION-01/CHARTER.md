@@ -3,7 +3,7 @@
 | Field | Value |
 |:--|:--|
 | **Pilot ID** | `PILOT-CONTENT-COMPANION-01` (CCP-01) |
-| **Status** | **Approved — G0 preparation** (no code before G0) |
+| **Status** | **Approved — G0 preparation** (no code before G0). Docs review: **conditional GO**; hard blockers open. |
 | **Owner approval** | 2026-11-28 |
 | **Sponsor** | CEO (เทอโบ) |
 | **Pilot leads** | CTO (technical) + Head of Content (product) |
@@ -11,7 +11,9 @@
 | **Start** | 2026-12-01 |
 | **Gates** | G0 2026-12-05 · G1 2026-12-19 · G2 2027-01-02 · G3 2027-01-09 |
 | **Branch** | `pilot/content-companion` — no merge to `main` during pilot |
-| **Evidence** | `bus/evidence/pilot-content-companion/` |
+| **Evidence** | `bus/evidence/pilot-content-companion/` (local-only) — index: [EVIDENCE.md](EVIDENCE.md) |
+
+> **Reviews (2026-11-28):** Legal **GO WITH CONDITIONS** · Security **G0 conditional / G2 NO-GO as-is** · QA **NEEDS WORK (revised)** · Content **NEEDS WORK (revised)**. See [reviews/](reviews/). No code before the G0 conditions clear.
 
 ---
 
@@ -46,7 +48,9 @@ The pilot answers one question:
 | M4 | Publish actions from the companion | **0** | audit/log review |
 | M5 | P1 security findings open | **0** at G2 | security checklist |
 | M6 | Dual-write / source-of-truth violations | **0** | data audit |
-| M7 | Adapter cases with assertions | ≥20, CI green | QA evidence |
+| M7 | Adapter cases with assertions | ≥20 (target 35), CI green | QA evidence |
+| M8 | Gate panel parity | status/checks/version match a direct `review_publish_gate` call byte-for-byte | QA evidence |
+| M9 | Save→save integrity | exactly one head; no sibling fork | QA evidence |
 
 ---
 
@@ -82,11 +86,17 @@ Hook Studio (Electron)
 1. MCP client lives in the **main process**, never the renderer.
 2. Renderer gets **one IPC channel per allowed tool** — no generic `callTool`.
 3. Sidecar command is fixed; no user-supplied command, no shell.
-4. `campaign_id` = `hs-<script-id>`; store `filename`, `version`, `task_id` in Hook Studio.
+4. `campaign_id` is **hard-required** as raw `hs-<script-id>`; store `filename`, campaign version, `task_id`.
 5. Hook Studio local storage is **draft/cache**; Content Vault is **of record**.
-6. `review_publish_gate` is **read-only**. No approval or publish in the pilot.
+6. `review_publish_gate` is **read-only**. No approval or publish in the pilot; expected status is `review_required` throughout.
 7. Scripts are saved as Markdown via `save_human_edited_artifact`; structured script JSON stays local until Phase 2.
 8. Tool allowlist is authoritative: see [TOOL-ALLOWLIST.md](TOOL-ALLOWLIST.md).
+9. **Rebind `source_filename`** to the newest returned filename after every save; one head, no sibling fork.
+10. **Version is campaign-level**; display it from the last call response or gate, never a cached script version.
+11. **`edit_note` is mandatory** on every save.
+12. **Visual prompts are client-mapped** to sections; no section id/script dependency; no gate-freshness promise.
+13. **No polling** of the gate; refresh on demand (each call writes a report artifact).
+14. **Provenance descent:** every save must descend from `create_video_script`; no draft import as v1.
 
 ---
 
@@ -113,9 +123,9 @@ Hook Studio (Electron)
 
 | Gate | Date | Deliverables | Exit criteria |
 |:--|:--|:--|:--|
-| **G0** | 2026-12-05 | Charter, ADR-041, tool allowlist, student 1-page spec, 3 user scenarios, QA template, legal/security pre-check, private branch | All docs present; CLA started; no code written |
+| **G0** | 2026-12-05 | Charter, ADR-041, tool allowlist, student 1-page spec, 3 user scenarios, QA template, legal/security pre-check, private branch | All docs present; CLA/redaction/notices started; security preconditions accepted; no code written |
 | **G1** | 2026-12-19 | MCP handshake + `create_video_script` + `save_human_edited_artifact` + `design_visual_prompt` demo | Demo runs; artifacts in Vault; test table started; no finance |
-| **G2** | 2027-01-02 | Gate status panel, task tracking, P1 security fixes, assert-based tests, CI, runbook | Gate accurate; 0 publish; CI green; 0 P1 |
+| **G2** | 2027-01-02 | Gate status panel, task tracking, P1 security fixes, assert-based tests, CI, runbook | Gate parity; 0 publish; CI green; 0 P1; CyberSec sign-off |
 | **G3** | 2027-01-09 | 3 user tests + decision memo | 3/3 users complete; evidence complete; embed/companion/stop decision |
 
 **Buffer:** holiday period Dec 22 – Jan 2 is planned; a gate may slip only with CEO approval.
@@ -125,15 +135,17 @@ Hook Studio (Electron)
 ## 8. Guardrails
 
 1. **No merge to `main`** during the pilot.
-2. **No publish or approval** — gate is read-only.
+2. **No publish or approval** — gate is read-only and expected to return `review_required` throughout the pilot; no local approve toggle.
 3. **No finance / invoice / client jobs** in Content scope.
 4. **No direct filesystem writes** to `central_bus/content`; MCP tools only.
-5. **No secrets in renderer**; keys stay in main/safeStorage.
-6. **No telemetry**; no external network beyond the local MCP sidecar.
-7. **No generic MCP call**; allowlisted IPC only.
-8. **CLA/license before code**; public repo must be redacted or private.
-9. **Maker ≠ checker**; QA signs evidence.
-10. **No student public repo as source**; work in a private fork/branch.
+5. **No secrets in renderer**; keys stay in main/safeStorage; no plaintext fallback.
+6. **No telemetry**; no external network beyond the local MCP sidecar; no remote CDN/fonts.
+7. **No generic MCP call**; literal tool map + allowlisted IPC only.
+8. **Pilot build strips** Metricool, post buttons, external upload links, and `ai:*`/`local:*`/`backup:*`/`file:*` channels; content-only preload.
+9. **CLA is a licence grant, not assignment**, with confidentiality in force; public repo redacted/private before fork.
+10. **Maker ≠ checker**; QA signs evidence; CyberSec and Legal veto.
+11. **One head:** rebind `source_filename` to the newest returned filename after every save; version comes from the last response/gate.
+12. **No student public repo as source**; work in a private fork/branch.
 
 ---
 
@@ -142,11 +154,12 @@ Hook Studio (Electron)
 | Risk | Likelihood | Impact | Mitigation |
 |:--|:--:|:--:|:--|
 | Python sidecar / Windows path failure | High | High | Fixed launch command + runbook; fallback app bridge later |
-| Data-model mismatch (structured vs Markdown) | High | High | Mapping spec; Phase 2 structured artifact |
+| Data-model mismatch (structured vs Markdown) | High | High | Mapping spec; Phase 2 structured artifact; version/source-filename rules |
 | Scope creep (finance/scheduling) | High | High | Charter non-goals; CEO change control |
-| Publish bypass | Medium | Critical | Remove Metricool; gate read-only; security veto |
-| Security debt (XSS, Electron EOL) | High | High | P1 fixes before G2; CyberSec sign-off |
-| Legal/IP unclear | Medium | High | CLA before code; Legal at G0 |
+| Publish bypass | Medium | Critical | Remove Metricool/post/approve; literal tool map; security veto |
+| Import XSS / `hs://app` traversal | High | High | ID/URL/thumb allowlist; escaping; relative+realpath; P1 fixes before G2 |
+| No inbound licence / public personal data | High | High | CLA before code; redaction record; repo private |
+| Gate semantics misunderstood | High | Medium | Gate always `review_required` in pilot; parity test; trust surface |
 
 Full register: [TRACKER.md](TRACKER.md).
 
