@@ -10,6 +10,7 @@ Bounded six-week pilot: **Hook Studio as a standalone Content MCP client** for A
 | [STUDENT-SPEC-TEMPLATE.md](STUDENT-SPEC-TEMPLATE.md) | One-page spec the student must submit at G0 |
 | [STUDENT-ONBOARDING.md](STUDENT-ONBOARDING.md) | Invitation, requirements, ready-to-send Thai message |
 | [STUDENT-LEGAL-QUESTIONNAIRE.md](STUDENT-LEGAL-QUESTIONNAIRE.md) | Ownership/privacy/third-party questions for the student |
+| [PARENT-MEETING-BRIEF.md](PARENT-MEETING-BRIEF.md) | One-page brief for the parent meeting |
 | [USER-SCENARIOS.md](USER-SCENARIOS.md) | 4 scenarios + acceptance criteria + user-test protocol |
 | [QA-EVIDENCE-TEMPLATE.md](QA-EVIDENCE-TEMPLATE.md) | D2/D3-style evidence, assertions, invariants, sign-off |
 | [LEGAL-CHECKLIST.md](LEGAL-CHECKLIST.md) | Ownership, CLA, privacy, third-party notices |
