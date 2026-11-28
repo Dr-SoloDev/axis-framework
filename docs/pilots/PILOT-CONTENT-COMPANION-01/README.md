@@ -8,9 +8,13 @@ Bounded six-week pilot: **Hook Studio as a standalone Content MCP client** for A
 | [TRACKER.md](TRACKER.md) | Status, risk register, decision log, weekly dashboard |
 | [TOOL-ALLOWLIST.md](TOOL-ALLOWLIST.md) | Allowed/denied MCP tools, IPC and data contract |
 | [STUDENT-SPEC-TEMPLATE.md](STUDENT-SPEC-TEMPLATE.md) | One-page spec the student must submit at G0 |
+| [STUDENT-ONBOARDING.md](STUDENT-ONBOARDING.md) | Invitation, requirements, ready-to-send Thai message |
 | [USER-SCENARIOS.md](USER-SCENARIOS.md) | 4 scenarios + acceptance criteria + user-test protocol |
 | [QA-EVIDENCE-TEMPLATE.md](QA-EVIDENCE-TEMPLATE.md) | D2/D3-style evidence, security checklist, sign-off |
+| [LEGAL-CHECKLIST.md](LEGAL-CHECKLIST.md) | Ownership, license/CLA, privacy, third-party notices |
+| [SECURITY-CHECKLIST.md](SECURITY-CHECKLIST.md) | Threat model and required controls |
 | [G0-CHECKLIST.md](G0-CHECKLIST.md) | Readiness gate; no code before G0 |
+| [G0-AGENDA.md](G0-AGENDA.md) | 45-minute G0 review agenda |
 | [EVIDENCE.md](EVIDENCE.md) | Evidence index and rules |
 
 - **ADR:** `decisions/ADR-041-content-companion-pilot.md`

@@ -11,12 +11,12 @@
 | 5 | Student 1-page spec submitted | Student | ⬜ Open | [STUDENT-SPEC-TEMPLATE.md](STUDENT-SPEC-TEMPLATE.md) |
 | 6 | 3 user scenarios + acceptance criteria | Content Head | ✅ Drafted (review) | [USER-SCENARIOS.md](USER-SCENARIOS.md) |
 | 7 | QA evidence template + checker assigned | QA | ✅ Template / ⬜ checker | [QA-EVIDENCE-TEMPLATE.md](QA-EVIDENCE-TEMPLATE.md) |
-| 8 | Legal: CLA/license, repo privacy, font notices, trademark | Legal | ⬜ Open | legal memo |
-| 9 | Security: threat model, no publish, sidecar, IPC, Electron EOL | CyberSec | ⬜ Open | security memo |
+| 8 | Legal: CLA/license, repo privacy, font notices, trademark | Legal | ⬜ Open | [LEGAL-CHECKLIST.md](LEGAL-CHECKLIST.md) |
+| 9 | Security: threat model, no publish, sidecar, IPC, Electron EOL | CyberSec | ⬜ Open | [SECURITY-CHECKLIST.md](SECURITY-CHECKLIST.md) |
 | 10 | Private fork/branch created; no main merge | CTO | 🟡 Branch created; fork open | `pilot/content-companion` |
 | 11 | Student contact, availability, stipend (if any) | CEO/Owner | ⬜ Open | — |
 | 12 | Student acknowledges out-of-scope (finance/scheduling/publish) | Student | ⬜ Open | signed spec |
-| 13 | G0 review meeting scheduled | CEO | ⬜ Open | calendar |
+| 13 | G0 review meeting scheduled | CEO | ⬜ Open | [G0-AGENDA.md](G0-AGENDA.md) |
 | 14 | No code written before G0 | All | ✅ | audit |
 
 ## G0 decision
