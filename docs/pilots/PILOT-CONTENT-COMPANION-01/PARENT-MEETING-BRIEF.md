@@ -60,7 +60,4 @@ AXIS ขอเชิญนักเรียนเข้า **pilot 6 สัป�
 
 ## 8. ติดต่อ
 
-- Technical: CTO
-- Product: Head of Content
-- Legal/CLA: Legal
-- Sponsor: CEO
+Technical: CTO · Product: Head of Content · Legal: Legal · Sponsor: CEO

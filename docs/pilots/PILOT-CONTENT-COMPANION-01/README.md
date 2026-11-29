@@ -5,6 +5,10 @@ Bounded six-week pilot: **Hook Studio as a standalone Content MCP client** for A
 | File | Purpose |
 |:--|:--|
 | [CHARTER.md](CHARTER.md) | Scope, metrics, RACI, gates, guardrails, decision rights |
+| [CHARTER-1PAGE.md](CHARTER-1PAGE.md) | Printable one-page summary |
+| [TIMELINE-G0-G3.md](TIMELINE-G0-G3.md) | Printable gate timeline |
+| [CREDIT-DRAFT.md](CREDIT-DRAFT.md) | Printable credit wording to agree |
+| [PRINT-INDEX.md](PRINT-INDEX.md) | Cover/index for the printed pack |
 | [TRACKER.md](TRACKER.md) | Status, risk register, decision log, weekly dashboard |
 | [TOOL-ALLOWLIST.md](TOOL-ALLOWLIST.md) | Allowed/denied MCP tools, IPC and data contract |
 | [STUDENT-SPEC-TEMPLATE.md](STUDENT-SPEC-TEMPLATE.md) | One-page spec the student must submit at G0 |
