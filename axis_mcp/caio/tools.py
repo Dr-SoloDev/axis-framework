@@ -22,7 +22,7 @@ from ..bus_store import as_json
 from ..runtime_freshness import freshness
 
 MCP_VERSION = "0.1.0"
-PHASE = "2 — Standalone MCP"
+PHASE = "2B — Apply (workers only)"
 HEAD = "คิว (Q)"
 DEFAULT_PROVIDER = "unconfigured"
 DEFAULT_API_KEY_REF = "SOLOCORP_PROVIDER_API_KEY"
@@ -35,6 +35,9 @@ TOOL_NAMES = (
     "caio_model_quota",
     "caio_audit_token_usage",
     "caio_provider_health",
+    "caio_apply_route",
+    "caio_revert_route",
+    "caio_route_status",
 )
 
 
@@ -173,7 +176,8 @@ def caio_department_info() -> str:
             "standalone": True,
             "planned": True,
             "registered": False,
-            "applies_model_changes": False,
+            "applies_model_changes": True,
+            "applies_scope": "workers/loop_runner only (never app provider.json)",
             "tools": list(TOOL_NAMES),
             "sources": sources,
             "runtime": freshness(),

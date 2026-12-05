@@ -84,7 +84,8 @@ def test_department_info_lists_phase_tools_and_sources(env) -> None:
     assert data["phase"].startswith("2")
     assert data["standalone"] is True
     assert data["registered"] is False
-    assert data["applies_model_changes"] is False
+    assert data["applies_model_changes"] is True
+    assert "workers/loop_runner" in data["applies_scope"]
     assert set(data["tools"]) == set(tools.TOOL_NAMES)
     assert data["sources"]["model_routing"]["available"] is True
 

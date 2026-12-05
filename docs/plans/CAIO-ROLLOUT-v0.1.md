@@ -71,6 +71,27 @@ certification evidence under `bus/evidence/`
 
 ---
 
+## Phase 2B — Apply (owner-approved 2026-12-06)
+
+### Scope
+
+- `caio_apply_route` / `caio_revert_route` / `caio_route_status` in
+  `axis_mcp/caio/override.py`
+- Override file `<bus>/system/model-override.json` (atomic, mode 0600) + log
+  `<bus>/evidence/caio/route-switches.jsonl`
+- Consumer `workers/llm_provider.py`: env → override → fallbacks; expired
+  override ignored/removed/logged
+- Guards: routing-only model names, lock 429/402 (or forced reason), thrash
+  limit 3/60 min, TTL 1–180 min, no replacement while active
+- App provider config and `opencode.jsonc` untouched; module stays unregistered
+
+### Acceptance
+
+- Tests cover apply/refuse/force/thrash/active/revert/expire/precedence/no
+  network; CI 3 OS green; assertions not reduced
+- D2 evidence: apply → status → revert through the stdio server
+- No diff in `config/provider.json` / `opencode.jsonc`; `caio` still `planned`
+
 ## Phase 3 — Bus & Daily Ops
 
 ### Scope

@@ -74,6 +74,14 @@ delivered tools carry the `caio_` prefix and add one identity tool:
 Module registration and promotion from `planned` stay deferred until D1–D4
 evidence exists; `mcp: null` and the planned flags remain unchanged in Phase 2.
 
+**Amendment 2 — Phase 2B, owner-approved 2026-12-06:** CAIO may now *apply* a
+guarded model override for `workers` / loop-runner only
+(`<bus>/system/model-override.json`, atomic 0600, TTL 1–180 min). Guards:
+routing-policy model names only, quota lock 429/402 (or explicit forced reason),
+max 3 applies per 60 minutes, no replacement while an override is active. The
+app provider config (`config/provider.json`) and `opencode.jsonc` stay untouched,
+and `caio` remains `planned` (`mcp: null`) — no module registration.
+
 ### D5 — Phased rollout + acceptance
 
 | Phase | สิ่งที่ทำ | Acceptance |
