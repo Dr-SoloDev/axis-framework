@@ -16,7 +16,35 @@ fixture นี้ autouse → ทุกเทสต์ได้ tmp path ขอ�
 
 from __future__ import annotations
 
+import os
+
 import pytest
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _isolate_solocorp_data_dir(tmp_path_factory):
+    """Keep the whole test session out of the user's real data directory.
+
+    Runtime code resolves ``SOLOCORP_DATA_DIR`` at call time. Without this
+    fixture, any test that simulates an installed package (no checkout) writes
+    into ``~/.local/share/solocorp`` — the F09 residue came from exactly that
+    path. Tests that intentionally exercise default-path resolution opt out by
+    deleting the variable inside the test (``tests/test_paths.py`` does this
+    with ``monkeypatch.delenv``).
+    """
+
+    if os.environ.get("SOLOCORP_DATA_DIR", "").strip():
+        # Respect an explicit operator choice; the default CI/developer run
+        # has no value here and gets an isolated directory.
+        yield None
+        return
+
+    data_dir = tmp_path_factory.mktemp("solocorp-data")
+    os.environ["SOLOCORP_DATA_DIR"] = str(data_dir)
+    try:
+        yield data_dir
+    finally:
+        os.environ.pop("SOLOCORP_DATA_DIR", None)
 
 
 @pytest.fixture(autouse=True)
