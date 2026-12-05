@@ -1,14 +1,14 @@
-"""Deterministic department router (MVP).
+"""Department router: hybrid intent (B3) + argument collection (B4).
 
-No LLM picks the department or the tool here. A keyword map selects a
-department, a stable allowlist selects a zero-argument tool, and the app calls
-that tool through the existing ModuleHost connection. If the department is not
-enabled/connected the turn fails with a readable error instead of silently
-connecting or inventing work.
+The router stays pure: no provider imports, no FastAPI, no content engine. The
+caller may inject a ``classifier`` (brief → department) and an ``extractor``
+(brief + tool schema → candidate arguments); both are optional, and keyword
+routing / submitted values remain the fallback. A model answer is only ever
+used when it validates against the known roster or the tool's JSON schema.
 
-Safe tools are discovered from each connected MCP via ``tools/list`` and cached
-for five minutes. Only tools whose ``inputSchema.required`` is empty are called
-with ``{}``; a tool that needs arguments is never guessed.
+A tool that needs arguments is never called with guessed values: the router
+returns an ``args_request`` (field list for the form, values already known,
+missing required fields) and the caller asks the user.
 """
 
 from __future__ import annotations
@@ -19,13 +19,19 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from axis_mcp import paths
 
 DEPT_TOOL_TIMEOUT_S = 20.0
 DISCOVERY_TIMEOUT_S = 5.0
 DISCOVERY_TTL_S = 300.0
+MAX_FORM_FIELDS = 12
+
+#: brief + candidate departments → one department id or None (never trusted raw).
+Classifier = Callable[[str, tuple[str, ...]], "str | None"]
+#: brief + tool name + JSON schema → candidate arguments or None.
+Extractor = Callable[[str, str, dict[str, Any]], "dict[str, Any] | None"]
 
 #: Stable allowlist per department, in default preference order. Only these
 #: zero-argument tools may be called by the MVP router.
@@ -150,6 +156,192 @@ class DepartmentDecision:
     tool_name: str | None = None
     reason: str = ""
     error: dict[str, str] | None = None
+    args: dict[str, Any] = field(default_factory=dict)
+    args_request: dict[str, Any] | None = None
+
+
+def _schema_properties(schema: Any) -> dict[str, Any]:
+    if not isinstance(schema, dict):
+        return {}
+    properties = schema.get("properties")
+    return properties if isinstance(properties, dict) else {}
+
+
+def _required_fields(schema: Any) -> list[str]:
+    if not isinstance(schema, dict):
+        return []
+    required = schema.get("required")
+    if not isinstance(required, list):
+        return []
+    return [name for name in required if isinstance(name, str) and name]
+
+
+def form_fields(schema: Any) -> list[dict[str, Any]]:
+    """Render a tool's input schema as form fields (bounded, ordered)."""
+
+    properties = _schema_properties(schema)
+    required = set(_required_fields(schema))
+    fields: list[dict[str, Any]] = []
+    for name, raw in properties.items():
+        if not isinstance(name, str) or not name:
+            continue
+        spec = raw if isinstance(raw, dict) else {}
+        entry: dict[str, Any] = {
+            "name": name,
+            "type": str(spec.get("type") or "string"),
+            "required": name in required,
+            "description": str(spec.get("description") or "")[:200],
+        }
+        enum = spec.get("enum")
+        if isinstance(enum, list) and enum:
+            entry["enum"] = [str(item)[:80] for item in enum[:50]]
+        if "default" in spec:
+            entry["default"] = spec["default"]
+        fields.append(entry)
+        if len(fields) >= MAX_FORM_FIELDS:
+            break
+    return fields
+
+
+def _coerce(spec: dict[str, Any], value: Any) -> tuple[bool, Any, str]:
+    """Strict JSON-schema-subset coercion. No guessing: invalid stays invalid."""
+
+    expected = str(spec.get("type") or "string")
+    if expected == "string":
+        if isinstance(value, str):
+            return True, value, ""
+        if isinstance(value, (int, float, bool)):
+            return True, str(value), ""
+        return False, None, "must be a string"
+    if expected == "integer":
+        if isinstance(value, bool):
+            return False, None, "must be an integer"
+        if isinstance(value, int):
+            return True, value, ""
+        text = str(value).strip()
+        try:
+            return True, int(text), ""
+        except (TypeError, ValueError):
+            return False, None, "must be an integer"
+    if expected == "number":
+        if isinstance(value, bool):
+            return False, None, "must be a number"
+        if isinstance(value, (int, float)):
+            return True, float(value), ""
+        try:
+            number = float(str(value).strip())
+        except (TypeError, ValueError):
+            return False, None, "must be a number"
+        if number != number or number in (float("inf"), float("-inf")):
+            return False, None, "must be a finite number"
+        return True, number, ""
+    if expected == "boolean":
+        if isinstance(value, bool):
+            return True, value, ""
+        text = str(value).strip().lower()
+        if text in ("true", "1", "on", "yes"):
+            return True, True, ""
+        if text in ("false", "0", "off", "no"):
+            return True, False, ""
+        return False, None, "must be a boolean"
+    if expected == "array":
+        if isinstance(value, list):
+            return True, value, ""
+        text = str(value).strip()
+        if not text:
+            return False, None, "must be an array"
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            return False, None, "must be a JSON array"
+        return (
+            (True, parsed, "")
+            if isinstance(parsed, list)
+            else (False, None, "must be a JSON array")
+        )
+    if expected == "object":
+        if isinstance(value, dict):
+            return True, value, ""
+        text = str(value).strip()
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            return False, None, "must be a JSON object"
+        return (
+            (True, parsed, "")
+            if isinstance(parsed, dict)
+            else (False, None, "must be a JSON object")
+        )
+    return True, value, ""
+
+
+def validate_arguments(
+    schema: Any, values: Any
+) -> tuple[dict[str, Any], list[str], dict[str, str]]:
+    """Validate submitted/extracted values against the tool schema.
+
+    Unknown properties are dropped (never forwarded). Returns
+    ``(clean, missing_required, errors)``.
+    """
+
+    properties = _schema_properties(schema)
+    clean: dict[str, Any] = {}
+    errors: dict[str, str] = {}
+    if not isinstance(values, dict):
+        values = {}
+    for name, value in values.items():
+        if name not in properties:
+            continue
+        spec = properties[name] if isinstance(properties[name], dict) else {}
+        ok, coerced, reason = _coerce(spec, value)
+        if not ok:
+            errors[name] = reason
+            continue
+        enum = spec.get("enum")
+        if isinstance(enum, list) and enum and coerced not in enum:
+            if str(coerced) not in [str(item) for item in enum]:
+                errors[name] = f"must be one of {enum[:5]}"
+                continue
+        if isinstance(coerced, (int, float)) and not isinstance(coerced, bool):
+            minimum = spec.get("minimum")
+            maximum = spec.get("maximum")
+            if isinstance(minimum, (int, float)) and coerced < minimum:
+                errors[name] = f"must be >= {minimum}"
+                continue
+            if isinstance(maximum, (int, float)) and coerced > maximum:
+                errors[name] = f"must be <= {maximum}"
+                continue
+        clean[name] = coerced
+    missing = [name for name in _required_fields(schema) if name not in clean]
+    return clean, missing, errors
+
+
+def collect_arguments(
+    brief: str,
+    tool_name: str,
+    schema: Any,
+    *,
+    submitted: Any = None,
+    extractor: Extractor | None = None,
+) -> tuple[dict[str, Any], list[str], dict[str, str]]:
+    """Submitted values win; the extractor only fills still-missing fields."""
+
+    values, missing, errors = validate_arguments(schema, submitted)
+    if extractor is not None and missing:
+        try:
+            candidate = extractor(
+                str(brief or ""), tool_name, schema if isinstance(schema, dict) else {}
+            )
+        except Exception:  # noqa: BLE001 - an extractor must never break routing
+            candidate = None
+        if isinstance(candidate, dict):
+            merged = {**candidate, **values}
+            filled, _missing, _errors = validate_arguments(schema, merged)
+            for name in list(missing):
+                if name in filled and name not in errors:
+                    values[name] = filled[name]
+            missing = [name for name in _required_fields(schema) if name not in values]
+    return values, missing, errors
 
 
 def clear_tool_cache() -> None:
@@ -237,11 +429,26 @@ def discover_tools(host: Any, module_id: str) -> list[dict[str, Any]]:
     return [tool.as_dict() for tool in discover_tools_detail(host, module_id).tools]
 
 
-def detect_department(brief: str) -> str | None:
-    text = str(brief or "").lower()
+def detect_department(brief: str, classifier: Classifier | None = None) -> str | None:
+    """Hybrid intent: keyword fast-path first, the model resolves ambiguity.
+
+    A decisive keyword match never spends a provider call. When no keyword
+    matches, the classifier may pick a department; its answer is only used
+    when it is one of the known departments.
+    """
+
+    text = str(brief or "")
+    lowered = text.lower()
     for module_id in _DEPARTMENT_ORDER:
-        if any(keyword.lower() in text for keyword in DEPT_KEYWORDS[module_id]):
+        if any(keyword.lower() in lowered for keyword in DEPT_KEYWORDS[module_id]):
             return module_id
+    if classifier is not None:
+        try:
+            choice = classifier(text, _DEPARTMENT_ORDER)
+        except Exception:  # noqa: BLE001 - a classifier must never break routing
+            choice = None
+        if isinstance(choice, str) and choice in _DEPARTMENT_ORDER:
+            return choice
     return None
 
 
@@ -260,34 +467,45 @@ def _module_view(
 
 def _choose_tool(
     brief: str, module_id: str, discovery: DiscoveryResult
-) -> tuple[str | None, dict[str, str] | None]:
+) -> ToolInfo | None:
+    """Pick one tool: an explicitly named tool wins, then the safe allowlist."""
+
     lowered = str(brief or "").lower()
-    safe_names = {tool.name for tool in discovery.tools}
-
-    # A tool that needs arguments must never be called with guessed values.
     for tool in discovery.all_tools:
-        if tool.requires_args and tool.name.lower() in lowered:
-            return None, _error(
-                "TOOL_REQUIRES_ARGS",
-                f"{module_id} tool {tool.name} requires arguments",
-                "ต้องใช้ข้อมูลเพิ่ม — ระบุข้อมูลที่ tool ต้องใช้ก่อน แล้วส่งใหม่อีกครั้ง",
-            )
-
-    for tool_name in DEPT_ALLOWLIST[module_id]:
-        if tool_name in safe_names and tool_name.lower() in lowered:
-            return tool_name, None
+        if tool.name.lower() in lowered:
+            return tool
+    safe_names = {tool.name for tool in discovery.tools}
     for tool_name in DEPT_ALLOWLIST[module_id]:
         if tool_name in safe_names:
-            return tool_name, None
-    return None, None
+            return next(tool for tool in discovery.all_tools if tool.name == tool_name)
+    for tool_name in DEPT_ALLOWLIST[module_id]:
+        tool = next(
+            (item for item in discovery.all_tools if item.name == tool_name), None
+        )
+        if tool is not None:
+            return tool
+    return None
 
 
 def route_department(
-    brief: str, modules: list[dict[str, Any]], host: Any
+    brief: str,
+    modules: list[dict[str, Any]],
+    host: Any,
+    *,
+    classifier: Classifier | None = None,
+    extractor: Extractor | None = None,
+    submitted_args: Any = None,
+    requested_tool: str | None = None,
 ) -> DepartmentDecision | None:
-    """Choose a department/tool deterministically; None means content route."""
+    """Choose a department/tool; collect arguments; None means content route.
 
-    module_id = detect_department(brief)
+    A tool that needs arguments is returned with ``args_request`` instead of
+    being called with guessed values. ``submitted_args`` (form values) win over
+    the ``extractor`` (model), and both are validated against the tool schema.
+    ``requested_tool`` pins the tool the form was rendered for.
+    """
+
+    module_id = detect_department(brief, classifier)
     if module_id is None:
         return None
 
@@ -309,11 +527,7 @@ def route_department(
         # The stable allowlist is already zero-argument, so no args are guessed.
         lowered = str(brief or "").lower()
         tool_name = next(
-            (
-                name
-                for name in DEPT_ALLOWLIST[module_id]
-                if name.lower() in lowered
-            ),
+            (name for name in DEPT_ALLOWLIST[module_id] if name.lower() in lowered),
             DEPT_ALLOWLIST[module_id][0],
         )
         return DepartmentDecision(
@@ -333,40 +547,54 @@ def route_department(
             ),
         )
 
-    tool_name, tool_error = _choose_tool(brief, module_id, discovery)
-    if tool_error is not None:
-        return DepartmentDecision(
-            module_id=module_id,
-            tool_name=None,
-            reason=f"department {module_id} tool needs arguments",
-            error=tool_error,
+    tool = None
+    if requested_tool:
+        tool = next(
+            (item for item in discovery.all_tools if item.name == requested_tool),
+            None,
         )
-    if tool_name is None:
-        required_allowlist = [
-            tool
-            for tool in discovery.all_tools
-            if tool.requires_args and tool.name in DEPT_ALLOWLIST[module_id]
-        ]
-        if required_allowlist:
-            tool = required_allowlist[0]
-            return DepartmentDecision(
-                module_id=module_id,
-                tool_name=None,
-                reason=f"department {module_id} tool needs arguments",
-                error=_error(
-                    "TOOL_REQUIRES_ARGS",
-                    f"{module_id} tool {tool.name} requires arguments",
-                    "ต้องใช้ข้อมูลเพิ่ม — ระบุข้อมูลที่ tool ต้องใช้ก่อน แล้วส่งใหม่อีกครั้ง",
-                ),
-            )
+    if tool is None:
+        tool = _choose_tool(brief, module_id, discovery)
+    if tool is None:
         return DepartmentDecision(
             module_id=module_id,
             reason=f"department {module_id} has no safe allowlisted tool; falling back to content",
         )
+    if not tool.requires_args:
+        return DepartmentDecision(
+            module_id=module_id,
+            tool_name=tool.name,
+            reason=f"Department route: {module_id} → {tool.name} (zero-argument allowlist)",
+        )
+
+    values, missing, errors = collect_arguments(
+        brief,
+        tool.name,
+        tool.input_schema,
+        submitted=submitted_args,
+        extractor=extractor,
+    )
+    if missing or errors:
+        return DepartmentDecision(
+            module_id=module_id,
+            tool_name=tool.name,
+            args=values,
+            reason=f"department {module_id} tool {tool.name} needs arguments",
+            args_request={
+                "module": module_id,
+                "tool": tool.name,
+                "schema": tool.input_schema,
+                "fields": form_fields(tool.input_schema),
+                "values": values,
+                "missing": missing,
+                "errors": errors,
+            },
+        )
     return DepartmentDecision(
         module_id=module_id,
-        tool_name=tool_name,
-        reason=f"Department route: {module_id} → {tool_name} (zero-argument allowlist)",
+        tool_name=tool.name,
+        args=values,
+        reason=f"Department route: {module_id} → {tool.name} (arguments collected)",
     )
 
 
@@ -383,9 +611,7 @@ def available_route_summary(host: Any, modules: list[dict[str, Any]]) -> str:
             if discovery.reason is not None:
                 continue
             safe_names = {tool.name for tool in discovery.tools}
-            names = [
-                name for name in DEPT_ALLOWLIST[module_id] if name in safe_names
-            ]
+            names = [name for name in DEPT_ALLOWLIST[module_id] if name in safe_names]
         else:
             # Enabled but not connected yet: the allowlist is zero-arg and the
             # host will connect lazily when the tool is called.
@@ -463,10 +689,13 @@ __all__ = [
     "ToolInfo",
     "available_route_summary",
     "clear_tool_cache",
+    "collect_arguments",
     "detect_department",
     "discover_tools",
     "discover_tools_detail",
+    "form_fields",
     "route_department",
     "tool_output_text",
+    "validate_arguments",
     "write_department_artifact",
 ]
