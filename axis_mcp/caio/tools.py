@@ -233,40 +233,31 @@ def caio_route_optimal_model(task_kind: str = "", brief: str = "") -> str:
     )
 
 
-def _usage_rows() -> tuple[list[dict[str, Any]], str, list[str]]:
-    ledger = paths.bus_dir() / "system" / "token-ledger.jsonl"
-    app_usage = paths.central_bus_dir() / "content" / "llm-usage.jsonl"
-    source_paths = [str(ledger), str(app_usage)]
-    if ledger.is_file():
-        rows, _bad = _read_jsonl(ledger)
-        return [_ledger_row(row) for row in rows], "token-ledger", source_paths
-    if app_usage.is_file():
-        prices = _load_prices()
-        rows, _bad = _read_jsonl(app_usage)
-        return [_app_usage_row(row, prices) for row in rows], "app-usage", source_paths
-    return [], "missing", source_paths
+LEDGER_SOURCE = "token-ledger"
+APP_SOURCE = "app-usage"
+DEDUP_RULE = "session_id + timestamp + model + tokens"
 
 
-def _all_usage_rows() -> tuple[list[dict[str, Any]], str, list[str]]:
-    """Quota sees both usage sources when they exist (audit stays fallback)."""
+def _usage_sources() -> tuple[
+    dict[str, list[dict[str, Any]]], dict[str, int], list[str]
+]:
+    """Load each usage source independently. Never sum across sources here."""
 
     ledger = paths.bus_dir() / "system" / "token-ledger.jsonl"
     app_usage = paths.central_bus_dir() / "content" / "llm-usage.jsonl"
     source_paths = [str(ledger), str(app_usage)]
-    rows: list[dict[str, Any]] = []
-    sources: list[str] = []
+    sources: dict[str, list[dict[str, Any]]] = {}
+    bad: dict[str, int] = {}
     if ledger.is_file():
-        raw, _bad = _read_jsonl(ledger)
-        rows.extend(_ledger_row(row) for row in raw)
-        sources.append("token-ledger")
+        raw, bad_lines = _read_jsonl(ledger)
+        sources[LEDGER_SOURCE] = [_ledger_row(row) for row in raw]
+        bad[LEDGER_SOURCE] = bad_lines
     if app_usage.is_file():
         prices = _load_prices()
-        raw, _bad = _read_jsonl(app_usage)
-        rows.extend(_app_usage_row(row, prices) for row in raw)
-        sources.append("app-usage")
-    if not sources:
-        return [], "missing", source_paths
-    return rows, "+".join(sources), source_paths
+        raw, bad_lines = _read_jsonl(app_usage)
+        sources[APP_SOURCE] = [_app_usage_row(row, prices) for row in raw]
+        bad[APP_SOURCE] = bad_lines
+    return sources, bad, source_paths
 
 
 def _read_jsonl(path: Path) -> tuple[list[dict[str, Any]], int]:
@@ -350,6 +341,7 @@ def _app_usage_row(row: dict[str, Any], prices: dict[str, Any]) -> dict[str, Any
             basis = "priced"
     return {
         "ts": _parse_ts(row.get("timestamp") or row.get("ts")),
+        "session_id": str(row.get("session_id") or row.get("session") or "") or None,
         "agent": "app",
         "provider": provider or None,
         "model": model or "unknown",
@@ -367,6 +359,7 @@ def _ledger_row(row: dict[str, Any]) -> dict[str, Any]:
     cost = _float(row.get("cost"))
     return {
         "ts": _parse_ts(row.get("ts") or row.get("timestamp")),
+        "session_id": str(row.get("session_id") or row.get("session") or "") or None,
         "agent": str(row.get("agent") or "unknown"),
         "provider": str(row.get("provider") or "") or None,
         "model": str(row.get("model") or "unknown"),
@@ -390,6 +383,90 @@ def _row_tokens(row: dict[str, Any]) -> int:
     )
 
 
+def _model_key(value: Any) -> str:
+    """Compare "openai/gpt-4o-mini" and "gpt-4o-mini" as the same model."""
+
+    return str(value or "").strip().lower().rsplit("/", 1)[-1]
+
+
+def _is_today(row: dict[str, Any], day: Any) -> bool:
+    moment = row.get("ts")
+    return isinstance(moment, datetime) and moment.date() == day
+
+
+def _event_key(row: dict[str, Any]) -> tuple[str, str, str, int, int] | None:
+    """Trusted identity for cross-source dedupe; None when unprovable."""
+
+    session = row.get("session_id")
+    moment = row.get("ts")
+    if not isinstance(session, str) or not session.strip():
+        return None
+    if not isinstance(moment, datetime):
+        return None
+    return (
+        session.strip(),
+        moment.astimezone(timezone.utc).isoformat(timespec="microseconds"),
+        _model_key(row.get("model")),
+        _row_tokens(row),
+        int(row.get("requests") or 0),
+    )
+
+
+def _merge_usage(
+    rows_by_source: dict[str, list[dict[str, Any]]],
+    aggregate: Any = None,
+) -> dict[str, Any]:
+    """Sum sources only when dedupe is provable; otherwise report the risk."""
+
+    aggregate = aggregate or _agg
+    active = [name for name in rows_by_source if rows_by_source[name]]
+    if not active:
+        return {
+            "combined": aggregate([]),
+            "deduped": True,
+            "overlap_risk": False,
+            "duplicates_removed": 0,
+            "reason": "no entries in window",
+        }
+    if len(active) == 1:
+        return {
+            "combined": aggregate(rows_by_source[active[0]]),
+            "deduped": True,
+            "overlap_risk": False,
+            "duplicates_removed": 0,
+            "reason": f"single source in window: {active[0]}",
+        }
+    events = [row for name in active for row in rows_by_source[name]]
+    if any(_event_key(row) is None for row in events):
+        return {
+            "combined": None,
+            "deduped": False,
+            "overlap_risk": True,
+            "duplicates_removed": 0,
+            "reason": (
+                "cannot prove non-overlap: at least one entry lacks "
+                "session_id/timestamp — sources reported separately"
+            ),
+        }
+    seen: set[tuple] = set()
+    merged: list[dict[str, Any]] = []
+    duplicates = 0
+    for row in events:
+        key = _event_key(row)
+        if key in seen:
+            duplicates += 1
+            continue
+        seen.add(key)
+        merged.append(row)
+    return {
+        "combined": aggregate(merged),
+        "deduped": True,
+        "overlap_risk": False,
+        "duplicates_removed": duplicates,
+        "reason": f"deduped by {DEDUP_RULE}",
+    }
+
+
 def _in_window(row: dict[str, Any], cutoff: datetime) -> bool:
     moment = row.get("ts")
     return isinstance(moment, datetime) and moment >= cutoff
@@ -409,11 +486,54 @@ def _agg(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def caio_model_quota(model: str = "") -> str:
-    """Usage and lock state for a model; never invents a limit or price."""
+def _finish(items: dict[str, dict[str, Any]], key: str) -> list[dict[str, Any]]:
+    out = []
+    for item in items.values():
+        costs = item.pop("costs")
+        item["cost_usd"] = round(sum(costs), 6) if costs else None
+        out.append(item)
+    return sorted(out, key=lambda item: item[key], reverse=True)
 
-    rows, source, source_paths = _all_usage_rows()
-    if source == "missing":
+
+def _detail(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    totals = _agg(rows)
+    by_model: dict[str, dict[str, Any]] = {}
+    by_agent: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        model = str(row.get("model") or "unknown")
+        agent = str(row.get("agent") or "unknown")
+        bucket = by_model.setdefault(
+            model, {"model": model, "requests": 0, "tokens": 0, "costs": []}
+        )
+        bucket["requests"] += row["requests"]
+        bucket["tokens"] += _row_tokens(row)
+        if row["cost_known"]:
+            bucket["costs"].append(row["cost"])
+        agent_bucket = by_agent.setdefault(
+            agent, {"agent": agent, "requests": 0, "tokens": 0, "costs": []}
+        )
+        agent_bucket["requests"] += row["requests"]
+        agent_bucket["tokens"] += _row_tokens(row)
+        if row["cost_known"]:
+            agent_bucket["costs"].append(row["cost"])
+    return {
+        **totals,
+        "entries": len(rows),
+        "by_model": _finish(by_model, "tokens"),
+        "by_agent": _finish(by_agent, "tokens"),
+    }
+
+
+def caio_model_quota(model: str = "") -> str:
+    """Usage and lock state for a model; never invents a limit or price.
+
+    Each source is reported separately under ``by_source``. ``usage`` is the
+    combined view and is ``null`` whenever overlap cannot be ruled out (an
+    entry without ``session_id``/timestamp), with ``overlap_risk: true``.
+    """
+
+    sources, bad_lines, source_paths = _usage_sources()
+    if not sources:
         return _error(
             "missing_data",
             f"no usage source: {source_paths[0]} or {source_paths[1]}",
@@ -423,18 +543,36 @@ def caio_model_quota(model: str = "") -> str:
     now = datetime.now(timezone.utc)
     today = now.date()
     week_cutoff = now - timedelta(days=7)
-    selected = str(model or "").strip().lower()
-    filtered = [
-        row
-        for row in rows
-        if not selected or str(row.get("model") or "").lower() == selected
-    ]
-    today_rows = [
-        row
-        for row in filtered
-        if isinstance(row.get("ts"), datetime) and row["ts"].date() == today
-    ]
-    week_rows = [row for row in filtered if _in_window(row, week_cutoff)]
+    selected = _model_key(model)
+
+    filtered = {
+        name: [
+            row
+            for row in rows
+            if not selected or _model_key(row.get("model")) == selected
+        ]
+        for name, rows in sources.items()
+    }
+    by_source: dict[str, Any] = {}
+    for name, rows in filtered.items():
+        by_source[name] = {
+            "today": _agg([row for row in rows if _is_today(row, today)]),
+            "last_7_days": _agg([row for row in rows if _in_window(row, week_cutoff)]),
+            "bad_lines": bad_lines.get(name, 0),
+        }
+
+    today_merge = _merge_usage(
+        {
+            name: [row for row in rows if _is_today(row, today)]
+            for name, rows in filtered.items()
+        }
+    )
+    week_merge = _merge_usage(
+        {
+            name: [row for row in rows if _in_window(row, week_cutoff)]
+            for name, rows in filtered.items()
+        }
+    )
 
     lock = _quota_lock()
     limits = {
@@ -447,12 +585,37 @@ def caio_model_quota(model: str = "") -> str:
         {
             "status": "ok",
             "model": selected or None,
-            "source": source,
+            "sources": list(sources),
             "source_paths": source_paths,
+            "dedup_rule": DEDUP_RULE,
+            "by_source": by_source,
             "usage": {
-                "today": _agg(today_rows),
-                "last_7_days": _agg(week_rows),
+                "today": today_merge["combined"],
+                "last_7_days": week_merge["combined"],
             },
+            "dedupe": {
+                "today": {
+                    key: today_merge[key]
+                    for key in (
+                        "deduped",
+                        "overlap_risk",
+                        "duplicates_removed",
+                        "reason",
+                    )
+                },
+                "last_7_days": {
+                    key: week_merge[key]
+                    for key in (
+                        "deduped",
+                        "overlap_risk",
+                        "duplicates_removed",
+                        "reason",
+                    )
+                },
+            },
+            "overlap_risk": bool(
+                today_merge["overlap_risk"] or week_merge["overlap_risk"]
+            ),
             "limits": configured or None,
             "limits_source": "env" if configured else "unset",
             "lock": lock,
@@ -514,61 +677,43 @@ def _quota_lock() -> dict[str, Any]:
 
 
 def caio_audit_token_usage(days: int = 7) -> str:
-    """Aggregate token/cost usage by model and agent for the last N days."""
+    """Aggregate token/cost usage per source plus a deduped combined view."""
 
     try:
         days = max(1, min(int(days), MAX_DAYS))
     except (TypeError, ValueError):
         days = 7
-    rows, source, source_paths = _usage_rows()
-    if source == "missing":
+    sources, bad_lines, source_paths = _usage_sources()
+    if not sources:
         return _error(
             "missing_data",
             f"no usage source: {source_paths[0]} or {source_paths[1]}",
             paths=source_paths,
         )
+
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
-    selected = [row for row in rows if _in_window(row, cutoff)]
-    totals = _agg(selected)
-
-    by_model: dict[str, dict[str, Any]] = {}
-    by_agent: dict[str, dict[str, Any]] = {}
-    for row in selected:
-        model = str(row.get("model") or "unknown")
-        agent = str(row.get("agent") or "unknown")
-        bucket = by_model.setdefault(
-            model, {"model": model, "requests": 0, "tokens": 0, "costs": []}
-        )
-        bucket["requests"] += row["requests"]
-        bucket["tokens"] += _row_tokens(row)
-        if row["cost_known"]:
-            bucket["costs"].append(row["cost"])
-        agent_bucket = by_agent.setdefault(
-            agent, {"agent": agent, "requests": 0, "tokens": 0, "costs": []}
-        )
-        agent_bucket["requests"] += row["requests"]
-        agent_bucket["tokens"] += _row_tokens(row)
-        if row["cost_known"]:
-            agent_bucket["costs"].append(row["cost"])
-
-    def finish(items: dict[str, dict[str, Any]], key: str) -> list[dict[str, Any]]:
-        out = []
-        for item in items.values():
-            costs = item.pop("costs")
-            item["cost_usd"] = round(sum(costs), 6) if costs else None
-            out.append(item)
-        return sorted(out, key=lambda item: item[key], reverse=True)
-
+    windowed = {
+        name: [row for row in rows if _in_window(row, cutoff)]
+        for name, rows in sources.items()
+    }
+    by_source = {
+        name: {**_detail(rows), "bad_lines": bad_lines.get(name, 0)}
+        for name, rows in windowed.items()
+    }
+    merge = _merge_usage(windowed, aggregate=_detail)
     return as_json(
         {
             "status": "ok",
             "days": days,
-            "source": source,
+            "sources": list(sources),
             "source_paths": source_paths,
-            "entries": len(selected),
-            **totals,
-            "by_model": finish(by_model, "tokens"),
-            "by_agent": finish(by_agent, "tokens"),
+            "dedup_rule": DEDUP_RULE,
+            "by_source": by_source,
+            "combined": merge["combined"],
+            "deduped": merge["deduped"],
+            "overlap_risk": merge["overlap_risk"],
+            "duplicates_removed": merge["duplicates_removed"],
+            "dedupe_reason": merge["reason"],
             "runtime": freshness(),
         }
     )

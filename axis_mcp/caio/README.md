@@ -21,8 +21,8 @@ other department MCPs, or the Central Bus. It is **not registered** in
 |:--|:--|
 | `caio_department_info` | identity, phase, version, readable/unreadable sources |
 | `caio_route_optimal_model(task_kind="", brief="")` | `primary`, `fallbacks[]`, `reason`, `applied: false`; unknown → `unknown` |
-| `caio_model_quota(model="")` | today/7-day usage, quota lock, limits only when configured; missing → `missing_data` + paths |
-| `caio_audit_token_usage(days=7)` | requests/tokens/cost by model/agent; unknown price → cost `null` |
+| `caio_model_quota(model="")` | `by_source` (per file) + combined `usage` only when dedupe is provable; quota lock; limits only when configured |
+| `caio_audit_token_usage(days=7)` | `by_source` totals/by_model/by_agent + `combined` (deduped) or `null`; unknown price → cost `null` |
 | `caio_provider_health(provider="", probe=false)` | config/credential state; `probe=true` makes one GET `<base_url>/models` (5s timeout) |
 
 ## Data sources
@@ -34,3 +34,13 @@ other department MCPs, or the Central Bus. It is **not registered** in
 - `config/provider.json` / `config/provider.credentials.json`
 
 `caio_provider_health()` does **not** touch the network unless `probe=true`.
+
+## Usage accounting (no double counting)
+
+- Every source is reported separately under `by_source` (`token-ledger`, `app-usage`).
+- Sources are summed only when each entry carries a trusted identity:
+  `session_id + timestamp + model + tokens`. The result reports
+  `deduped: true` and `duplicates_removed`.
+- If any entry lacks `session_id`/timestamp, the combined view is `null`,
+  `overlap_risk: true`, and a reason is returned — the tool never guesses.
+- Single-source windows are returned as-is (`deduped: true`, no risk).

@@ -116,6 +116,7 @@ def test_quota_present_lock_usage_and_limits(env, monkeypatch) -> None:
         [
             {
                 "ts": NOW.isoformat(),
+                "session_id": "ses_quota",
                 "agent": "cto",
                 "model": "openai/gpt-4o-mini",
                 "requests": 2,
@@ -141,19 +142,103 @@ def test_quota_present_lock_usage_and_limits(env, monkeypatch) -> None:
     assert data["status"] == "ok"
     assert data["usage"]["today"]["requests"] == 2
     assert data["usage"]["today"]["tokens"] == 150
+    assert data["by_source"]["token-ledger"]["today"]["requests"] == 2
+    assert data["dedupe"]["today"]["deduped"] is True
+    assert data["dedupe"]["today"]["duplicates_removed"] == 0
+    assert data["overlap_risk"] is False
     assert data["limits"] == {"requests": 10, "cost_usd": 1.5}
     assert data["limits_source"] == "env"
     assert data["lock"]["locked"] is True
     assert data["lock"]["reason"] == "429"
 
 
-
-def test_quota_combines_ledger_and_app_usage(env) -> None:
+def test_quota_same_event_in_both_sources_counts_once(env) -> None:
+    event = {
+        "timestamp": NOW.isoformat(),
+        "session_id": "ses_same",
+        "ok": True,
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+        "cost_usd": 0.1,
+    }
     _write_ledger(
         env,
         [
             {
                 "ts": NOW.isoformat(),
+                "session_id": "ses_same",
+                "agent": "cto",
+                "model": "openai/gpt-4o-mini",
+                "requests": 1,
+                "input": 10,
+                "output": 5,
+                "cost": 0.1,
+            }
+        ],
+    )
+    _write_app_usage(env, [event])
+
+    data = _payload(tools.caio_model_quota())
+
+    assert data["sources"] == ["token-ledger", "app-usage"]
+    assert data["by_source"]["token-ledger"]["today"]["requests"] == 1
+    assert data["by_source"]["app-usage"]["today"]["requests"] == 1
+    assert data["usage"]["today"]["requests"] == 1
+    assert data["usage"]["today"]["tokens"] == 15
+    assert data["usage"]["today"]["total_cost_usd"] == 0.1
+    assert data["dedupe"]["today"]["deduped"] is True
+    assert data["dedupe"]["today"]["duplicates_removed"] == 1
+    assert data["overlap_risk"] is False
+
+
+def test_quota_distinct_events_count_fully(env) -> None:
+    _write_ledger(
+        env,
+        [
+            {
+                "ts": NOW.isoformat(),
+                "session_id": "ses_a",
+                "agent": "cto",
+                "model": "openai/gpt-4o-mini",
+                "requests": 1,
+                "input": 10,
+                "output": 5,
+                "cost": 0.1,
+            }
+        ],
+    )
+    _write_app_usage(
+        env,
+        [
+            {
+                "timestamp": NOW.isoformat(),
+                "session_id": "ses_b",
+                "ok": True,
+                "provider": "openai",
+                "model": "gpt-4o-mini",
+                "usage": {"prompt_tokens": 20, "completion_tokens": 10},
+                "cost_usd": 0.2,
+            }
+        ],
+    )
+
+    data = _payload(tools.caio_model_quota())
+
+    assert data["usage"]["today"]["requests"] == 2
+    assert data["usage"]["today"]["tokens"] == 45
+    assert data["usage"]["today"]["total_cost_usd"] == 0.3
+    assert data["dedupe"]["today"]["duplicates_removed"] == 0
+    assert data["overlap_risk"] is False
+
+
+def test_quota_overlap_risk_when_dedupe_unprovable(env) -> None:
+    _write_ledger(
+        env,
+        [
+            {
+                "ts": NOW.isoformat(),
+                "session_id": "ses_a",
                 "agent": "cto",
                 "model": "openai/gpt-4o-mini",
                 "requests": 1,
@@ -179,10 +264,13 @@ def test_quota_combines_ledger_and_app_usage(env) -> None:
 
     data = _payload(tools.caio_model_quota())
 
-    assert data["source"] == "token-ledger+app-usage"
-    assert data["usage"]["today"]["requests"] == 2
-    assert data["usage"]["today"]["tokens"] == 45
-    assert data["usage"]["today"]["total_cost_usd"] == 0.3
+    assert data["by_source"]["token-ledger"]["today"]["requests"] == 1
+    assert data["by_source"]["app-usage"]["today"]["requests"] == 1
+    assert data["usage"]["today"] is None
+    assert data["overlap_risk"] is True
+    assert data["dedupe"]["today"]["deduped"] is False
+    assert data["dedupe"]["today"]["duplicates_removed"] == 0
+    assert "cannot prove non-overlap" in data["dedupe"]["today"]["reason"]
 
 
 def test_audit_from_ledger(env) -> None:
@@ -204,10 +292,12 @@ def test_audit_from_ledger(env) -> None:
     data = _payload(tools.caio_audit_token_usage(7))
 
     assert data["status"] == "ok"
-    assert data["source"] == "token-ledger"
-    assert data["requests"] == 3
-    assert data["tokens"] == 1500
-    assert data["by_agent"][0]["agent"] == "coo-kit"
+    assert data["sources"] == ["token-ledger"]
+    assert data["combined"]["requests"] == 3
+    assert data["combined"]["tokens"] == 1500
+    assert data["combined"]["by_agent"][0]["agent"] == "coo-kit"
+    assert data["by_source"]["token-ledger"]["requests"] == 3
+    assert data["overlap_risk"] is False
 
 
 def test_audit_from_app_usage_and_unknown_model(env) -> None:
@@ -235,10 +325,11 @@ def test_audit_from_app_usage_and_unknown_model(env) -> None:
     data = _payload(tools.caio_audit_token_usage(7))
 
     assert data["status"] == "ok"
-    assert data["source"] == "app-usage"
-    assert data["total_cost_usd"] == 0.12
-    assert data["cost_complete"] is False
-    assert data["unknown_cost_entries"] == 1
+    assert data["sources"] == ["app-usage"]
+    assert data["combined"]["total_cost_usd"] == 0.12
+    assert data["combined"]["cost_complete"] is False
+    assert data["combined"]["unknown_cost_entries"] == 1
+    assert data["by_source"]["app-usage"]["requests"] == 2
 
 
 def test_provider_health_unconfigured_and_no_network(env, monkeypatch) -> None:
@@ -315,6 +406,46 @@ def test_provider_health_probe_is_explicit(env) -> None:
     assert data["ok"] is True
     assert data["http_status"] == 200
     assert httpd.paths == ["/v1/models"]
+
+
+def test_audit_separates_sources_when_overlap_cannot_be_proven(env) -> None:
+    _write_ledger(
+        env,
+        [
+            {
+                "ts": NOW.isoformat(),
+                "session_id": "ses_a",
+                "agent": "coo-kit",
+                "model": "openai/gpt-4o-mini",
+                "requests": 2,
+                "input": 100,
+                "output": 50,
+                "cost": 0.05,
+            }
+        ],
+    )
+    _write_app_usage(
+        env,
+        [
+            {
+                "timestamp": NOW.isoformat(),
+                "ok": True,
+                "provider": "openai",
+                "model": "gpt-4o-mini",
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+                "cost_usd": 0.01,
+            }
+        ],
+    )
+
+    data = _payload(tools.caio_audit_token_usage(7))
+
+    assert data["by_source"]["token-ledger"]["requests"] == 2
+    assert data["by_source"]["app-usage"]["requests"] == 1
+    assert data["combined"] is None
+    assert data["deduped"] is False
+    assert data["overlap_risk"] is True
+    assert "cannot prove non-overlap" in data["dedupe_reason"]
 
 
 def test_stdio_server_registers_all_tools() -> None:
