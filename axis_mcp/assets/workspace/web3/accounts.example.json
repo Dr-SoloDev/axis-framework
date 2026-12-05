@@ -1,0 +1,4 @@
+{
+  "_meta": { "schema_version": 1, "note": "Public addresses only. Never store a private key or seed phrase here." },
+  "accounts": []
+}

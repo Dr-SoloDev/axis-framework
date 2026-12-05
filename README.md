@@ -71,6 +71,7 @@ solocorp                      # → http://127.0.0.1:8766  (loopback only)
 # B) จากไฟล์ wheel ที่ดาวน์โหลดมา (ไม่ต้องมี repo)
 sha256sum solocorp-0.1.0-py3-none-any.whl    # เทียบกับ SHA256SUMS
 pipx install ./solocorp-0.1.0-py3-none-any.whl
+solocorp workspace init          # สร้างไฟล์ตัวอย่างข้อมูลแผนกใน workspace
 ```
 
 > ⚠️ **ห้ามแตกไฟล์ `.whl`** — ข้างในเป็น zip จริง แต่ต้องส่งไฟล์ให้ `pipx` ตรง ๆ
