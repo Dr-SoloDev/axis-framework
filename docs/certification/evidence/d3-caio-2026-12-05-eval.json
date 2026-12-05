@@ -1,0 +1,517 @@
+{
+  "generated_at": "2026-12-05T20:28:46.491016+00:00",
+  "product_sha256": {
+    "axis_mcp/caio/override.py": "4bd9f1233bea56d0efe212be0f625de73e6e5eb591396b16af1637a21709a641",
+    "axis_mcp/caio/server.py": "22913b820a2d435210de8f5ea047304a8edb02d3e0c216139241f24c2949e733",
+    "axis_mcp/caio/tools.py": "e4ce962b22c62415ceffd3ed20c1951d0d585cb9d8c916ae0c7da6e41e71cfcc",
+    "config/model-routing.json": "3d125f0478a6f28575b02cf69999248774bf15c56e639a494fec672289e2bc50",
+    "scripts/d3_caio_eval.py": "0bf80f1542e5606dab2a22ab9183f30fa6e75a36000e8a6a51ac1bc7bd575fbb",
+    "scripts/verify-caio.py": "fc0b9c892deb4153230873509d62fc72a349bf775105b2074e327abc4df3f093",
+    "tests/test_caio_health.py": "17a1ddaf8fe307f4123a00ab89c60c17b9d0c90e76391f476a2e987675e4d92b",
+    "tests/test_caio_mcp.py": "dc39dc773c076c44e4bba424ada8a9e5c97f5b7e6eb46b0f5c97c1e31d2f7c76",
+    "tests/test_caio_override.py": "6ced5de8a02a3edc068ac70025bd14e73600ca100edf0b11cf56915952dd0d80"
+  },
+  "repo_head": "d2822ab",
+  "results": [
+    {
+      "actual": "tools=9 head=คิว (Q) phase=2B — Apply (workers only)",
+      "case_id": "A1",
+      "detail": {},
+      "duration_ms": 15.213361999485642,
+      "expectation": "tools=9 · head=คิว (Q) · planned=true · phase starts 2B",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "department info advertises all 9 tools and its phase",
+      "tool": "caio_department_info"
+    },
+    {
+      "actual": "unavailable=['app_usage', 'provider_config', 'quota', 'token_ledger'] available=['model_prices', 'model_routing']",
+      "case_id": "A2",
+      "detail": {},
+      "duration_ms": 10.366397000325378,
+      "expectation": "data sources false when absent · routing/prices stay available via the repo asset",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "missing data sources are unavailable; shipped policy assets stay readable",
+      "tool": "caio_department_info"
+    },
+    {
+      "actual": "primary=prov/alpha applied=False",
+      "case_id": "R1",
+      "detail": {},
+      "duration_ms": 4.890359996352345,
+      "expectation": "primary=prov/alpha · fallbacks=[prov/beta] · applied=false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a known kind returns the policy route without applying it",
+      "tool": "caio_route_optimal_model"
+    },
+    {
+      "actual": "status=unknown supported=['coding', 'reasoning']",
+      "case_id": "R2",
+      "detail": {},
+      "duration_ms": 4.883482994046062,
+      "expectation": "status=unknown · applied=false · supported=[coding, reasoning]",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unknown kind is refused, not guessed",
+      "tool": "caio_route_optimal_model"
+    },
+    {
+      "actual": "task_kind=coding",
+      "case_id": "R3",
+      "detail": {},
+      "duration_ms": 5.427539006632287,
+      "expectation": "brief with code + สรุป → coding (coding is checked first)",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a mixed brief follows the documented keyword priority",
+      "tool": "caio_route_optimal_model"
+    },
+    {
+      "actual": "status=unknown kind=''",
+      "case_id": "R4",
+      "detail": {},
+      "duration_ms": 5.006947998481337,
+      "expectation": "status=unknown · task_kind=''",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an empty request returns unknown with an empty kind",
+      "tool": "caio_route_optimal_model"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "R5",
+      "detail": {},
+      "duration_ms": 4.615309000655543,
+      "expectation": "error=invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a corrupt routing policy is invalid_data",
+      "tool": "caio_route_optimal_model"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "R6",
+      "detail": {},
+      "duration_ms": 5.888612002308946,
+      "expectation": "error=invalid_data (the unknown branch is unreachable dead code)",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a null primary is invalid policy, not a guess",
+      "tool": "caio_route_optimal_model"
+    },
+    {
+      "actual": "today={'cost_complete': True, 'requests': 2, 'tokens': 165, 'total_cost_usd': 0.75, 'unknown_cost_entries': 0} dupes=1",
+      "case_id": "Q1",
+      "detail": {},
+      "duration_ms": 7.9645459991297685,
+      "expectation": "requests=2 · tokens=165 · cost=0.75 · duplicates=1 · no overlap risk",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "cross-source usage is deduped only when provable",
+      "tool": "caio_model_quota"
+    },
+    {
+      "actual": "risk=True today=None",
+      "case_id": "Q2",
+      "detail": {},
+      "duration_ms": 9.581827995134518,
+      "expectation": "overlap_risk=true · usage.today=null",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "unprovable overlap returns null, never a wrong sum",
+      "tool": "caio_model_quota"
+    },
+    {
+      "actual": "today={'cost_complete': True, 'requests': 2, 'tokens': 165, 'total_cost_usd': 0.75, 'unknown_cost_entries': 0} reason=single source in window: token-ledger",
+      "case_id": "Q3",
+      "detail": {},
+      "duration_ms": 8.47142100246856,
+      "expectation": "ledger only → requests=2 · tokens=165 · reason mentions single source",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a single source is summed without fake dedupe",
+      "tool": "caio_model_quota"
+    },
+    {
+      "actual": "status=ok bad=1",
+      "case_id": "Q4",
+      "detail": {},
+      "duration_ms": 10.339975000533741,
+      "expectation": "status=ok · token-ledger bad_lines=1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a bad JSONL line is counted, not fatal",
+      "tool": "caio_model_quota"
+    },
+    {
+      "actual": "requests=1 tokens=150",
+      "case_id": "Q5",
+      "detail": {},
+      "duration_ms": 8.008297001651954,
+      "expectation": "model=prov/m1 matches m1 → ledger today requests=1 · tokens=150",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a model filter normalises the provider prefix",
+      "tool": "caio_model_quota"
+    },
+    {
+      "actual": "locked=False",
+      "case_id": "Q6",
+      "detail": {},
+      "duration_ms": 10.15127899881918,
+      "expectation": "lock.locked=false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an expired quota lock is not reported as locked",
+      "tool": "caio_model_quota"
+    },
+    {
+      "actual": "limits=None source=unset",
+      "case_id": "Q7",
+      "detail": {},
+      "duration_ms": 9.437541004444938,
+      "expectation": "limits=null · limits_source=unset",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "unset limits are null, never invented",
+      "tool": "caio_model_quota"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "Q8",
+      "detail": {},
+      "duration_ms": 4.945521002809983,
+      "expectation": "error=missing_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "no usage source at all is missing_data",
+      "tool": "caio_model_quota"
+    },
+    {
+      "actual": "cost=0.75 complete=False",
+      "case_id": "Q9",
+      "detail": {},
+      "duration_ms": 8.696825003426056,
+      "expectation": "cost=0.75 known · cost_complete=false · unknown=1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an entry without cost keeps the total honest",
+      "tool": "caio_audit_token_usage"
+    },
+    {
+      "actual": "cost=0.75 unknown=1",
+      "case_id": "Q10",
+      "detail": {},
+      "duration_ms": 10.52117500512395,
+      "expectation": "cost stays 0.75 · unknown_cost_entries=1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a negative cost is treated as unknown, not subtracted",
+      "tool": "caio_audit_token_usage"
+    },
+    {
+      "actual": "days=1",
+      "case_id": "U1",
+      "detail": {},
+      "duration_ms": 8.754075999604538,
+      "expectation": "days=0 → days=1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "days below one is clamped to one",
+      "tool": "caio_audit_token_usage"
+    },
+    {
+      "actual": "days=366",
+      "case_id": "U2",
+      "detail": {},
+      "duration_ms": 10.179106997384224,
+      "expectation": "days=9999 → days=366",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "days above a year is clamped to 366",
+      "tool": "caio_audit_token_usage"
+    },
+    {
+      "actual": "combined=2 dupes=1",
+      "case_id": "U3",
+      "detail": {},
+      "duration_ms": 10.115492994373199,
+      "expectation": "combined requests=2 · duplicates=1 · ledger entries=2 · app entries=1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "audit reports per-source and deduped totals together",
+      "tool": "caio_audit_token_usage"
+    },
+    {
+      "actual": "status=unconfigured",
+      "case_id": "P1",
+      "detail": {},
+      "duration_ms": 5.832602000737097,
+      "expectation": "status=unconfigured · network_called=false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing provider config is unconfigured",
+      "tool": "caio_provider_health"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "P2",
+      "detail": {},
+      "duration_ms": 5.87795000319602,
+      "expectation": "error=invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a corrupt provider config is invalid_data",
+      "tool": "caio_provider_health"
+    },
+    {
+      "actual": "status=configured source=file",
+      "case_id": "P3",
+      "detail": {},
+      "duration_ms": 1074.991002002207,
+      "expectation": "status=configured · credential_source=file",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a credential can come from the 0600 file instead of env",
+      "tool": "caio_provider_health"
+    },
+    {
+      "actual": "probe=skipped network=False",
+      "case_id": "P4",
+      "detail": {},
+      "duration_ms": 6.405846004781779,
+      "expectation": "probe=skipped · network_called=false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a probe without base_url is skipped, not called",
+      "tool": "caio_provider_health"
+    },
+    {
+      "actual": "network=True status=200 path=/models",
+      "case_id": "P5",
+      "detail": {},
+      "duration_ms": 67.91358800546732,
+      "expectation": "probe=true → GET /models · 200 · network_called=true · latency reported",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an explicit probe really calls the provider and reports it",
+      "tool": "caio_provider_health"
+    },
+    {
+      "actual": "no_lock=LOCK_REQUIRED forced=FORCE_REASON_REQUIRED",
+      "case_id": "O1",
+      "detail": {},
+      "duration_ms": 11.264212000241969,
+      "expectation": "no lock → LOCK_REQUIRED · force without reason → FORCE_REASON_REQUIRED",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "apply refuses without a 429/402 quota lock",
+      "tool": "caio_apply_route"
+    },
+    {
+      "actual": "kind=UNKNOWN_TASK_KIND ttl181=INVALID_TTL ttl0=INVALID_TTL ttl-5=INVALID_TTL",
+      "case_id": "O2",
+      "detail": {},
+      "duration_ms": 19.90270500391489,
+      "expectation": "sales → UNKNOWN_TASK_KIND · ttl 181/0/-5 → INVALID_TTL",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "apply refuses an unknown kind and an out-of-range TTL",
+      "tool": "caio_apply_route"
+    },
+    {
+      "actual": "error=MODEL_NOT_IN_CONFIG",
+      "case_id": "O3",
+      "detail": {},
+      "duration_ms": 5.208328002481721,
+      "expectation": "model=free/random → MODEL_NOT_IN_CONFIG",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "apply refuses a model that is not in the routing policy",
+      "tool": "caio_apply_route"
+    },
+    {
+      "actual": "applied=True forced=True log_forced=True",
+      "case_id": "O3b",
+      "detail": {},
+      "duration_ms": 14.010425999003928,
+      "expectation": "no lock + force + reason → applied · forced=true · log forced=true",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a forced apply bypasses the lock and is audited as forced",
+      "tool": "caio_apply_route"
+    },
+    {
+      "actual": "model=prov/beta mode=0o600 ttl=299",
+      "case_id": "O4",
+      "detail": {},
+      "duration_ms": 19.83131199813215,
+      "expectation": "locked prov/alpha → applied prov/beta · active · mode 0600 · ttl≤300",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "apply switches to the fallback, never the locked model",
+      "tool": "caio_apply_route"
+    },
+    {
+      "actual": "error=OVERRIDE_ACTIVE",
+      "case_id": "O5",
+      "detail": {},
+      "duration_ms": 5.596051007159986,
+      "expectation": "second apply → OVERRIDE_ACTIVE",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an active override cannot be replaced",
+      "tool": "caio_apply_route"
+    },
+    {
+      "actual": "restored=prov/old active=False",
+      "case_id": "O6",
+      "detail": {},
+      "duration_ms": 35.21951099537546,
+      "expectation": "apply over expired doc → revert restores it (inactive) → revert removes",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "revert restores the previous chain, then removes it",
+      "tool": "caio_revert_route"
+    },
+    {
+      "actual": "error=THRASH_GUARD",
+      "case_id": "O7",
+      "detail": {},
+      "duration_ms": 16.173477997654118,
+      "expectation": "4th apply within 60 min → THRASH_GUARD",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "more than 3 applies in an hour is refused",
+      "tool": "caio_apply_route"
+    },
+    {
+      "actual": "active=False revert=NO_OVERRIDE",
+      "case_id": "O8",
+      "detail": {},
+      "duration_ms": 14.801081000769045,
+      "expectation": "corrupt file → active=false · override=null · revert → NO_OVERRIDE",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a corrupt override file is ignored; revert without one refuses",
+      "tool": "caio_route_status"
+    },
+    {
+      "actual": "entries=19 actions=['apply', 'refuse', 'revert']",
+      "case_id": "O9",
+      "detail": {},
+      "duration_ms": 0.4576499995891936,
+      "expectation": "actions include apply/revert/refuse · actor=caio on every line",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "every switch decision is audited with the actor",
+      "tool": "route-switches.jsonl"
+    },
+    {
+      "actual": "key=ai.health.snapshot requests=0",
+      "case_id": "B1",
+      "detail": {},
+      "duration_ms": 11.871773000166286,
+      "expectation": "status=ok · key=ai.health.snapshot · ttl=15 · no HTTP request",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a dry run publishes nothing but shows the payload",
+      "tool": "caio_publish_health"
+    },
+    {
+      "actual": "low=INVALID_TTL high=INVALID_TTL",
+      "case_id": "B2",
+      "detail": {},
+      "duration_ms": 7.878019998315722,
+      "expectation": "0 → INVALID_TTL · 181 → INVALID_TTL",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an out-of-range publish TTL is refused",
+      "tool": "caio_publish_health"
+    },
+    {
+      "actual": "status=error error=bus_unavailable",
+      "case_id": "B3",
+      "detail": {},
+      "duration_ms": 12.21995499508921,
+      "expectation": "status=error · error=bus_unavailable",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a dead bus is an error, never a false success",
+      "tool": "caio_publish_health"
+    },
+    {
+      "actual": "status=ok version=7 path=/v1/facts",
+      "case_id": "B4",
+      "detail": {},
+      "duration_ms": 1049.4200620014453,
+      "expectation": "POST /v1/facts · key · metadata INT · updated_by=caio · X-API-Key · version=7",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a real bus receives the documented fact envelope",
+      "tool": "caio_publish_health"
+    },
+    {
+      "actual": "status=error http=422",
+      "case_id": "B5",
+      "detail": {},
+      "duration_ms": 1068.8680059975013,
+      "expectation": "bus 422 → status=error · http_status=422",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an HTTP refusal is surfaced with its status",
+      "tool": "caio_publish_health"
+    },
+    {
+      "actual": "status=ok version=1 stored=ai.health.snapshot by=caio",
+      "case_id": "B6",
+      "detail": {},
+      "duration_ms": 2279.8491139983525,
+      "expectation": "real busd → publish ok version=1 · GET /v1/facts returns the stored snapshot",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the real busd accepts the fact and stores it",
+      "tool": "caio_publish_health"
+    },
+    {
+      "actual": "provider=3b35f3d04fa3 routing=d2e957c9b24c",
+      "case_id": "X1",
+      "detail": {
+        "after": {
+          "provider": "3b35f3d04fa37d82ca500bddddec2c32da9559ef683112079c084ee7d2a4be4a",
+          "routing": "d2e957c9b24c01673c450546a1f4c28067b8ba226282198c2746b3d99cbf6c0b"
+        },
+        "before": {
+          "provider": "3b35f3d04fa37d82ca500bddddec2c32da9559ef683112079c084ee7d2a4be4a",
+          "routing": "d2e957c9b24c01673c450546a1f4c28067b8ba226282198c2746b3d99cbf6c0b"
+        }
+      },
+      "duration_ms": 0.13031200069235638,
+      "expectation": "sha256(provider.json, model-routing.json) identical before and after",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the provider config and routing policy were never modified",
+      "tool": "files"
+    },
+    {
+      "actual": "leftovers=[]",
+      "case_id": "X2",
+      "detail": {},
+      "duration_ms": 0.16091599536594003,
+      "expectation": "no model-override.json and no *.tmp under bus/system",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "no override or temp file is left behind",
+      "tool": "files"
+    }
+  ],
+  "schema_version": 1,
+  "stamp": "20261205T202839Z",
+  "summary": {
+    "cases": 44,
+    "fail": 0,
+    "pass": 44
+  }
+}
