@@ -365,13 +365,81 @@ def _required(value: str, label: str) -> str:
     return value
 
 
-def slugify(value: str, fallback: str = "content") -> str:
-    """Create a filename-safe slug while retaining Thai characters."""
+#: Longest artifact-slug we generate. Filenames add a timestamp and extension.
+SLUG_MAX_LENGTH = 60
+
+
+def _legacy_slugify(value: str, fallback: str = "content") -> str:
+    """The pre-2026-12-05 slug, kept for persisted campaign identity keys.
+
+    Campaign keys are embedded in manifest filenames and JSON. They are stable
+    identifiers, not display names: changing this function would orphan every
+    campaign whose id contains Thai combining marks, so ``_campaign_identity``
+    keeps calling this exact implementation.
+    """
 
     value = unicodedata.normalize("NFKC", str(value or "").strip().lower())
     value = re.sub(r"[^\w\-]+", "-", value, flags=re.UNICODE)
     value = re.sub(r"-{2,}", "-", value).strip("-")
     return value[:64] or fallback
+
+
+def _is_slug_char(ch: str) -> bool:
+    """Characters allowed verbatim in a new artifact slug.
+
+    Thai block (letters **and** combining marks), digits, ``-``/``_`` and Latin
+    letters survive; everything else becomes a separator.
+    """
+
+    if ch in "-_" or ch.isdigit():
+        return True
+    if "\u0e00" <= ch <= "\u0e7f":  # Thai block, including Mn marks
+        return True
+    return ch.isalpha() and unicodedata.name(ch, "").startswith("LATIN")
+
+
+def _truncate_slug(value: str, limit: int) -> str:
+    """Truncate by character count without splitting a combining-mark cluster."""
+
+    if len(value) <= limit:
+        return value
+    clusters: list[str] = []
+    for ch in value:
+        if clusters and unicodedata.category(ch).startswith("M"):
+            clusters[-1] += ch
+        else:
+            clusters.append(ch)
+    kept: list[str] = []
+    length = 0
+    for cluster in clusters:
+        if length + len(cluster) > limit:
+            break
+        kept.append(cluster)
+        length += len(cluster)
+    return "".join(kept)
+
+
+def slugify(
+    value: str, fallback: str = "content", *, limit: int = SLUG_MAX_LENGTH
+) -> str:
+    """Create a filename-safe slug that retains Thai sara and tone marks.
+
+    Rule (2026-12-05): normalize NFC, keep Thai characters, digits, Latin
+    letters plus ``-``/``_``, and collapse every other run to one ``-``.
+    Truncation is cluster-aware so ``ั``/``้`` never lose their base character.
+    Callers that need ``task-<id>`` on empty input pass ``fallback=""`` and add
+    their own deterministic id (see :func:`_asset_task_id`).
+    """
+
+    text = unicodedata.normalize("NFC", str(value or "").strip().lower())
+    normalized = "".join(ch if _is_slug_char(ch) else "-" for ch in text)
+    result = re.sub(r"-{2,}", "-", normalized).strip("-_")
+    # A title that starts with a Thai mark renders as an invisible filename;
+    # treat marks without a base character as empty and use the fallback.
+    while result and unicodedata.category(result[0]).startswith("M"):
+        result = result[1:]
+    result = _truncate_slug(result, limit).strip("-_")
+    return result or fallback
 
 
 def _now() -> str:
@@ -380,7 +448,9 @@ def _now() -> str:
 
 def _campaign_identity(campaign_id: str) -> tuple[str, str]:
     original = _required(campaign_id, "campaign_id")
-    normalized = slugify(original)
+    # Legacy slug on purpose: persisted campaign keys must not move when the
+    # display-filename slug learns Thai combining marks.
+    normalized = _legacy_slugify(original)
     if len(normalized) > 42:
         suffix = hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:8]
         normalized = f"{normalized[:33]}-{suffix}"
@@ -686,12 +756,16 @@ def _merge_references(*groups: list[str]) -> list[str]:
 
 
 def _asset_task_id(campaign_id: str | None, artifact_type: str, label: str) -> str:
-    slug = slugify(label)
+    slug = slugify(label, fallback="")
+    if not slug:
+        digest = hashlib.sha256(str(label or "").encode("utf-8")).hexdigest()[:12]
+        slug = f"task-{digest}"
     if not campaign_id:
         return slug
     campaign_key, _ = _campaign_identity(campaign_id)
     prefix = f"campaign-{campaign_key}-{artifact_type}-"
-    return f"{prefix}{slug[: max(1, 64 - len(prefix))]}"[:64].rstrip("-")
+    budget = max(1, 64 - len(prefix))
+    return f"{prefix}{_truncate_slug(slug, budget).rstrip('-')}"[:64].rstrip("-")
 
 
 def _source_reference_section(source_references: list[str] | None) -> str:
@@ -3648,7 +3722,10 @@ def review_publish_gate(
     redaction = redact(fetched["content"])
     gate = publish_gate(fetched["content"], redaction=redaction)
     report = gate_report_md(redaction, gate)
-    report_task = f"{slugify(Path(filename).stem, 'review')[:51]}_publish_gate"
+    report_stem = _truncate_slug(slugify(Path(filename).stem, "review"), 51).rstrip(
+        "-_"
+    )
+    report_task = f"{report_stem or 'review'}_publish_gate"
     report_result = submit_to_bus(
         DEPARTMENT,
         report_task,
