@@ -251,6 +251,46 @@ _semaphore = asyncio.Semaphore(_MAX_CONCURRENT)
 # ── Provider Functions ─────────────────────────────────────────────────
 
 
+def resolve_caio_override(env_model: Optional[str] = None) -> dict | None:
+    """CAIO model override for workers (Phase 2B), or ``None``.
+
+    Precedence: ``SOLOCORP_LLM_MODEL`` (operator) wins over the override file.
+    A model outside ``MODEL_FALLBACKS`` is accepted only when the routing
+    policy names it; anything else is ignored with a warning (never guessed).
+    """
+
+    if env_model is None:
+        env_model = os.environ.get("SOLOCORP_LLM_MODEL")
+    if env_model:
+        return None
+    try:
+        from axis_mcp.caio import override as caio_override
+
+        document = caio_override.active_override()
+    except Exception as exc:  # never let CAIO state break an LLM call
+        log.warning(f"CAIO override อ่านไม่ได้: {exc}")
+        return None
+    if not document:
+        return None
+    model = str(document.get("model") or "").strip()
+    if not model:
+        return None
+    if model in MODEL_FALLBACKS:
+        return document
+    try:
+        if caio_override.model_in_routing(model):
+            log.info(
+                f"CAIO override: {model} ไม่อยู่ใน MODEL_FALLBACKS "
+                "แต่มีใน routing policy — ใช้ตามที่อนุมัติ"
+            )
+            return document
+    except Exception as exc:
+        log.warning(f"CAIO routing policy อ่านไม่ได้: {exc}")
+        return None
+    log.warning(f"CAIO override model ไม่รู้จัก ({model}) — เพิกเฉย")
+    return None
+
+
 async def think(
     prompt: str,
     system_prompt: str = "",
@@ -283,6 +323,16 @@ async def think(
     # Model/timeout override (Owner 2026-11-09, Go): SOLOCORP_LLM_MODEL / SOLOCORP_LLM_TIMEOUT
     model = os.environ.get("SOLOCORP_LLM_MODEL") or model
     _env_model = os.environ.get("SOLOCORP_LLM_MODEL")
+    # CAIO Phase 2B: env (operator) > CAIO override > default/fallbacks
+    _caio_override = resolve_caio_override(_env_model)
+    if _caio_override:
+        model = str(_caio_override.get("model") or model)
+        log.info(
+            f"CAIO override ทำงาน: {model} "
+            f"(task={_caio_override.get('task_kind')}, "
+            f"reason={_caio_override.get('reason')}, "
+            f"expires={_caio_override.get('expires_at')})"
+        )
     if timeout is None and os.environ.get("SOLOCORP_LLM_TIMEOUT"):
         try:
             timeout = int(os.environ["SOLOCORP_LLM_TIMEOUT"])

@@ -2,13 +2,16 @@
 
 Run: ``python -m axis_mcp.caio.server``
 
-Advisory only: the tools never switch models, sign, send or publish.
+Read-only by default. ``caio_apply_route`` switches workers/loop-runner to a
+guarded, logged, reversible routing-policy fallback; it never touches the app
+provider config and never signs, sends or publishes.
 """
 
 from __future__ import annotations
 
 from mcp.server.fastmcp import FastMCP
 
+from .override import caio_apply_route, caio_revert_route, caio_route_status
 from .tools import (
     caio_audit_token_usage,
     caio_department_info,
@@ -20,9 +23,10 @@ from .tools import (
 mcp = FastMCP(
     "caio",
     instructions=(
-        "SoloCorp CAIO (คิว) — advisory AI operations. Reads model routing policy, "
-        "quota, token usage and provider state. It never switches models, never "
-        "invents a quota/price, and never signs or publishes."
+        "SoloCorp CAIO (คิว) — AI operations. Reads model routing policy, quota, "
+        "token usage and provider state. It can apply a short-lived, guarded model "
+        "override for workers/loop_runner only; it never touches the app provider "
+        "config, never invents a quota/price, and never signs or publishes."
     ),
 )
 
@@ -32,6 +36,9 @@ for _tool in (
     caio_model_quota,
     caio_audit_token_usage,
     caio_provider_health,
+    caio_apply_route,
+    caio_revert_route,
+    caio_route_status,
 ):
     mcp.tool()(_tool)
 
