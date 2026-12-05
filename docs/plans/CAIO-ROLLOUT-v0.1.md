@@ -43,13 +43,16 @@
 ### Scope
 
 - Create `axis_mcp/caio/` (standalone MCP, ADR-041 one-MCP-one-department)
-- Tools: `check_model_quota`, `test_provider_health`, `route_optimal_model`,
-  `audit_token_usage`
+- Tools (delivered names): `caio_department_info`, `caio_route_optimal_model`,
+  `caio_model_quota`, `caio_audit_token_usage`, `caio_provider_health`
+  (ADR-042 names `check_model_quota` / `test_provider_health` /
+  `route_optimal_model` / `audit_token_usage`, all prefixed `caio_`)
 - Add specialist profiles under the CAIO head (Model Router & Fallback ·
   Quota & Context Optimizer · Prompt & Eval Auditor)
-- Register module in `config/module-registry.json`; promote `caio` from
-  `planned` to `operational` only after D1–D4 evidence exists
 - Add provider/price/health integration without inventing numbers
+- **Do NOT register** the module in `config/module-registry.json` in Phase 2:
+  `caio` stays `planned` with `mcp: null`. Registration + promotion to
+  `operational` happen only after D1–D4 evidence exists (Phase 2.5/3)
 
 ### Acceptance
 
@@ -57,7 +60,8 @@
   D4 independent runbook replay
 - Real provider/stub evidence; no secret in payloads
 - Quota/cost output labels source and marks unknown values
-- `test_departments_map.py` updated in the same PR as the registry change
+- `test_departments_map.py` keeps planned/mcp-null guards green while `caio`
+  remains planned (registry change moves in the same PR as the promotion)
 
 ### Files to touch
 
