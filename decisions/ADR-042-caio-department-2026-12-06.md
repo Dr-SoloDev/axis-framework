@@ -62,12 +62,24 @@ Phase 1 เก็บเฉพาะ identity/แผน — specialist profiles �
 
 Phase 1 **ห้ามสร้าง MCP นี้** — planned department ต้อง `mcp: null`
 
+**Amendment 2026-12-06 (Phase 2 implementation, PR `feat/caio-phase2-mcp`):**
+delivered tools carry the `caio_` prefix and add one identity tool:
+
+- `caio_department_info` — identity/phase/source availability
+- `caio_route_optimal_model` — policy recommendation, `applied: false` (never switches)
+- `caio_model_quota` — merged ledger + app usage, quota lock, limits only when configured
+- `caio_audit_token_usage` — token/cost by model/agent; unknown price → `null`
+- `caio_provider_health` — config/credential state; network only on explicit `probe=true`
+
+Module registration and promotion from `planned` stay deferred until D1–D4
+evidence exists; `mcp: null` and the planned flags remain unchanged in Phase 2.
+
 ### D5 — Phased rollout + acceptance
 
 | Phase | สิ่งที่ทำ | Acceptance |
 |:--|:--|:--|
 | **1 — Register & Identity (this ADR)** | SOUL 5-layer · `departments.json` planned · INDEX/CERT/STATUS · rollout plan | validator ผ่าน · planned 2 (Support, CAIO) · ไม่มี MCP · CI เขียว |
-| **2 — MCP & Tools** | `axis_mcp/caio/` 4 tools · tests · provider/model price/health integration | D1–D2 ผ่าน · tools ทำงานกับ provider จริง/stub · ไม่มี secret |
+| **2 — MCP & Tools** | `axis_mcp/caio/` 5 tools · tests · provider/model price/health integration | D1–D2 ผ่าน · tools ทำงานกับ provider จริง/stub · ไม่มี secret |
 | **3 — Bus & Daily Ops** | COO daily-ops integration · handoff contracts · quota alerts | D3–D4 ผ่าน · COO ใช้งานได้ · rollback plan |
 
 ## ผลกระทบ
