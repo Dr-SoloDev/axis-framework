@@ -273,6 +273,9 @@
   .chat-home {
     padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 16px);
   }
+  .modules-pc { display: none; }
+  .modules-legacy { display: grid; }
+
   .chat-home.chat-thread {
     padding: 12px 16px calc(56px + env(safe-area-inset-bottom, 0px) + 16px);
   }

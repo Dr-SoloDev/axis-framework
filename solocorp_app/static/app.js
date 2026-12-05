@@ -12,20 +12,16 @@
   var POLL_INTERVAL_MS = 5000;
 
   function setText(selector, id, value) {
-    var element = document.querySelector(selector + '="' + id + '"');
-    if (!element) {
-      return;
-    }
-    element.textContent = value;
+    document.querySelectorAll(selector + '="' + id + '"').forEach(function (element) {
+      element.textContent = value;
+    });
   }
 
   function setStatus(id, value) {
-    var element = document.querySelector('[data-status="' + id + '"]');
-    if (!element) {
-      return;
-    }
-    element.textContent = value;
-    element.className = "status status--" + value;
+    document.querySelectorAll('[data-status="' + id + '"]').forEach(function (element) {
+      element.textContent = value;
+      element.className = "status status--" + value;
+    });
   }
 
   function shortTimestamp(value) {
@@ -46,16 +42,17 @@
         : module.response_time_ms + " ms"
     );
     setText("[data-intent", module.id, module.intent);
+    setText("[data-connection", module.id, module.observation || "—");
 
-    var error = document.querySelector('[data-error="' + module.id + '"]');
-    if (module.last_error) {
-      if (error) {
+    document.querySelectorAll('[data-error="' + module.id + '"]').forEach(function (error) {
+      if (module.last_error) {
         error.textContent = module.last_error;
+        error.hidden = false;
+      } else {
+        error.textContent = "—";
+        error.hidden = false;
       }
-    } else if (error) {
-      error.textContent = "";
-      error.hidden = true;
-    }
+    });
   }
 
   // The summary chips come from the same payload: leaving them at their
@@ -89,6 +86,40 @@
   }
 
   window.setInterval(refresh, POLL_INTERVAL_MS);
+})();
+
+// MCP catalog (B8): expand cards + filter by name/id. Server-rendered content
+// remains the source of truth; this only shows/hides it.
+(function () {
+  "use strict";
+
+  var expandButtons = document.querySelectorAll("[data-module-expand]");
+  expandButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var id = button.getAttribute("data-module-expand");
+      var body = document.getElementById("module-body-" + id);
+      if (!body) {
+        return;
+      }
+      var open = body.hidden;
+      body.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+    });
+  });
+
+  var search = document.getElementById("modules-search");
+  if (!search) {
+    return;
+  }
+  var cards = Array.prototype.slice.call(
+    document.querySelectorAll(".modules-pc .module-card-v2")
+  );
+  search.addEventListener("input", function () {
+    var query = (search.value || "").trim().toLowerCase();
+    cards.forEach(function (card) {
+      card.hidden = Boolean(query) && card.textContent.toLowerCase().indexOf(query) === -1;
+    });
+  });
 })();
 
 // MCP hub tabs (#modules / #tools). Both panels are server-rendered; without
