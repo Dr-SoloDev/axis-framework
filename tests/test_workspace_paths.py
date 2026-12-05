@@ -50,9 +50,21 @@ def test_workspace_dir_dev_checkout_unchanged(
     installed, monkeypatch, tmp_path: Path
 ) -> None:
     checkout = tmp_path / "repo"
+    monkeypatch.delenv("SOLOCORP_DATA_DIR", raising=False)
     monkeypatch.setattr(paths, "checkout_root", lambda: checkout)
 
     assert paths.workspace_dir() == checkout
+
+
+def test_explicit_data_dir_wins_over_checkout(
+    installed, monkeypatch, tmp_path: Path
+) -> None:
+    checkout = tmp_path / "repo"
+    data = tmp_path / "explicit-data"
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data))
+    monkeypatch.setattr(paths, "checkout_root", lambda: checkout)
+
+    assert paths.workspace_dir() == data / "workspace"
 
 
 def test_all_workspace_readmes_seed_once(installed) -> None:

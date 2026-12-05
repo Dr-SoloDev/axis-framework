@@ -197,13 +197,17 @@ Set `SOLOCORP_WORKSPACE` to move this workspace.
 def workspace_dir() -> Path:
     """Department data workspace.
 
-    Resolution order: explicit ``SOLOCORP_WORKSPACE``, source checkout (dev
-    behaviour unchanged), then ``<data_root>/workspace`` for an installed app.
+    Resolution order: explicit ``SOLOCORP_WORKSPACE``, explicit
+    ``SOLOCORP_DATA_DIR`` (a deliberate operator choice), then source checkout
+    (dev behaviour when no data env is set), then ``<data_root>/workspace``.
     """
 
     override = _env_path(WORKSPACE_DIR_ENV)
     if override is not None:
         return override
+    data_override = _env_path(DATA_DIR_ENV)
+    if data_override is not None:
+        return data_override / "workspace"
     checkout = checkout_root()
     if checkout is not None:
         return checkout

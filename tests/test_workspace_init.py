@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from axis_mcp import paths
 from axis_mcp.departments import cfo_mcp, cmo_mcp, sales_mcp
 from solocorp_app.__main__ import main
 from solocorp_app.cli import workspace_command
@@ -127,3 +128,36 @@ def test_main_dispatches_workspace_init(workspace, capsys) -> None:
     assert main(["workspace", "init"]) == 0
     assert (workspace / "finance" / "budget.json").is_file()
     assert "created=15" in capsys.readouterr().out
+
+def test_init_from_repo_with_data_dir_uses_data_workspace(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    data = tmp_path / "explicit-data"
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data))
+    monkeypatch.delenv("SOLOCORP_WORKSPACE", raising=False)
+    monkeypatch.setattr(paths, "checkout_root", lambda: repo)
+    monkeypatch.chdir(repo)
+
+    assert workspace_command(["init"]) == 0
+
+    assert (data / "workspace" / "finance" / "budget.json").is_file()
+    assert not (repo / "finance" / "budget.json").exists()
+
+
+def test_init_warns_when_workspace_is_the_checkout(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    monkeypatch.delenv("SOLOCORP_DATA_DIR", raising=False)
+    monkeypatch.delenv("SOLOCORP_WORKSPACE", raising=False)
+    monkeypatch.setattr(paths, "checkout_root", lambda: repo)
+    monkeypatch.chdir(repo)
+
+    assert workspace_command(["init"]) == 0
+    err = capsys.readouterr().err
+
+    assert "using the source checkout as the workspace" in err
+    assert "SOLOCORP_DATA_DIR or SOLOCORP_WORKSPACE" in err

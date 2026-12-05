@@ -7,9 +7,16 @@ default is:
 <data root>/workspace/
 ```
 
-`<data root>` is `SOLOCORP_DATA_DIR` when set, otherwise the XDG data home
-(`~/.local/share/solocorp`). A source checkout keeps the old behaviour and uses
-the repo root. `SOLOCORP_WORKSPACE` overrides everything.
+Resolution order:
+
+1. `SOLOCORP_WORKSPACE` (explicit workspace)
+2. `SOLOCORP_DATA_DIR` (explicit data root → `<data>/workspace`)
+3. source checkout root (dev default when no data env is set)
+4. XDG data home (`~/.local/share/solocorp`) → `<data>/workspace`
+
+An explicit env var always beats auto-detection. `solocorp workspace init`
+prints a warning when it would use the source checkout as the workspace while
+run from inside the repo.
 
 ## Init
 
