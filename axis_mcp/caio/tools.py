@@ -38,6 +38,7 @@ TOOL_NAMES = (
     "caio_apply_route",
     "caio_revert_route",
     "caio_route_status",
+    "caio_publish_health",
 )
 
 
@@ -844,6 +845,164 @@ def caio_provider_health(provider: str = "", probe: bool = False) -> str:
     result["latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
     return as_json(result)
 
+# ------------------------------------------------------------- bus handoff
+# Phase 3a: CAIO writes an AI-health snapshot to the Central Bus facts store
+# and COO reads it in the daily digest. The handoff goes through the bus HTTP
+# API (a platform service), never through files written by hand.
+
+DEFAULT_BUS_URL = "http://127.0.0.1:8099"
+BUS_TIMEOUT_S = 5.0
+HEALTH_FACT_KEY = "ai.health.snapshot"
+HEALTH_FACT_METADATA = {"workstream": "SOLOCORP-CORE", "sensitivity": "INT"}
+MIN_PUBLISH_TTL_MINUTES = 1
+MAX_PUBLISH_TTL_MINUTES = 180
+
+
+def _bus_url() -> str:
+    return os.environ.get("SOLOCORP_BUS_URL", DEFAULT_BUS_URL).rstrip("/")
+
+
+def _bus_key() -> str:
+    # Operator env wins; otherwise the per-install generated key. No
+    # credential is compiled into this server (see solocorp_secrets).
+    from solocorp_secrets import admin_key
+
+    return os.environ.get("SOLOCORP_API_KEY") or admin_key()
+
+
+def _bus_request(
+    method: str, path: str, payload: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Call busd. Injected in tests; never raises for an HTTP/network error."""
+
+    url = f"{_bus_url()}{path}"
+    data = (
+        json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        if payload is not None
+        else None
+    )
+    request = urllib.request.Request(url, data=data, method=method)
+    request.add_header("X-API-Key", _bus_key())
+    if data is not None:
+        request.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(request, timeout=BUS_TIMEOUT_S) as response:  # noqa: S310 (loopback only)
+            body = response.read().decode("utf-8")
+            return json.loads(body) if body else {}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        try:
+            parsed = json.loads(detail)
+        except json.JSONDecodeError:
+            parsed = {"raw": detail[:500]}
+        return {"status": "error", "http_status": exc.code, **parsed}
+    except (urllib.error.URLError, OSError, TimeoutError) as exc:
+        return {
+            "status": "error",
+            "error": "bus_unavailable",
+            "message": f"{type(exc).__name__}: {exc}",
+            "bus_url": _bus_url(),
+        }
+
+
+def _health_snapshot(ttl_minutes: int) -> dict[str, Any]:
+    """Compact AI-health payload for the bus fact (no credential values)."""
+
+    quota = json.loads(caio_model_quota())
+    provider = json.loads(caio_provider_health())
+    from .override import caio_route_status
+
+    route = json.loads(caio_route_status())
+    document = route.get("override") or {}
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "ttl_minutes": ttl_minutes,
+        "provider": {
+            key: provider.get(key)
+            for key in (
+                "status",
+                "credential_present",
+                "credential_source",
+                "network_called",
+            )
+        },
+        "quota": {
+            "today": (quota.get("usage") or {}).get("today"),
+            "lock": quota.get("lock"),
+            "limits": quota.get("limits"),
+            "limits_source": quota.get("limits_source"),
+        },
+        "override": {
+            "active": bool(route.get("active")),
+            "model": document.get("model"),
+            "remaining_s": route.get("remaining_s"),
+        },
+        "overlap_risk": bool(quota.get("overlap_risk")),
+    }
+
+
+def caio_publish_health(ttl_minutes: int = 30, dry_run: bool = False) -> str:
+    """Publish the AI-health snapshot as a Central Bus fact (COO reads it).
+
+    ``dry_run=true`` returns the payload without sending it.
+    """
+
+    try:
+        ttl = int(ttl_minutes)
+    except (TypeError, ValueError):
+        return _error(
+            "INVALID_TTL", f"ttl_minutes must be an integer (got {ttl_minutes!r})"
+        )
+    if ttl < MIN_PUBLISH_TTL_MINUTES or ttl > MAX_PUBLISH_TTL_MINUTES:
+        return _error(
+            "INVALID_TTL",
+            f"ttl_minutes must be {MIN_PUBLISH_TTL_MINUTES}-"
+            f"{MAX_PUBLISH_TTL_MINUTES} (got {ttl})",
+        )
+    snapshot = _health_snapshot(ttl)
+    if dry_run:
+        return as_json(
+            {
+                "status": "ok",
+                "dry_run": True,
+                "key": HEALTH_FACT_KEY,
+                "metadata": HEALTH_FACT_METADATA,
+                "value": snapshot,
+            }
+        )
+    result = _bus_request(
+        "POST",
+        "/v1/facts",
+        {
+            "key": HEALTH_FACT_KEY,
+            "value": json.dumps(snapshot, ensure_ascii=False),
+            "metadata": HEALTH_FACT_METADATA,
+            "updated_by": "caio",
+        },
+    )
+    if result.get("status") == "error" or result.get("error"):
+        return as_json(
+            {
+                "status": "error",
+                "error": result.get("error") or "BUS_UNAVAILABLE",
+                "message": result.get("message")
+                or "could not write the fact to the Central Bus",
+                "http_status": result.get("http_status"),
+                "bus_url": _bus_url(),
+                "hint": "start busd (uvicorn central_bus.main:app) and check SOLOCORP_API_KEY",
+            }
+        )
+    return as_json(
+        {
+            "status": "ok",
+            "key": HEALTH_FACT_KEY,
+            "version": result.get("version"),
+            "updated_at": result.get("updated_at"),
+            "ttl_minutes": ttl,
+            "dry_run": False,
+        }
+    )
+
 
 __all__ = [
     "CaioError",
@@ -854,5 +1013,6 @@ __all__ = [
     "caio_department_info",
     "caio_model_quota",
     "caio_provider_health",
+    "caio_publish_health",
     "caio_route_optimal_model",
 ]

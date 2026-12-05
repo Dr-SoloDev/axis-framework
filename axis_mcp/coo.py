@@ -111,6 +111,72 @@ def coo_bus_policy() -> str:
     )
 
 
+AI_HEALTH_FACT = "ai.health.snapshot"
+AI_HEALTH_DEFAULT_TTL_MINUTES = 30
+
+
+def _age_minutes(value: Any) -> float | None:
+    """Age of an ISO timestamp in minutes, or None when it cannot be parsed."""
+
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        from datetime import datetime, timezone
+
+        moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=timezone.utc)
+        return max(
+            0.0,
+            (datetime.now(timezone.utc) - moment).total_seconds() / 60.0,
+        )
+    except ValueError:
+        return None
+
+
+def _ai_health() -> dict[str, Any]:
+    """Latest CAIO snapshot. Fail-open: the digest never depends on CAIO."""
+
+    result = _request(
+        "GET", f"/v1/facts?prefix={urllib.parse.quote(AI_HEALTH_FACT)}&limit=1"
+    )
+    if result.get("error") or result.get("status") == "error":
+        return {
+            "status": "unavailable",
+            "message": result.get("message") or result.get("error") or "bus error",
+        }
+    rows = result.get("facts") or []
+    if not rows:
+        return {"status": "no_data", "message": "no CAIO snapshot yet"}
+    row = rows[0]
+    value = row.get("value")
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError:
+            return {"status": "invalid", "message": "snapshot is not JSON"}
+    if not isinstance(value, dict):
+        return {"status": "invalid", "message": "snapshot has no object"}
+    age = _age_minutes(row.get("updated_at"))
+    ttl = int(value.get("ttl_minutes") or AI_HEALTH_DEFAULT_TTL_MINUTES)
+    if age is None or age > ttl:
+        return {
+            "status": "stale",
+            "age_minutes": None if age is None else round(age, 1),
+            "ttl_minutes": ttl,
+        }
+    return {
+        "status": "ok",
+        "age_minutes": round(age, 1),
+        "ttl_minutes": ttl,
+        "provider": value.get("provider"),
+        "quota": value.get("quota"),
+        "override": value.get("override"),
+        "overlap_risk": value.get("overlap_risk"),
+    }
+
+
 @mcp.tool()
 def coo_daily_digest() -> str:
     """Daily ops snapshot: queue, pending handoffs, overdue, dead letters."""
@@ -140,6 +206,7 @@ def coo_daily_digest() -> str:
         "needs_attention": bool(
             queue.get("queue_failed") or queue.get("queue_dead") or sla.get("overdue")
         ),
+        "ai_health": _ai_health(),
     }
     return as_json(digest)
 
