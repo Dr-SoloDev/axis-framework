@@ -204,6 +204,21 @@ def workspace_command(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    checkout = paths.checkout_root()
+    try:
+        cwd_in_repo = bool(checkout) and Path.cwd().resolve().is_relative_to(
+            checkout.resolve()
+        )
+        workspace_is_repo = bool(checkout) and target_root.resolve() == checkout.resolve()
+    except OSError:
+        cwd_in_repo = workspace_is_repo = False
+    if workspace_is_repo and cwd_in_repo:
+        print(
+            "warning: using the source checkout as the workspace "
+            f"({target_root}); set SOLOCORP_DATA_DIR or SOLOCORP_WORKSPACE "
+            "to keep data out of the repo",
+            file=sys.stderr,
+        )
     if args.force:
         print(
             "warning: --force overwrites existing workspace files",
