@@ -521,6 +521,37 @@
   .turn-meta { margin-top: 4px; font-size: 10.5px; color: var(--faint); }
   .turn--user .turn-meta { text-align: right; }
   .turn-meta a { color: inherit; }
+  .chat-task-card {
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel-2);
+    padding: 10px 12px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .chat-task-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .chat-task-tool { font-size: 11px; color: var(--muted); word-break: break-all; }
+  .chat-task-time { margin-left: auto; font-size: 10px; color: var(--faint); }
+  .chat-task-artifacts { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .chat-task-artifact {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    min-width: 0;
+  }
+  .chat-task-file {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .chat-task-artifact a { color: var(--accent); text-decoration: none; font-size: 11px; }
   .chat-thread .composer { flex: 0 0 auto; margin: 0 auto 16px; }
 
   .hero { text-align: center; margin-bottom: 26px; }

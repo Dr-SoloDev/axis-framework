@@ -182,6 +182,7 @@ class ConversationStore:
         role: str,
         text: str,
         task_id: str | None = None,
+        task: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if role not in VALID_ROLES:
             raise ValueError(f"invalid role: {role!r}")
@@ -189,14 +190,15 @@ class ConversationStore:
         if record is None:
             raise KeyError(conversation_id)
         now = _now()
-        record.setdefault("turns", []).append(
-            {
-                "role": role,
-                "text": str(text or ""),
-                "ts": now,
-                "task_id": task_id,
-            }
-        )
+        turn = {
+            "role": role,
+            "text": str(text or ""),
+            "ts": now,
+            "task_id": task_id,
+        }
+        if task is not None:
+            turn["task"] = task
+        record.setdefault("turns", []).append(turn)
         record["updated_at"] = now
         _atomic_write(self._path(conversation_id), record)
         self._update_index(record)

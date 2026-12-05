@@ -124,6 +124,34 @@ def test_mixed_greeting_and_work_still_routes(tmp_path: Path, monkeypatch) -> No
     assert len(runtime.tasks()) == 1
 
 
+def test_chat_post_task_renders_task_card_with_artifact(
+    tmp_path: Path, monkeypatch
+) -> None:
+    runtime, registry, host, artifact_dir = _runtime(tmp_path, monkeypatch)
+    registry.record_runtime_state("content-creator", "connected")
+    host._connections["content-creator"] = ContentClient(artifact_dir)
+    app = create_app(runtime)
+    with TestClient(app, base_url="http://127.0.0.1:8766") as client:
+        client.get("/")
+        token = client.cookies.get("solocorp_csrf")
+        response = client.post(
+            "/chat",
+            data={
+                "csrf_token": token,
+                "brief": "เขียนโพสต์เปิดตัวบริการ",
+            },
+            follow_redirects=False,
+        )
+        thread = client.get(response.headers["location"]).text
+        task = runtime.tasks()[0]
+        assert "chat-task-card" in thread
+        assert "แผนก: CONTENT-CREATOR" in thread
+        assert "tool: create_content_draft" in thread
+        assert "status--completed" in thread
+        assert "sha256" in thread
+        assert f'/tasks#task-{task["task_id"]}' in thread
+
+
 def test_chat_post_greeting_creates_no_task(tmp_path: Path, monkeypatch) -> None:
     runtime, _registry, _host, _artifact_dir = _runtime(tmp_path, monkeypatch)
     app = create_app(runtime)
@@ -139,3 +167,4 @@ def test_chat_post_greeting_creates_no_task(tmp_path: Path, monkeypatch) -> None
         thread = client.get(response.headers["location"]).text
         assert SMALL_TALK_REPLY in thread
         assert runtime.tasks() == []
+        assert "chat-task-card" not in thread

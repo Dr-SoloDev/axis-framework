@@ -27,6 +27,27 @@
                       {{ turn.ts | short_ts }}
                       {% if turn.task_id %} · <a href="/tasks#task-{{ turn.task_id }}">{{ turn.task_id[-6:] }}</a>{% endif %}
                     </div>
+                    {% if turn.role == "assistant" and turn.task %}
+                    <div class="chat-task-card">
+                      <div class="chat-task-head">
+                        <span class="chip">แผนก: {{ (turn.task.module or '—')|upper }}</span>
+                        {% if turn.task.tool %}<span class="mono chat-task-tool">tool: {{ turn.task.tool }}</span>{% endif %}
+                        <span class="status status--{{ turn.task.status }}">{{ turn.task.status }}</span>
+                        {% if turn.task.completed_at %}<span class="chat-task-time">{{ turn.task.completed_at | short_ts }}</span>{% endif %}
+                      </div>
+                      {% if turn.task.artifacts %}
+                      <div class="chat-task-artifacts">
+                        {% for artifact in turn.task.artifacts %}
+                        <div class="chat-task-artifact">
+                          <span class="mono chat-task-file" title="{{ artifact.path }}">{{ artifact.name or artifact.path }}</span>
+                          {% if artifact.sha256 %}<span class="mono muted">sha256 {{ artifact.sha256[:12] }}…</span>{% endif %}
+                          <a href="/tasks#task-{{ turn.task_id }}">เปิดงาน</a>
+                        </div>
+                        {% endfor %}
+                      </div>
+                      {% endif %}
+                    </div>
+                    {% endif %}
                   </div>
                 </div>
                 {% endfor %}

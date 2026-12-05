@@ -350,6 +350,8 @@ class AppRuntime:
                 "error": dept.error,
                 "artifacts": [],
                 "provider": None,
+                "module": dept.module_id,
+                "tool": None,
             }
 
         if dept is not None and dept.tool_name:
@@ -421,6 +423,8 @@ class AppRuntime:
                 "error": error,
                 "artifacts": [],
                 "provider": provider_turn,
+                "module": module_id,
+                "tool": tool_name,
             }
 
         try:
@@ -515,6 +519,8 @@ class AppRuntime:
             "error": None,
             "artifacts": artifacts,
             "provider": provider_turn,
+            "module": module_id,
+            "tool": tool_name,
         }
 
     def _system_prompt(self) -> str:
