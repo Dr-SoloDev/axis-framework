@@ -127,6 +127,10 @@ RUNTIME_FILE_OVERRIDES: dict[str, str] = {
 # Profiles that are not department heads by design.
 PROFILES_EXEMPT: dict[str, str] = {
     "default": "Base/Fallback profile — ไม่มี head agent ของตัวเอง; default_agent คือ axis-ceo",
+    "20-caio": (
+        "Planned department Phase 1 (ADR-042): identity only, no MCP/head agent "
+        "until Phase 2 — adding an agent now would imply execution authority"
+    ),
     "cto": (
         "C-Level dual-run (Wave1): runtime identity ประกาศที่ .opencode/agents/cto.md "
         "frontmatter เท่านั้น — ยังไม่มี jsonc block; การเพิ่ม/แคบ block รอ Wave 4 (precedence proof)"

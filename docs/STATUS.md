@@ -32,15 +32,15 @@
 
 | Item | Count |
 |:--|:--:|
-| Profile directories | **21** (incl. `02-coo`, `cto`) |
+| Profile directories | **22** (incl. `02-coo`, `cto`, `20-caio`) |
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **25** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **87** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
 | MCP servers (`opencode.jsonc` → `mcp.servers`) | **11** (10 enabled, `stealth-browser` disabled) |
 | Registry modules (`config/module-registry.json`) | **12** (9 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) |
 | **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · Sales · CMO · Web3 |
-| Planned departments (profile only, no MCP) | **1** — Support |
-| Profile classification | **21/21** in `config/departments.json` (operational / function / planned / support) |
+| Planned departments (profile only, no MCP) | **2** — Support · CAIO |
+| Profile classification | **22/22** in `config/departments.json` (operational / function / planned / support) |
 | Pipeline commands (`opencode.jsonc` → `commands`) | **13** |
 
 **Org model source of truth:** [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md).
@@ -71,6 +71,7 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
   runbook replayed by `Reality Checker` 9/10 + 1 designed refusal; offline review,
   never signs or broadcasts).
 - `axis-status MCP` — D1–D4
+- `CAIO` — D0 (Phase 1 register/identity only; no MCP)
 - App shell — D3 not passed (operational runs, not independent D3/D4)
 
 Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTRY.md). Do not describe a department as D3/D4 unless the registry says so.
