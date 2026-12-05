@@ -4,7 +4,8 @@ Run: ``python -m axis_mcp.caio.server``
 
 Read-only by default. ``caio_apply_route`` switches workers/loop-runner to a
 guarded, logged, reversible routing-policy fallback; it never touches the app
-provider config and never signs, sends or publishes.
+provider config and never signs, sends or publishes. ``caio_publish_health``
+writes an AI-health snapshot to the Central Bus facts store for COO.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from .tools import (
     caio_department_info,
     caio_model_quota,
     caio_provider_health,
+    caio_publish_health,
     caio_route_optimal_model,
 )
 
@@ -39,6 +41,7 @@ for _tool in (
     caio_apply_route,
     caio_revert_route,
     caio_route_status,
+    caio_publish_health,
 ):
     mcp.tool()(_tool)
 
