@@ -96,6 +96,10 @@ solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็
 **ข้อมูลอยู่ที่ไหน:** package install → `~/.local/share/solocorp/` (override ด้วย `SOLOCORP_DATA_DIR`)
 · repo checkout ยังใช้ `bus/`, `central_bus/`, `config/` เมื่อไม่ได้ตั้ง env
 
+**Intent router + argument form:** `SOLOCORP_INTENT_ROUTER=auto|llm|keyword` (ค่าเริ่มต้น `auto` = hybrid:
+keyword นำก่อน, ใช้โมเดลเฉพาะบรีฟที่กำกวมและมี provider ตั้งค่าแล้ว). Tool ที่ต้องใช้ arguments
+จะแสดงฟอร์มให้กรอก (หรือสกัดจากบรีฟ) แล้วตรวจกับ schema ของ tool ก่อนเรียกเสมอ — ไม่เดาค่า
+
 ## Prerequisite (development workflow — OpenCode)
 
 > ส่วนนี้ใช้กับ workflow ของ repo (agents/commands/skills) ที่ผูกกับ OpenCode

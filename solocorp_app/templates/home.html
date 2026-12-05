@@ -53,6 +53,35 @@
                 {% endfor %}
               </div>
 
+              {% if args_request %}
+              <form class="args-form chat-args" method="post" action="/chat">
+                <h2>ต้องใช้ข้อมูลเพิ่ม · <span class="mono">{{ args_request.tool }}</span></h2>
+                <input type="hidden" name="brief" value="{{ args_request.brief }}">
+                <input type="hidden" name="conversation_id" value="{{ active_conversation_id }}">
+                <input type="hidden" name="args_tool" value="{{ args_request.tool }}">
+                {% for field in args_request.fields %}
+                <label class="args-field">
+                  <span class="args-label">{{ field.name }}{% if field.required %} *{% endif %}</span>
+                  {% if field.description %}<span class="muted small">{{ field.description }}</span>{% endif %}
+                  {% if field.enum %}
+                  <select name="arg_{{ field.name }}"{% if field.required %} required{% endif %}>
+                    <option value="">— เลือก —</option>
+                    {% for option in field.enum %}
+                    <option value="{{ option }}"{% if args_request["values"].get(field.name)|string == option %} selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                  </select>
+                  {% else %}
+                  <input name="arg_{{ field.name }}" value="{{ args_request['values'].get(field.name, '') }}"{% if field.required %} required{% endif %}>
+                  {% endif %}
+                  {% if args_request["errors"].get(field.name) %}
+                  <span class="notice notice--error small">{{ args_request["errors"].get(field.name) }}</span>
+                  {% endif %}
+                </label>
+                {% endfor %}
+                <button class="btn" type="submit">ส่งข้อมูล</button>
+              </form>
+              {% endif %}
+
               {% include "_composer.html" %}
             </div>
 {% else %}

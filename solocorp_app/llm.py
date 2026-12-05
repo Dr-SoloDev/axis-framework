@@ -93,7 +93,6 @@ def build_system_prompt(
     )
 
 
-
 class ProviderTransportError(RuntimeError):
     """A provider call could not be completed (already user-readable)."""
 
@@ -208,6 +207,7 @@ class ProviderClient:
         estimate: dict[str, Any] | None = None,
         system_prompt: str | None = None,
         system_context: str | None = None,
+        max_tokens: int | None = None,
     ) -> dict[str, Any]:
         """Run one completion. Never raises; always returns the same shape.
 
@@ -292,7 +292,7 @@ class ProviderClient:
                     {"role": "user", "content": user_content},
                 ],
                 "temperature": 0.4,
-                "max_tokens": 900,
+                "max_tokens": min(900, max(32, int(max_tokens))) if max_tokens else 900,
             }
         ).encode("utf-8")
         request = urllib.request.Request(
@@ -395,8 +395,7 @@ class ProviderClient:
             return self._failed(
                 settings,
                 "PROVIDER_UNAUTHORIZED",
-                f"เรียก {endpoint} แล้วได้ HTTP {status} — "
-                "provider ปฏิเสธ credential",
+                f"เรียก {endpoint} แล้วได้ HTTP {status} — provider ปฏิเสธ credential",
                 "ตรวจ API key ที่ /settings — key นี้ใช้ไม่ได้หรือหมดอายุ",
                 started,
                 estimate=estimate,
@@ -426,8 +425,7 @@ class ProviderClient:
             settings,
             "PROVIDER_ERROR",
             message,
-            "ตรวจ base_url ใน /settings (ต้องเป็นราก API เช่น https://host/v1) "
-            "แล้วลองใหม่",
+            "ตรวจ base_url ใน /settings (ต้องเป็นราก API เช่น https://host/v1) แล้วลองใหม่",
             started,
             estimate=estimate,
         )
@@ -515,6 +513,98 @@ class ProviderClient:
             "duration_ms": round((time.perf_counter() - started) * 1000, 1),
         }
 
+    # ------------------------------------------------- intent helpers (B3/B4)
+
+    def classify_department(
+        self, brief: str, departments: tuple[str, ...]
+    ) -> str | None:
+        """Ask the model for one department; None on any doubt or failure.
+
+        The answer is only returned when it is one of ``departments``. The
+        caller falls back to keyword routing on None, so a bad answer can
+        never invent a department.
+        """
+
+        options = ", ".join(departments)
+        prompt = (
+            f"Brief:\n{brief[:2000]}\n\n"
+            f"Departments: {options}\n"
+            'Reply with JSON only: {"department": "<one id or none>"}'
+        )
+        result = self.complete(
+            prompt,
+            system_prompt=INTENT_SYSTEM_PROMPT,
+            max_tokens=120,
+        )
+        if result.get("error") or not result.get("text"):
+            return None
+        document = parse_json_object(result.get("text"))
+        choice = str((document or {}).get("department") or "").strip().lower()
+        return choice if choice in departments else None
+
+    def extract_arguments(
+        self, brief: str, tool_name: str, schema: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        """Ask the model for tool arguments; values are validated by the caller.
+
+        Only declared properties are accepted here; required/type/enum checks
+        stay in ``dept_router.validate_arguments`` (one source of truth).
+        """
+
+        properties = schema.get("properties") if isinstance(schema, dict) else None
+        if not isinstance(properties, dict) or not properties:
+            return None
+        prompt = (
+            f"Brief:\n{brief[:2000]}\n\n"
+            f"Tool: {tool_name}\n"
+            f"Input schema:\n{json.dumps(schema, ensure_ascii=False)[:3000]}\n\n"
+            'Reply with JSON only: {"args": {<only fields you can read from the brief>}}'
+        )
+        result = self.complete(
+            prompt,
+            system_prompt=ARGS_SYSTEM_PROMPT,
+            max_tokens=300,
+        )
+        if result.get("error") or not result.get("text"):
+            return None
+        document = parse_json_object(result.get("text"))
+        args = (document or {}).get("args")
+        if not isinstance(args, dict):
+            return None
+        return {name: value for name, value in args.items() if name in properties}
+
+
+INTENT_SYSTEM_PROMPT = """You are the AXIS intent router. Choose the ONE department
+that owns the request, or none. Never invent an id outside the given list.
+Reply with JSON only, no prose, no code fences."""
+
+ARGS_SYSTEM_PROMPT = """You extract tool arguments from a user brief. Only fill a
+field when the brief states it or it can be read unambiguously. Never guess,
+never invent values, never add fields that are not in the schema.
+Reply with JSON only, no prose, no code fences."""
+
+
+def parse_json_object(text: Any) -> dict[str, Any] | None:
+    """Parse the first JSON object from a model reply (tolerates fences/prose)."""
+
+    if not isinstance(text, str):
+        return None
+    stripped = text.strip()
+    if not stripped:
+        return None
+    candidates = [stripped]
+    start, end = stripped.find("{"), stripped.rfind("}")
+    if start != -1 and end > start:
+        candidates.append(stripped[start : end + 1])
+    for candidate in candidates:
+        try:
+            document = json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(document, dict):
+            return document
+    return None
+
 
 __all__ = [
     "BASE_URL_DEFAULTS",
@@ -524,6 +614,7 @@ __all__ = [
     "STATE_FAILED",
     "STATE_UNCONFIGURED",
     "last_usage_path",
+    "parse_json_object",
     "record_usage",
     "resolve_endpoint",
 ]
