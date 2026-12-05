@@ -100,6 +100,19 @@ def _sha256(path: Path) -> str:
 
 def main() -> int:
     started = time.time()
+
+    bus_root = Path(
+        os.environ.get("P2_SANDBOX_ROOT", "")
+        or f"/tmp/opencode/axis-p2-sandbox-{int(time.time())}"
+    )
+    if bus_root.resolve() == (REPO_ROOT / "central_bus").resolve():
+        print("refusing to repro against the production bus", file=sys.stderr)
+        return 2
+    # F09: pin the whole data root before importing axis_mcp. Forcing only
+    # BUS_ROOT left config/evidence able to fall back to a real user dir.
+    os.environ["SOLOCORP_DATA_DIR"] = str(bus_root)
+    os.environ["SOLOCORP_BUS_ROOT"] = str(bus_root)
+
     from axis_mcp import bus_store
     from axis_mcp.departments import content_service
 
@@ -112,13 +125,6 @@ def main() -> int:
         print("P2 sandbox tools missing (need systemd-run + bwrap)", file=sys.stderr)
         return 2
 
-    bus_root = Path(
-        os.environ.get("P2_SANDBOX_ROOT", "")
-        or f"/tmp/opencode/axis-p2-sandbox-{int(time.time())}"
-    )
-    if bus_root.resolve() == (REPO_ROOT / "central_bus").resolve():
-        print("refusing to repro against the production bus", file=sys.stderr)
-        return 2
     bus_store.BUS_ROOT = bus_root
 
     campaign_id = "p2-sandbox-6x15"
