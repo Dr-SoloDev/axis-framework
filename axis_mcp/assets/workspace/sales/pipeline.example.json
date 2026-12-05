@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "currency": "USD",
+    "note": "Empty on purpose — the Owner adds real deals. Tools report zeros, never invented deals."
+  },
+  "deals": []
+}

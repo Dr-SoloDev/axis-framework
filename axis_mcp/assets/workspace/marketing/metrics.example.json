@@ -1,0 +1,7 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "note": "Real channel numbers only; empty until a channel reports something."
+  },
+  "channels": []
+}

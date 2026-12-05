@@ -203,6 +203,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
 
     args = list(argv) if argv is not None else list(sys.argv[1:])
+    if args[:1] == ["workspace"]:
+        from .cli import workspace_command
+
+        return workspace_command(args[1:])
     if args[:1] == ["draft"]:
         from .cli import draft_command
 

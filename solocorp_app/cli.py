@@ -169,6 +169,87 @@ def draft_command(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def _workspace_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="solocorp workspace",
+        description="Manage the local department data workspace.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    init = sub.add_parser(
+        "init",
+        help="copy example data files into the workspace (never overwrites by default)",
+    )
+    init.add_argument(
+        "--force",
+        action="store_true",
+        help="overwrite existing workspace files (warning: replaces your data)",
+    )
+    return parser
+
+
+def workspace_command(argv: Sequence[str] | None = None) -> int:
+    """Copy package workspace examples; return a process exit code."""
+
+    args = _workspace_parser().parse_args(list(argv) if argv is not None else None)
+    if args.command != "init":
+        return 2
+
+    from axis_mcp import paths
+
+    source_root = paths.bundled_asset("workspace")
+    target_root = paths.workspace_dir()
+    if not source_root.is_dir():
+        print(
+            f"solocorp workspace init failed: templates not found at {source_root}",
+            file=sys.stderr,
+        )
+        return 2
+    if args.force:
+        print(
+            "warning: --force overwrites existing workspace files",
+            file=sys.stderr,
+        )
+
+    created = 0
+    skipped = 0
+    overwritten = 0
+    sources = sorted(
+        path
+        for path in source_root.rglob("*")
+        if path.is_file()
+        and (path.name == "README.md" or ".example." in path.name)
+    )
+    for source in sources:
+        relative = source.relative_to(source_root)
+        target = target_root / relative.parent / source.name.replace(".example", "")
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            exists = target.exists()
+            if exists and not args.force:
+                skipped += 1
+                print(f"skip  {target}")
+                continue
+            target.write_bytes(source.read_bytes())
+        except OSError as exc:
+            print(
+                f"solocorp workspace init failed: {target}: {exc}",
+                file=sys.stderr,
+            )
+            return 2
+        if exists:
+            overwritten += 1
+            print(f"force {target}")
+        else:
+            created += 1
+            print(f"create {target}")
+
+    print(
+        f"workspace: {target_root}\n"
+        f"created={created} skipped={skipped} overwritten={overwritten}"
+    )
+    return 0
+
+
 def _evidence_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="solocorp evidence",

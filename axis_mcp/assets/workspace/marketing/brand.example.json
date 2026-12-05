@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "note": "Owner fills positioning and voice; empty values are reported as not configured, never invented."
+  },
+  "name": "SoloCorp OS",
+  "positioning": "",
+  "value_props": [],
+  "voice": {
+    "attributes": [],
+    "avoid": []
+  },
+  "links": []
+}
