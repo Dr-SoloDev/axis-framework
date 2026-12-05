@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "note": "Policy only — CAIO never switches models. All names must exist in config/model-prices.json."
+  },
+  "routes": {
+    "coding": {
+      "primary": "openai/gpt-4.1",
+      "fallbacks": ["openai/gpt-4.1-mini", "opencode/deepseek-v4.1-flash-free"],
+      "reason": "coding needs stronger reasoning; mini and free model are cost/availability fallbacks"
+    },
+    "reasoning": {
+      "primary": "openai/gpt-4o",
+      "fallbacks": ["openai/gpt-4.1", "openai/gpt-4.1-mini"],
+      "reason": "deep reasoning first; fall back to gpt-4.1 then mini"
+    },
+    "summary": {
+      "primary": "openai/gpt-4o-mini",
+      "fallbacks": ["openai/gpt-4.1-nano", "opencode/deepseek-v4.1-flash-free"],
+      "reason": "summary is cheap and high-volume; nano/free keep cost low"
+    },
+    "thai": {
+      "primary": "openai/gpt-4.1-mini",
+      "fallbacks": ["openai/gpt-4o-mini", "opencode/deepseek-v4.1-flash-free"],
+      "reason": "Thai quality at mid cost; cheaper fallbacks when quota is tight"
+    }
+  }
+}
