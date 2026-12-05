@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 1,
-    "updated_at": "2026-12-01T20:00:00+00:00",
+    "updated_at": "2026-12-06T00:00:00+00:00",
     "principle": "1 MCP = 1 department. A unit is an operational department only if it owns an MCP module; profiles without an MCP are functions, planned work, or support layers.",
     "decided_by": "Owner (L5) + CEO — session 2026-11-30",
     "adr": "decisions/ADR-041-one-mcp-one-department.md",
@@ -121,6 +121,15 @@
       "head_profile": "12-support",
       "priority": 5,
       "why": "customer success"
+    },
+    {
+      "id": "caio",
+      "name": "CAIO",
+      "head": "คิว",
+      "mcp": null,
+      "head_profile": "20-caio",
+      "priority": 2,
+      "why": "LLM routing/context/quota governance across providers; will own axis_mcp/caio in Phase 2"
     }
   ],
   "support_layers": [
