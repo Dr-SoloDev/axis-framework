@@ -7,10 +7,12 @@ import os
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 from axis_mcp.module_host import ModuleHost
 from axis_mcp.module_registry import ModuleRegistry
 from axis_mcp.task_tracking import TaskTracker
+from solocorp_app.app import create_app
 from solocorp_app.dept_router import (
     DEPT_ALLOWLIST,
     available_route_summary,
@@ -371,3 +373,43 @@ def test_allowlist_is_stable_and_zero_arg_examples() -> None:
     assert DEPT_ALLOWLIST["legal"][0] == "legal_list_matters"
     assert "cfo_llm_cost" in DEPT_ALLOWLIST["cfo"]
     assert tool_output_text({"result": '{"a": 1}'}) == '{\n  "a": 1\n}'
+
+def test_dept_task_renders_chat_card(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    _connect(host, registry, "cfo", FakeClient())
+    app = create_app(runtime)
+    with TestClient(app, base_url="http://127.0.0.1:8766") as client:
+        client.get("/")
+        token = client.cookies.get("solocorp_csrf")
+        response = client.post(
+            "/chat",
+            data={"csrf_token": token, "brief": "ตรวจงบการเงิน"},
+            follow_redirects=False,
+        )
+        thread = client.get(response.headers["location"]).text
+        assert "chat-task-card" in thread
+        assert "แผนก: CFO" in thread
+        assert "tool: cfo_budget_status" in thread
+        assert "status--completed" in thread
+        assert "sha256" in thread
+
+
+def test_failed_dept_task_card_has_no_artifact_row(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, _host = _runtime(tmp_path)
+    registry.update("cfo", "disabled")
+    app = create_app(runtime)
+    with TestClient(app, base_url="http://127.0.0.1:8766") as client:
+        client.get("/")
+        token = client.cookies.get("solocorp_csrf")
+        response = client.post(
+            "/chat",
+            data={"csrf_token": token, "brief": "ตรวจงบการเงิน"},
+            follow_redirects=False,
+        )
+        thread = client.get(response.headers["location"]).text
+        card = thread.split('class="chat-task-card"', 1)[1].split("</div>", 1)[0]
+        assert "แผนก: CFO" in card
+        assert "status--failed" in card
+        assert "sha256" not in card

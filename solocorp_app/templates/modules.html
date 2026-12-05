@@ -41,7 +41,51 @@
 {% endif %}
 
 <section id="modules" class="hub-panel" data-hub-panel="modules" role="tabpanel" aria-label="โมดูล">
-  <section class="module-grid">
+  <div class="modules-pc">
+    <div class="modules-pc-toolbar">
+      <input id="modules-search" class="input" type="search" placeholder="ค้นหา module — ชื่อหรือ id" aria-label="ค้นหา module" autocomplete="off" />
+    </div>
+    <section class="module-card-grid">
+      {% for module in modules %}
+      <article class="module-card-v2" data-module="{{ module.id }}">
+        <header class="module-card-v2-head">
+          <span class="dept-icon dept-{{ module.id }}" aria-hidden="true">{{ module.name[:1] }}</span>
+          <div class="module-card-v2-title">
+            <h2>{{ module.name }}</h2>
+            <p class="mono muted">{{ module.id }}{% if module.version %} · v{{ module.version }}{% endif %}</p>
+          </div>
+          <span class="status status--{{ module.status_text }}" data-status="{{ module.id }}">{{ module.status_text }}</span>
+          <form method="post" action="/modules/{{ module.id }}/toggle" class="module-toggle-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button type="submit" class="toggle-switch{% if module.enabled %} is-on{% endif %}" role="switch" aria-checked="{{ 'true' if module.enabled else 'false' }}" aria-label="{{ 'ปิด' if module.enabled else 'เปิด' }} {{ module.name }}">
+              <span class="toggle-knob"></span>
+            </button>
+          </form>
+          <button type="button" class="module-chevron" data-module-expand="{{ module.id }}" aria-expanded="false" aria-controls="module-body-{{ module.id }}" title="ขยาย/ย่อ">
+            <svg class="ico"><use href="#i-chevron"/></svg>
+          </button>
+        </header>
+        <div class="module-card-v2-body" id="module-body-{{ module.id }}" hidden>
+          <dl class="module-stats">
+            <div><dt>Version</dt><dd>{{ module.version or '—' }}</dd></div>
+            <div><dt>Connection</dt><dd data-connection="{{ module.id }}">{{ module.observation or '—' }}</dd></div>
+            <div><dt>Last error</dt><dd class="mono" data-error="{{ module.id }}">{{ module.last_error or '—' }}</dd></div>
+          </dl>
+          {% if module.description %}<p class="module-description">{{ module.description }}</p>{% endif %}
+          <div class="module-card-v2-actions">
+            <form method="post" action="/modules/{{ module.id }}/check" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button type="submit" class="btn btn--ghost" {% if not module.enabled %}disabled{% endif %}>Check health</button>
+            </form>
+            <span class="muted small">Intent: {{ module.intent }} · Transport: {{ module.transport or '—' }}</span>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+  </div>
+
+  <section class="module-grid modules-legacy">
     {% for module in modules %}
     <article class="card module-card" data-module="{{ module.id }}">
       <header class="module-head">

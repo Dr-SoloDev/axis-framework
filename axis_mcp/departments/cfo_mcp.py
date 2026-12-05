@@ -170,31 +170,117 @@ def _expenses() -> tuple[list[dict[str, Any]], int]:
     return _read_jsonl(_finance_dir() / "expenses.jsonl")
 
 
-def _llm_entries() -> tuple[list[dict[str, Any]], int]:
-    """Required ledger read (only ``cfo_llm_cost`` needs it)."""
+def _app_usage_path() -> Path:
+    return paths.central_bus_dir() / "content" / "llm-usage.jsonl"
 
-    path = _ledger_path()
-    if not path.is_file():
-        raise CfoError(
-            "missing_data",
-            f"{path.name} does not exist at {path} — "
-            "สร้าง ledger ที่ path นี้ หรือตั้ง SOLOCORP_TOKEN_LEDGER",
+
+def _load_prices() -> dict[str, Any]:
+    try:
+        document = json.loads(
+            paths.asset_path("config/model-prices.json").read_text(encoding="utf-8")
         )
-    return _read_jsonl(path, required=False)
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return {}
+    return document if isinstance(document, dict) else {}
 
 
-def _llm_entries_optional() -> tuple[list[dict[str, Any]], int, bool]:
-    """Optional ledger read for budget/runway/monthly report.
+def _price_for(provider: str, model: str, table: dict[str, Any]) -> dict[str, Any] | None:
+    models = table.get("models")
+    if not isinstance(models, dict):
+        return None
+    candidates = [f"{provider}/{model}", model, f"{provider.lower()}/{model.lower()}"]
+    for key in candidates:
+        entry = models.get(key)
+        if isinstance(entry, dict):
+            return entry
+    return None
 
-    Returns ``(rows, bad_lines, missing)``. A missing auxiliary ledger is not a
-    reason to fail the primary budget answer.
-    """
 
-    path = _ledger_path()
-    if not path.is_file():
-        return [], 0, True
-    rows, bad = _read_jsonl(path, required=False)
-    return rows, bad, False
+def _actual_cost(entry: dict[str, Any]) -> tuple[float | None, str | None]:
+    """Cost already recorded by the app, marked actual or estimated."""
+
+    usage = entry.get("usage") if isinstance(entry.get("usage"), dict) else {}
+    for value, basis in (
+        (entry.get("cost_usd"), "actual"),
+        (usage.get("cost_usd"), "actual"),
+        (entry.get("cost"), "actual"),
+        (usage.get("cost"), "actual"),
+        (entry.get("estimated_usd"), "estimated"),
+        ((entry.get("estimate") or {}).get("estimated_usd") if isinstance(entry.get("estimate"), dict) else None, "estimated"),
+    ):
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return round(float(value), 6), basis
+    return None, None
+
+
+def _app_usage_row(entry: dict[str, Any], table: dict[str, Any]) -> dict[str, Any]:
+    usage = entry.get("usage") if isinstance(entry.get("usage"), dict) else {}
+    provider = str(entry.get("provider") or "")
+    model = str(entry.get("model") or "")
+    input_tokens = int(usage.get("prompt_tokens") or usage.get("input") or 0)
+    output_tokens = int(usage.get("completion_tokens") or usage.get("output") or 0)
+    cost, basis = _actual_cost(entry)
+    if cost is None and provider and model:
+        price = _price_for(provider, model, table)
+        if price is not None:
+            rate_in = float(price.get("input_per_mtok") or 0)
+            rate_out = float(price.get("output_per_mtok") or 0)
+            cost = round(input_tokens / 1_000_000 * rate_in + output_tokens / 1_000_000 * rate_out, 6)
+            basis = "priced"
+    return {
+        "ts": entry.get("timestamp") or entry.get("ts"),
+        "cost": cost,
+        "cost_known": cost is not None,
+        "cost_basis": basis,
+        "requests": 1,
+        "input": input_tokens,
+        "output": output_tokens,
+        "ok": entry.get("ok") is not False,
+        "agent": "app",
+        "model": model or "unknown",
+        "provider": provider or None,
+    }
+
+
+def _usage_rows() -> tuple[list[dict[str, Any]], int, str, list[str]]:
+    """Resolve usage source: token ledger → app usage → missing."""
+
+    ledger = _ledger_path()
+    app_usage = _app_usage_path()
+    paths_seen = [str(ledger), str(app_usage)]
+    if ledger.is_file():
+        rows, bad = _read_jsonl(ledger, required=False)
+        return rows, bad, "token-ledger", paths_seen
+    if app_usage.is_file():
+        table = _load_prices()
+        rows: list[dict[str, Any]] = []
+        bad = 0
+        try:
+            lines = app_usage.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeError):
+            return [], 0, "missing", paths_seen
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                bad += 1
+                continue
+            if isinstance(entry, dict):
+                rows.append(_app_usage_row(entry, table))
+            else:
+                bad += 1
+        return rows, bad, "app-usage", paths_seen
+    return [], 0, "missing", paths_seen
+
+
+def _llm_entries_optional() -> tuple[list[dict[str, Any]], int, str]:
+    """Optional usage read for budget/runway/monthly report."""
+
+    rows, bad, source, _paths = _usage_rows()
+    return rows, bad, source
 
 
 def _month_spend(dept: str, month: str) -> float:
@@ -210,13 +296,13 @@ def _month_spend(dept: str, month: str) -> float:
 
 
 def _month_llm_cost_detail(month: str) -> tuple[float, str]:
-    rows, _bad, missing = _llm_entries_optional()
+    rows, _bad, source = _llm_entries_optional()
     total = 0.0
     for row in rows:
         moment = _parse_ts(row.get("ts"))
         if moment and _month_key(moment) == month:
             total += _usd(row.get("cost"))
-    return round(total, 2), "missing" if missing else "token-ledger"
+    return round(total, 2), source
 
 
 def _month_llm_cost(month: str) -> float:
@@ -368,19 +454,29 @@ def cfo_llm_cost(days: int = 30) -> str:
 
     try:
         days = max(1, min(int(days), 366))
-        rows, bad = _llm_entries()
+        rows, bad, source, paths_seen = _usage_rows()
+        if source == "missing":
+            raise CfoError(
+                "missing_data",
+                "token-ledger.jsonl does not exist at "
+                f"{paths_seen[0]}; app usage does not exist at {paths_seen[1]}",
+            )
         cutoff = _now() - timedelta(days=days)
         total_cost = 0.0
         total_requests = 0
         total_tokens = 0
         failures = 0
+        unknown_cost_entries = 0
         by_agent: dict[str, dict[str, Any]] = {}
         by_model: dict[str, float] = {}
         for row in rows:
             moment = _parse_ts(row.get("ts"))
             if moment is not None and moment < cutoff:
                 continue
-            cost = _usd(row.get("cost"))
+            has_known_cost = bool(row.get("cost_known", True))
+            if not has_known_cost:
+                unknown_cost_entries += 1
+            cost = _usd(row.get("cost")) if has_known_cost else 0.0
             total_cost += cost
             total_requests += int(row.get("requests") or 0)
             total_tokens += sum(
@@ -407,7 +503,11 @@ def cfo_llm_cost(days: int = 30) -> str:
                 "days": days,
                 "entries": len(rows),
                 "bad_lines": bad,
-                "total_cost_usd": round(total_cost, 2),
+                "total_cost_usd": (
+                    None if unknown_cost_entries and total_cost == 0 else round(total_cost, 2)
+                ),
+                "cost_complete": unknown_cost_entries == 0,
+                "unknown_cost_entries": unknown_cost_entries,
                 "requests": total_requests,
                 "tokens": total_tokens,
                 "failures": failures,
@@ -415,7 +515,8 @@ def cfo_llm_cost(days: int = 30) -> str:
                 "by_model": dict(
                     sorted(by_model.items(), key=lambda kv: kv[1], reverse=True)
                 ),
-                "source": str(_ledger_path()),
+                "source": source,
+                "source_paths": paths_seen,
                 "runtime": freshness(),
             }
         )
@@ -514,7 +615,7 @@ def cfo_runway(months: int = 3) -> str:
             subs_monthly += amount / 12 if cycle == "yearly" else amount
         subs_monthly = round(subs_monthly, 2)
 
-        llm_rows, _bad_llm, llm_missing = _llm_entries_optional()
+        llm_rows, _bad_llm, llm_source = _llm_entries_optional()
         llm_total = 0.0
         for row in llm_rows:
             moment = _parse_ts(row.get("ts"))
@@ -537,7 +638,7 @@ def cfo_runway(months: int = 3) -> str:
                         "expenses_avg_usd": expense_avg,
                         "subscriptions_monthly_usd": subs_monthly,
                         "llm_avg_usd": llm_avg,
-                        "llm_cost_source": "missing" if llm_missing else "token-ledger",
+                        "llm_cost_source": llm_source,
                     },
                 }
             )
@@ -552,7 +653,7 @@ def cfo_runway(months: int = 3) -> str:
                     "expenses_avg_usd": expense_avg,
                     "subscriptions_monthly_usd": subs_monthly,
                     "llm_avg_usd": llm_avg,
-                    "llm_cost_source": "missing" if llm_missing else "token-ledger",
+                    "llm_cost_source": llm_source,
                 },
                 "currency": str(document.get("_meta", {}).get("currency", "USD")),
                 "runtime": freshness(),

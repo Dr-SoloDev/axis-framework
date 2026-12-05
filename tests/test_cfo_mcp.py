@@ -187,6 +187,99 @@ def test_monthly_report_without_ledger_still_succeeds(finance, monkeypatch, tmp_
     assert data["llm"]["llm_cost_source"] == "missing"
 
 
+def _write_app_usage(tmp_path, monkeypatch, rows):
+    data = tmp_path / "data"
+    usage = data / "central_bus" / "content" / "llm-usage.jsonl"
+    usage.parent.mkdir(parents=True)
+    usage.write_text(
+        "\n".join(json.dumps(row) for row in rows) + "\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data))
+    monkeypatch.setenv("SOLOCORP_TOKEN_LEDGER", str(tmp_path / "no-ledger.jsonl"))
+    return usage
+
+
+def test_llm_cost_falls_back_to_app_usage(finance, tmp_path, monkeypatch) -> None:
+    usage = _write_app_usage(
+        tmp_path,
+        monkeypatch,
+        [
+            {
+                "timestamp": _now(),
+                "ok": True,
+                "provider": "openai",
+                "model": "gpt-4o-mini",
+                "usage": {"prompt_tokens": 100, "completion_tokens": 50},
+                "cost_usd": 0.25,
+            },
+            {
+                "timestamp": _now(),
+                "ok": True,
+                "provider": "openai",
+                "model": "gpt-4o-mini",
+                "usage": {"prompt_tokens": 1_000_000, "completion_tokens": 1_000_000},
+                "cost_usd": None,
+            },
+            {
+                "timestamp": _now(),
+                "ok": True,
+                "provider": "unknown",
+                "model": "not-priced",
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        ],
+    )
+
+    data = _payload(cfo_mcp.cfo_llm_cost())
+
+    assert usage.is_file()
+    assert data["status"] == "ok"
+    assert data["source"] == "app-usage"
+    assert data["entries"] == 3
+    assert data["total_cost_usd"] == 1.0
+    assert data["cost_complete"] is False
+    assert data["unknown_cost_entries"] == 1
+    assert data["tokens"] == 2_000_165
+    assert data["source_paths"][1] == str(usage)
+
+
+def test_budget_status_uses_app_usage_as_llm_source(finance, tmp_path, monkeypatch) -> None:
+    _write_app_usage(
+        tmp_path,
+        monkeypatch,
+        [
+            {
+                "timestamp": _now(),
+                "ok": True,
+                "provider": "openai",
+                "model": "gpt-4o-mini",
+                "usage": {"prompt_tokens": 1_000_000, "completion_tokens": 0},
+            }
+        ],
+    )
+
+    data = _payload(cfo_mcp.cfo_budget_status("cto"))
+
+    assert data["status"] == "ok"
+    assert data["llm_cost_source"] == "app-usage"
+    assert data["llm_cost_usd"] == 0.15
+
+
+def test_llm_cost_missing_both_sources_reports_both_paths(
+    finance, tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "empty-data"))
+    monkeypatch.setenv("SOLOCORP_TOKEN_LEDGER", str(tmp_path / "no-ledger.jsonl"))
+
+    data = _payload(cfo_mcp.cfo_llm_cost())
+
+    assert data["status"] == "error"
+    assert data["error"] == "missing_data"
+    assert "no-ledger.jsonl" in data["message"]
+    assert "llm-usage.jsonl" in data["message"]
+
+
 def test_missing_budget_is_missing_data(finance) -> None:
     (finance / "budget.json").unlink()
     data = _payload(cfo_mcp.cfo_budget_status("cto"))
@@ -228,6 +321,7 @@ def test_spend_request_validates_amount(finance) -> None:
 
 def test_llm_cost_uses_the_window(finance) -> None:
     data = _payload(cfo_mcp.cfo_llm_cost(30))
+    assert data["source"] == "token-ledger"
     assert data["entries"] == 2
     assert data["total_cost_usd"] == 0.5  # the 60-day-old entry is excluded
     assert data["failures"] == 0

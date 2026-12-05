@@ -537,6 +537,37 @@ def _assistant_text(turn: dict[str, Any]) -> str:
     return "ไม่ได้รับข้อความตอบกลับ"
 
 
+def _task_card_meta(turn: dict[str, Any]) -> dict[str, Any] | None:
+    """Small, display-only snapshot for the thread task card (B7)."""
+
+    task = turn.get("task") if isinstance(turn.get("task"), dict) else None
+    if not task:
+        return None
+    artifacts: list[dict[str, Any]] = []
+    for artifact in turn.get("artifacts") or []:
+        if not isinstance(artifact, dict):
+            continue
+        path = str(artifact.get("path") or "")
+        if not path:
+            continue
+        artifacts.append(
+            {
+                "path": path,
+                "name": Path(path).name or path,
+                "sha256": str(artifact.get("sha256") or ""),
+                "bytes": artifact.get("bytes"),
+            }
+        )
+    return {
+        "module": str(task.get("module") or task.get("dept") or ""),
+        "tool": str(turn.get("tool") or ""),
+        "status": str(task.get("status") or "unknown"),
+        "completed_at": str(task.get("completed_at") or ""),
+        "task_type": str(task.get("task_type") or ""),
+        "artifacts": artifacts,
+    }
+
+
 def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
     """Sidebar + topbar data for every page (fail-open).
 
@@ -858,6 +889,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             "assistant",
             _assistant_text(turn),
             task_id,
+            task=_task_card_meta(turn),
         )
 
         if wants_json:
