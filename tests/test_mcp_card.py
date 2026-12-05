@@ -103,8 +103,8 @@ def test_four_of_five_semantics(shell) -> None:
     # The sidebar no longer shows the card/counter — only the hub button.
     assert "4/5" not in _sidebar(html)
     assert "sbStatus" not in html
-    # The configured total is still 12 — the denominator is enabled, not all.
-    assert runtime.counts()["total"] == 12
+    # The configured total is still 13 — the denominator is enabled, not all.
+    assert runtime.counts()["total"] == 13
 
 
 def test_zero_connected_fallback(shell) -> None:
@@ -179,7 +179,7 @@ def test_home_summary_api_exposes_the_same_card(shell) -> None:
     assert payload["mcp"]["label"] == "MCP พร้อมใช้งาน"
     assert payload["mcp"]["count"] == "0/5"
     assert payload["mcp"]["tone"] == "warn"
-    assert payload["counts"]["total"] == 12
+    assert payload["counts"]["total"] == 13
 
 def test_connected_names_are_capped_at_four(shell) -> None:
     _client, runtime, registry = shell

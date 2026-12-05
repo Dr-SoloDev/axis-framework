@@ -77,9 +77,9 @@
 | `16-neteng` | **Network Engineer** | [นีต (Neet)](16-neteng/SOUL.md) | Network Design, Infrastructure, CDN, VPN, DNS | Active |
 | `17-cybersec` | **Cyber Security** | [ซาย (Sai)](17-cybersec/SOUL.md) | Threat Detection, Vulnerability Assessment, Incident Response | Active |
 | `18-psychology` | **Psychology** | [จิต (Jit)](18-psychology/SOUL.md) | User Behavior, Behavioral Economics, Organizational Psychology | Active |
-| `20-caio` | **CAIO** | [คิว (Q)](20-caio/SOUL.md) | AI Model Routing, Context/Quota, Eval Standards | 🟡 Planned — no MCP |
+| `20-caio` | **CAIO** | [คิว (Q)](20-caio/SOUL.md) | AI Model Routing, Context/Quota, Eval Standards | 🟢 Operational — MCP `caio`, D1–D3 |
 
-> **Planned departments (profile only, no MCP): 2** — `12-support`, `20-caio` · source: [`config/departments.json`](../config/departments.json)
+> **Planned departments (profile only, no MCP): 1** — `12-support` · source: [`config/departments.json`](../config/departments.json)
 
 ## Base Profile
 

@@ -62,8 +62,8 @@ def test_home_renders_four_summary_cards_with_real_values(shell) -> None:
     labels = re.findall(r'<span class="summary-label">([^<]+)</span>', html)
     values = re.findall(r'<span class="summary-value">([^<]+)</span>', html)
     assert labels == ["CEO: รอตรวจ", "MCP: พร้อม", "งานค้าง", "CI"]
-    # one pending task · 0 connected of 12 · queue total 3 · CI has no source
-    assert values == ["1", "0/12", "3", "—"]
+    # one pending task · 0 connected of 13 · queue total 3 · CI has no source
+    assert values == ["1", "0/13", "3", "—"]
 
 
 def test_summary_values_fall_back_to_dash(monkeypatch) -> None:

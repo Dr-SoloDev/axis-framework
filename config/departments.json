@@ -110,6 +110,16 @@
       "function_profiles": [],
       "certification": "D1–D4 (2026-12-01)",
       "scope": "offline on-chain review — addresses, approvals, advisory preflight, protocol risk; no keys, no signing, no RPC, no custody"
+    },
+    {
+      "id": "caio",
+      "name": "CAIO",
+      "head": "คิว",
+      "mcp": "caio",
+      "head_profile": "20-caio",
+      "function_profiles": [],
+      "certification": "D1–D3 (2026-12-06, independent checker)",
+      "scope": "AI operations: model routing policy, context/quota, usage audit, guarded worker override, AI-health handoff to COO — never touches the app provider config, never guesses a price/limit, always human review"
     }
   ],
   "planned": [
@@ -121,15 +131,6 @@
       "head_profile": "12-support",
       "priority": 5,
       "why": "customer success"
-    },
-    {
-      "id": "caio",
-      "name": "CAIO",
-      "head": "คิว",
-      "mcp": null,
-      "head_profile": "20-caio",
-      "priority": 2,
-      "why": "LLM routing/context/quota governance across providers; will own axis_mcp/caio in Phase 2"
     }
   ],
   "support_layers": [
