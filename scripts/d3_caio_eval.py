@@ -23,13 +23,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import traceback
+import urllib.error
+import urllib.request
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -62,6 +66,16 @@ HARNESS_NOTES = [
     "(the shipped config/model-routing.json asset is the documented fallback), and "
     "P3 re-added SOLOCORP_PROVIDER_API_KEY after asking for it to be unset. Both "
     "expectations/env handling were fixed; the tools behaved as designed.",
+    "Checker round 1 (2026-12-06, independent Reality Checker) signed D1/D2/D3 with "
+    "non-blocking findings F1-F8. Addressed here: F3 forced-apply success path "
+    "(O3b), F4 real probe against a local HTTP server (P5), F5 the real busd "
+    "contract (B6, uvicorn subprocess with an isolated DB), F6 TTL 0/-5 and "
+    "revert-without-override (O2, O8), F8 the D3 doc is only rewritten with "
+    "--update-doc. F1 (durable evidence copy) and F7 (D1 metadata) are fixed in "
+    "the docs; F2 was a stale HEAD in the D3 header, regenerated.",
+    "B6 lesson: central_bus db_path is CWD-relative, so the busd subprocess must "
+    "receive CENTRAL_BUS_DB_PATH; without it a test would write to the real "
+    "central_bus/bus.db (observed once: the fact upserted at version 2).",
     "R7: a null primary is rejected as invalid_data by _load_routes, so the "
     "`route['primary'] is None` branch in caio_route_optimal_model is unreachable "
     "(dead code). Noted, not blocking.",
@@ -326,6 +340,27 @@ class FakeBus:
                         {"version": 7, "updated_at": "2026-12-06T00:00:00+00:00"}
                     ).encode()
                     self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def do_GET(self) -> None:  # noqa: N802 (stdlib naming)
+                outer.requests.append(
+                    {
+                        "path": self.path,
+                        "headers": {
+                            key.lower(): value for key, value in self.headers.items()
+                        },
+                        "body": None,
+                    }
+                )
+                if self.path.endswith("/models") and outer.mode == "ok":
+                    payload = json.dumps({"data": [{"id": "test-model"}]}).encode()
+                    self.send_response(200)
+                else:
+                    payload = b"{}"
+                    self.send_response(404)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(payload)))
                 self.end_headers()
@@ -893,6 +928,34 @@ def p4(rt: Runtime) -> Result:
     )
 
 
+@case("P5", "an explicit probe really calls the provider and reports it")
+def p5(rt: Runtime) -> Result:
+    document = json.loads(rt.files["provider"].read_text(encoding="utf-8"))
+    document["base_url"] = rt.fake.url
+    before = len(rt.fake.requests)
+    with _swap(rt.files["provider"], json.dumps(document)):
+        provider = call(rt, "caio_provider_health", {"probe": True})
+    request = rt.fake.requests[before] if len(rt.fake.requests) > before else {}
+    headers = request.get("headers") or {}
+    ok = (
+        provider.get("network_called") is True
+        and provider.get("ok") is True
+        and provider.get("http_status") == 200
+        and provider.get("latency_ms") is not None
+        and request.get("path") == "/models"
+        and headers.get("authorization") == "Bearer d3-test-secret"
+    )
+    return _r(
+        "P5",
+        "an explicit probe really calls the provider and reports it",
+        "caio_provider_health",
+        "probe=true → GET /models · 200 · network_called=true · latency reported",
+        ok,
+        f"network={provider.get('network_called')} status={provider.get('http_status')} "
+        f"path={request.get('path')}",
+    )
+
+
 # ── Cases: override ──────────────────────────────────────────────────
 
 
@@ -918,15 +981,23 @@ def o1(rt: Runtime) -> Result:
 @case("O2", "apply refuses an unknown kind and an out-of-range TTL")
 def o2(rt: Runtime) -> Result:
     kind = call(rt, "caio_apply_route", {"task_kind": "sales"})
-    ttl = call(rt, "caio_apply_route", {"task_kind": "coding", "ttl_minutes": 181})
-    ok = kind.get("error") == "UNKNOWN_TASK_KIND" and ttl.get("error") == "INVALID_TTL"
+    high = call(rt, "caio_apply_route", {"task_kind": "coding", "ttl_minutes": 181})
+    zero = call(rt, "caio_apply_route", {"task_kind": "coding", "ttl_minutes": 0})
+    negative = call(rt, "caio_apply_route", {"task_kind": "coding", "ttl_minutes": -5})
+    ok = (
+        kind.get("error") == "UNKNOWN_TASK_KIND"
+        and high.get("error") == "INVALID_TTL"
+        and zero.get("error") == "INVALID_TTL"
+        and negative.get("error") == "INVALID_TTL"
+    )
     return _r(
         "O2",
         "apply refuses an unknown kind and an out-of-range TTL",
         "caio_apply_route",
-        "sales → UNKNOWN_TASK_KIND · ttl 181 → INVALID_TTL",
+        "sales → UNKNOWN_TASK_KIND · ttl 181/0/-5 → INVALID_TTL",
         ok,
-        f"kind={kind.get('error')} ttl={ttl.get('error')}",
+        f"kind={kind.get('error')} ttl181={high.get('error')} "
+        f"ttl0={zero.get('error')} ttl-5={negative.get('error')}",
     )
 
 
@@ -943,6 +1014,50 @@ def o3(rt: Runtime) -> Result:
         "model=free/random → MODEL_NOT_IN_CONFIG",
         ok,
         f"error={result.get('error')}",
+    )
+
+
+@case("O3b", "a forced apply bypasses the lock and is audited as forced")
+def o3b(rt: Runtime) -> Result:
+    with _hide(rt.files["quota"]):
+        forced = call(
+            rt,
+            "caio_apply_route",
+            {
+                "task_kind": "reasoning",
+                "force": True,
+                "reason": "d3 forced",
+                "ttl_minutes": 5,
+            },
+        )
+    log = rt.root / "bus" / "evidence" / "caio" / "route-switches.jsonl"
+    entries = (
+        [
+            json.loads(line)
+            for line in log.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        if log.is_file()
+        else []
+    )
+    last_apply = next(
+        (row for row in reversed(entries) if row.get("action") == "apply"), {}
+    )
+    reverted = call(rt, "caio_revert_route", {"reason": "d3 forced cleanup"})
+    ok = (
+        forced.get("applied") is True
+        and forced.get("forced") is True
+        and last_apply.get("forced") is True
+        and reverted.get("reverted") is True
+    )
+    return _r(
+        "O3b",
+        "a forced apply bypasses the lock and is audited as forced",
+        "caio_apply_route",
+        "no lock + force + reason → applied · forced=true · log forced=true",
+        ok,
+        f"applied={forced.get('applied')} forced={forced.get('forced')} "
+        f"log_forced={last_apply.get('forced')}",
     )
 
 
@@ -1041,19 +1156,24 @@ def o7(rt: Runtime) -> Result:
     )
 
 
-@case("O8", "a corrupt override file is ignored, not trusted")
+@case("O8", "a corrupt override file is ignored; revert without one refuses")
 def o8(rt: Runtime) -> Result:
     rt.files["override"].write_text("{broken", encoding="utf-8")
     status = call(rt, "caio_route_status", {})
     rt.files["override"].unlink()
-    ok = status.get("active") is False and status.get("override") is None
+    nothing = call(rt, "caio_revert_route", {})
+    ok = (
+        status.get("active") is False
+        and status.get("override") is None
+        and nothing.get("error") == "NO_OVERRIDE"
+    )
     return _r(
         "O8",
-        "a corrupt override file is ignored, not trusted",
+        "a corrupt override file is ignored; revert without one refuses",
         "caio_route_status",
-        "active=false · override=null",
+        "corrupt file → active=false · override=null · revert → NO_OVERRIDE",
         ok,
-        f"active={status.get('active')} override={status.get('override')}",
+        f"active={status.get('active')} revert={nothing.get('error')}",
     )
 
 
@@ -1186,6 +1306,105 @@ def b5(rt: Runtime) -> Result:
         ok,
         f"status={result.get('status')} http={result.get('http_status')}",
     )
+
+
+@case("B6", "the real busd accepts the fact and stores it")
+def b6(rt: Runtime) -> Result:
+    port = _free_port()
+    data = rt.root / "busd"
+    data.mkdir()
+    env = {
+        **os.environ,
+        "SOLOCORP_DATA_DIR": str(data),
+        "SOLOCORP_API_KEY": "d3-test-key",
+        "CENTRAL_BUS_DB_PATH": str(data / "bus.db"),
+    }
+    process = subprocess.Popen(
+        [
+            PYTHON,
+            "-m",
+            "uvicorn",
+            "central_bus.main:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+            "--log-level",
+            "warning",
+        ],
+        cwd=ROOT,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    base = f"http://127.0.0.1:{port}"
+    up = False
+    deadline = time.monotonic() + 30
+    try:
+        while time.monotonic() < deadline:
+            try:
+                with urllib.request.urlopen(base + "/v1/health", timeout=1) as response:
+                    up = response.status == 200
+                    break
+            except (urllib.error.URLError, OSError):
+                if process.poll() is not None:
+                    break
+                time.sleep(0.2)
+        if not up:
+            error = (
+                process.stderr.read()[-500:]
+                if process.poll() is not None
+                else "timeout"
+            )
+            return _r(
+                "B6",
+                "the real busd accepts the fact and stores it",
+                "caio_publish_health",
+                "real busd → publish ok · fact readable",
+                False,
+                "busd did not start",
+                root_cause=error.strip(),
+            )
+        with _spawn(rt.root, overrides={"SOLOCORP_BUS_URL": base}) as client:
+            result = _decode(
+                client.call_tool("caio_publish_health", {"ttl_minutes": 25})
+            )
+        request = urllib.request.Request(base + "/v1/facts?prefix=ai.health.snapshot")
+        request.add_header("X-API-Key", "d3-test-key")
+        with urllib.request.urlopen(request, timeout=5) as response:
+            facts = json.loads(response.read().decode("utf-8"))
+        stored = (facts.get("facts") or [{}])[0]
+        value = json.loads(stored.get("value") or "{}")
+        ok = (
+            result.get("status") == "ok"
+            and result.get("version") == 1
+            and stored.get("key") == "ai.health.snapshot"
+            and stored.get("updated_by") == "caio"
+            and value.get("ttl_minutes") == 25
+        )
+        return _r(
+            "B6",
+            "the real busd accepts the fact and stores it",
+            "caio_publish_health",
+            "real busd → publish ok version=1 · GET /v1/facts returns the stored snapshot",
+            ok,
+            f"status={result.get('status')} version={result.get('version')} "
+            f"stored={stored.get('key')} by={stored.get('updated_by')}",
+        )
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
 
 
 # ── Cases: boundaries ────────────────────────────────────────────────
@@ -1411,6 +1630,11 @@ def _git_head() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify-against", type=Path)
+    parser.add_argument(
+        "--update-doc",
+        action="store_true",
+        help="rewrite docs/certification/D3-caio-<date>.md (maker only; a checker replay must not)",
+    )
     args = parser.parse_args()
     if args.verify_against:
         return verify_against(args.verify_against)
@@ -1448,14 +1672,17 @@ def main() -> int:
         encoding="utf-8",
     )
     (out / "table.md").write_text(_table(results) + "\n", encoding="utf-8")
-    docs = ROOT / "docs" / "certification"
-    docs.mkdir(parents=True, exist_ok=True)
-    doc_path = docs / f"D3-caio-{day}.md"
-    doc_path.write_text(_doc(results, manifest, stamp, duration), encoding="utf-8")
+    doc_path = None
+    if args.update_doc:
+        docs = ROOT / "docs" / "certification"
+        docs.mkdir(parents=True, exist_ok=True)
+        doc_path = docs / f"D3-caio-{day}.md"
+        doc_path.write_text(_doc(results, manifest, stamp, duration), encoding="utf-8")
 
     print(f"\ncases={len(results)} pass={passed} fail={len(failed)} · {duration:.1f}s")
     print(f"evidence: {out.relative_to(ROOT)}")
-    print(f"doc:      {doc_path.relative_to(ROOT)}")
+    if doc_path is not None:
+        print(f"doc:      {doc_path.relative_to(ROOT)}")
     print(f"result:   {'PASS' if not failed else 'FAIL'}")
     return 0 if not failed else 1
 

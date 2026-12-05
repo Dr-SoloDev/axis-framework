@@ -1,7 +1,7 @@
 # CAIO MCP — Certification Runbook (D1–D4)
 
 > **Department:** CAIO (คิว / Q) · **MCP:** `axis_mcp/caio/` · **ADR:** `decisions/ADR-042-caio-department-2026-12-06.md`
-> **Status:** D1 ✅ (documented) · D2 ✅ (harness) · D3 ✅ (41 cases) · **D4: pending independent checker**
+> **Status:** D1 ✅ · D2 ✅ · D3 ✅ (44 cases) · **D4: pending independent checker round 2**
 > **Rule:** maker ≠ checker. This runbook exists so somebody else can replay and sign.
 
 ## 1. What is being certified
@@ -45,23 +45,30 @@ python scripts/verify-caio.py; echo "exit=$?"
 - Evidence: `bus/evidence/<date>/d2-caio/eval.json` + `eval.log`
 - Uses a throwaway data root (`SOLOCORP_DATA_DIR` in `/tmp/opencode`); no service is needed.
 
-### 3.2 D3 evaluation (41 cases, expected vs actual)
+### 3.2 D3 evaluation (44 cases, expected vs actual)
 
 ```bash
 python scripts/d3_caio_eval.py; echo "exit=$?"
 ```
 
-- Expected: `cases=41 pass=41 fail=0` · `result: PASS` · `exit=0`
+- Expected: `cases=44 pass=44 fail=0` · `result: PASS` · `exit=0`
 - Evidence: `bus/evidence/<date>/d3-caio/eval.json` · `eval.log` · `table.md` · `sha256.txt`
 - Doc: `docs/certification/D3-caio-<date>.md`
+- **Do not pass `--update-doc`**: only the maker rewrites the tracked D3 doc; a checker replay must not.
 
 ### 3.3 Reproducibility (replay against the recorded run)
 
+The recorded evidence is also committed as a durable copy, because `bus/evidence/` is
+gitignored and a replay rewrites it:
+
 ```bash
-python scripts/d3_caio_eval.py --verify-against bus/evidence/<date>/d3-caio/eval.json
+cp docs/certification/evidence/d3-caio-2026-12-05-eval.json /tmp/opencode/d3-caio-recorded.json
+python scripts/d3_caio_eval.py --verify-against /tmp/opencode/d3-caio-recorded.json
 ```
 
-- Expected: `VERIFY PASSED — 41 cases reproduced with the same verdicts and identical hashes`
+- Expected: `VERIFY PASSED — 44 cases reproduced with the same verdicts and identical hashes`
+- Comparing against the live `bus/evidence/...` file is **not** valid after a replay: the
+  replay overwrites it (checker finding F1). Always copy the recorded file first.
 
 ### 3.4 Unit tests
 
@@ -79,6 +86,9 @@ python -m pytest tests/test_caio_mcp.py tests/test_caio_override.py tests/test_c
 | Usage is deduped only when provable; otherwise `null` | D2 `quota_dedupes_cross_source`, D3 `Q1`, `Q2`, `Q3` |
 | A missing/corrupt input is reported, never guessed | D3 `R5`, `Q4`, `Q8`, `P1`, `P2` |
 | Override guards hold (lock, TTL, thrash, active, allowlist) | D2 `apply_*`, D3 `O1`–`O5`, `O7` |
+| A forced apply bypasses the lock and is audited | D3 `O3b` |
+| The provider probe really calls the network when asked | D3 `P5` (local HTTP server) |
+| The real busd accepts the fact | D3 `B6` (uvicorn subprocess, isolated DB) |
 | Revert restores the chain and cleans up | D3 `O6`, `O8`, `X2` |
 | The app provider config is untouched | D2 `provider_config_untouched`, D3 `X1` |
 | The bus handoff works and fails loudly | D2 `publish_*`, D3 `B1`–`B5` (real HTTP server + dead port) |
@@ -106,14 +116,17 @@ concurrency, and D4 (another person replaying this runbook).
   document (matching the revert docstring); a second revert removes it.
 - D3 run #1 had two harness-side FAILs (A2 expectation about the routing asset fallback, P3 env
   handling) that were fixed in the harness, not in the product.
+- Checker round 1 (2026-12-06): F1–F8 were non-blocking and are addressed in this revision
+  (F3 `O3b`, F4 `P5`, F5 `B6`, F6 `O2`/`O8`, F8 `--update-doc`, F1 durable copy, F7 D1 metadata,
+  F2 regenerated D3 doc). The checker should confirm them in round 2.
 
 ## 6. Sign-off
 
 | Gate | Checker | Date | Verdict | Evidence |
 |:--|:--|:--|:--|:--|
-| D1 review |  |  |  |  |
-| D2 replay |  |  |  |  |
-| D3 review |  |  |  |  |
+| D1 review | Reality Checker (round 1) | 2026-12-06 | PASS | all five questions answered; F7 metadata fixed |
+| D2 replay | Reality Checker (round 1) | 2026-12-06 | PASS | 30/30 · exit 0 on `6e7020e` |
+| D3 review | Reality Checker (round 1) | 2026-12-06 | PASS (evidence) | 41/41 spot-checked; F2–F6 addressed → round 2 |
 | D4 (other person runs this runbook) |  |  |  |  |
 
 **Promotion rule:** CAIO becomes operational in `config/departments.json` only after D1–D3 pass with

@@ -1,6 +1,6 @@
 # D1 — CAIO MCP (AI operations)
 
-> **สถานะ:** ร่างเพื่อรับรอง · ผู้ทำ CEO/Engineering · ผู้ตรวจ CEO/Owner (D1), Reality Checker (D3/D4)
+> **สถานะ:** รอ sign-off · ผู้ทำ CEO/Engineering · ผู้ตรวจ Reality Checker (D1–D3 อิสระ) · Owner (D4 + promotion)
 > **วันที่:** 2026-12-06 · **Code:** `axis_mcp/caio/` (tools.py · override.py · server.py)
 
 ## 1. งานคืออะไร
