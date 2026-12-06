@@ -116,9 +116,20 @@
             {% include "_composer.html" %}
 
             <div class="suggestions">
+              <span class="suggestions-label">เริ่มเร็ว:</span>
               <button type="button" class="suggestion" data-fill="สรุปสถานะวันนี้">สรุปสถานะวันนี้</button>
-              <button type="button" class="suggestion" data-fill="เปิดแคตตาล็อก MCP">เปิดแคตตาล็อก MCP</button>
               <button type="button" class="suggestion" data-fill="ดูงานค้าง">ดูงานค้าง</button>
+              <button type="button" class="suggestion" data-fill="เปิดแคตตาล็อก MCP">แคตตาล็อก MCP</button>
+            </div>
+            <div class="suggestions suggestions--dept">
+              <span class="suggestions-label">ตามแผนก:</span>
+              <button type="button" class="suggestion" data-fill="ตรวจงบการเงิน: budget, runway และ subscriptions ล่าสุด">CFO · งบ/runway</button>
+              <button type="button" class="suggestion" data-fill="ดู pipeline ลูกค้าและ forecast เดือนนี้">Sales · pipeline</button>
+              <button type="button" class="suggestion" data-fill="ตรวจสัญญาและ compliance ของเอกสารชุดนี้">Legal · สัญญา</button>
+              <button type="button" class="suggestion" data-fill="ดูกระเป๋า on-chain และ approval ที่เสี่ยง">Web3 · on-chain</button>
+              <button type="button" class="suggestion" data-fill="ช่วยดูการตลาด แบรนด์ และ SEO ของแคมเปญนี้">CMO · แบรนด์</button>
+              <button type="button" class="suggestion" data-fill="เขียนโพสต์ LinkedIn เรื่อง ">Content · โพสต์</button>
+              <button type="button" class="suggestion" data-fill="วางแผนงานด้วย GROW: เป้าหมาย, สภาพจริง, ทางเลือก, สิ่งที่จะลงมือ">วางแผน · GROW</button>
             </div>
             <p class="hint">AXIS อาจใช้เครื่องมือ MCP ที่เปิดใช้งาน — ตรวจสอบก่อนสั่งงาน</p>
 {% endif %}

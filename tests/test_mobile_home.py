@@ -162,3 +162,19 @@ def test_home_has_no_inline_script(shell) -> None:
     assert "<script>" not in html
     for src in re.findall(r'<script src="([^"]+)"', html):
         assert src.startswith("/static/")
+
+
+def test_home_offers_department_templates_and_autofocus(shell) -> None:
+    html = shell.client.get("/").text
+    assert "ตามแผนก:" in html
+    for label in (
+        "CFO · งบ/runway",
+        "Sales · pipeline",
+        "Legal · สัญญา",
+        "Web3 · on-chain",
+        "CMO · แบรนด์",
+        "Content · โพสต์",
+        "วางแผน · GROW",
+    ):
+        assert label in html, label
+    assert 'autofocus' in html
