@@ -118,7 +118,7 @@
       "mcp": "caio",
       "head_profile": "20-caio",
       "function_profiles": [],
-      "certification": "D1–D3 (2026-12-06, independent checker)",
+      "certification": "D1–D4 (2026-12-06, independent checker)",
       "scope": "AI operations: model routing policy, context/quota, usage audit, guarded worker override, AI-health handoff to COO — never touches the app provider config, never guesses a price/limit, always human review"
     }
   ],

@@ -25,9 +25,12 @@ or `opencode.jsonc`; it never signs, sends money or publishes content; every ans
 
 ## 2. Prerequisites
 
+The harness needs **Python 3.12** with the project dependencies (the repo
+`.venv` already has them) and a writable `/tmp/opencode`.
+
 ```bash
 cd /data/projects/Lab-solocorp-os2.4
-source .venv/bin/activate
+source .venv/bin/activate          # or: pip install -e .
 export PYTHONPATH=.
 mkdir -p /tmp/opencode
 git rev-parse --short HEAD        # record the HEAD you certify
@@ -63,7 +66,7 @@ gitignored and a replay rewrites it:
 
 ```bash
 cp docs/certification/evidence/d3-caio-2026-12-06-eval.json /tmp/opencode/d3-caio-recorded.json
-python scripts/d3_caio_eval.py --verify-against /tmp/opencode/d3-caio-recorded.json
+python scripts/d3_caio_eval.py --verify-against /tmp/opencode/d3-caio-recorded.json; echo "exit=$?"
 ```
 
 - Expected: `VERIFY PASSED — 46 cases reproduced with the same verdicts and identical hashes`
@@ -76,10 +79,10 @@ python scripts/d3_caio_eval.py --verify-against /tmp/opencode/d3-caio-recorded.j
 ### 3.4 Unit tests
 
 ```bash
-python -m pytest tests/test_caio_mcp.py tests/test_caio_override.py tests/test_caio_health.py -q
+python -m pytest tests/test_caio_mcp.py tests/test_caio_override.py tests/test_caio_health.py -q; echo "exit=$?"
 ```
 
-- Expected: `35 passed`
+- Expected: `35 passed` · `exit=0`
 
 ## 4. What the evidence proves (and what it does not)
 
@@ -119,6 +122,9 @@ concurrency, and D4 (another person replaying this runbook).
   document (matching the revert docstring); a second revert removes it.
 - D3 run #1 had two harness-side FAILs (A2 expectation about the routing asset fallback, P3 env
   handling) that were fixed in the harness, not in the product.
+- `X1` hashes `provider.json` and `model-routing.json` only; `provider.credentials.json` and
+  `opencode.jsonc` are read-only by design but not hash-asserted yet (checker D4 finding F4,
+  non-blocking).
 - Checker round 1 (2026-12-06): F1–F8 were non-blocking and are addressed in this revision
   (F3 `O3b`, F4 `P5`, F5 `B6`, F6 `O2`/`O8`, F8 `--update-doc`, F1 durable copy, F7 D1 metadata,
   F2 regenerated D3 doc). The checker should confirm them in round 2.
@@ -133,8 +139,8 @@ concurrency, and D4 (another person replaying this runbook).
 | D1 review | Reality Checker (round 1) | 2026-12-06 | PASS | all five questions answered; F7 metadata fixed |
 | D2 replay | Reality Checker (round 1) | 2026-12-06 | PASS | 30/30 · exit 0 on `6e7020e` |
 | D3 review | Reality Checker (round 1) | 2026-12-06 | PASS (evidence) | 41/41 spot-checked; F2–F6 addressed → round 2 |
-| D4 (other person runs this runbook) |  |  |  |  |
+| D4 (other person runs this runbook) | Reality Checker (independent, fresh context) | 2026-12-06 | **PASS** | replay at `11beb14`: §3.1 30/30 exit 0 · §3.2 44/44 exit 0 · §3.3 VERIFY PASSED (identical hashes) · §3.4 35 passed exit 0 · 11 D3 rows spot-checked (incl. Q2/O5/X1/B3/B5/B6/P5/O3b) · non-blocking F1–F4 |
 
 **Promotion rule:** CAIO becomes operational in `config/departments.json` only after D1–D3 pass with
-an independent checker and the Owner-approved promotion is applied. The registry is updated by the
+an independent checker and the Owner-approved promotion is applied (done: `170c922`, D4 signed 2026-12-06). The registry is updated by the
 checker/CEO only (`profiles/CERTIFICATION-REGISTRY.md`).
