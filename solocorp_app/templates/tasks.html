@@ -36,7 +36,7 @@
         <td class="mono">
           {% if task.artifacts %}
             {% for artifact in task.artifacts %}
-            <div>{{ artifact.path }}</div>
+            <div><a href="/tasks/artifact/{{ task.task_id }}/{{ loop.index0 }}">{{ artifact.path.split('/')[-1] }}</a></div>
             <div class="muted">sha256 {{ artifact.sha256[:16] }}…</div>
             {% endfor %}
           {% elif task.artifact_refs %}
@@ -47,11 +47,26 @@
           {% endif %}
         </td>
       </tr>
-      {% if task.error_detail %}
       <tr class="row-detail">
-        <td colspan="7"><span class="error-detail">{{ task.error_detail }}</span></td>
+        <td colspan="7">
+          <details class="task-detail">
+            <summary>ลำดับการทำงาน · {{ task.stages|length }} ขั้น{% if task.route_reason %} · {{ task.route_reason[:80] }}{% endif %}</summary>
+            <ol class="task-stages">
+              {% for stage in task.stages %}
+              <li class="task-stage task-stage--{{ stage.state }}">
+                <span class="stage-dot" aria-hidden="true"></span>
+                <span class="stage-name mono">{{ stage.name }}</span>
+                {% if stage.detail %}<span class="muted small">{{ stage.detail[:120] }}</span>{% endif %}
+                {% if stage.at %}<span class="mono muted small">{{ stage.at | short_ts }}</span>{% endif %}
+              </li>
+              {% endfor %}
+            </ol>
+          </details>
+          {% if task.error_detail %}
+          <span class="error-detail">{{ task.error_detail }}</span>
+          {% endif %}
+        </td>
       </tr>
-      {% endif %}
       {% endfor %}
     </tbody>
   </table>
