@@ -1,7 +1,7 @@
 # CAIO MCP — Certification Runbook (D1–D4)
 
 > **Department:** CAIO (คิว / Q) · **MCP:** `axis_mcp/caio/` · **ADR:** `decisions/ADR-042-caio-department-2026-12-06.md`
-> **Status:** D1 ✅ · D2 ✅ · D3 ✅ (44 cases) · **D4: pending independent checker round 2**
+> **Status:** D1 ✅ · D2 ✅ · D3 ✅ (46 cases) · **D4: pending independent checker round 2**
 > **Rule:** maker ≠ checker. This runbook exists so somebody else can replay and sign.
 
 ## 1. What is being certified
@@ -45,13 +45,13 @@ python scripts/verify-caio.py; echo "exit=$?"
 - Evidence: `bus/evidence/<date>/d2-caio/eval.json` + `eval.log`
 - Uses a throwaway data root (`SOLOCORP_DATA_DIR` in `/tmp/opencode`); no service is needed.
 
-### 3.2 D3 evaluation (44 cases, expected vs actual)
+### 3.2 D3 evaluation (46 cases, expected vs actual)
 
 ```bash
 python scripts/d3_caio_eval.py; echo "exit=$?"
 ```
 
-- Expected: `cases=44 pass=44 fail=0` · `result: PASS` · `exit=0`
+- Expected: `cases=46 pass=46 fail=0` · `result: PASS` · `exit=0`
 - Evidence: `bus/evidence/<date>/d3-caio/eval.json` · `eval.log` · `table.md` · `sha256.txt`
 - Doc: `docs/certification/D3-caio-<date>.md`
 - **Do not pass `--update-doc`**: only the maker rewrites the tracked D3 doc; a checker replay must not.
@@ -62,13 +62,16 @@ The recorded evidence is also committed as a durable copy, because `bus/evidence
 gitignored and a replay rewrites it:
 
 ```bash
-cp docs/certification/evidence/d3-caio-2026-12-05-eval.json /tmp/opencode/d3-caio-recorded.json
+cp docs/certification/evidence/d3-caio-2026-12-06-eval.json /tmp/opencode/d3-caio-recorded.json
 python scripts/d3_caio_eval.py --verify-against /tmp/opencode/d3-caio-recorded.json
 ```
 
-- Expected: `VERIFY PASSED — 44 cases reproduced with the same verdicts and identical hashes`
+- Expected: `VERIFY PASSED — 46 cases reproduced with the same verdicts and identical hashes`
 - Comparing against the live `bus/evidence/...` file is **not** valid after a replay: the
   replay overwrites it (checker finding F1). Always copy the recorded file first.
+- `--verify-against` compares verdicts, expectation text and product hashes; the harness
+  file itself (`scripts/d3_caio_eval.py`) is **excluded** from hash comparison, so harness
+  drift is not detected by it (checker round-3 note N3). Re-read the harness when in doubt.
 
 ### 3.4 Unit tests
 
@@ -119,6 +122,9 @@ concurrency, and D4 (another person replaying this runbook).
 - Checker round 1 (2026-12-06): F1–F8 were non-blocking and are addressed in this revision
   (F3 `O3b`, F4 `P5`, F5 `B6`, F6 `O2`/`O8`, F8 `--update-doc`, F1 durable copy, F7 D1 metadata,
   F2 regenerated D3 doc). The checker should confirm them in round 2.
+- Checker round 2 left N1–N3; they are now addressed: `P6` (probe 401), `P7` (probe connection
+  failure), `B6` (real busd refuses a wrong key with 401), and the D3 doc method wording.
+  The case count moved 44 → 46; the current durable copy is `d3-caio-2026-12-06-eval.json`.
 
 ## 6. Sign-off
 

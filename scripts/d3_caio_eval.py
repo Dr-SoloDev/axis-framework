@@ -358,6 +358,9 @@ class FakeBus:
                 if self.path.endswith("/models") and outer.mode == "ok":
                     payload = json.dumps({"data": [{"id": "test-model"}]}).encode()
                     self.send_response(200)
+                elif self.path.endswith("/models") and outer.mode == "probe_error":
+                    payload = json.dumps({"detail": "invalid token"}).encode()
+                    self.send_response(401)
                 else:
                     payload = b"{}"
                     self.send_response(404)
@@ -956,6 +959,51 @@ def p5(rt: Runtime) -> Result:
     )
 
 
+@case("P6", "a probe HTTP error is surfaced with its status")
+def p6(rt: Runtime) -> Result:
+    document = json.loads(rt.files["provider"].read_text(encoding="utf-8"))
+    document["base_url"] = rt.fake.url
+    rt.fake.mode = "probe_error"
+    try:
+        with _swap(rt.files["provider"], json.dumps(document)):
+            provider = call(rt, "caio_provider_health", {"probe": True})
+    finally:
+        rt.fake.mode = "ok"
+    ok = (
+        provider.get("network_called") is True
+        and provider.get("ok") is False
+        and provider.get("http_status") == 401
+    )
+    return _r(
+        "P6",
+        "a probe HTTP error is surfaced with its status",
+        "caio_provider_health",
+        "probe=true → 401 · ok=false · http_status=401 · network_called=true",
+        ok,
+        f"ok={provider.get('ok')} http={provider.get('http_status')} "
+        f"network={provider.get('network_called')}",
+    )
+
+
+@case("P7", "a probe connection failure is reported, not raised")
+def p7(rt: Runtime) -> Result:
+    provider = call(rt, "caio_provider_health", {"probe": True})  # base_url = dead port
+    ok = (
+        provider.get("network_called") is True
+        and provider.get("ok") is False
+        and isinstance(provider.get("error"), str)
+        and "http_status" not in provider
+    )
+    return _r(
+        "P7",
+        "a probe connection failure is reported, not raised",
+        "caio_provider_health",
+        "probe to a closed port → ok=false · error string · no http_status",
+        ok,
+        f"ok={provider.get('ok')} error={str(provider.get('error'))[:40]}",
+    )
+
+
 # ── Cases: override ──────────────────────────────────────────────────
 
 
@@ -1308,7 +1356,7 @@ def b5(rt: Runtime) -> Result:
     )
 
 
-@case("B6", "the real busd accepts the fact and stores it")
+@case("B6", "the real busd accepts the fact and refuses a bad key")
 def b6(rt: Runtime) -> Result:
     port = _free_port()
     data = rt.root / "busd"
@@ -1370,6 +1418,13 @@ def b6(rt: Runtime) -> Result:
             result = _decode(
                 client.call_tool("caio_publish_health", {"ttl_minutes": 25})
             )
+        with _spawn(
+            rt.root,
+            overrides={"SOLOCORP_BUS_URL": base, "SOLOCORP_API_KEY": "wrong-key"},
+        ) as client:
+            refused = _decode(
+                client.call_tool("caio_publish_health", {"ttl_minutes": 5})
+            )
         request = urllib.request.Request(base + "/v1/facts?prefix=ai.health.snapshot")
         request.add_header("X-API-Key", "d3-test-key")
         with urllib.request.urlopen(request, timeout=5) as response:
@@ -1382,15 +1437,17 @@ def b6(rt: Runtime) -> Result:
             and stored.get("key") == "ai.health.snapshot"
             and stored.get("updated_by") == "caio"
             and value.get("ttl_minutes") == 25
+            and refused.get("status") == "error"
+            and refused.get("http_status") == 401
         )
         return _r(
             "B6",
-            "the real busd accepts the fact and stores it",
+            "the real busd accepts the fact and refuses a bad key",
             "caio_publish_health",
-            "real busd → publish ok version=1 · GET /v1/facts returns the stored snapshot",
+            "real busd → publish ok version=1 · fact readable · wrong key → 401",
             ok,
             f"status={result.get('status')} version={result.get('version')} "
-            f"stored={stored.get('key')} by={stored.get('updated_by')}",
+            f"stored={stored.get('key')} refused={refused.get('http_status')}",
         )
     finally:
         process.terminate()
@@ -1541,7 +1598,9 @@ def _doc(
 - **Cases:** {len(results)} · **PASS:** {passed} · **FAIL:** {len(failed)}
 - **Exit code:** `{0 if not failed else 1}`
 - **Method:** MCP stdio against a throwaway data root; every expectation is declared
-  before the call; the bus handoff is exercised against a real local HTTP server and a dead port.
+  before the call; the bus handoff is exercised against a real local HTTP server, a real
+  busd (uvicorn, isolated DB) and a dead port; the provider probe runs against a local
+  HTTP server (success and 401) and a closed port.
 
 ## 2. What was evaluated
 
