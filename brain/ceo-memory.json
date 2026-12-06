@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-06T10:57:47+00:00",
+  "last_updated": "2026-12-06T17:34:07+00:00",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -805,6 +805,26 @@
         "X1 hash scope: เพิ่ม provider.credentials.json + opencode.jsonc (checker F4)",
         "mobile / QR / remote — PARKED"
       ]
+    },
+    {
+      "date": "2026-12-07",
+      "duration": "status sync (worktrees · deps · PDCA round 4)",
+      "summary": "อัปเกรด dependency stack จริง (fastapi/starlette + mcp 2.x), ทำความสะอาด worktree/branch, และบันทึกสถานะ PDCA รอบ 4",
+      "key_decisions": [
+        "mcp 2.x migration ทำได้แบบ mechanical: MCPServer แทน FastMCP (API รูปร่างเดิม) — ทดสอบใน venv แยกก่อน ไม่แตะ venv ที่ session ใช้",
+        "ลบ worktree เฉพาะ merged + clean + ไม่มี process ใช้; ที่เหลือเก็บ",
+        "PDCA รอบ 4 ไม่นับความเงียบเป็นการดีขึ้น: 0/20 commits = no data → PARKED"
+      ],
+      "achievements": [
+        "merged: #162 CAIO F7-F9 · #163 fastapi 0.165 + starlette 1.10 · #164 mcp 2.3.0 · #165 worktree policy",
+        "worktrees 11 → 8; merged local branches 105 ลบ (เหลือ 25)",
+        "venv อัปเดตเป็น mcp 2.3 + fastapi 0.165 แล้วพิสูจน์ด้วย CAIO D2 30/30 · pip check clean"
+      ],
+      "pending_next": [
+        "PDCA รอบ 4: รอ 20 commits ใน solocorp_app (ตอนนี้ 0/20) หรือเปลี่ยน target ถ้า Owner ต้องการ",
+        "งานที่เหลือตามนโยบาย worktree: 5 worktree ที่ยังไม่ merge (มีเจ้าของ) + second checkout",
+        "mobile / QR / remote — PARKED"
+      ]
     }
   ],
   "current_assessment": {
@@ -833,8 +853,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-06T10:57:47+00:00",
-  "latest_commit": "98e8582",
+  "saved_at": "2026-12-06T17:34:07+00:00",
+  "latest_commit": "6da94fd",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
