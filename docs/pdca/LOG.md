@@ -36,7 +36,18 @@
   measure again on the next CAIO delivery. Two consecutive rounds at ≤2 → standardize it
   in the CAIO runbook.
 
-## Round 4 (next candidate)
+## Round 4 — 2026-12-06 (solocorp_app · rework share)
 
-- **rework proxy** (baseline 0.212) or **solocorp_app** (42% rework share from git) once a
-  per-department view exists.
+- **Department / owner:** the `solocorp_app` area (app shell) · owner: CEO/CTO · subject: rework.
+- **Metric:** `rework share` = fix+test commits ÷ commits touching the area
+  (now printed by `scripts/team-scorecard.py`, `rework by area`).
+- **P:** baseline **42%** (`solocorp_app`, 19/45 commits, all history) → target **≤25%**
+  over the next 20 commits touching the area · review: when those 20 commits exist.
+- **D:** made the metric repeatable: per-area rework in the scorecard (this round), so the
+  next measurement is one command, not an ad-hoc script.
+- **C:** `--days 0` reproduces the baseline: `solocorp_app=42%(19/45) · tests=37%(70/191) ·
+  axis_mcp departments=33%(17/52)`.
+- **A:** measure again after 20 commits. If ≤25% → standardize the practice that produced it;
+  if not → the top cause (from the commit subjects) becomes the next round's one metric.
+  Note: a good share of the historical rework is legitimate review-loop work (P-series
+  findings), so the target is about *repeat* causes, not about avoiding review.

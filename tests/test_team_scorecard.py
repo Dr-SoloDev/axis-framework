@@ -289,3 +289,26 @@ def test_doc_mismatches_clean_when_consistent(tmp_path: Path) -> None:
     registry = tmp_path / "module-registry.json"
     registry.write_text(json.dumps({"_meta": {}, "a": {}}), encoding="utf-8")
     assert card.doc_mismatches(org, status, index, registry)["mismatches"] == []
+
+
+def test_area_of_maps_paths() -> None:
+    assert card.area_of("solocorp_app/app.py") == "solocorp_app"
+    assert card.area_of("axis_mcp/caio/tools.py") == "CAIO"
+    assert card.area_of("axis_mcp/coo.py") == "COO"
+    assert card.area_of("central_bus/main.py") == "Central Bus"
+    assert card.area_of("unknown.txt") == "other"
+
+
+def test_rework_by_area_counts_fix_share(tmp_path: Path) -> None:
+    repo = _git_repo(tmp_path)
+    result = card.rework_by_area(repo, 0, NOW)
+    assert result["status"] == "ok"
+    other = next(row for row in result["areas"] if row["area"] == "other")
+    # 3 commits touch 'other' (feat base, feat work, fix review) → 1/3 rework
+    assert other["commits"] == 3
+    assert other["rework"] == 1
+    assert other["share"] == 0.333
+
+
+def test_rework_by_area_without_git_is_unavailable(tmp_path: Path) -> None:
+    assert card.rework_by_area(tmp_path / "not-a-repo", 0, NOW)["status"] == "unavailable"
