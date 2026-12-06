@@ -3,11 +3,16 @@
   "dept": "qa",
   "module": "qa",
   "task_type": "qa_test",
-  "status": "pending",
+  "status": "cancelled",
   "brief": "QA test result: suite=qa-audit-final status=passed note=final audit evidence",
   "created_at": "2026-11-02T02:27:45.148504+00:00",
   "started_at": null,
-  "completed_at": null,
+  "completed_at": "2026-12-06T09:48:44.134670+00:00",
   "result_ref": null,
-  "error_detail": null
+  "error_detail": "task ค้างตั้งแต่ 2026-11-02..12 ไม่มี worker รับ — เป็น residue ของการทดสอบ",
+  "error": {
+    "code": "NEVER_PICKED_UP",
+    "message": "task ค้างตั้งแต่ 2026-11-02..12 ไม่มี worker รับ — เป็น residue ของการทดสอบ",
+    "hint": "ถ้าต้องการงานนี้จริง ให้สร้าง brief ใหม่ผ่านแชท"
+  }
 }
