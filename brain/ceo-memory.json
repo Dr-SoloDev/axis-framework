@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-11-02T04:45:00Z",
+  "last_updated": "2026-12-06T06:07:33Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -362,6 +362,16 @@
       "session": "2026-11-02",
       "lesson": "หลักฐาน = ไฟล์จริงบนดิสก์ + sha256 + task_id — 'อยู่ใน git' ไม่ใช่คำตอบถ้าไฟล์เป็น artifact ที่สร้างใหม่ได้",
       "impact": "SOP-06 เพิ่มตาราง git-of-record vs disk-of-record"
+    },
+    {
+      "session": "2026-12-06",
+      "lesson": "framework ที่อยู่แต่ใน identity file จะไม่ถูกเรียกใช้ — ต้องมี trigger (/grow /pdca /delegate) และจุดเดียวที่ทุก Head เห็น (rules/02-work.md); รายละเอียดอยู่ใน skill",
+      "impact": "CEO/COO/CAIO SOUL + rules ชี้ชุดเดียวกัน ลด drift และทำให้ตรวจได้ว่ามีคนใช้จริง"
+    },
+    {
+      "session": "2026-12-06",
+      "lesson": "delegation ที่มีแต่ What = ปล่อยให้ผู้รับเดาทิศ — ประกาศเส้นชัยก่อนลงมือคือสิ่งที่ทำให้งานตรวจได้ (maker ≠ checker)",
+      "impact": "/delegate บังคับ Why + What(ก่อน) + How + What(จริง) พร้อม checklist ที่รวม L5 ห้าม delegate"
     }
   ],
   "pending_initiatives": [
@@ -750,6 +760,29 @@
         "ถ้าจะต่อ: jsonc parity (patch ใน bus/evidence/misty-cabin-wip/) — เปิด issue ใหม่ ไม่ apply ตรง",
         "เริ่มงาน: git log + bootstrap + manifest --check (ดู brain/NEXT.md)"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "duration": "morning → 13:02 (framework toolkit session)",
+      "summary": "ปิด CAIO (D1–D3 → operational) + W4 (hybrid intent router/argument collection) แล้วสร้าง Framework Toolkit ชุดเดียวขององค์กร — GROW · PDCA-E · Delegate (Golden Circle) — skill เป็นแหล่งความจริง, SOUL/rules/REGISTRY เพียงชี้",
+      "key_decisions": [
+        "รายละเอียด framework อยู่ใน skill เท่านั้น — SOUL/rules/REGISTRY ชี้ ไม่ทวน (กัน drift หลายสำเนา)",
+        "delegate พึ่ง grow ทางเดียว; grow ไม่พึ่ง delegate — ไม่มี circular dependency",
+        "delegate = Why → What (ประกาศเส้นชัยก่อนลงมือ) → How → What (ส่งมอบจริง) — ไม่ใช่สั่ง What เดี่ยว",
+        "L5 ห้ามถูกมอบให้ลูกน้อง (Owner เท่านั้น); brief ที่ W ไม่ครบ (owner/action/date/evidence/review) ห้ามส่งต่อ",
+        "ทุก Head ใช้ตาราง toolkit เดียวใน rules/02-work.md — COO ได้ /pdca + /delegate; CAIO ได้ /grow (decide) + /pdca"
+      ],
+      "achievements": [
+        "merged: PR #147 CAIO operational (170c922) · PR #148 W4 intent router + argument collection (365f784) · PR #150 grow + pdca + team-scorecard (5ca0a41 = origin/main)",
+        "branch feat/delegate-skill @8fad468 (push แล้ว 3 commits เหนือ origin/main): delegate skill 105 บรรทัด + skill.toml + GROW W→Delegation + CEO SOUL toolkit + rules/02-work.md + COO/CAIO pointers + REGISTRY",
+        "หลักฐาน: full suite 2167 passed / 2 skipped / 3 deselected (exit 0) · validate-soul-profiles 21/21 · validate-opencode-config OK · test_team_scorecard 10 passed",
+        "skills Active: grow · pdca · delegate · sprint-plan; scripts/team-scorecard.py + tests/test_team_scorecard.py"
+      ],
+      "pending_next": [
+        "merge PR #151 feat/delegate-skill → main เมื่อ CI เขียว (PR เปิดแล้ว)",
+        "backlog 2026-12-05: ปิดแล้ว 8/9 — เหลือ F14 (workspace resolution)",
+        "mobile / QR / remote — PARKED"
+      ]
     }
   ],
   "current_assessment": {
@@ -778,8 +811,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-11-02T16:19:57Z",
-  "latest_commit": "f1a9bff",
+  "saved_at": "2026-12-06T06:07:33Z",
+  "latest_commit": "8fad468",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {

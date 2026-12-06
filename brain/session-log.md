@@ -1607,3 +1607,43 @@ State tracking files: 0
 - Chat cards (สรุปแผนก + audit trail)
 - Tool ที่ต้อง args (argument collection)
 - mobile/QR/remote — PARKED
+
+## Session Addendum — 2026-12-06 (Framework Toolkit: GROW · PDCA-E · Delegate)
+
+### ทำอะไร
+
+- เช้า (merged): **PR #147** CAIO D1–D3 → operational (`170c922`) · **PR #148** W4 hybrid intent router (B3) + argument collection (B4) (`365f784`)
+- **PR #150** ─ `@axis/ceo/grow` (GROW สำหรับวางแผนทีม + CEO decision gate) · `@axis/ceo/pdca` (PDCA-E) · `scripts/team-scorecard.py` (423 บรรทัด + 10 tests) (`0b26dee`, `124c72f`, merge `5ca0a41`, origin/main = `5ca0a41`)
+- branch **`feat/delegate-skill`** (12:54–13:02, 3 commits):
+  - `ac1fc4d` — `feat(skills): @axis/ceo/delegate` Golden Circle **Why → What (ประกาศเส้นชัยก่อน) → How → What (ส่งมอบจริง)** + template คัดลอกใช้ + checklist + กับดัก + ตัวอย่าง; GROW เพิ่มหัวข้อ **W → Delegation** (delegate depends on grow — ไม่มี circular)
+  - `a209e33` — CEO SOUL: ตาราง **Framework Toolkit** ชี้ `/grow` `/pdca` `/delegate` + กติกา 3 ข้อ (ไม่มีตัวเลขใน Reality = ไม่มี Options · ไม่มีหลักฐาน = ไม่ใช่การตัดสินใจ · ทำเองไม่ได้ตรวจเอง)
+  - `8fad468` — `rules/02-work.md` ตาราง toolkit เดียวที่ทุก Head เห็น (SOP > Memory) · COO ชี้ `/pdca` + `/delegate` · CAIO ชี้ `/grow` (decide) + `/pdca` · `skills/REGISTRY.md` เพิ่ม delegate 🟢 Active
+
+### หลักฐาน (รันซ้ำที่ HEAD วันนี้)
+
+| ตรวจ | ผล |
+|:--|:--|
+| full suite (`tests/` + `central_bus/tests/`) | **2167 passed, 2 skipped, 3 deselected** (183.61s, exit 0) |
+| `scripts/validate-soul-profiles.py` | **21/21 passed** (threshold 5/7) |
+| `scripts/validate-opencode-config.py` | **result: OK** (permission-lint 11 broad read · 136 rules) |
+| `tests/test_team_scorecard.py` | 10 passed |
+
+- branch `feat/delegate-skill` @ **`8fad468`** push ขึ้น origin แล้ว · เหนือ `origin/main` (`5ca0a41`) 3 commits · **เปิด PR #151 แล้ว (ยังไม่ merge)**
+
+### Decisions ล็อก
+
+- รายละเอียด framework อยู่ใน **skill เท่านั้น** — SOUL/rules/integration ชี้ ไม่ทวน (กัน drift หลายสำเนา)
+- `delegate` พึ่ง `grow` ทางเดียว; `grow` ไม่พึ่ง `delegate`
+- **L5 ห้ามถูกมอบให้ลูกน้อง** (Owner เท่านั้น) — อยู่ใน checklist + `mirror.minimum_level = L3`
+- brief ที่ W ไม่ครบ (owner / action / date / evidence / review) **ห้ามส่งต่อ**
+
+### Lessons
+
+- framework ที่อยู่แต่ใน identity file = ไม่ถูกเรียกใช้ — ต้องมี trigger (`/grow` `/pdca` `/delegate`) และจุดเดียวที่ทุก Head เห็น (`rules/02-work.md`)
+- delegation ที่มีแต่ What = ปล่อยให้ผู้รับเดาทิศ; **ประกาศเส้นชัยก่อนลงมือ** คือสิ่งที่ทำให้งานตรวจได้จริง (maker ≠ checker)
+
+### ยังไม่ทำ
+
+- merge PR #151 (`feat/delegate-skill` → `main`) เมื่อ CI เขียว
+- backlog 2026-12-05: ปิดแล้ว 8/9 — เหลือ F14 (workspace resolution) เท่านั้น
+- mobile / QR / remote — PARKED
