@@ -6,7 +6,7 @@ uvicorn[standard]>=0.31.1
 pydantic>=2.11.0
 starlette==1.3.1                # Pinned to the verified stack (fastapi 0.139 requires starlette>=0.46; 1.3.1 passed the full suite).
 pydantic_settings>=2.0.0        # For central_bus.config.BaseSettings
-aiosqlite>=0.21.0,<0.23.0       # Pinned: 0.20 vs 0.21+ ต่างกันตรงโครงสร้าง Thread
+aiosqlite>=0.22.1,<0.23.0       # Pinned: 0.20 vs 0.21+ ต่างกันตรงโครงสร้าง Thread
                              #   (0.21+ ห่อ _thread / 0.20 สืบทอด Thread ตรง)
                              #   ทำให้ fix daemon ใช้ได้ทั้งสองแบบ
 
@@ -14,7 +14,7 @@ aiosqlite>=0.21.0,<0.23.0       # Pinned: 0.20 vs 0.21+ ต่างกันต
 # (deep health check 21 ต.ค. 2569 — CI แดงเพราะ collect ไม่ผ่าน)
 numpy>=1.26.0                   # central_bus/semantic.py, central_bus/behavior_classifier.py
 tzdata>=2024.1; sys_platform == "win32"  # Windows ไม่มี system tz database (zoneinfo)
-tomli-w>=1.0.0                  # govctl_cli/api/routes/governance.py (เขียน ADR เป็น TOML)
+tomli-w>=1.2.0                  # govctl_cli/api/routes/governance.py (เขียน ADR เป็น TOML)
 typer>=0.12.0                   # govctl_cli/adr.py, govctl_cli/ao_cmd.py (CLI)
 rich>=13.0.0                    # govctl_cli/dashboard/dashboard.py
 mcp==1.28.1                    # axis_mcp/server.py, legal_vault/mcp_server/server.py
