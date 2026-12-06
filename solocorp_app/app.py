@@ -11,6 +11,7 @@ POST + redirect + GET, so a reload never re-submits a toggle.
 from __future__ import annotations
 
 import re
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -1326,6 +1327,68 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             )
 
         return _redirect("/settings?notice=provider-saved")
+
+    @writes.post("/settings/provider/test", include_in_schema=False)
+    async def test_provider(request: Request):
+        """One tiny real completion through the same path a task uses.
+
+        A probe that never calls the model cannot prove "ready to use", so
+        this sends a 16-token ping and reports latency, model and the error
+        verbatim. It is a button, never automatic.
+        """
+
+        from .llm import ProviderClient
+
+        started = time.perf_counter()
+        try:
+            result = ProviderClient(runtime.provider, timeout=10.0).complete(
+                "ping",
+                system_prompt=(
+                    "You are a connection test. Reply with the single word: pong"
+                ),
+                max_tokens=16,
+            )
+        except Exception as exc:  # noqa: BLE001 - the test button must never 500
+            result = {
+                "state": "failed",
+                "provider": None,
+                "model": None,
+                "text": None,
+                "error": {
+                    "code": "PROVIDER_ERROR",
+                    "message": f"{type(exc).__name__}: {exc}"[:300],
+                    "hint": "ตรวจ provider ใน /settings แล้วลองใหม่",
+                },
+                "usage": None,
+            }
+        latency_ms = round((time.perf_counter() - started) * 1000, 1)
+        error = result.get("error")
+        test_result = {
+            "ok": result.get("state") == "configured" and not error,
+            "state": result.get("state"),
+            "provider": result.get("provider"),
+            "model": result.get("model"),
+            "latency_ms": latency_ms,
+            "text": str(result.get("text") or "")[:200],
+            "error": error,
+            "usage": result.get("usage"),
+        }
+        return _render(
+            request,
+            "settings.html",
+            active_page="settings",
+            extra={
+                "provider": runtime.provider.status(),
+                "form": {
+                    "errors": [],
+                    "provider": "",
+                    "model": "",
+                    "base_url": "",
+                    "preview": None,
+                },
+                "test_result": test_result,
+            },
+        )
 
     @writes.post("/settings/provider/clear-credential", include_in_schema=False)
     async def clear_credential(request: Request):
