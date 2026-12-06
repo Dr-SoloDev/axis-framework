@@ -104,8 +104,8 @@ def test_runtime_dependencies_are_pinned_to_the_verified_stack() -> None:
 
     deps = _pyproject()["project"]["dependencies"]
     expected = {
-        "fastapi": "0.139.0",
-        "starlette": "1.3.1",
+        "fastapi": "0.165.0",
+        "starlette": "1.10.0",
         "mcp": "1.28.1",
         "pydantic": "2.13.4",
     }
@@ -123,7 +123,7 @@ def test_ci_requirements_pin_the_same_reviewed_versions() -> None:
     """CI installs requirements.txt; the wheel installs pyproject. They agree."""
 
     requirements = (REPO_ROOT / "central_bus" / "requirements.txt").read_text()
-    for expected in ("fastapi==0.139.0", "starlette==1.3.1", "mcp==1.28.1"):
+    for expected in ("fastapi==0.165.0", "starlette==1.10.0", "mcp==1.28.1"):
         assert expected in requirements, expected
 
 
