@@ -51,3 +51,8 @@
   if not → the top cause (from the commit subjects) becomes the next round's one metric.
   Note: a good share of the historical rework is legitimate review-loop work (P-series
   findings), so the target is about *repeat* causes, not about avoiding review.
+- **C (2026-12-07):** `0/20` commits touching `solocorp_app` since the checkpoint → no
+  traffic, so the outcome cannot be measured yet. **Not green, not red: no data.**
+- **A (2026-12-07):** PARKED until the area has traffic. If it stays idle for a second
+  round, retire this target and pick an area that actually changes; do not count idleness
+  as improvement.

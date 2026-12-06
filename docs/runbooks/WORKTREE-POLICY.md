@@ -49,3 +49,5 @@ out in a worktree, so it cannot lose work.
 - Monthly: review the worktree classes in §1 and remove candidates whose
   owner confirms.
 - 2026-12-06: 105 merged branches deleted, worktrees left untouched.
+- 2026-12-07: 3 detached, merged, clean worktrees with no process using them removed
+  (11 → 8); unmerged/dirty worktrees kept.

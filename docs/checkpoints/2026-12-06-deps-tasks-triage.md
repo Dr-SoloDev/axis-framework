@@ -19,9 +19,11 @@ same requirement files (`central_bus/requirements.txt`, `requirements-api.txt`).
 | #51 | `mcp` 1.28 → 2.3 (root) | 🅿 parked, PR closed | CI fails (App smoke + Tests): the codebase is on the mcp 1.x API |
 | #48 | `mcp` → `>=2.3` (legal_vault) | 🅿 parked, PR closed | same mcp 2.x migration; keep both on one version line |
 
-**Follow-up (deliberate, not urgent):** a dependency-stack upgrade for
-`fastapi` + `starlette` and `mcp` 2.x. Do it as one measured change with the
-full suite, not as two independent bumps.
+**Done (2026-12-07):** the dependency-stack upgrade was executed as two
+measured changes, each with the full suite green (2178 passed):
+`fastapi 0.165.0 + starlette 1.10.0` (PR #163) and `mcp 2.3.0` (PR #164, 18
+files `FastMCP` → `MCPServer`). The shared venv was upgraded and re-proved
+with the CAIO D2 harness (30/30).
 
 The individual PRs are closed with a comment pointing here; the applied bumps
 land together in the triage PR, so dependabot will not re-open the merged ones.
