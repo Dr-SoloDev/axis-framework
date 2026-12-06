@@ -55,6 +55,7 @@ PRODUCT_FILES = [
     "config/model-routing.json",
     "scripts/verify-caio.py",
     "scripts/d3_caio_eval.py",
+    "opencode.jsonc",
     "tests/test_caio_mcp.py",
     "tests/test_caio_override.py",
     "tests/test_caio_health.py",
@@ -902,10 +903,10 @@ def p2(rt: Runtime) -> Result:
 def p3(rt: Runtime) -> Result:
     credentials = rt.files["credentials"]
     original = credentials.read_bytes() if credentials.is_file() else None
-    credentials.write_text(
-        json.dumps({"SOLOCORP_PROVIDER_API_KEY": "file-secret"}), encoding="utf-8"
-    )
     try:
+        credentials.write_text(
+            json.dumps({"SOLOCORP_PROVIDER_API_KEY": "file-secret"}), encoding="utf-8"
+        )
         with _spawn(rt.root, unset=("SOLOCORP_PROVIDER_API_KEY",)) as client:
             provider = _decode(client.call_tool("caio_provider_health", {}))
     finally:
@@ -1607,7 +1608,7 @@ def _doc(
     )
     return f"""# D3 — CAIO MCP ({stamp[:4]}-{stamp[4:6]}-{stamp[6:8]})
 
-> **Evaluated:** `{head}` · **Stamp:** {stamp} · **Harness:** `scripts/d3_caio_eval.py` · **Duration:** {duration:.1f}s
+> **Evaluated:** `{head}` (HEAD at run time; the commit that carries this evidence may be one later) · **Stamp:** {stamp} · **Harness:** `scripts/d3_caio_eval.py` · **Duration:** {duration:.1f}s
 >
 > **Status: maker evidence, not an approval.** An independent checker must replay and sign.
 
