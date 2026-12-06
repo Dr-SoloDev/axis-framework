@@ -1,0 +1,33 @@
+[skill]
+name = "@axis/ceo/pdca"
+version = "0.1.0"
+description = "PDCA-E — วงจรปรับปรุงต่อเนื่องสำหรับองค์กร AI: หลักฐานทุกขั้น, ผู้ตรวจอิสระ, และบทเรียนที่เขียนกลับเข้าระบบ"
+category = "ceo"
+
+[dept]
+owner = "ceo"
+consumers = ["ceo", "coo", "cto", "product", "cfo", "content-creator", "legal", "sales", "cmo", "web3", "caio"]
+
+[bus]
+endpoint = "/v1/skills/ceo/pdca"
+queue_topic = "skill.ceo.invoke"
+lifecycle = "skill_invoke → ceo_review → complete"
+
+[mirror]
+minimum_level = "L3"
+check_on_invoke = false
+description = "PDCA-E วัดผลและตัดสินระดับ L3+; การ escalate ไป Owner ยังต้องผ่าน /mirror"
+
+[dependencies]
+skills = ["@axis/ceo/grow", "@axis/cross-dept/mirror-check"]
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/pdca"
+description = "Open, check or close one PDCA-E cycle for a department"
+platforms = ["opencode", "grok", "claude"]
+
+[[triggers]]
+keyword = "/scorecard"
+description = "Shortcut: run the Check step (scripts/team-scorecard.py)"
+platforms = ["opencode"]
