@@ -377,14 +377,18 @@ def render(report: dict[str, Any]) -> str:
         for group in report["departments"].values()
         for hint in group["pdca"]
     ]
+    lines.append("")
     if hints:
-        lines.append("")
         lines.append("PDCA next steps (one metric per cycle):")
         for department, hint in hints:
             lines.append(f"  [{department}] {hint}")
-    else:
-        lines.append("")
+    elif report["departments"]:
         lines.append("PDCA next steps: none — every measured department is green.")
+    else:
+        lines.append(
+            "PDCA next steps: no data in this window — nothing is measured, "
+            "so nothing is green. Widen --days or run real work through the task store."
+        )
     return "\n".join(lines)
 
 

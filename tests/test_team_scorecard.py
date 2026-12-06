@@ -171,3 +171,11 @@ def test_render_is_stable_text(tmp_path: Path) -> None:
     assert "PDCA-E Scorecard" in text
     assert "cfo" in text
     assert "PDCA next steps" in text
+
+
+def test_empty_window_is_not_reported_as_green(tmp_path: Path) -> None:
+    report = _report(tmp_path, [_task("task-old", status="completed", minutes_ago=60 * 24 * 30)])
+    assert report["departments"] == {}
+    text = card.render(report)
+    assert "no data in this window" in text
+    assert "every measured department is green" not in text
