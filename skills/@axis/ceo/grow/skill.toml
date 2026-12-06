@@ -1,0 +1,33 @@
+[skill]
+name = "@axis/ceo/grow"
+version = "0.1.0"
+description = "GROW (Goal → Reality → Options → Will) — กรอบวางแผนทีมแผนกและเกณฑ์ตัดสินใจ CEO"
+category = "ceo"
+
+[dept]
+owner = "ceo"
+consumers = ["ceo", "coo", "cto", "product", "cfo", "content-creator", "legal", "sales", "cmo", "web3", "caio"]
+
+[bus]
+endpoint = "/v1/skills/ceo/grow"
+queue_topic = "skill.ceo.invoke"
+lifecycle = "skill_invoke → ceo_review → complete"
+
+[mirror]
+minimum_level = "L3"
+check_on_invoke = false
+description = "GROW เป็นกรอบบังคับความครบของเหตุผล; การตัดสินใจจริงยังต้องผ่าน /mirror ตามระดับ (L3+)"
+
+[dependencies]
+skills = ["@axis/cross-dept/mirror-check"]
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/grow"
+description = "Run GROW for a department plan (coach) or a CEO decision (decide)"
+platforms = ["opencode", "grok", "claude"]
+
+[[triggers]]
+keyword = "/grow-decide"
+description = "Shortcut: GROW as a CEO decision gate (level required)"
+platforms = ["opencode"]

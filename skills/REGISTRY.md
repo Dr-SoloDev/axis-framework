@@ -48,6 +48,7 @@ Think of them as "slash commands with memory."
 | **`pipeline-bridge`** 🆕 | **cross-dept** | **`@axis/cross-dept/pipeline-bridge/`** | **opencode + grok** | **🟢 Active** |
 | **`mirror-check`** 🆕 | **cross-dept** | **`@axis/cross-dept/mirror-check/`** | **opencode + grok + claude** | **🟢 Active** |
 | **`sprint-plan`** 🆕 | **ceo** | **`@axis/ceo/sprint-plan/`** | **opencode + grok + claude** | **🟢 Active** |
+| **`grow`** 🆕 | **ceo** | **`@axis/ceo/grow/`** | **opencode + grok + claude** | **🟢 Active** |
 | **`daily-ops`** 🆕 | **coo** | **`@axis/coo/daily-ops/`** | **opencode + grok** | **🟢 Active** |
 | **`deploy`** 🆕 | **engineering** | **`@axis/engineering/deploy/`** | **opencode + grok** | **🟢 Active** |
 | **`budget-check`** 🆕 | **cfo** | **`@axis/cfo/budget-check/`** | **opencode + grok** | **🟢 Active** |
