@@ -1,7 +1,7 @@
 [skill]
 name = "@axis/ceo/delegate"
-version = "0.1.0"
-description = "วงกลมทองคำสำหรับมอบหมายงาน: Why → What (เส้นชัย) → How → What (ส่งมอบจริง) พร้อม template และ checklist"
+version = "0.2.0"
+description = "วงกลมทองคำ + 5W2H สำหรับมอบหมายงาน: Why → What (เส้นชัย) → Where → How → How much → Who decides → What (ส่งมอบจริง)"
 category = "ceo"
 
 [dept]
