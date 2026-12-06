@@ -69,6 +69,9 @@ python scripts/d3_caio_eval.py --verify-against /tmp/opencode/d3-caio-recorded.j
 - Expected: `VERIFY PASSED — 46 cases reproduced with the same verdicts and identical hashes`
 - Comparing against the live `bus/evidence/...` file is **not** valid after a replay: the
   replay overwrites it (checker finding F1). Always copy the recorded file first.
+- `--verify-against` compares verdicts, expectation text and product hashes; the harness
+  file itself (`scripts/d3_caio_eval.py`) is **excluded** from hash comparison, so harness
+  drift is not detected by it (checker round-3 note N3). Re-read the harness when in doubt.
 
 ### 3.4 Unit tests
 
