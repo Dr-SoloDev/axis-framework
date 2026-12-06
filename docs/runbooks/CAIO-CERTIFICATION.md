@@ -122,9 +122,8 @@ concurrency, and D4 (another person replaying this runbook).
   document (matching the revert docstring); a second revert removes it.
 - D3 run #1 had two harness-side FAILs (A2 expectation about the routing asset fallback, P3 env
   handling) that were fixed in the harness, not in the product.
-- `X1` hashes `provider.json` and `model-routing.json` only; `provider.credentials.json` and
-  `opencode.jsonc` are read-only by design but not hash-asserted yet (checker D4 finding F4,
-  non-blocking).
+- `X1` hashes `provider.json`, `model-routing.json`, `provider.credentials.json` **and**
+  `opencode.jsonc` (checker D4 finding F4 fixed 2026-12-06).
 - Checker round 1 (2026-12-06): F1–F8 were non-blocking and are addressed in this revision
   (F3 `O3b`, F4 `P5`, F5 `B6`, F6 `O2`/`O8`, F8 `--update-doc`, F1 durable copy, F7 D1 metadata,
   F2 regenerated D3 doc). The checker should confirm them in round 2.

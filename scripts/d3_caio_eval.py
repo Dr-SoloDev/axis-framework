@@ -76,6 +76,9 @@ HARNESS_NOTES = [
     "B6 lesson: central_bus db_path is CWD-relative, so the busd subprocess must "
     "receive CENTRAL_BUS_DB_PATH; without it a test would write to the real "
     "central_bus/bus.db (observed once: the fact upserted at version 2).",
+    "Checker D4 finding F4 (X1 hash scope) is addressed: X1 now hashes "
+    "provider.credentials.json and opencode.jsonc too, and P3 restores the "
+    "seeded credential instead of deleting it.",
     "R7: a null primary is rejected as invalid_data by _load_routes, so the "
     "`route['primary'] is None` branch in caio_route_optimal_model is unreachable "
     "(dead code). Noted, not blocking.",
@@ -286,6 +289,11 @@ def _seed(root: Path) -> dict[str, Path]:
         + "\n",
         encoding="utf-8",
     )
+    credentials = config / "provider.credentials.json"
+    credentials.write_text(
+        json.dumps({"SOLOCORP_PROVIDER_API_KEY": "d3-file-secret"}),
+        encoding="utf-8",
+    )
     quota = bus / "llm_quota.json"
     quota.write_text(
         json.dumps(
@@ -303,6 +311,7 @@ def _seed(root: Path) -> dict[str, Path]:
         "ledger": ledger,
         "usage": usage,
         "quota": quota,
+        "credentials": credentials,
         "override": root / "bus" / "system" / "model-override.json",
     }
 
@@ -891,7 +900,8 @@ def p2(rt: Runtime) -> Result:
 
 @case("P3", "a credential can come from the 0600 file instead of env")
 def p3(rt: Runtime) -> Result:
-    credentials = rt.root / "config" / "provider.credentials.json"
+    credentials = rt.files["credentials"]
+    original = credentials.read_bytes() if credentials.is_file() else None
     credentials.write_text(
         json.dumps({"SOLOCORP_PROVIDER_API_KEY": "file-secret"}), encoding="utf-8"
     )
@@ -899,7 +909,10 @@ def p3(rt: Runtime) -> Result:
         with _spawn(rt.root, unset=("SOLOCORP_PROVIDER_API_KEY",)) as client:
             provider = _decode(client.call_tool("caio_provider_health", {}))
     finally:
-        credentials.unlink(missing_ok=True)
+        if original is None:
+            credentials.unlink(missing_ok=True)
+        else:
+            credentials.write_bytes(original)
     ok = (
         provider.get("status") == "configured"
         and provider.get("credential_source") == "file"
@@ -1467,20 +1480,23 @@ def _free_port() -> int:
 # ── Cases: boundaries ────────────────────────────────────────────────
 
 
-@case("X1", "the provider config and routing policy were never modified")
+@case("X1", "the provider config, credential, routing policy and opencode.jsonc were never modified")
 def x1(rt: Runtime) -> Result:
     now = {
         "provider": _sha256(rt.files["provider"]),
         "routing": _sha256(rt.files["routing"]),
+        "credentials": _sha256(rt.files["credentials"]),
+        "opencode_jsonc": _sha256(ROOT / "opencode.jsonc"),
     }
     ok = now == rt.before
     return _r(
         "X1",
-        "the provider config and routing policy were never modified",
+        "the provider config, credential, routing policy and opencode.jsonc were never modified",
         "files",
-        "sha256(provider.json, model-routing.json) identical before and after",
+        "sha256(provider.json, model-routing.json, provider.credentials.json, "
+        "opencode.jsonc) identical before and after",
         ok,
-        f"provider={now['provider'][:12]} routing={now['routing'][:12]}",
+        " ".join(f"{name}={digest[:8]}" for name, digest in now.items()),
         detail={"before": rt.before, "after": now},
     )
 
@@ -1516,6 +1532,8 @@ def run_all() -> tuple[list[Result], dict[str, str], float, str]:
     before = {
         "provider": _sha256(files["provider"]),
         "routing": _sha256(files["routing"]),
+        "credentials": _sha256(files["credentials"]),
+        "opencode_jsonc": _sha256(ROOT / "opencode.jsonc"),
     }
     results: list[Result] = []
     try:
