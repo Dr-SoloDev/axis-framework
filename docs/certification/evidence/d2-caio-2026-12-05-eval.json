@@ -1,0 +1,265 @@
+{
+  "check_count": 30,
+  "checks": [
+    {
+      "check": "tools_advertised",
+      "detail": [
+        "caio_apply_route",
+        "caio_audit_token_usage",
+        "caio_department_info",
+        "caio_model_quota",
+        "caio_provider_health",
+        "caio_publish_health",
+        "caio_revert_route",
+        "caio_route_optimal_model",
+        "caio_route_status"
+      ],
+      "ok": true
+    },
+    {
+      "check": "department_info_identity",
+      "detail": {
+        "head": "คิว (Q)",
+        "phase": "2B — Apply (workers only)"
+      },
+      "ok": true
+    },
+    {
+      "check": "route_known_kind",
+      "detail": {
+        "applied": false,
+        "primary": "prov/alpha"
+      },
+      "ok": true
+    },
+    {
+      "check": "route_infers_from_brief",
+      "detail": "coding",
+      "ok": true
+    },
+    {
+      "check": "route_unknown_kind_refused",
+      "detail": "unknown",
+      "ok": true
+    },
+    {
+      "check": "quota_dedupes_cross_source",
+      "detail": {
+        "dupes": 1,
+        "today": {
+          "cost_complete": true,
+          "requests": 2,
+          "tokens": 165,
+          "total_cost_usd": 0.75,
+          "unknown_cost_entries": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "check": "quota_limits_from_env",
+      "detail": {
+        "requests": 400
+      },
+      "ok": true
+    },
+    {
+      "check": "quota_lock_detected",
+      "detail": {
+        "locked": true,
+        "model": "prov/alpha",
+        "path": "/tmp/opencode/caio-d2-1qp7imxb/bus/system/llm_quota.json",
+        "reason": "429 rate limited",
+        "remaining_s": 599,
+        "until": "2026-12-05T20:38:28+00:00"
+      },
+      "ok": true
+    },
+    {
+      "check": "quota_overlap_risk_is_null",
+      "detail": {
+        "deduped": false,
+        "duplicates_removed": 0,
+        "overlap_risk": true,
+        "reason": "cannot prove non-overlap: at least one entry lacks session_id/timestamp — sources reported separately"
+      },
+      "ok": true
+    },
+    {
+      "check": "audit_combined_numbers",
+      "detail": {
+        "combined": {
+          "by_agent": [
+            {
+              "agent": "coo-kit",
+              "cost_usd": 0.5,
+              "requests": 1,
+              "tokens": 150
+            },
+            {
+              "agent": "cto",
+              "cost_usd": 0.25,
+              "requests": 1,
+              "tokens": 15
+            }
+          ],
+          "by_model": [
+            {
+              "cost_usd": 0.5,
+              "model": "m1",
+              "requests": 1,
+              "tokens": 150
+            },
+            {
+              "cost_usd": 0.25,
+              "model": "m2",
+              "requests": 1,
+              "tokens": 15
+            }
+          ],
+          "cost_complete": true,
+          "entries": 2,
+          "requests": 2,
+          "tokens": 165,
+          "total_cost_usd": 0.75,
+          "unknown_cost_entries": 0
+        },
+        "reason": "deduped by session_id + timestamp + model + tokens"
+      },
+      "ok": true
+    },
+    {
+      "check": "audit_by_source_separate",
+      "detail": {
+        "app-usage": 1,
+        "token-ledger": 2
+      },
+      "ok": true
+    },
+    {
+      "check": "audit_missing_data_reported",
+      "detail": "missing_data",
+      "ok": true
+    },
+    {
+      "check": "provider_configured_no_network",
+      "detail": "configured",
+      "ok": true
+    },
+    {
+      "check": "provider_unconfigured_reported",
+      "detail": "unconfigured",
+      "ok": true
+    },
+    {
+      "check": "provider_mismatch_refused",
+      "detail": "not_configured",
+      "ok": true
+    },
+    {
+      "check": "apply_requires_lock",
+      "detail": "LOCK_REQUIRED",
+      "ok": true
+    },
+    {
+      "check": "apply_force_requires_reason",
+      "detail": "FORCE_REASON_REQUIRED",
+      "ok": true
+    },
+    {
+      "check": "apply_unknown_kind_refused",
+      "detail": "UNKNOWN_TASK_KIND",
+      "ok": true
+    },
+    {
+      "check": "apply_invalid_ttl_refused",
+      "detail": "INVALID_TTL",
+      "ok": true
+    },
+    {
+      "check": "apply_switches_to_fallback",
+      "detail": {
+        "error": null,
+        "model": "prov/beta"
+      },
+      "ok": true
+    },
+    {
+      "check": "status_active_ttl_and_mode",
+      "detail": {
+        "active": true,
+        "mode": "0o600"
+      },
+      "ok": true
+    },
+    {
+      "check": "apply_refuses_active_override",
+      "detail": "OVERRIDE_ACTIVE",
+      "ok": true
+    },
+    {
+      "check": "apply_thrash_guard",
+      "detail": "THRASH_GUARD",
+      "ok": true
+    },
+    {
+      "check": "revert_without_override_refused",
+      "detail": "NO_OVERRIDE",
+      "ok": true
+    },
+    {
+      "check": "provider_config_untouched",
+      "detail": "3b35f3d04fa3",
+      "ok": true
+    },
+    {
+      "check": "publish_dry_run_payload",
+      "detail": {
+        "fields": [
+          "generated_at",
+          "overlap_risk",
+          "override",
+          "provider",
+          "quota",
+          "ttl_minutes"
+        ],
+        "key": "ai.health.snapshot"
+      },
+      "ok": true
+    },
+    {
+      "check": "publish_invalid_ttl_refused",
+      "detail": "INVALID_TTL",
+      "ok": true
+    },
+    {
+      "check": "publish_dead_bus_is_error",
+      "detail": "bus_unavailable",
+      "ok": true
+    },
+    {
+      "check": "switch_log_audited",
+      "detail": {
+        "actions": [
+          "apply",
+          "refuse",
+          "revert"
+        ],
+        "entries": 13
+      },
+      "ok": true
+    },
+    {
+      "check": "override_cleaned_up",
+      "detail": "model-override.json absent",
+      "ok": true
+    }
+  ],
+  "failed": [],
+  "generated_at": "2026-12-05T20:28:29.362635+00:00",
+  "passed": true,
+  "repo_head": "6e7020e",
+  "schema_version": 1,
+  "stamp": "20261205T202828Z",
+  "workdir": "/tmp/opencode/caio-d2-1qp7imxb"
+}

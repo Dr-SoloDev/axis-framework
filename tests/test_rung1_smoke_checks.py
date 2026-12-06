@@ -32,8 +32,13 @@ spec.loader.exec_module(smoke)
 
 
 def _payload(
-    *, listed: int = 12, total: int = 12, ids: list[str] | None = None
+    *,
+    listed: int | None = None,
+    total: int | None = None,
+    ids: list[str] | None = None,
 ) -> dict:
+    listed = smoke.EXPECTED_MODULE_COUNT if listed is None else listed
+    total = smoke.EXPECTED_MODULE_COUNT if total is None else total
     module_ids = (
         ids
         if ids is not None
@@ -50,6 +55,7 @@ def _payload(
             "sales",
             "cmo",
             "web3",
+            "caio",
         ][:listed]
     )
     return {
@@ -250,4 +256,4 @@ def test_honest_api_passes_the_smoke_check() -> None:
     finally:
         server.shutdown()
         server.server_close()
-    assert len(result["modules"]) == 12
+    assert len(result["modules"]) == smoke.EXPECTED_MODULE_COUNT

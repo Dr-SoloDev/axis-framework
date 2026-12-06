@@ -27,7 +27,7 @@ def test_every_profile_directory_is_listed() -> None:
         if p.is_dir() and profile_data.head_soul(p) is not None
     ]
     assert sorted(d["id"] for d in departments) == sorted(on_disk)
-    # The roster is the contract: 22 profiles on 2026-12-06 (CAIO planned).
+    # The roster is the contract: 22 profiles on 2026-12-06 (CAIO operational).
     assert len(departments) == 22
 
 
@@ -59,7 +59,7 @@ def test_department_list_returns_the_org_model() -> None:
     payload = _payload(department_mcp.department_list())
     assert payload["status"] == "ok"
     assert payload["model"].startswith("1 MCP = 1 department")
-    assert payload["count"] == {"operational": 9, "planned": 2}
+    assert payload["count"] == {"operational": 10, "planned": 1}
 
     operational = {item["id"]: item for item in payload["operational"]}
     assert set(operational) == {
@@ -72,13 +72,14 @@ def test_department_list_returns_the_org_model() -> None:
         "sales",
         "cmo",
         "web3",
+        "caio",
     }
     assert operational["cto"]["mcp"] == "cto"
     assert len(operational["cto"]["functions"]) == 7
     assert operational["coo"]["functions"][0]["profile"] == "04-orchestrator"
     assert all(item["mcp"] for item in payload["operational"])
     assert all(item["mcp"] is None for item in payload["planned"])
-    assert {item["id"] for item in payload["planned"]} == {"support", "caio"}
+    assert {item["id"] for item in payload["planned"]} == {"support"}
     assert payload["bridges"][0]["id"] == "departments"
     assert payload["runtime"]["status"] in {"current", "stale", "unknown"}
 

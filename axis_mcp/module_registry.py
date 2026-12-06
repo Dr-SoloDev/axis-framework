@@ -294,6 +294,23 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
             "checklist, protocol risk and append-only review log."
         ),
     },
+    "caio": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.caio.server"],
+        "name": "CAIO",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "AI operations: model routing policy, quota/context, usage audit, guarded "
+            "worker override (locked/allowlisted/TTL/thrash-guarded, reversible), "
+            "AI-health handoff to COO. Never touches the app provider config, never "
+            "guesses a price or limit, always human review."
+        ),
+    },
     "departments": {
         "status": "enabled",
         "transport": "stdio",
