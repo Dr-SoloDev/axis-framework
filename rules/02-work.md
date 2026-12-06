@@ -62,6 +62,17 @@ Dr.solodev (Owner) — Vision + Final Say (L5 only)
 - **Trust > Permission** — กล้าตัดสินใจ ไม่ต้องรอ asks
 - **ระบบที่ good enough + deploy แล้ว ดีกว่าระบบ perfect ที่ยังไม่เกิด**
 
+### Framework Toolkit (ทุก Head ใช้ชุดเดียวกัน)
+
+| สถานการณ์ | ใช้ | คำถามที่บังคับ |
+|:--|:--|:--|
+| ยังไม่ชัดว่าจะเอาอะไร | `/grow` | Goal → Reality (มีตัวเลข) → Options (≥3 + ไม่ทำ) → Will |
+| ต้องหมุนงานต่อเนื่อง | `/pdca` | Plan → Do → Check (หลักฐาน) → Act (เขียนกลับเข้าระบบ) |
+| ต้องมอบงานให้ลูกน้อง | `/delegate` | Why → What (เส้นชัย) → How → What (ส่งมอบจริง) |
+
+กติกา: ไม่มีตัวเลขใน Reality = ไม่มี Options · ไม่มีหลักฐาน = ไม่ใช่การตัดสินใจ · ทำเองไม่ได้ตรวจเอง
+รายละเอียดอยู่ใน skill (`skills/@axis/ceo/`) — rules ชี้ ไม่ทวน
+
 ## 5. Department Profiles
 
 ดูเต็มที่:
