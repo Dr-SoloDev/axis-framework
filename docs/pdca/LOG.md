@@ -22,7 +22,21 @@
   session close; 2 rounds without movement would escalate the *design* (why does memory
   drift at all?), not the person.
 
-## Round 3 (next, not started)
+## Round 3 — 2026-12-06 (CAIO · checker rounds per delivery)
 
-- Candidate metric: **rework proxy** (baseline observed 0.212, no target yet). Needs one
-  department and one round before it can be red/green.
+- **Department / owner:** CAIO · owner: CEO (with the CAIO MCP as the subject).
+- **Metric:** checker rounds needed before an independent checker signs a delivery.
+- **P:** baseline **3** (D1–D3 took rounds 1–3 + a D4 replay) → target **≤2** · review: this round.
+- **D:** X1 hash scope (checker F4) — X1 now hashes provider.json, model-routing.json,
+  provider.credentials.json and opencode.jsonc; P3 restores the seeded credential. PR #160.
+- **C:** independent Reality Checker, round 1 → **PASS**, no blocking findings (F7–F9
+  non-blocking notes). D3 46/46 · verify-against PASS · 35 CAIO unit tests.
+  **Checker rounds used: 1 → target met.**
+- **A:** keep the practice (run the D3 harness and --verify-against before asking for review);
+  measure again on the next CAIO delivery. Two consecutive rounds at ≤2 → standardize it
+  in the CAIO runbook.
+
+## Round 4 (next candidate)
+
+- **rework proxy** (baseline 0.212) or **solocorp_app** (42% rework share from git) once a
+  per-department view exists.
