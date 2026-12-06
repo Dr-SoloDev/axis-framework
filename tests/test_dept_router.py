@@ -420,3 +420,20 @@ def test_failed_dept_task_card_has_no_artifact_row(tmp_path: Path, monkeypatch) 
         assert "แผนก: CFO" in card
         assert "status--failed" in card
         assert "sha256" not in card
+
+
+def test_home_template_chips_route_to_the_named_department() -> None:
+    """The quick-start chips must actually reach the department they name."""
+
+    templates = {
+        "ตรวจงบการเงิน: budget, runway และ subscriptions ล่าสุด": "cfo",
+        "ดู pipeline ลูกค้าและ forecast เดือนนี้": "sales",
+        "ตรวจสัญญาและ compliance ของเอกสารชุดนี้": "legal",
+        "ดูกระเป๋า on-chain และ approval ที่เสี่ยง": "web3",
+        "ช่วยดูการตลาด แบรนด์ และ SEO ของแคมเปญนี้": "cmo",
+    }
+    for brief, department in templates.items():
+        assert detect_department(brief) == department, brief
+    # These two intentionally stay on the content/planning route.
+    assert detect_department("เขียนโพสต์ LinkedIn เรื่อง ") is None
+    assert detect_department("วางแผนงานด้วย GROW: เป้าหมาย, สภาพจริง") is None

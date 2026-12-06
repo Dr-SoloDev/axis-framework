@@ -10,18 +10,22 @@ POST + redirect + GET, so a reload never re-submits a toggle.
 
 from __future__ import annotations
 
+import hashlib
 import re
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI, Request, status
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import Response
+
+from axis_mcp import paths
 
 from . import APP_VERSION
 from .ceo_loop import redact_brief_for_api
@@ -551,6 +555,66 @@ def _assistant_text(turn: dict[str, Any]) -> str:
     if status == "completed":
         return "งานเสร็จแล้ว แต่ไม่มีข้อความตอบกลับจาก provider"
     return "ไม่ได้รับข้อความตอบกลับ"
+
+
+TEXT_ARTIFACT_SUFFIXES = {
+    ".md", ".txt", ".json", ".jsonl", ".log", ".csv", ".tsv",
+    ".yaml", ".yml", ".toml", ".xml", ".html", ".srt", ".vtt",
+}
+ARTIFACT_PREVIEW_BYTES = 200_000
+
+
+def _task_stages(task: dict[str, Any]) -> list[dict[str, Any]]:
+    """Timeline from fields the record actually has. Never invents a stage."""
+
+    stages: list[dict[str, Any]] = []
+    if task.get("created_at"):
+        stages.append(
+            {
+                "name": "CEO brief",
+                "state": "done",
+                "at": task.get("created_at"),
+                "detail": str(task.get("task_type") or "task"),
+            }
+        )
+    if task.get("module"):
+        stages.append(
+            {
+                "name": f"route → {task.get('module')}",
+                "state": "done",
+                "at": task.get("started_at"),
+                "detail": str(task.get("route_reason") or ""),
+            }
+        )
+    artifacts = task.get("artifacts") or []
+    if artifacts:
+        stages.append(
+            {
+                "name": "artifact verified",
+                "state": "done",
+                "at": None,
+                "detail": f"{len(artifacts)} file(s)",
+            }
+        )
+    provider = task.get("provider")
+    if isinstance(provider, dict) and provider:
+        stages.append(
+            {
+                "name": "provider reply",
+                "state": str(provider.get("state") or "unknown"),
+                "at": None,
+                "detail": f"{provider.get('provider') or '—'}/{provider.get('model') or '—'}",
+            }
+        )
+    stages.append(
+        {
+            "name": str(task.get("status") or "unknown"),
+            "state": "failed" if task.get("status") == "failed" else "done",
+            "at": task.get("completed_at"),
+            "detail": str(task.get("error_detail") or ""),
+        }
+    )
+    return stages
 
 
 def _task_card_meta(turn: dict[str, Any]) -> dict[str, Any] | None:
@@ -1239,6 +1303,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
     @reads.get("/tasks", include_in_schema=False)
     def tasks_page(request: Request):
         tasks = runtime.tasks()
+        for task in tasks:
+            task["stages"] = _task_stages(task)
         return _render(
             request,
             "tasks.html",
@@ -1247,6 +1313,64 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         )
 
     # ------------------------------------------------------------- settings
+
+    @reads.get("/tasks/artifact/{task_id}/{index}", include_in_schema=False)
+    def artifact_view(request: Request, task_id: str, index: int, download: int = 0):
+        """Serve one artifact of a task, read-only and confined to the data root."""
+
+        task = next(
+            (item for item in runtime.tasks() if item.get("task_id") == task_id),
+            None,
+        )
+        artifacts = (task or {}).get("artifacts") or []
+        if task is None or index < 0 or index >= len(artifacts):
+            return JSONResponse(
+                {"detail": "artifact not found"}, status_code=status.HTTP_404_NOT_FOUND
+            )
+        raw = str(artifacts[index].get("path") or "")
+        root = paths.central_bus_dir().resolve()
+        path = Path(raw).resolve()
+        if not path.is_relative_to(root):
+            return JSONResponse(
+                {"detail": "artifact is outside the data root"},
+                status_code=status.HTTP_403_FORBIDDEN,
+            )
+        if not path.is_file():
+            return JSONResponse(
+                {"detail": "artifact file is missing"},
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        size = path.stat().st_size
+        if download or path.suffix.lower() not in TEXT_ARTIFACT_SUFFIXES:
+            return FileResponse(
+                path,
+                filename=path.name,
+                media_type="application/octet-stream"
+                if path.suffix.lower() not in TEXT_ARTIFACT_SUFFIXES
+                else "text/plain; charset=utf-8",
+            )
+        preview = path.read_text(encoding="utf-8", errors="replace")[
+            :ARTIFACT_PREVIEW_BYTES
+        ]
+        return _render(
+            request=request,
+            template="artifact.html",
+            active_page="tasks",
+            extra={
+                "task": task,
+                "artifact": {
+                    "path": str(path.relative_to(root)),
+                    "name": path.name,
+                    "sha256": digest,
+                    "recorded_sha256": str(artifacts[index].get("sha256") or ""),
+                    "bytes": size,
+                    "index": index,
+                    "truncated": size > ARTIFACT_PREVIEW_BYTES,
+                },
+                "preview": preview,
+            },
+        )
 
     @reads.api_route("/tools", methods=["GET", "HEAD"], include_in_schema=False)
     def tools_redirect():
@@ -1326,6 +1450,68 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             )
 
         return _redirect("/settings?notice=provider-saved")
+
+    @writes.post("/settings/provider/test", include_in_schema=False)
+    async def test_provider(request: Request):
+        """One tiny real completion through the same path a task uses.
+
+        A probe that never calls the model cannot prove "ready to use", so
+        this sends a 16-token ping and reports latency, model and the error
+        verbatim. It is a button, never automatic.
+        """
+
+        from .llm import ProviderClient
+
+        started = time.perf_counter()
+        try:
+            result = ProviderClient(runtime.provider, timeout=10.0).complete(
+                "ping",
+                system_prompt=(
+                    "You are a connection test. Reply with the single word: pong"
+                ),
+                max_tokens=16,
+            )
+        except Exception as exc:  # noqa: BLE001 - the test button must never 500
+            result = {
+                "state": "failed",
+                "provider": None,
+                "model": None,
+                "text": None,
+                "error": {
+                    "code": "PROVIDER_ERROR",
+                    "message": f"{type(exc).__name__}: {exc}"[:300],
+                    "hint": "ตรวจ provider ใน /settings แล้วลองใหม่",
+                },
+                "usage": None,
+            }
+        latency_ms = round((time.perf_counter() - started) * 1000, 1)
+        error = result.get("error")
+        test_result = {
+            "ok": result.get("state") == "configured" and not error,
+            "state": result.get("state"),
+            "provider": result.get("provider"),
+            "model": result.get("model"),
+            "latency_ms": latency_ms,
+            "text": str(result.get("text") or "")[:200],
+            "error": error,
+            "usage": result.get("usage"),
+        }
+        return _render(
+            request,
+            "settings.html",
+            active_page="settings",
+            extra={
+                "provider": runtime.provider.status(),
+                "form": {
+                    "errors": [],
+                    "provider": "",
+                    "model": "",
+                    "base_url": "",
+                    "preview": None,
+                },
+                "test_result": test_result,
+            },
+        )
 
     @writes.post("/settings/provider/clear-credential", include_in_schema=False)
     async def clear_credential(request: Request):

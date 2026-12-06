@@ -543,3 +543,59 @@ def test_gateway_error_names_the_url_and_status_without_the_key(
     assert "base_url" in result["error"]["hint"]
     dumped = json.dumps(result, ensure_ascii=False)
     assert key not in dumped
+
+
+def test_settings_test_connection_pings_the_provider(app_shell) -> None:
+    response = app_shell.client.post(
+        "/settings/provider/test",
+        data={"csrf_token": _csrf(app_shell.client)},
+    )
+
+    assert response.status_code == 200
+    assert "เชื่อมต่อสำเร็จ" in response.text
+    sent = app_shell.stub.requests[-1]["body"]
+    assert sent["max_tokens"] == 32  # the client floor for a ping
+    assert sent["messages"][1]["content"] == "ping"
+    assert "ข้อความจาก provider" in response.text
+
+
+def test_settings_test_connection_reports_the_error(app_shell) -> None:
+    app_shell.stub.response = (500, {"error": {"message": "upstream exploded"}})
+    response = app_shell.client.post(
+        "/settings/provider/test",
+        data={"csrf_token": _csrf(app_shell.client)},
+    )
+
+    assert response.status_code == 200
+    assert "เชื่อมต่อไม่สำเร็จ" in response.text
+    assert " ms" in response.text
+
+
+def test_settings_test_connection_without_provider(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    registry = ModuleRegistry(
+        registry_path=tmp_path / "config" / "module-registry.json",
+        state_path=tmp_path / "state" / "module-registry.state.json",
+    )
+    runtime = AppRuntime(
+        registry=registry,
+        provider=ProviderStore(
+            config_path=tmp_path / "provider" / "provider.json",
+            credentials_path=tmp_path / "provider" / "provider.credentials.json",
+            env={},
+        ),
+        tracker=TaskTracker(tmp_path / "tasks"),
+        health_interval=0,
+    )
+    app = create_app(runtime)
+    try:
+        with TestClient(app, base_url=BASE_URL) as client:
+            token = _csrf(client)
+            response = client.post(
+                "/settings/provider/test", data={"csrf_token": token}
+            )
+        assert response.status_code == 200
+        assert "เชื่อมต่อไม่สำเร็จ" in response.text
+        assert "PROVIDER_UNCONFIGURED" in response.text
+    finally:
+        runtime.close()

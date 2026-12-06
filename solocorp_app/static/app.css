@@ -699,3 +699,30 @@ code,
   color: var(--muted);
   font-size: 11px;
 }
+
+/* Task handoff timeline + artifact preview (UI focus 2) */
+.task-detail summary { cursor: pointer; padding: 6px 0; }
+.task-stages { list-style: none; margin: 8px 0 4px; padding: 0 0 0 4px; }
+.task-stage {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 4px 0 4px 16px; position: relative;
+  border-left: 2px solid var(--line);
+}
+.task-stage:last-child { border-left-color: transparent; }
+.stage-dot {
+  position: absolute; left: -5px; top: 9px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ok);
+}
+.task-stage--failed .stage-dot { background: var(--bad); }
+.task-stage--unknown .stage-dot { background: var(--muted); }
+.stage-name { min-width: 180px; }
+.artifact-preview {
+  max-height: 60vh; overflow: auto; white-space: pre-wrap;
+  word-break: break-word; font-size: 0.85rem;
+}
+
+/* Quick-start templates on Home (UI focus 3) */
+.suggestions { flex-wrap: wrap; align-items: center; }
+.suggestions--dept { margin-top: 6px; }
+.suggestions-label { font-size: 0.8rem; opacity: 0.7; margin-right: 4px; }

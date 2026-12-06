@@ -1,7 +1,7 @@
 <form class="composer" id="homeComposer" method="post" action="/chat">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
   {% if conversation %}<input type="hidden" name="conversation_id" value="{{ conversation.id }}" />{% endif %}
-  <textarea id="brief" name="brief" rows="2" maxlength="2000" required placeholder="{% if conversation %}พิมพ์ข้อความต่อ...{% else %}พิมพ์ข้อความ หรือสั่งงาน AXIS...{% endif %}"></textarea>
+  <textarea id="brief" name="brief" rows="2" maxlength="2000" required autofocus placeholder="{% if conversation %}พิมพ์ข้อความต่อ...{% else %}พิมพ์ข้อความ หรือสั่งงาน AXIS...{% endif %}"></textarea>
   <p class="muted small composer-estimate" id="estimate-line" data-endpoint="/api/chat/estimate">
     ประมาณการ: {{ estimate.formatted if estimate else '≈ —' }}
     · เป็นการประมาณ (in ≈ ตัวอักษร/4, out ~800) ยังไม่เรียก provider

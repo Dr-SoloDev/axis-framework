@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ artifact.name }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1 class="mono">{{ artifact.name }}</h1>
+  <p class="lede mono muted">{{ artifact.path }} · {{ artifact.bytes }} bytes</p>
+</section>
+
+<section class="card">
+  <dl class="facts">
+    <div><dt>Task</dt><dd class="mono"><a href="/tasks#task-{{ task.task_id }}">{{ task.task_id }}</a></dd></div>
+    <div><dt>Department</dt><dd class="mono">{{ task.module or task.dept or '—' }}</dd></div>
+    <div><dt>SHA-256 (now)</dt><dd class="mono">{{ artifact.sha256 }}</dd></div>
+    <div><dt>SHA-256 (recorded)</dt><dd class="mono">{{ artifact.recorded_sha256 or '—' }}</dd></div>
+    <div>
+      <dt>Integrity</dt>
+      <dd>
+        {% if not artifact.recorded_sha256 %}ไม่ได้บันทึกไว้ตอนสร้าง
+        {% elif artifact.recorded_sha256 == artifact.sha256 %}ตรงกับที่บันทึก ✅
+        {% else %}ไม่ตรงกับที่บันทึก ⚠️ (ไฟล์ถูกแก้หลังสร้าง){% endif %}
+      </dd>
+    </div>
+  </dl>
+  <p><a class="btn btn--ghost" href="/tasks/artifact/{{ task.task_id }}/{{ artifact.index }}?download=1">Download</a></p>
+</section>
+
+<section class="card">
+  <h2 class="card-title">Preview{% if artifact.truncated %} (ตัดที่ 200,000 bytes){% endif %}</h2>
+  <pre class="artifact-preview">{{ preview }}</pre>
+</section>
+{% endblock %}

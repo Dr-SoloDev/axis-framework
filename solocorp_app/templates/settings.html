@@ -41,6 +41,28 @@
   </div>
   {% endif %}
 
+  <form method="post" action="/settings/provider/test" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <button type="submit" class="btn btn--ghost">Test connection (ping)</button>
+    <span class="muted small">ส่งคำสั่งสั้น ๆ (ping) ผ่าน provider จริงแล้วรายงานผลตรงนี้</span>
+  </form>
+
+  {% if test_result %}
+  <div class="notice {{ 'notice--ok' if test_result.ok else 'notice--error' }}" role="status">
+    <div>
+      <strong>{{ 'เชื่อมต่อสำเร็จ ✅' if test_result.ok else 'เชื่อมต่อไม่สำเร็จ ❌' }}</strong>
+      · {{ test_result.provider or '—' }} / {{ test_result.model or '—' }}
+      · {{ test_result.latency_ms }} ms
+      {% if test_result.usage and test_result.usage.total_tokens %}· tokens {{ test_result.usage.total_tokens }}{% endif %}
+    </div>
+    {% if test_result.text %}<div class="mono">{{ test_result.text }}</div>{% endif %}
+    {% if test_result.error %}
+    <div class="mono">{{ test_result.error.code }}: {{ test_result.error.message }}</div>
+    {% if test_result.error.hint %}<div class="muted">{{ test_result.error.hint }}</div>{% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+
   {% if provider.credential_present %}
   <form method="post" action="/settings/provider/clear-credential" class="inline-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
