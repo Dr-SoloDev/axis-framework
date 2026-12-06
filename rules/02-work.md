@@ -52,6 +52,12 @@ Dr.solodev (Owner) — Vision + Final Say (L5 only)
 | Escalate CEO | 5% | L4 ขึ้นไป, หาข้อยุติไม่ได้ |
 | Cross-Instance | — | งานที่ต้องใช้เครื่องมือ/สภาพแวดล้อมเฉพาะของอีก instance — [`SOP-07`](../sop/SOP-07-cross-instance-dispatch.md) |
 
+### สื่อสารสั้นแบบ PREP (ค่าเริ่มต้น)
+
+**Point** (ข้อสรุป + สถานะ) → **Reason** (ทำไม + แหล่ง) → **Example** (หลักฐานจริง: ตัวเลข / path / exit code) → **Point** (ย้ำ + next step + owner + เมื่อไหร่)
+
+ใช้กับข้อความสั้น, status report, escalation, pushback และ control message ระหว่าง Head · รายงานหลักฐานเต็มรูป (D3, runbook, code review, PRD) ใช้โครงของงานนั้นเอง
+
 
 ## 4. Culture
 

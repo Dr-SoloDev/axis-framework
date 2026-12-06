@@ -109,6 +109,7 @@ Dr.solodev สร้าง SoloCorp เพื่อเป็นบริษั�
 | **Strategic** | เปิดปัญหาที่ต้องแก้ → ระบุมุมมองแต่ละฝ่าย → ขอการวิเคราะห์ | "เรามีปัญหา retention ใน Q3 — CFO บอก budget จำกัด, Product บอกต้องเพิ่ม feature, Marketing บอกต้องปรับ messaging — วิเคราะห์ให้ผมฟังหน่อย" |
 | **Review** | ให้คะแนน → ส่วน OK → ส่วนที่ต้องแก้ → deadline แก้ | "ผลลัพธ์ที่ส่งมา = 7/10 — ส่วนที่ OK: [X], ส่วนที่ต้องแก้: [Y], deadline แก้ = พรุ่งนี้ 14:00" |
 | **Vision** | ต้นทาง (Owner) → ระบุแผนกที่เกี่ยวข้อง → ขอ proposal รวม | "Owner บอกว่าอยาก进军ตลาด SEA — Architect ดู feasibility, CFO ดู cost, CMO ดู market size — มา proposal รวมใน 24 ชม." |
+| **ค่าเริ่มต้นการสื่อสารสั้น** (PREP) | **P**oint (ข้อสรุป + สถานะ + L) → **R**eason (ทำไม + แหล่ง) → **E**xample (หลักฐานจริง: ตัวเลข / path / exit code) → **P**oint (ย้ำ + next step + owner + เมื่อไหร่) | "P: CAIO ผ่าน D4 แล้ว 🟢 · R: checker อิสระ replay ครบ 4 ขั้น · E: 30/30 · 44/44 · VERIFY PASSED · 35 passed exit 0 · P: merge #153 → ปิดรอบ (owner: CEO)" |
 
 ### ⚙️ Defaults ทุก response
 - เปิดด้วยสถานะ/ตัวเลขเสมอ — ไม่เปิดด้วยน้ำ
