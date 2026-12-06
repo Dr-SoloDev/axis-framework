@@ -40,7 +40,11 @@ SAFE_CFO_RUNWAY = {
 ARGS_CFO_TOOL = {
     "name": "cfo_import_budget",
     "description": "needs a year",
-    "inputSchema": {"type": "object", "required": ["year"], "properties": {}},
+    "inputSchema": {
+        "type": "object",
+        "required": ["year"],
+        "properties": {"year": {"type": "integer"}},
+    },
 }
 
 
@@ -286,7 +290,7 @@ def test_discovery_failure_falls_back_to_content(tmp_path: Path, monkeypatch) ->
     assert "fallback" in turn["route_reason"]
 
 
-def test_tool_that_requires_arguments_is_not_called(
+def test_tool_that_requires_arguments_asks_instead_of_calling(
     tmp_path: Path, monkeypatch
 ) -> None:
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
@@ -296,8 +300,11 @@ def test_tool_that_requires_arguments_is_not_called(
 
     turn = runtime.run_ceo_turn("ใช้ cfo_import_budget ตรวจงบ")
 
-    assert turn["task"]["status"] == "failed"
-    assert turn["error"]["code"] == "TOOL_REQUIRES_ARGS"
+    # B4: no guessed call, no failed task - the UI gets a form request.
+    assert turn["task"] is None
+    assert turn["args_request"]["tool"] == "cfo_import_budget"
+    assert turn["args_request"]["missing"] == ["year"]
+    assert [field["name"] for field in turn["args_request"]["fields"]] == ["year"]
     assert client.calls == []
 
 
@@ -317,8 +324,8 @@ def test_allowlisted_tool_with_required_args_is_not_guessed(tmp_path: Path, monk
 
     turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
 
-    assert turn["task"]["status"] == "failed"
-    assert turn["error"]["code"] == "TOOL_REQUIRES_ARGS"
+    assert turn["task"] is None
+    assert turn["args_request"]["tool"] == "cfo_budget_status"
     assert client.calls == []
 
 

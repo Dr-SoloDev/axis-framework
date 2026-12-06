@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -292,7 +293,12 @@ class AppRuntime:
         return self.host.call_tool(module_id, tool_name, arguments, timeout=timeout)
 
     def run_ceo_turn(
-        self, brief: str, *, draft_args: dict[str, Any] | None = None
+        self,
+        brief: str,
+        *,
+        draft_args: dict[str, Any] | None = None,
+        submitted_args: dict[str, Any] | None = None,
+        submitted_tool: str | None = None,
     ) -> dict[str, Any]:
         """One synchronous CEO turn: brief → route → tool → artifact → provider.
 
@@ -328,7 +334,16 @@ class AppRuntime:
                 },
             }
         modules_view = self.modules()
-        dept = route_department(trimmed, modules_view, self.host)
+        classifier, extractor = self._intent_helpers()
+        dept = route_department(
+            trimmed,
+            modules_view,
+            self.host,
+            classifier=classifier,
+            extractor=extractor,
+            submitted_args=submitted_args,
+            requested_tool=submitted_tool,
+        )
         tracker = self.tracker or TaskTracker()
 
         if dept is not None and dept.error is not None:
@@ -354,10 +369,25 @@ class AppRuntime:
                 "tool": None,
             }
 
+        if dept is not None and dept.args_request is not None:
+            # B4: never call a tool with guessed values. The UI renders a form
+            # from args_request.fields; the next submit carries the values.
+            return {
+                "task": None,
+                "route_reason": "args_required",
+                "result": None,
+                "error": None,
+                "artifacts": [],
+                "provider": None,
+                "module": dept.module_id,
+                "tool": dept.tool_name,
+                "args_request": dept.args_request,
+            }
+
         if dept is not None and dept.tool_name:
             module_id = dept.module_id
             tool_name = dept.tool_name
-            args: dict[str, Any] = {}
+            args: dict[str, Any] = dict(dept.args)
             route_reason = dept.reason
             task_type = "department"
             dept_name = module_id
@@ -442,26 +472,20 @@ class AppRuntime:
                 except Exception:  # noqa: BLE001 - disconnect is best-effort
                     pass
             if task_type == "department":
-                return failed(
-                    dept_unavailable(f"{type(exc).__name__}: {exc}")
-                )
+                return failed(dept_unavailable(f"{type(exc).__name__}: {exc}"))
             return failed(map_error(exc, module_id, observation))
 
         if isinstance(result, dict) and result.get("isError"):
             detail = str(result.get("message", "tool failed"))[:200]
             if task_type == "department":
                 return failed(dept_unavailable(detail))
-            return failed(
-                map_error(ModuleHostError(detail), module_id, observation)
-            )
+            return failed(map_error(ModuleHostError(detail), module_id, observation))
 
         reported = payload_error(result)
         if reported is not None:
             if task_type == "department":
                 return failed(dept_unavailable(reported))
-            return failed(
-                map_error(ModuleHostError(reported), module_id, observation)
-            )
+            return failed(map_error(ModuleHostError(reported), module_id, observation))
 
         if task_type == "department":
             output = tool_output_text(result)
@@ -471,8 +495,7 @@ class AppRuntime:
                         "code": "NO_TOOL_OUTPUT",
                         "message": f"{module_id} tool {tool_name} returned no output",
                         "hint": (
-                            f"ตรวจ MCP ที่หน้า MCP (/modules) ที่ {module_id} "
-                            "แล้วลองใหม่"
+                            f"ตรวจ MCP ที่หน้า MCP (/modules) ที่ {module_id} แล้วลองใหม่"
                         )[:300],
                     }
                 )
@@ -522,6 +545,35 @@ class AppRuntime:
             "module": module_id,
             "tool": tool_name,
         }
+
+    def _intent_helpers(self) -> tuple[Any, Any]:
+        """B3/B4: return (classifier, extractor) or (None, None).
+
+        ``SOLOCORP_INTENT_ROUTER``: ``auto`` (default, model only when a
+        provider is configured), ``llm`` (always try, keyword still falls
+        back), ``keyword`` (never call a model). A model answer is validated
+        downstream, so a bad answer can never invent a department or call a
+        tool with unchecked arguments.
+        """
+
+        mode = os.environ.get("SOLOCORP_INTENT_ROUTER", "auto").strip().lower()
+        if mode not in {"auto", "llm", "keyword"}:
+            mode = "auto"
+        if mode == "keyword":
+            return None, None
+        try:
+            status = self.provider.status()
+        except Exception:  # noqa: BLE001 - routing must never depend on this
+            status = {}
+        if mode == "auto" and status.get("state") != "configured":
+            return None, None
+        try:
+            from .llm import ProviderClient
+
+            client = ProviderClient(self.provider)
+        except Exception:  # noqa: BLE001 - fall back to keyword routing
+            return None, None
+        return client.classify_department, client.extract_arguments
 
     def _system_prompt(self) -> str:
         """CEO persona rendered with the runtime's real department/provider state."""
@@ -619,9 +671,11 @@ class AppRuntime:
         seen: set[str] = set()
         for raw in artifact_candidates(result):
             candidate = Path(raw)
-            options = [candidate] if candidate.is_absolute() else [
-                Path(root) / candidate for root in roots
-            ]
+            options = (
+                [candidate]
+                if candidate.is_absolute()
+                else [Path(root) / candidate for root in roots]
+            )
             for option in options:
                 try:
                     path = option.resolve()
@@ -765,8 +819,6 @@ class AppRuntime:
             self._connect_pool.shutdown(wait=False, cancel_futures=True)
 
 
-
-
 def _provider_summary(turn: dict[str, Any] | None) -> dict[str, Any] | None:
     """The provider facts worth keeping on the task record (no prompt/reply)."""
 
@@ -799,7 +851,6 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(65536), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
 
 
 def _redacted_task_for_api(task: dict[str, Any] | None) -> dict[str, Any] | None:
