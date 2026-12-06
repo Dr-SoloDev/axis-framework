@@ -17,9 +17,9 @@ keywords = ["mcp", "agents", "local-first", "solocorp"]
 # so `pip install .` cannot resolve a newer FastAPI/starlette/mcp than the one
 # that was verified. Bump both files together, then re-run the suite.
 dependencies = [
-  "fastapi==0.139.0",
+  "fastapi==0.165.0",
   "uvicorn[standard]==0.50.0",
-  "starlette==1.3.1",
+  "starlette==1.10.0",
   "jinja2==3.1.6",
   "pydantic==2.13.4",
   "mcp==2.3.0",
