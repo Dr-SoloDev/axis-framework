@@ -27,14 +27,14 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .bus_store import as_json
 from .runtime_freshness import freshness
 
 DEFAULT_BUS_URL = "http://127.0.0.1:8099"
 
-mcp = FastMCP(
+mcp = MCPServer(
     "coo",
     instructions=(
         "SoloCorp COO (กิจ) — L3 gatekeeper on the Control Layer. Owns daily "

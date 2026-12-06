@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from ..runtime_freshness import freshness
 
-mcp = FastMCP(
+mcp = MCPServer(
     "engineering",
     instructions=(
         "SoloCorp Engineering department. The head coordinates backend, frontend, "

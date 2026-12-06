@@ -7,11 +7,11 @@ implements directly. Reports to CEO directly.
 
 from __future__ import annotations
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from ..runtime_freshness import freshness
 
-mcp = FastMCP(
+mcp = MCPServer(
     "cto",
     instructions=(
         "SoloCorp CTO department (C-Level, reports to CEO directly). "

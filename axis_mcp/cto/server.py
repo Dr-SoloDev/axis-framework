@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -56,7 +56,7 @@ async def _startup() -> None:
 
 
 @asynccontextmanager
-async def lifespan(server: FastMCP) -> AsyncIterator[None]:
+async def lifespan(server: MCPServer) -> AsyncIterator[None]:
     await _startup()
     yield
     # Graceful shutdown: stop cache cleanup task and close SQLite connection.
@@ -66,7 +66,7 @@ async def lifespan(server: FastMCP) -> AsyncIterator[None]:
     await db_manager.close()
 
 
-mcp = FastMCP(
+mcp = MCPServer(
     "cto",
     instructions="""\
 CTO MCP Server — SoloCorp OS (Phase 1: Architect + Engineering + QA).

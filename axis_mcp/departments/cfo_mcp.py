@@ -29,7 +29,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .. import paths
 from ..bus_store import as_json
@@ -38,7 +38,7 @@ from ..runtime_freshness import freshness
 ROOT = Path(__file__).resolve().parent.parent.parent
 DEPT_MAP = ROOT / "config" / "departments.json"
 
-mcp = FastMCP(
+mcp = MCPServer(
     "cfo",
     instructions=(
         "SoloCorp CFO (มีตู๋) — finance answers from a fixed data contract. "

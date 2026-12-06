@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .loader import (
     TEMPLATES_DIR,
@@ -23,7 +23,7 @@ from .loader import (
 from .models import COUNSEL_WARNING, DocumentFull
 from .search import search as _search
 
-mcp = FastMCP(
+mcp = MCPServer(
     name="legal-vault",
     description=(
         "SoloCorp legal document repository — Thai-adapted templates: "

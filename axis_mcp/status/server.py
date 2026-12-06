@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import sys
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .aggregator import TOOL_VERSION, aggregate
 
@@ -20,7 +20,7 @@ INSTRUCTIONS = (
     "No writes, no approvals, no external network."
 )
 
-mcp = FastMCP("axis-status", instructions=INSTRUCTIONS)
+mcp = MCPServer("axis-status", instructions=INSTRUCTIONS)
 
 
 @mcp.tool()

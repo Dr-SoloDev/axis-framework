@@ -6,7 +6,7 @@ import hashlib
 import re
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from ..runtime_freshness import freshness
 
@@ -15,7 +15,7 @@ DRAFTS_ROOT = ROOT / "docs" / "prds" / "drafts"
 DRAFTS_ROOT.mkdir(parents=True, exist_ok=True)
 _SLUG_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
-mcp = FastMCP(
+mcp = MCPServer(
     "product",
     instructions="SoloCorp Product department. Head coordinates PRD, roadmap, prioritization. Tools store drafts without publishing.",
 )

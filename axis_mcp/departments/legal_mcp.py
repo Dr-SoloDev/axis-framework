@@ -7,7 +7,7 @@ import hashlib
 import re
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .. import paths
 from ..runtime_freshness import freshness
@@ -19,7 +19,7 @@ def _reviews_root() -> Path:
     return paths.ensure_workspace_dir("legal_vault/reviews")
 
 
-mcp = FastMCP(
+mcp = MCPServer(
     "legal",
     instructions="SoloCorp Legal department. Head coordinates compliance, contracts, governance. Tools record review requests without approving.",
 )
