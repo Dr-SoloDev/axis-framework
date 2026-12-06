@@ -1,0 +1,28 @@
+[skill]
+name = "@axis/ceo/delegate"
+version = "0.1.0"
+description = "วงกลมทองคำสำหรับมอบหมายงาน: Why → What (เส้นชัย) → How → What (ส่งมอบจริง) พร้อม template และ checklist"
+category = "ceo"
+
+[dept]
+owner = "ceo"
+consumers = ["ceo", "coo", "cto", "product", "cfo", "content-creator", "legal", "sales", "cmo", "web3", "caio"]
+
+[bus]
+endpoint = "/v1/skills/ceo/delegate"
+queue_topic = "skill.ceo.invoke"
+lifecycle = "skill_invoke → ceo_review → complete"
+
+[mirror]
+minimum_level = "L3"
+check_on_invoke = false
+description = "การมอบงานระดับ L3+ ต้องผ่าน /mirror; L5 ห้ามถูกมอบให้ลูกน้อง"
+
+[dependencies]
+skills = ["@axis/ceo/grow", "@axis/cross-dept/mirror-check"]
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/delegate"
+description = "Build a delegation brief (Why → What → How → What) for a subordinate"
+platforms = ["opencode", "grok", "claude"]

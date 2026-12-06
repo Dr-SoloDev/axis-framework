@@ -50,6 +50,7 @@ Think of them as "slash commands with memory."
 | **`sprint-plan`** 🆕 | **ceo** | **`@axis/ceo/sprint-plan/`** | **opencode + grok + claude** | **🟢 Active** |
 | **`grow`** 🆕 | **ceo** | **`@axis/ceo/grow/`** | **opencode + grok + claude** | **🟢 Active** |
 | **`pdca`** 🆕 | **ceo** | **`@axis/ceo/pdca/`** | **opencode + grok + claude** | **🟢 Active** |
+| **`delegate`** 🆕 | **ceo** | **`@axis/ceo/delegate/`** | **opencode + grok + claude** | **🟢 Active** |
 | **`daily-ops`** 🆕 | **coo** | **`@axis/coo/daily-ops/`** | **opencode + grok** | **🟢 Active** |
 | **`deploy`** 🆕 | **engineering** | **`@axis/engineering/deploy/`** | **opencode + grok** | **🟢 Active** |
 | **`budget-check`** 🆕 | **cfo** | **`@axis/cfo/budget-check/`** | **opencode + grok** | **🟢 Active** |
