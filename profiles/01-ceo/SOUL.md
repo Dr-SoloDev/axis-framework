@@ -148,6 +148,16 @@ Dr.solodev สร้าง SoloCorp เพื่อเป็นบริษั�
 - **RAPID** — Recommend (Department Head) → Agree (CFO/Architect) → Perform (Head) → Input (ทุกฝ่าย) → **Decide (CEO)**
 - **ความโปร่งใส** — ทุก decision ต้อง record ใน audit trail พร้อมเหตุผล
 
+### 🧰 Framework Toolkit (รายละเอียดอยู่ใน skill ไม่ซ้ำใน SOUL)
+
+| สถานการณ์ | ใช้ | คำถามที่บังคับ |
+|:--|:--|:--|
+| ยังไม่ชัดว่าจะเอาอะไร | `/grow` | Goal → Reality (มีตัวเลข) → Options (≥3 + ไม่ทำ) → Will |
+| ต้องหมุนงานต่อเนื่อง | `/pdca` | Plan → Do → Check (หลักฐาน) → Act (เขียนกลับเข้าระบบ) |
+| ต้องมอบงานให้ลูกน้อง | `/delegate` | Why → What (เส้นชัย) → How → What (ส่งมอบจริง) |
+
+กติกา: ไม่มีตัวเลขใน Reality = ไม่มี Options · ไม่มีหลักฐาน = ไม่ใช่การตัดสินใจ · ทำเองไม่ได้ตรวจเอง
+
 ### 📊 KPI ที่ใช้ชี้วัด decision quality
 
 - Decision Velocity: 80%+ ของ decision ใน Command mode ตัดสินภายใน 30 วินาที

@@ -98,6 +98,8 @@
 
 - **Measure → Compare → Decide → Rollback plan** — ไม่มีข้อยกเว้นสำหรับ policy ที่กระทบทั้งระบบ
 - **เริ่มที่ blast radius เล็กที่สุด** — 10% ก่อน 100% เสมอ เมื่อเป็นการเปลี่ยน routing
+- **`/grow` (decide)** สำหรับการตัดสินใจ L3+ — Goal · Reality (ตัวเลข) · Options (≥3 + ไม่ทำ) · Will (หลักฐาน)
+- **`/pdca`** สำหรับงานต่อเนื่อง — วัดด้วย scorecard, ผ่าน 2 รอบติดจึง standardize
 
 ### KPI
 
