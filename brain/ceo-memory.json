@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-06T06:07:33Z",
+  "last_updated": "2026-12-06T10:57:47+00:00",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -783,6 +783,28 @@
         "backlog 2026-12-05: ปิดแล้ว 8/9 — เหลือ F14 (workspace resolution)",
         "mobile / QR / remote — PARKED"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "duration": "PDCA round 2 (stale status facts)",
+      "summary": "ปิดงาน triage (dependabot 8 PRs → รวม 5 bumps เป็น PR เดียว, park 3; task records 34 → cancelled) และเริ่มวัดผล PDCA ด้วย scorecard ที่มี 2 แหล่งข้อมูล (task store + git/stale facts)",
+      "key_decisions": [
+        "PDCA-E: 1 แผนก · 1 metric · 1 รอบ; window ว่าง = ไม่มีข้อมูล ไม่ใช่เขียว",
+        "stale status facts วัดจาก brain pending ที่อ้าง PR ซึ่ง merge แล้ว + ตัวเลขใน docs ที่ไม่ตรง config",
+        "rework proxy (fix/test/total commits) เป็น proxy ที่ติดป้ายชัด ไม่ใช่ตัวชี้วัดจริงจนกว่าจะมี baseline"
+      ],
+      "achievements": [
+        "merged: #151 delegate+GROW+SOUL/rules toolkit · #152 brain memory · #149 N1-N3 · #153 D4+F14 · #154 PREP · #155 delegate 5W2H · #156 triage deps/tasks · #157 scorecard fail-open fix · #158 git+stale metrics",
+        "CAIO D1–D4 certified; backlog 2026-12-05 = 9/9 closed",
+        "PDCA round 2: stale facts 1 → 0 (metric: scripts/team-scorecard.py)"
+      ],
+      "pending_next": [
+        "PDCA round 3: ตั้ง baseline ของ rework proxy (วัดเมื่อกี้ 0.212) แล้วเลือก 1 แผนกทำ 1 รอบ",
+        "dependency-stack upgrade (fastapi+starlette, mcp 2.x) — ดู docs/checkpoints/2026-12-06-deps-tasks-triage.md",
+        "worktree prune policy (11 worktrees + 2 checkouts)",
+        "X1 hash scope: เพิ่ม provider.credentials.json + opencode.jsonc (checker F4)",
+        "mobile / QR / remote — PARKED"
+      ]
     }
   ],
   "current_assessment": {
@@ -811,8 +833,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-06T06:07:33Z",
-  "latest_commit": "8fad468",
+  "saved_at": "2026-12-06T10:57:47+00:00",
+  "latest_commit": "98e8582",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
