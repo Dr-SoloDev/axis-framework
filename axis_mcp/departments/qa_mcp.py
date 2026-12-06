@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from ..runtime_freshness import freshness
 from ..task_tracking import TaskTracker
@@ -33,7 +33,7 @@ QA_RESULTS_ROOT = Path(
 )
 QA_RESULTS_ROOT.mkdir(parents=True, exist_ok=True)
 
-mcp = FastMCP(
+mcp = MCPServer(
     "qa",
     instructions=(
         "SoloCorp QA department. The head coordinates testing, quality, and "

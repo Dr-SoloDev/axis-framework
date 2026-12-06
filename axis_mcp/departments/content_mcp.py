@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .content_service import (
     ContentServiceError,
@@ -53,7 +53,7 @@ _task_tracker = TaskTracker()
 def _check_scope(required: str):
     """Check auth scope inside a tool function.
 
-    Raises PermissionError if scope insufficient, which FastMCP converts to
+    Raises PermissionError if scope insufficient, which MCPServer converts to
     isError response. Mirrors ``axis_mcp.server._check_scope`` — the
     department adapter keeps its own copy so it stays standalone (PRD §6.1:
     usable without the Core MCP). Must be called BEFORE the try/except in
@@ -86,7 +86,7 @@ def _registry() -> ModuleRegistry:
     return _module_registry
 
 
-mcp = FastMCP(
+mcp = MCPServer(
     "content-creator",
     instructions=(
         "SoloCorp Content Creator department. The head Sek receives briefs and "

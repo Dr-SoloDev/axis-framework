@@ -10,7 +10,7 @@ writes an AI-health snapshot to the Central Bus facts store for COO.
 
 from __future__ import annotations
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .override import caio_apply_route, caio_revert_route, caio_route_status
 from .tools import (
@@ -22,7 +22,7 @@ from .tools import (
     caio_route_optimal_model,
 )
 
-mcp = FastMCP(
+mcp = MCPServer(
     "caio",
     instructions=(
         "SoloCorp CAIO (คิว) — AI operations. Reads model routing policy, quota, "

@@ -51,7 +51,7 @@ from axis_mcp.departments.mcp_stdio import MCPStdioClient, MCPStdioError
 
 def _check_scope(required: str):
     """Check auth scope inside a tool function.
-    Raises PermissionError if scope insufficient, which FastMCP converts to isError response.
+    Raises PermissionError if scope insufficient, which MCPServer converts to isError response.
     """
     import os
     key = os.environ.get("SOLOCORP_API_KEY")
@@ -205,12 +205,12 @@ def build_commands_list() -> list[dict[str, str]]:
 
 def create_server():
     try:
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server.mcpserver import MCPServer
     except ImportError:
         print("Need mcp package: pip install mcp", file=sys.stderr)
         sys.exit(1)
 
-    mcp = FastMCP(
+    mcp = MCPServer(
         "solocorp-os",
         instructions="""\
 SoloCorp OS MCP Server — exposes the SoloCorp organizational OS to external coding agents.

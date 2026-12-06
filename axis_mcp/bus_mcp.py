@@ -7,7 +7,7 @@ department-specific server that uses the same ``bus_store`` library.
 
 from __future__ import annotations
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .bus_store import (
     BusStoreError,
@@ -17,7 +17,7 @@ from .bus_store import (
     submit_to_bus as _submit_to_bus,
 )
 
-mcp = FastMCP(
+mcp = MCPServer(
     "central-bus",
     instructions=(
         "SoloCorp Central Bus. Store and retrieve department payload files. "

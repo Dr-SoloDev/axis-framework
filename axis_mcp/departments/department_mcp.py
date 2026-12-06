@@ -34,7 +34,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .. import bus_store
 from ..runtime_freshness import freshness
@@ -42,7 +42,7 @@ from . import profile_data
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
-mcp = FastMCP(
+mcp = MCPServer(
     "departments",
     instructions=(
         "SoloCorp org directory (read-only bridge, expires 2027-01-31). "

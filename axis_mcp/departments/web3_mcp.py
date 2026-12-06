@@ -24,7 +24,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from ..bus_store import as_json
 from .. import paths
@@ -32,7 +32,7 @@ from ..runtime_freshness import freshness
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
-mcp = FastMCP(
+mcp = MCPServer(
     "web3",
     instructions=(
         "SoloCorp Web3 (อัยวา) — offline on-chain review. Reads web3/config.json, "
