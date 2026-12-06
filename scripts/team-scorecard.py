@@ -7,6 +7,9 @@ Reads what the system already records and prints one row per department:
   artifact truth, cycle time, repeated failure codes
 * the token ledger (``bus/system/token-ledger.jsonl``) → cost, when it exists
 * ``config/departments.json`` → the certification level on file
+* git history → merged PRs with a labelled rework proxy (fix/test commits)
+* stale status facts → brain pending items that name an already-merged PR,
+  and doc counts that disagree with the config source of truth
 
 Nothing is written and nothing is guessed: a missing source is reported as
 ``unavailable`` with its path, never as a zero. A department with fewer than
@@ -22,7 +25,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
+import subprocess
 import sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -30,6 +35,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+
+PR_RE = re.compile(r"#(\d+)")
+FIX_PREFIXES = ("fix", "test", "revert", "hotfix")
 
 #: Median/p90 cycle thresholds (seconds). 180 s is the CEO turn budget.
 CYCLE_AMBER_S = 180.0
@@ -130,6 +138,177 @@ def load_certification(path: Path) -> dict[str, str]:
             if key:
                 result[key] = str(row.get("certification") or f"{section}")
     return result
+
+
+# ── Second source: git delivery history + stale status facts ──────────
+
+
+def _git(repo: Path, args: list[str]) -> str | None:
+    """Run one read-only git command; None when it fails (never raises)."""
+
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(repo), *args],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def load_brain_pending(path: Path) -> list[str] | None:
+    """The last session's pending_next (what /bootstrap shows), or None."""
+
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    sessions = document.get("sessions")
+    if not isinstance(sessions, list) or not sessions:
+        return []
+    last = sessions[-1]
+    pending = last.get("pending_next") if isinstance(last, dict) else None
+    if not isinstance(pending, list):
+        return []
+    return [str(item) for item in pending]
+
+
+def _main_ref(repo: Path) -> str:
+    """origin/main when the remote ref exists, else HEAD (tests, bare clones)."""
+
+    if _git(repo, ["rev-parse", "--verify", "-q", "origin/main"]) is not None:
+        return "origin/main"
+    return "HEAD"
+
+
+def merged_pr_numbers(repo: Path) -> set[int] | None:
+    """PR numbers visible as merge commits on origin/main (or HEAD) — offline."""
+
+    output = _git(repo, ["log", "--merges", "--format=%s", _main_ref(repo)])
+    if output is None:
+        return None
+    numbers: set[int] = set()
+    for line in output.splitlines():
+        if "Merge pull request" in line:
+            numbers.update(int(match) for match in PR_RE.findall(line))
+    return numbers
+
+
+def stale_brain_items(pending: list[str], merged: set[int]) -> list[dict[str, Any]]:
+    """Pending items that name a PR already merged in the git history."""
+
+    stale: list[dict[str, Any]] = []
+    for item in pending:
+        numbers = [int(match) for match in PR_RE.findall(item)]
+        hit = sorted(number for number in numbers if number in merged)
+        if hit:
+            stale.append({"item": item, "merged_prs": hit})
+    return stale
+
+
+def delivery_stats(repo: Path, days: int, now: datetime) -> dict[str, Any]:
+    """Merged PRs in the window with a clearly-labelled rework proxy."""
+
+    args = ["log", "--merges", "--format=%H"]
+    if days > 0:
+        args.append(f"--since={(now - timedelta(days=days)).isoformat()}")
+    output = _git(repo, [*args, _main_ref(repo)])
+    if output is None:
+        return {"status": "unavailable", "reason": "git history unreadable"}
+    merges = [line.strip() for line in output.splitlines() if line.strip()]
+    per_delivery: list[int] = []
+    fix_total = 0
+    for merge in merges:
+        count = _git(
+            repo, ["rev-list", "--count", "--no-merges", f"{merge}^1..{merge}^2"]
+        )
+        if count is None or not count.strip().isdigit():
+            continue
+        subjects = (
+            _git(repo, ["log", "--no-merges", "--format=%s", f"{merge}^1..{merge}^2"])
+            or ""
+        )
+        rows = [line for line in subjects.splitlines() if line.strip()]
+        per_delivery.append(len(rows))
+        fix_total += sum(1 for line in rows if line.lower().startswith(FIX_PREFIXES))
+    total = sum(per_delivery)
+    return {
+        "status": "ok",
+        "deliveries": len(per_delivery),
+        "commits_total": total,
+        "commits_median": _median([float(value) for value in per_delivery]),
+        "fix_commits": fix_total,
+        "rework_proxy": round(fix_total / total, 3) if total else None,
+        "definition": (
+            "rework proxy = fix/test/revert/hotfix commits / branch commits on "
+            "merged PRs (squash merges are not counted)"
+        ),
+    }
+
+
+def _labelled_count(text: str, label: str) -> int | None:
+    match = re.search(re.escape(label) + r"[^\n]*?\|\s*\*\*(\d+)\*\*", text)
+    return int(match.group(1)) if match else None
+
+
+def doc_mismatches(
+    org_path: Path,
+    status_path: Path,
+    index_path: Path,
+    registry_path: Path,
+) -> dict[str, Any]:
+    """Counts written in docs vs the machine-readable source of truth."""
+
+    try:
+        org = json.loads(org_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return {"status": "unavailable", "reason": f"org model unreadable: {org_path}"}
+    operational = len(org.get("operational") or [])
+    planned = len(org.get("planned") or [])
+    mismatches: list[str] = []
+
+    status_text = ""
+    try:
+        status_text = status_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        mismatches.append(f"{status_path.name}: unreadable")
+    for label, expected in (
+        ("Operational departments", operational),
+        ("Planned departments", planned),
+    ):
+        found = _labelled_count(status_text, label)
+        if found is not None and found != expected:
+            mismatches.append(
+                f"{status_path.name}: '{label}'={found} but config has {expected}"
+            )
+
+    module_count = None
+    try:
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        module_count = len([key for key in registry if key != "_meta"])
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        mismatches.append(f"{registry_path.name}: unreadable")
+    found = _labelled_count(status_text, "Registry modules")
+    if module_count is not None and found is not None and found != module_count:
+        mismatches.append(
+            f"{status_path.name}: 'Registry modules'={found} but the registry has "
+            f"{module_count}"
+        )
+
+    try:
+        index_text = index_path.read_text(encoding="utf-8")
+        match = re.search(
+            r"Planned departments \(profile only, no MCP\): (\d+)", index_text
+        )
+        if match and int(match.group(1)) != planned:
+            mismatches.append(
+                f"{index_path.name}: planned={match.group(1)} but config has {planned}"
+            )
+    except (OSError, UnicodeError):
+        mismatches.append(f"{index_path.name}: unreadable")
+    return {"status": "ok", "mismatches": mismatches}
 
 
 def grade(
@@ -271,6 +450,11 @@ def scorecard(
     org_path: Path,
     days: int,
     now: datetime | None = None,
+    repo: Path | None = None,
+    brain_path: Path | None = None,
+    status_path: Path | None = None,
+    index_path: Path | None = None,
+    registry_path: Path | None = None,
 ) -> dict[str, Any]:
     now = now or _now()
     records, unparsed = load_tasks(tasks_root)
@@ -317,6 +501,32 @@ def scorecard(
     certification = load_certification(org_path)
     for key, group in groups.items():
         group["certification"] = certification.get(key, "unknown")
+
+    git_stats = (
+        delivery_stats(repo, days, now)
+        if repo is not None
+        else {"status": "unavailable", "reason": "no repo given"}
+    )
+    if repo is not None:
+        brain_path = brain_path or repo / "brain" / "ceo-memory.json"
+        status_path = status_path or repo / "docs" / "STATUS.md"
+        index_path = index_path or repo / "profiles" / "INDEX.md"
+        registry_path = registry_path or repo / "config" / "module-registry.json"
+    merged = merged_pr_numbers(repo) if repo is not None else None
+    pending = load_brain_pending(brain_path) if brain_path is not None else None
+    brain_stale = (
+        stale_brain_items(pending, merged)
+        if pending is not None and merged is not None
+        else None
+    )
+    docs = (
+        doc_mismatches(org_path, status_path, index_path, registry_path)
+        if status_path is not None
+        and index_path is not None
+        and registry_path is not None
+        else {"status": "unavailable", "reason": "paths not given"}
+    )
+    stale_total = len(brain_stale or []) + len(docs.get("mismatches") or [])
     return {
         "generated_at": now.isoformat(timespec="seconds"),
         "window_days": days,
@@ -329,6 +539,13 @@ def scorecard(
         "departments": dict(sorted(groups.items())),
         "cost": cost,
         "certification_source": str(org_path),
+        "git": git_stats,
+        "stale_facts": {
+            "brain_pending_total": len(pending) if pending is not None else None,
+            "brain_pending_merged": brain_stale,
+            "docs": docs,
+            "total": stale_total,
+        },
     }
 
 
@@ -372,6 +589,25 @@ def render(report: dict[str, Any]) -> str:
         lines.append(f"per-department cost: {cost['per_department']}")
     else:
         lines.append(f"cost: unavailable (no ledger at {cost['source']})")
+    git_stats = report.get("git") or {}
+    if git_stats.get("status") == "ok":
+        lines.append(
+            f"git: deliveries={git_stats['deliveries']} · "
+            f"commits/delivery median={git_stats['commits_median']} · "
+            f"fix={git_stats['fix_commits']}/{git_stats['commits_total']} "
+            f"(rework proxy={git_stats['rework_proxy']})"
+        )
+    else:
+        lines.append(f"git: unavailable ({git_stats.get('reason', 'unknown')})")
+    stale = report.get("stale_facts") or {}
+    lines.append(f"stale facts: {stale.get('total', 0)}")
+    for row in stale.get("brain_pending_merged") or []:
+        lines.append(
+            f"  - brain pending already merged: PR {row['merged_prs']} "
+            f"→ {row['item'][:80]}"
+        )
+    for item in (stale.get("docs") or {}).get("mismatches") or []:
+        lines.append(f"  - {item}")
     hints = [
         (group["department"], hint)
         for group in report["departments"].values()
@@ -402,6 +638,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tasks-root", type=Path)
     parser.add_argument("--ledger", type=Path)
     parser.add_argument("--org", type=Path)
+    parser.add_argument(
+        "--repo", type=Path, default=ROOT, help="repo root for the git/stale sections"
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -414,6 +653,7 @@ def main(argv: list[str] | None = None) -> int:
         ledger_path=args.ledger or paths.bus_dir() / "system" / "token-ledger.jsonl",
         org_path=args.org or paths.config_dir() / "departments.json",
         days=max(0, args.days),
+        repo=args.repo,
     )
     print(
         json.dumps(report, ensure_ascii=False, indent=2)

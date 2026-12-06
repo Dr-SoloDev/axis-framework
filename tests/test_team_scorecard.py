@@ -179,3 +179,113 @@ def test_empty_window_is_not_reported_as_green(tmp_path: Path) -> None:
     text = card.render(report)
     assert "no data in this window" in text
     assert "every measured department is green" not in text
+
+
+# ── Second source: git delivery history + stale status facts ─────────
+
+
+def _git_repo(tmp_path: Path) -> Path:
+    import subprocess
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def run(*args: str) -> None:
+        subprocess.run(
+            ["git", "-C", str(repo), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    run("init", "-q", "-b", "main")
+    run("config", "user.email", "t@example.com")
+    run("config", "user.name", "t")
+    (repo / "a.txt").write_text("1", encoding="utf-8")
+    run("add", ".")
+    run("commit", "-q", "-m", "feat: base")
+    run("checkout", "-q", "-b", "feature")
+    (repo / "b.txt").write_text("2", encoding="utf-8")
+    run("add", ".")
+    run("commit", "-q", "-m", "feat: work")
+    (repo / "c.txt").write_text("3", encoding="utf-8")
+    run("add", ".")
+    run("commit", "-q", "-m", "fix: review")
+    run("checkout", "-q", "main")
+    run("merge", "-q", "--no-ff", "feature", "-m", "Merge pull request #7 from o/feature")
+    return repo
+
+
+def test_merged_pr_numbers_reads_history(tmp_path: Path) -> None:
+    repo = _git_repo(tmp_path)
+    assert card.merged_pr_numbers(repo) == {7}
+
+
+def test_delivery_stats_counts_commits_and_rework(tmp_path: Path) -> None:
+    repo = _git_repo(tmp_path)
+    stats = card.delivery_stats(repo, 0, NOW)
+    assert stats["status"] == "ok"
+    assert stats["deliveries"] == 1
+    assert stats["commits_total"] == 2
+    assert stats["fix_commits"] == 1
+    assert stats["rework_proxy"] == 0.5
+
+
+def test_delivery_stats_without_git_is_unavailable(tmp_path: Path) -> None:
+    stats = card.delivery_stats(tmp_path / "not-a-repo", 0, NOW)
+    assert stats["status"] == "unavailable"
+
+
+def test_stale_brain_items_only_flags_merged_prs() -> None:
+    pending = [
+        "merge PR #151 feat/delegate-skill → main เมื่อ CI เขียว",
+        "mobile / QR / remote — PARKED",
+        "follow up #999",
+    ]
+    stale = card.stale_brain_items(pending, {151})
+    assert [row["merged_prs"] for row in stale] == [[151]]
+    assert "151" in stale[0]["item"]
+
+
+def test_load_brain_pending_reads_last_session(tmp_path: Path) -> None:
+    path = tmp_path / "memory.json"
+    path.write_text(
+        json.dumps(
+            {"sessions": [{"pending_next": ["old"]}, {"pending_next": ["merge PR #1"]}]}
+        ),
+        encoding="utf-8",
+    )
+    assert card.load_brain_pending(path) == ["merge PR #1"]
+    assert card.load_brain_pending(tmp_path / "missing.json") is None
+
+
+def test_doc_mismatches_flags_stale_counts(tmp_path: Path) -> None:
+    org = tmp_path / "departments.json"
+    org.write_text(
+        json.dumps({"operational": [{}, {}], "planned": [{}]}), encoding="utf-8"
+    )
+    status = tmp_path / "STATUS.md"
+    status.write_text(
+        "| **Operational departments** | **1** |\n| Planned departments | **1** |\n",
+        encoding="utf-8",
+    )
+    index = tmp_path / "INDEX.md"
+    index.write_text("Planned departments (profile only, no MCP): 1\n", encoding="utf-8")
+    registry = tmp_path / "module-registry.json"
+    registry.write_text(json.dumps({"_meta": {}, "a": {}, "b": {}}), encoding="utf-8")
+    result = card.doc_mismatches(org, status, index, registry)
+    assert result["status"] == "ok"
+    assert any("Operational departments" in item for item in result["mismatches"])
+    assert not any("INDEX" in item for item in result["mismatches"])
+
+
+def test_doc_mismatches_clean_when_consistent(tmp_path: Path) -> None:
+    org = tmp_path / "departments.json"
+    org.write_text(json.dumps({"operational": [{}], "planned": []}), encoding="utf-8")
+    status = tmp_path / "STATUS.md"
+    status.write_text("| **Operational departments** | **1** |\n", encoding="utf-8")
+    index = tmp_path / "INDEX.md"
+    index.write_text("Planned departments (profile only, no MCP): 0\n", encoding="utf-8")
+    registry = tmp_path / "module-registry.json"
+    registry.write_text(json.dumps({"_meta": {}, "a": {}}), encoding="utf-8")
+    assert card.doc_mismatches(org, status, index, registry)["mismatches"] == []
