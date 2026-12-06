@@ -7,7 +7,7 @@ machine with nothing but Python 3.12:
 
 1. create a throwaway venv and ``pip install`` this repo into it
 2. start ``solocorp`` on a free loopback port and check ``/``, ``/api/modules``
-   (12 modules) and ``/settings``
+   (the modules the shipped registry declares) and ``/settings``
 3. the installed price table is present; ``solocorp draft --estimate`` returns a
    price for a known model, ``unknown`` for an unlisted one, and runs nothing
 4. ``solocorp draft`` produces a real artifact + sha256 + task record
@@ -53,9 +53,31 @@ VERIFY_TIMEOUT_S = 60
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if IS_WINDOWS else 0
 
 
-#: The registry ships 12 modules; the smoke checks the list and the claimed
-#: count independently so a lying ``counts.total`` cannot pass.
-EXPECTED_MODULE_COUNT = 12
+def _expected_module_count() -> int:
+    """Modules the shipped registry declares (never a hard-coded roster).
+
+    The smoke checks the running app against the same file it ships with and
+    validates that the file's own ``_meta.total_modules`` is honest.
+    """
+
+    path = REPO_ROOT / "config" / "module-registry.json"
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return 12
+    modules = {key: value for key, value in document.items() if key != "_meta"}
+    claimed = (document.get("_meta") or {}).get("total_modules")
+    if claimed is not None and claimed != len(modules):
+        raise SystemExit(
+            f"config/module-registry.json: _meta.total_modules={claimed} "
+            f"but it lists {len(modules)} modules"
+        )
+    return len(modules)
+
+
+#: The registry ships this many modules; the smoke checks the list and the
+#: claimed count independently so a lying ``counts.total`` cannot pass.
+EXPECTED_MODULE_COUNT = _expected_module_count()
 REQUIRED_MODULES = ("content-creator", "cfo", "legal", "cto")
 #: A model that must exist in config/model-prices.json (the bundle ships it).
 KNOWN_MODEL = "openai/gpt-4o-mini"
@@ -382,7 +404,11 @@ def main() -> int:
             fail("2/8", f"/api/tools is not JSON: {exc}")
         if not isinstance(catalog, dict) or not isinstance(catalog.get("modules"), list):
             fail("2/8", "/api/tools has no 'modules' list")
-        log("2/8", "server OK · 12 modules · / /settings /tools /api/tools 200")
+        log(
+            "2/8",
+            f"server OK · {EXPECTED_MODULE_COUNT} modules · "
+            "/ /settings /tools /api/tools 200",
+        )
 
         stop_process(server)
         server = None
