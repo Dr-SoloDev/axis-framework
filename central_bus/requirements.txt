@@ -1,10 +1,10 @@
 # Central Bus v0.6 — Dependencies
 # PRD Section 9: All versions pinned for reproducibility
 
-fastapi==0.139.0
+fastapi==0.165.0
 uvicorn[standard]>=0.31.1
 pydantic>=2.11.0
-starlette==1.3.1                # Pinned to the verified stack (fastapi 0.139 requires starlette>=0.46; 1.3.1 passed the full suite).
+starlette==1.10.0               # Pinned to the verified stack (fastapi 0.165 requires starlette>=1.6; 1.10.0 passed the full suite).
 pydantic_settings>=2.0.0        # For central_bus.config.BaseSettings
 aiosqlite>=0.22.1,<0.23.0       # Pinned: 0.20 vs 0.21+ ต่างกันตรงโครงสร้าง Thread
                              #   (0.21+ ห่อ _thread / 0.20 สืบทอด Thread ตรง)
