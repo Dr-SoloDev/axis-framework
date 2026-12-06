@@ -71,9 +71,9 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
   runbook replayed by `Reality Checker` 9/10 + 1 designed refusal; offline review,
   never signs or broadcasts).
 - `axis-status MCP` — D1–D4
-- `caio` MCP — D1–D3 (2026-12-06: 46/46 D3, 30/30 D2, runbook replayed by
-  `Reality Checker` round 2; never touches the app provider config, never guesses
-  a price/limit, guarded reversible worker override only).
+- `caio` MCP — D1–D4 (2026-12-06: 46/46 D3, 30/30 D2, D4 runbook replay by
+  `Reality Checker` (independent); never touches the app provider config, never
+  guesses a price/limit, guarded reversible worker override only).
 - App shell — D3 not passed (operational runs, not independent D3/D4)
 
 Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTRY.md). Do not describe a department as D3/D4 unless the registry says so.
