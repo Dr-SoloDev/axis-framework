@@ -29,7 +29,7 @@ import re
 import statistics
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -245,6 +245,70 @@ def delivery_stats(repo: Path, days: int, now: datetime) -> dict[str, Any]:
             "rework proxy = fix/test/revert/hotfix commits / branch commits on "
             "merged PRs (squash merges are not counted)"
         ),
+    }
+
+
+AREA_RULES: tuple[tuple[str, str], ...] = (
+    ("solocorp_app", "solocorp_app"),
+    ("axis_mcp/caio", "CAIO"),
+    ("axis_mcp/coo", "COO"),
+    ("axis_mcp/departments", "axis_mcp departments"),
+    ("axis_mcp", "axis_mcp other"),
+    ("central_bus", "Central Bus"),
+    ("skills", "skills"),
+    ("profiles", "profiles"),
+    ("docs", "docs"),
+    ("config", "config"),
+    ("tests", "tests"),
+)
+
+
+def area_of(path: str) -> str:
+    """Map a repo path to the area a fix is about (stable order, first match)."""
+
+    for prefix, name in AREA_RULES:
+        if path.startswith(prefix):
+            return name
+    return "other"
+
+
+def rework_by_area(repo: Path, days: int, now: datetime) -> dict[str, Any]:
+    """fix+test share of the commits that touch each area (rework proxy)."""
+
+    args = ["log", "--no-merges", "--format=@@%s", "--name-only"]
+    if days > 0:
+        args.append(f"--since={(now - timedelta(days=days)).isoformat()}")
+    output = _git(repo, [*args, _main_ref(repo)])
+    if output is None:
+        return {"status": "unavailable", "reason": "git history unreadable"}
+    stats: dict[str, Counter] = defaultdict(Counter)
+    for chunk in output.split("@@"):
+        lines = [line for line in chunk.splitlines() if line.strip()]
+        if not lines:
+            continue
+        subject, files = lines[0], lines[1:]
+        match = re.match(r"(\w+)", subject.lower())
+        kind = match.group(1) if match else "other"
+        kind = kind if kind in {"feat", "fix", "test", "docs", "chore"} else "other"
+        for area in {area_of(path) for path in files}:
+            stats[area][kind] += 1
+    areas = []
+    for area, kinds in stats.items():
+        commits = sum(kinds.values())
+        rework = kinds["fix"] + kinds["test"]
+        areas.append(
+            {
+                "area": area,
+                "commits": commits,
+                "rework": rework,
+                "share": round(rework / commits, 3) if commits else None,
+            }
+        )
+    areas.sort(key=lambda row: (-(row["share"] or 0), -row["commits"]))
+    return {
+        "status": "ok",
+        "areas": areas,
+        "definition": "rework share = fix+test commits / commits touching the area",
     }
 
 
@@ -512,6 +576,11 @@ def scorecard(
         status_path = status_path or repo / "docs" / "STATUS.md"
         index_path = index_path or repo / "profiles" / "INDEX.md"
         registry_path = registry_path or repo / "config" / "module-registry.json"
+    rework = (
+        rework_by_area(repo, days, now)
+        if repo is not None
+        else {"status": "unavailable", "reason": "no repo given"}
+    )
     merged = merged_pr_numbers(repo) if repo is not None else None
     pending = load_brain_pending(brain_path) if brain_path is not None else None
     brain_stale = (
@@ -540,6 +609,7 @@ def scorecard(
         "cost": cost,
         "certification_source": str(org_path),
         "git": git_stats,
+        "rework_by_area": rework,
         "stale_facts": {
             "brain_pending_total": len(pending) if pending is not None else None,
             "brain_pending_merged": brain_stale,
@@ -599,6 +669,14 @@ def render(report: dict[str, Any]) -> str:
         )
     else:
         lines.append(f"git: unavailable ({git_stats.get('reason', 'unknown')})")
+    rework = report.get("rework_by_area") or {}
+    if rework.get("status") == "ok":
+        top = [
+            f"{row['area']}={row['share']:.0%}({row['rework']}/{row['commits']})"
+            for row in rework["areas"][:5]
+            if row["share"] is not None
+        ]
+        lines.append(f"rework by area: {' · '.join(top) or 'no commits'}")
     stale = report.get("stale_facts") or {}
     lines.append(f"stale facts: {stale.get('total', 0)}")
     for row in stale.get("brain_pending_merged") or []:
