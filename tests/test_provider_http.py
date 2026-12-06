@@ -351,7 +351,9 @@ def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> No
     )
 
     assert response.status_code == 200
-    sent = app_shell.stub.requests[0]["body"]
+    # B3 hybrid: an ambiguous brief may first spend one small intent call.
+    # The CEO persona turn is the last request.
+    sent = app_shell.stub.requests[-1]["body"]
     system = sent["messages"][0]["content"]
     user = sent["messages"][1]["content"]
 
@@ -507,7 +509,18 @@ def test_no_provider_call_when_task_has_no_artifact(tmp_path: Path, monkeypatch,
 
     assert turn["task"]["status"] == "failed"
     assert turn["error"]["code"] == "NO_ARTIFACT"
-    assert stub.requests == [], "provider must not be called for a doomed task"
+    ceo_calls = [
+        request
+        for request in stub.requests
+        if "AXIS CEO" in request["body"]["messages"][0]["content"]
+    ]
+    assert ceo_calls == [], "the CEO provider turn must not run for a doomed task"
+    # B3 hybrid: at most one small intent call may precede the doomed route.
+    assert all(
+        request["body"]["max_tokens"] <= 120
+        for request in stub.requests
+        if request not in ceo_calls
+    )
 
 
 def test_gateway_error_names_the_url_and_status_without_the_key(

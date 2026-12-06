@@ -52,16 +52,24 @@ def _endpoint_preview(provider: str, base_url: str) -> str | None:
     from .llm import preview_endpoint
 
     try:
-        return preview_endpoint((provider or "").strip().lower(), (base_url or "").strip() or None)
+        return preview_endpoint(
+            (provider or "").strip().lower(), (base_url or "").strip() or None
+        )
     except Exception:  # noqa: BLE001 - a preview must not break the page
         return None
+
 
 NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
     {"key": "modules", "href": "/modules", "label": "Modules", "mobile_label": "MCP"},
     {"key": "tasks", "href": "/tasks", "label": "Task History", "mobile_label": "งาน"},
     {"key": "live", "href": "/live", "label": "Live"},
-    {"key": "settings", "href": "/settings", "label": "Settings", "mobile_label": "ตั้งค่า"},
+    {
+        "key": "settings",
+        "href": "/settings",
+        "label": "Settings",
+        "mobile_label": "ตั้งค่า",
+    },
 )
 
 #: M1 (AXIS-HOME-DESIGN-v1 §1): the four bottom tabs, selected from NAV_ITEMS so
@@ -375,9 +383,7 @@ def _mobile_status(runtime: AppRuntime | None) -> dict[str, str]:
     try:
         counts = runtime.counts()
         provider_state = str(runtime.provider.status().get("state") or "unknown")
-        tone, label, _ = _status_copy(
-            runtime.registry_health(), counts, provider_state
-        )
+        tone, label, _ = _status_copy(runtime.registry_health(), counts, provider_state)
         return {"tone": tone, "label": label}
     except Exception:  # noqa: BLE001 - a header must never break a page
         return {"tone": "warn", "label": "—"}
@@ -467,7 +473,11 @@ def _conversation_groups(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for entry in entries[:60]:
         try:
-            day = datetime.fromisoformat(str(entry.get("updated_at") or "")).astimezone().date()
+            day = (
+                datetime.fromisoformat(str(entry.get("updated_at") or ""))
+                .astimezone()
+                .date()
+            )
         except (TypeError, ValueError):
             day = None
         if day == today:
@@ -524,11 +534,17 @@ def _assistant_text(turn: dict[str, Any]) -> str:
             )
         if code == "DEPARTMENT_UNAVAILABLE":
             detail = str(error.get("message") or "").strip()
-            return (
-                f"{module} ใช้งานไม่ได้ตอนนี้ — {detail} "
-                "(ตรวจ MCP ที่หน้า MCP (/modules))"
-            )
+            return f"{module} ใช้งานไม่ได้ตอนนี้ — {detail} (ตรวจ MCP ที่หน้า MCP (/modules))"
         return _error_text(error, prefix="งานล้มเหลว")
+
+    request = turn.get("args_request")
+    if isinstance(request, dict):
+        missing = ", ".join(str(name) for name in request.get("missing") or [])
+        return (
+            f"ต้องใช้ข้อมูลเพิ่มสำหรับ {request.get('tool') or 'tool'}"
+            + (f": {missing}" if missing else "")
+            + " — กรอกในฟอร์มด้านล่างแล้วส่งอีกครั้ง"
+        )
 
     task = turn.get("task") if isinstance(turn.get("task"), dict) else {}
     status = str(task.get("status") or "")
@@ -792,6 +808,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         wants_json = "application/json" in accept and "text/html" not in accept
         brief_raw: Any = ""
         conversation_raw: Any = ""
+        submitted_args_raw: Any = {}
+        args_tool_raw: Any = ""
         if "application/json" in content_type:
             wants_json = True
             try:
@@ -801,6 +819,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             if isinstance(data, dict):
                 brief_raw = data.get("brief", "")
                 conversation_raw = data.get("conversation_id", "")
+                submitted_args_raw = data.get("args", {})
+                args_tool_raw = data.get("tool", "")
             else:
                 brief_raw = ""
         else:
@@ -811,6 +831,23 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             conversation_raw = (
                 conversation_value if isinstance(conversation_value, str) else ""
             )
+            submitted_args_raw = {
+                key[4:]: item
+                for key, item in form.multi_items()
+                if isinstance(key, str)
+                and key.startswith("arg_")
+                and len(key) > 4
+                and isinstance(item, str)
+                and item != ""
+            }
+            tool_value = form.get("args_tool", "")
+            args_tool_raw = tool_value if isinstance(tool_value, str) else ""
+        submitted_args = (
+            {str(key): value for key, value in submitted_args_raw.items() if key}
+            if isinstance(submitted_args_raw, dict)
+            else {}
+        )
+        submitted_tool = args_tool_raw.strip() if isinstance(args_tool_raw, str) else ""
         trimmed = brief_raw.strip() if isinstance(brief_raw, str) else ""
         conversation_id = (
             conversation_raw.strip() if isinstance(conversation_raw, str) else ""
@@ -820,9 +857,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         if store is None:
             store = ConversationStore()
             runtime.conversations = store
-        conversation = (
-            store.get(conversation_id) if conversation_id else None
-        )
+        conversation = store.get(conversation_id) if conversation_id else None
 
         if not trimmed or len(trimmed) > 2000:
             err = {
@@ -856,7 +891,11 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         conversation_id = conversation["id"]
 
         try:
-            turn = runtime.run_ceo_turn(trimmed)
+            turn = runtime.run_ceo_turn(
+                trimmed,
+                submitted_args=submitted_args or None,
+                submitted_tool=submitted_tool or None,
+            )
         except ValueError:
             err = {
                 "code": "BRIEF_INVALID",
@@ -892,6 +931,29 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             task=_task_card_meta(turn),
         )
 
+        args_request = turn.get("args_request")
+        if isinstance(args_request, dict):
+            if wants_json:
+                return JSONResponse(
+                    {
+                        "status": "args_required",
+                        "args_request": args_request,
+                        "conversation_id": conversation_id,
+                        "conversation_url": f"/?c={conversation_id}",
+                    },
+                    status_code=200,
+                )
+            context = _home_context(runtime)
+            context.update(
+                {
+                    "conversation": store.get(conversation_id),
+                    "active_conversation_id": conversation_id,
+                    "panel_enabled": True,
+                    "args_request": {**args_request, "brief": trimmed},
+                }
+            )
+            return _render(request, "home.html", active_page="home", extra=context)
+
         if wants_json:
             # P2-08: single-task echo must never carry the full brief.
             # Runtime already redacts, but re-apply here so a future
@@ -908,9 +970,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 )
             task_payload = dict(task) if isinstance(task, dict) else {}
             if "brief" in task_payload:
-                task_payload["brief"] = redact_brief_for_api(
-                    task_payload.get("brief")
-                )
+                task_payload["brief"] = redact_brief_for_api(task_payload.get("brief"))
             # Additive: the verified artifact detail and the provider turn are
             # part of the answer, not an implementation detail.
             task_payload["artifacts"] = turn.get("artifacts") or []
@@ -991,7 +1051,12 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 document = await request.json()
             except Exception:  # noqa: BLE001 - malformed body is a 400
                 return JSONResponse(
-                    {"error": {"code": "BRIEF_INVALID", "message": "invalid JSON body"}},
+                    {
+                        "error": {
+                            "code": "BRIEF_INVALID",
+                            "message": "invalid JSON body",
+                        }
+                    },
                     status_code=status.HTTP_400_BAD_REQUEST,
                 )
             if isinstance(document, dict):
@@ -1006,7 +1071,12 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             )
         if len(brief.strip()) > 2000:
             return JSONResponse(
-                {"error": {"code": "BRIEF_INVALID", "message": "brief must be 1-2000 characters"}},
+                {
+                    "error": {
+                        "code": "BRIEF_INVALID",
+                        "message": "brief must be 1-2000 characters",
+                    }
+                },
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
         return JSONResponse(estimate_from_store(runtime.provider, brief.strip()))
