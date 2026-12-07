@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axis-sellbird-thai"
+version = "0.1.0"
+description = "AXIS Thai compliance extension for Sellbird (send rule + thai-check CLI)"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+
+[project.entry-points."sellbird.extensions"]
+axis_thai = "axis_sellbird_thai.plugin:install"
+
+[tool.setuptools.packages.find]
+include = ["axis_sellbird_thai*"]
