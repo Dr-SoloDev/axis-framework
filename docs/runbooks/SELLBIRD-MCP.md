@@ -72,7 +72,17 @@ git -C ~/.opencode/sellbird pull
 ~/.opencode/sellbird/.venv/bin/pip install -e ~/.opencode/sellbird
 ```
 
-## 7. หมายเหตุ
+## 7. Extension ไทย (AGPL-3.0 แยกส่วน)
+
+```bash
+~/.opencode/sellbird/.venv/bin/pip install -e integrations/sellbird-thai
+~/.opencode/sellbird/.venv/bin/sellbird thai-check "ข้อความที่อยากตรวจ"
+```
+
+ให้ send rule `axis_thai.claims` + CLI `thai-check` · รายละเอียด/การทบทวน AGPL:
+`docs/plans/SELLBIRD-THAI-EXTENSION-v0.1.md` · ต้องติดตั้งใหม่ถ้า recreate venv
+
+## 8. หมายเหตุ
 
 - ตรวจเมื่อ 2026-12-07: `opencode mcp list` → `sellbird connected` · stdio `tools/list` = **56 tools**
 - `content-creator` / `web3` ที่ขึ้น failed ในรายการเป็นสถานะเก่า; spawn ตรงได้ปกติ (29 / 7 tools)
