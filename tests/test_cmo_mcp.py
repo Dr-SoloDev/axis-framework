@@ -294,3 +294,31 @@ def test_brand_rejects_non_string_list_elements(marketing) -> None:
     document["links"] = [1]
     (marketing / "brand.json").write_text(json.dumps(document), encoding="utf-8")
     assert _payload(cmo_mcp.cmo_brand_guide())["error"] == "invalid_data"
+
+
+def test_reply_triage_opt_out_wins_over_interested() -> None:
+    data = _payload(cmo_mcp.cmo_reply_triage("สนใจครับ แต่ยกเลิกการรับข่าวสาร"))
+    assert data["category"] == "opt_out"
+    assert "ยกเลิก" in data["cues"]
+    assert data["send"] is False
+    assert "text" not in data  # never echoes the message back
+
+
+def test_reply_triage_categories() -> None:
+    cases = {
+        "สนใจครับ ราคาเท่าไหร่": "interested",
+        "out of office until Monday": "auto_reply",
+        "ได้รับสินค้าเสียหาย ขอเงินคืน": "complaint",
+        "แพงเกินไป ขอคิดดูก่อน": "objection",
+        "ไว้ก่อน ปีหน้าค่อยคุย": "not_now",
+        "ส่งยังไงครับ?": "question",
+        "ขอบคุณครับ": "other",
+    }
+    for text, expected in cases.items():
+        assert _payload(cmo_mcp.cmo_reply_triage(text))["category"] == expected, text
+
+
+def test_reply_triage_rejects_empty_and_long() -> None:
+    assert _payload(cmo_mcp.cmo_reply_triage(""))["error"] == "empty_reply"
+    too_long = "x" * (cmo_mcp.MAX_REPLY_CHARS + 1)
+    assert _payload(cmo_mcp.cmo_reply_triage(too_long))["error"] == "reply_too_long"

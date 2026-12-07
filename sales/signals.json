@@ -1,31 +1,70 @@
 {
   "_meta": {
-    "schema_version": 1,
-    "note": "Owner/CMO confirms which signals define a good prospect. Tools only read this file; confirmation is an edit here, not a tool write."
+    "schema_version": 2,
+    "note": "Owner/CMO confirms which signals define a good prospect. Tools only read this file; confirmation is an edit here, not a tool write. Schema v2 adds code/value/observed_at/source_url (see sales/README.md)."
   },
   "signals": [
     {
       "id": "no-online-booking",
       "name": "No online booking",
       "description": "The business takes appointments by phone only; a booking flow is an obvious gap.",
-      "confirmed": false
+      "confirmed": false,
+      "code": "NO_ONLINE_BOOKING"
     },
     {
       "id": "hiring-ops",
       "name": "Hiring an ops role",
       "description": "They are hiring a dispatcher/coordinator, which usually means manual work is hurting.",
-      "confirmed": false
+      "confirmed": false,
+      "code": "HIRING_OPS_ROLE"
     },
     {
       "id": "running-ads",
       "name": "Running ads",
       "description": "They already spend to get attention; the landing/booking path is worth improving.",
-      "confirmed": false
+      "confirmed": false,
+      "code": "RUNNING_ADS"
     },
     {
       "id": "stale-content",
       "name": "Stale content",
       "description": "The site has not been updated in a long time; a refresh is easy to justify.",
+      "confirmed": false,
+      "code": "STALE_CONTENT"
+    },
+    {
+      "id": "social-only",
+      "code": "SOCIAL_ONLY",
+      "name": "Social only",
+      "description": "ขายผ่านโซเชียล/marketplace อย่างเดียว ไม่มีเว็บ",
+      "confirmed": false
+    },
+    {
+      "id": "line-oa",
+      "code": "LINE_OA_PRESENT",
+      "name": "LINE Official Account",
+      "description": "มี LINE OA เป็นช่องทางคุยหลัก",
+      "confirmed": false
+    },
+    {
+      "id": "marketplace-present",
+      "code": "MARKETPLACE_PRESENT",
+      "name": "Marketplace presence",
+      "description": "มีร้านบน Shopee/Lazada/TikTok Shop",
+      "confirmed": false
+    },
+    {
+      "id": "stale-social",
+      "code": "STALE_SOCIAL_PAGE",
+      "name": "Stale social page",
+      "description": "เพจโซเชียลไม่อัปเดตนานกว่า 60 วัน",
+      "confirmed": false
+    },
+    {
+      "id": "hiring-social",
+      "code": "HIRING_SOCIAL_ROLE",
+      "name": "Hiring social role",
+      "description": "กำลังรับคนดูแลโซเชียล",
       "confirmed": false
     }
   ]
