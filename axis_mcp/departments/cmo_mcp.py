@@ -650,5 +650,150 @@ def cmo_experiment_log(
         return _error(exc.code, exc.message)
 
 
+REPLY_CATEGORIES = (
+    "opt_out",
+    "auto_reply",
+    "complaint",
+    "interested",
+    "objection",
+    "not_now",
+    "question",
+    "other",
+)
+#: Cue words per category (Thai and English). Order of REPLY_CATEGORIES is the
+#: priority: opt-out always wins over "interested".
+REPLY_CUES: dict[str, tuple[str, ...]] = {
+    "opt_out": (
+        "unsubscribe",
+        "opt out",
+        "opt-out",
+        "do not email",
+        "don't email",
+        "stop",
+        "ยกเลิก",
+        "ไม่ต้องการ",
+        "เลิกส่ง",
+    ),
+    "auto_reply": (
+        "out of office",
+        "auto-reply",
+        "autoreply",
+        "auto reply",
+        "away from",
+        "on leave",
+        "ลาพัก",
+        "จะตอบกลับภายหลัง",
+    ),
+    "complaint": (
+        "ไม่พอใจ",
+        "แย่",
+        "ช้า",
+        "ขอเงินคืน",
+        "refund",
+        "complaint",
+        "ร้องเรียน",
+        "ผิดหวัง",
+        "เสียหาย",
+    ),
+    "interested": (
+        "สนใจ",
+        "ราคาเท่าไหร่",
+        "เท่าไหร่",
+        "สั่งซื้อ",
+        "ซื้อ",
+        "ใบเสนอราคา",
+        "นัด",
+        "interested",
+        "how much",
+        "price",
+        "demo",
+        "quotation",
+    ),
+    "objection": (
+        "แพง",
+        "ยังไม่พร้อม",
+        "ขอคิดดู",
+        "ไม่แน่ใจ",
+        "too expensive",
+        "think about it",
+        "not sure",
+        "budget",
+    ),
+    "not_now": (
+        "ไว้ก่อน",
+        "ปีหน้า",
+        "later",
+        "not now",
+        "next quarter",
+        "ยังไม่ต้อง",
+    ),
+    "question": (
+        "?",
+        "ถาม",
+        "how",
+        "what",
+        "when",
+        "where",
+        "why",
+        "ทำไง",
+        "อย่างไร",
+        "ที่ไหน",
+        "เมื่อไหร่",
+    ),
+}
+REPLY_ACTIONS = {
+    "opt_out": "หยุดติดต่อทันที + บันทึก suppression (do-not-contact) ก่อนตอบ",
+    "auto_reply": "ไม่ต้องตอบตอนนี้ · ตั้ง follow-up หลังวันที่ระบุ",
+    "complaint": "escalate COO/Head ก่อนตอบ · ตอบขอโทษสั้น ๆ + ทางแก้",
+    "interested": "ตอบด้วยราคา/ข้อเสนอ + นัดเวลา (ห้ามส่งเองถ้าเป็นอีเมล)",
+    "objection": "ตอบ objection ด้วยหลักฐาน · เสนอทางเลือกที่เล็กกว่า",
+    "not_now": "บันทึกวันติดตามที่ตกลง · ไม่กดดัน",
+    "question": "ตอบคำถามตรง ๆ ก่อนขาย",
+    "other": "อ่านให้จบ · เลือกหมวดเองหรือ escalate",
+}
+MAX_REPLY_CHARS = 5000
+
+
+@mcp.tool()
+def cmo_reply_triage(text: str, channel: str = "") -> str:
+    """Classify one inbound reply or comment with deterministic cues.
+
+    Categories in priority order: opt_out, auto_reply, complaint, interested,
+    objection, not_now, question, other. It never drafts or sends a reply and
+    never echoes the message text back (privacy). A human decides.
+    """
+
+    try:
+        raw = str(text or "").strip()
+        if not raw:
+            raise CmoError("empty_reply", "text is required")
+        if len(raw) > MAX_REPLY_CHARS:
+            raise CmoError("reply_too_long", f"text is longer than {MAX_REPLY_CHARS}")
+        normalized = unicodedata.normalize("NFKC", raw).lower()
+        scores: dict[str, int] = {}
+        cues: dict[str, list[str]] = {}
+        for category in REPLY_CATEGORIES:
+            hits = [cue for cue in REPLY_CUES.get(category, ()) if cue in normalized]
+            if hits:
+                scores[category] = len(hits)
+                cues[category] = hits[:5]
+        category = next((name for name in REPLY_CATEGORIES if name in scores), "other")
+        return as_json(
+            {
+                "status": "ok",
+                "category": category,
+                "scores": scores,
+                "cues": cues.get(category, []),
+                "channel": str(channel or "").strip().lower() or None,
+                "suggested_action": REPLY_ACTIONS[category],
+                "send": False,
+                "note": "deterministic cues only; a human decides the reply",
+                "runtime": freshness(),
+            }
+        )
+    except CmoError as exc:
+        return _error(exc.code, exc.message)
+
+
 if __name__ == "__main__":
     mcp.run()
