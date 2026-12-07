@@ -1,0 +1,28 @@
+[skill]
+name = "@axis/sales/sellbird-outreach"
+version = "0.1.0"
+description = "วิธีใช้ Sellbird (MCP) ในองค์กรเรา: อ่าน/ประเมิน/ร่างเท่านั้น — อนุมัติและส่งเป็นของ Owner"
+category = "sales"
+
+[dept]
+owner = "sales"
+consumers = ["sales", "ceo", "coo", "cmo", "content-creator"]
+
+[bus]
+endpoint = "/v1/skills/sales/sellbird-outreach"
+queue_topic = "skill.sales.invoke"
+lifecycle = "skill_invoke → sales_review → complete"
+
+[mirror]
+minimum_level = "L2"
+check_on_invoke = false
+description = "การอ่าน/ร่างเป็น L2; การส่งหรือใช้จ่ายเป็นสิทธิ์ Owner (L5) ไม่ผ่าน skill นี้"
+
+[dependencies]
+skills = ["@axis/ceo/delegate"]
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/sellbird"
+description = "Check Sellbird status or plan an outreach step (never sends)"
+platforms = ["opencode"]
