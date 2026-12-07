@@ -296,3 +296,80 @@ def evidence_command(argv: Sequence[str] | None = None) -> int:
 
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
+
+
+def _memory_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="solocorp memory",
+        description=(
+            "Export or import the organization memory (brain, decisions, task "
+            "records) as a verified portable bundle. Secrets and private dirs "
+            "are never included; an import backs up before it writes."
+        ),
+    )
+    actions = parser.add_subparsers(dest="action", required=True)
+    export = actions.add_parser("export", help="write a bundle")
+    export.add_argument("--out", required=True, help="output directory (must be empty)")
+    export.add_argument("--from", dest="base", help="memory base (default: the data root)")
+    importer = actions.add_parser("import", help="restore a bundle")
+    importer.add_argument("bundle", help="bundle directory with manifest.json")
+    importer.add_argument("--into", dest="base", help="target base (default: the data root)")
+    importer.add_argument(
+        "--apply",
+        action="store_true",
+        help="write the files (default is a dry run)",
+    )
+    return parser
+
+
+def memory_command(argv: Sequence[str] | None = None) -> int:
+    """Export/import the memory bundle; return a process exit code."""
+
+    args = _memory_parser().parse_args(list(argv) if argv is not None else None)
+
+    from axis_mcp import memory_bundle, paths
+
+    base = Path(args.base) if args.base else memory_bundle.memory_base()
+    if args.action == "export":
+        try:
+            manifest = memory_bundle.export_bundle(base, Path(args.out))
+        except (ValueError, OSError, RuntimeError) as exc:
+            print(f"solocorp memory export failed: {exc}", file=sys.stderr)
+            return 1
+        print(
+            f"exported {manifest['file_count']} files "
+            f"({manifest['total_bytes']} bytes) → {args.out}"
+        )
+        if manifest["excluded"]:
+            print("excluded (count): " + json.dumps(manifest["excluded"], ensure_ascii=False))
+        for note in manifest["notes"]:
+            print(f"note: {note}")
+        return 0
+
+    try:
+        plan = memory_bundle.plan_import(Path(args.bundle), base)
+    except (ValueError, OSError) as exc:
+        print(f"solocorp memory import failed: {exc}", file=sys.stderr)
+        return 2
+    counts = plan["counts"]
+    print(
+        f"plan: new={counts['new']} changed={counts['changed']} "
+        f"identical={counts['identical']} → {base}"
+    )
+    for action in plan["actions"][:20]:
+        print(f"  {action['action']:9} {action['path']}")
+    if len(plan["actions"]) > 20:
+        print(f"  … {len(plan['actions']) - 20} more")
+    if not args.apply:
+        print("dry run — pass --apply to write (changed files are backed up first)")
+        return 0
+    try:
+        result = memory_bundle.apply_import(Path(args.bundle), base)
+    except (ValueError, OSError) as exc:
+        print(f"solocorp memory import failed: {exc}", file=sys.stderr)
+        return 2
+    print(
+        f"applied: written={result['written']} backed_up={result['backed_up']} "
+        f"backup={result['backup_dir']}"
+    )
+    return 0

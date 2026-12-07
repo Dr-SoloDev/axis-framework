@@ -215,6 +215,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from .cli import evidence_command
 
         return evidence_command(args[1:])
+    if args[:1] == ["memory"]:
+        from .cli import memory_command
+
+        return memory_command(args[1:])
 
     try:
         host, port = resolve_binding(argv=args)
