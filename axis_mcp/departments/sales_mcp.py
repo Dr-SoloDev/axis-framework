@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -54,6 +55,12 @@ EMAIL_STATUSES = {"verified", "risky", "guess", "invalid", "unknown"}
 BANNED_PHRASES = ("guarantee", "100%", "act now", "limited time", "risk-free")
 OPT_OUT_WORDS = ("unsubscribe", "opt out", "opt-out", "ยกเลิก", "ไม่ต้องการ")
 MAX_NOTE = 500
+MAX_LINKS = 1
+MAX_BODY_WORDS = 220
+INVISIBLE_RE = re.compile("[\u00ad\u200b-\u200d\u2060\ufeff]")
+MERGE_TAG_RE = re.compile(r"\{\{\s*[\w.]+\s*\}\}|\{\s*[\w.]+\s*\}(?!\})")
+SIGNAL_CODE_RE = re.compile(r"^[A-Z][A-Z0-9_]{1,63}$")
+SUPPRESSIONS_FILE = "suppressions.json"
 
 
 class SalesError(ValueError):
@@ -93,6 +100,53 @@ def _usd(value: Any) -> float:
         return round(float(value), 2)
     except (TypeError, ValueError):
         return 0.0
+
+
+def _normalize_copy(value: str) -> tuple[str, bool]:
+    """NFKC + drop invisible characters; reports whether any were removed."""
+
+    text = unicodedata.normalize("NFKC", value or "")
+    cleaned = INVISIBLE_RE.sub("", text)
+    return cleaned, cleaned != text
+
+
+def _load_suppressions() -> dict[str, list[str]]:
+    """Optional do-not-contact list (sales/suppressions.json). Absence is not a match."""
+
+    path = _sales_dir() / SUPPRESSIONS_FILE
+    empty = {"emails": [], "domains": []}
+    if not path.is_file():
+        return empty
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeError, OSError):
+        return empty
+    if not isinstance(document, dict):
+        return empty
+    emails = [str(value).strip().lower() for value in document.get("emails") or []]
+    domains = [
+        str(value).strip().lower().lstrip("@")
+        for value in document.get("domains") or []
+    ]
+    return {
+        "emails": [value for value in emails if value],
+        "domains": [value for value in domains if value],
+    }
+
+
+def _dnc_match(email: str, suppressions: dict[str, list[str]]) -> str | None:
+    """The matching suppressed address/domain, or None."""
+
+    address = (email or "").strip().lower()
+    if not address:
+        return None
+    if address in suppressions["emails"]:
+        return address
+    domain = address.split("@", 1)[1] if "@" in address else ""
+    for blocked in suppressions["domains"]:
+        if domain == blocked or domain.endswith("." + blocked):
+            return blocked
+    return None
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -166,6 +220,7 @@ def _deals() -> list[dict[str, Any]]:
                 "owner": str(row.get("owner") or "unassigned"),
                 "next_step": str(row.get("next_step") or "").strip(),
                 "email_status": email_status,
+                "email": str(row.get("email") or "").strip().lower(),
                 "updated_at": row.get("updated_at"),
             }
         )
@@ -455,29 +510,53 @@ def sales_pre_send_check(deal_id: str, subject: str = "", body: str = "") -> str
         if deal is None:
             raise SalesError("deal_not_found", f"no deal {deal_id}")
 
-        subject = (subject or "").strip()
-        body = (body or "").strip()
+        subject_raw = (subject or "").strip()
+        body_raw = (body or "").strip()
+        subject, subject_hidden = _normalize_copy(subject_raw)
+        body, body_hidden = _normalize_copy(body_raw)
         checks: list[dict[str, Any]] = []
         issues: list[str] = []
+        warnings: list[str] = []
 
-        def check(name: str, ok: bool, detail: str = "") -> None:
-            checks.append({"check": name, "ok": ok, "detail": detail})
+        def check(name: str, ok: bool, detail: str = "", level: str = "block") -> None:
+            checks.append({"check": name, "ok": ok, "detail": detail, "level": level})
             if not ok:
-                issues.append(name)
+                (warnings if level == "warn" else issues).append(name)
 
         check("email_verified", deal["email_status"] == "verified",
               f"email_status={deal['email_status']}")
         check("subject_present", bool(subject), "subject is empty")
         check("body_present", bool(body), "body is empty")
+        check("subject_single_line", "\n" not in subject_raw,
+              "subject must be one line")
         check("subject_length", len(subject) <= 80, f"{len(subject)} chars (max 80)")
         check("body_length", len(body) <= 1200, f"{len(body)} chars (max 1200)")
-        leftover = re.findall(r"\{\{\s*[A-Za-z0-9_.-]+\s*\}\}", subject + " " + body)
+
+        suppressions = _load_suppressions()
+        matched = _dnc_match(str(deal.get("email") or ""), suppressions)
+        configured = bool(suppressions["emails"] or suppressions["domains"])
+        check(
+            "not_on_dnc_list",
+            matched is None,
+            f"matched: {matched}"
+            if matched
+            else ("no suppression list configured" if not configured else "no match"),
+        )
+
+        leftover = MERGE_TAG_RE.findall(subject + " " + body)
         check("merge_tags_filled", not leftover, f"unfilled: {leftover[:3]}")
         lowered = (subject + " " + body).lower()
         hits = [phrase for phrase in BANNED_PHRASES if phrase in lowered]
         check("no_banned_phrases", not hits, f"found: {hits}")
         links = len(re.findall(r"https?://", subject + " " + body))
-        check("links_bounded", links <= 2, f"{links} links (max 2)")
+        check("links_bounded", links <= MAX_LINKS, f"{links} links (max {MAX_LINKS})")
+        words = len(body.split())
+        check("body_word_count", words <= MAX_BODY_WORDS,
+              f"{words} words (max {MAX_BODY_WORDS})", level="warn")
+        check("no_invisible_chars", not (subject_hidden or body_hidden),
+              "invisible characters were stripped before checking", level="warn")
+        check("no_exclamation", "!" not in subject + body,
+              "exclamation marks lower reply rate", level="warn")
         check("opt_out_present", any(word in lowered for word in OPT_OUT_WORDS),
               "no opt-out wording")
 
@@ -487,6 +566,7 @@ def sales_pre_send_check(deal_id: str, subject: str = "", body: str = "") -> str
                 "deal_id": deal_id,
                 "ok": not issues,
                 "issues": issues,
+                "warnings": warnings,
                 "checks": checks,
                 "send": False,
                 "note": "advisory only — AXIS does not send email; a human decides",
@@ -499,7 +579,13 @@ def sales_pre_send_check(deal_id: str, subject: str = "", body: str = "") -> str
 
 @mcp.tool()
 def sales_signals() -> str:
-    """The signal catalog the Owner/CMO confirms (read-only)."""
+    """The signal catalog the Owner/CMO confirms (read-only, schema v2).
+
+    A row may carry an observation next to the catalog entry:
+    ``code`` (UPPER_SNAKE), ``value_text``, ``value_num``, ``observed_at``
+    (ISO-8601) and ``source_url`` (http(s)). Invalid rows are reported, not
+    silently dropped, and nothing is ever written here.
+    """
 
     try:
         document = _read_json(_sales_dir() / "signals.json")
@@ -507,24 +593,70 @@ def sales_signals() -> str:
         if not isinstance(rows, list):
             raise SalesError("invalid_data", "signals must be a list")
         signals = []
-        for row in rows:
+        invalid = []
+        for index, row in enumerate(rows):
             if not isinstance(row, dict):
+                invalid.append(
+                    {"index": index, "id": "", "problems": ["row must be an object"]}
+                )
                 continue
+            problems = []
+            signal_id = str(row.get("id") or "").strip()
+            if not signal_id:
+                problems.append("id is required")
+            code = str(row.get("code") or "").strip()
+            if code and not SIGNAL_CODE_RE.fullmatch(code):
+                problems.append(f"code '{code}' must be UPPER_SNAKE_CASE")
+            observed_at = row.get("observed_at")
+            moment = _parse_ts(observed_at) if observed_at else None
+            if observed_at and moment is None:
+                problems.append("observed_at must be ISO-8601")
+            source_url = str(row.get("source_url") or "")
+            if source_url and not re.match(r"^https?://", source_url):
+                problems.append("source_url must be http(s)")
+            confirmed = row.get("confirmed")
+            if not isinstance(confirmed, bool):
+                problems.append("confirmed must be a boolean")
+            value_num = row.get("value_num")
+            if value_num is not None and not isinstance(value_num, (int, float)):
+                problems.append("value_num must be a number")
             signals.append(
                 {
-                    "id": str(row.get("id") or ""),
+                    "id": signal_id,
                     "name": str(row.get("name") or ""),
                     "description": str(row.get("description") or ""),
-                    "confirmed": bool(row.get("confirmed")),
+                    "confirmed": confirmed if isinstance(confirmed, bool) else None,
+                    "code": code or None,
+                    "value_text": row.get("value_text"),
+                    "value_num": value_num,
+                    "observed_at": moment.isoformat() if moment else None,
+                    "source_url": source_url or None,
                 }
             )
+            if problems:
+                invalid.append(
+                    {"index": index, "id": signal_id, "problems": problems}
+                )
+        observed = [item["observed_at"] for item in signals if item["observed_at"]]
         return as_json(
             {
                 "status": "ok",
+                "schema_version": 2,
                 "count": len(signals),
-                "confirmed_count": sum(1 for item in signals if item["confirmed"]),
+                "confirmed_count": sum(
+                    1 for item in signals if item["confirmed"] is True
+                ),
+                "with_code": sum(
+                    1
+                    for item in signals
+                    if item["code"] and SIGNAL_CODE_RE.fullmatch(item["code"])
+                ),
+                "observed_count": len(observed),
+                "latest_observed_at": max(observed) if observed else None,
+                "invalid_count": len(invalid),
+                "invalid": invalid[:20],
                 "signals": signals,
-                "note": "confirmation is an Owner edit of sales/signals.json; this tool never writes",
+                "note": "confirmation/observation are Owner or CMO edits of sales/signals.json; this tool never writes",
                 "runtime": freshness(),
             }
         )

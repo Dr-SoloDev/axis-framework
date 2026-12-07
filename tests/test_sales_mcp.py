@@ -211,3 +211,100 @@ def test_signals_catalog_is_read_only(sales_dir) -> None:
     before = (sales_dir / "signals.json").read_text()
     _payload(sales_mcp.sales_signals())
     assert (sales_dir / "signals.json").read_text() == before
+
+
+def test_pre_send_blocks_dnc_email_and_domain(sales_dir) -> None:
+    document = json.loads((sales_dir / "pipeline.json").read_text())
+    document["deals"][0]["email"] = "Owner@Acme.Test"
+    (sales_dir / "pipeline.json").write_text(json.dumps(document))
+
+    (sales_dir / "suppressions.json").write_text(
+        json.dumps({"emails": ["owner@acme.test"]})
+    )
+    by_email = _payload(
+        sales_mcp.sales_pre_send_check("D-1", "Hi", "Body. unsubscribe")
+    )
+    assert "not_on_dnc_list" in by_email["issues"]
+
+    (sales_dir / "suppressions.json").write_text(
+        json.dumps({"domains": ["acme.test"]})
+    )
+    by_domain = _payload(
+        sales_mcp.sales_pre_send_check("D-1", "Hi", "Body. unsubscribe")
+    )
+    assert "not_on_dnc_list" in by_domain["issues"]
+
+    (sales_dir / "suppressions.json").unlink()
+    clear = _payload(sales_mcp.sales_pre_send_check("D-1", "Hi", "Body. unsubscribe"))
+    assert "not_on_dnc_list" not in clear["issues"]
+    assert clear["ok"] is True
+
+
+def test_pre_send_merge_tag_variants_and_link_cap(sales_dir) -> None:
+    single = _payload(
+        sales_mcp.sales_pre_send_check("D-1", "Hi {first_name}", "Body. unsubscribe")
+    )
+    assert "merge_tags_filled" in single["issues"]
+
+    two_links = _payload(
+        sales_mcp.sales_pre_send_check("D-1", "Hi", "https://a https://b unsubscribe")
+    )
+    assert "links_bounded" in two_links["issues"]
+
+
+def test_pre_send_blocks_multi_line_subject(sales_dir) -> None:
+    data = _payload(
+        sales_mcp.sales_pre_send_check("D-1", "Hi\nthere", "Body. unsubscribe")
+    )
+    assert "subject_single_line" in data["issues"]
+
+
+def test_pre_send_warns_but_does_not_block_style(sales_dir) -> None:
+    data = _payload(
+        sales_mcp.sales_pre_send_check(
+            "D-1", "Hi\u200b", "Wow! " + "word " * 230 + "unsubscribe"
+        )
+    )
+    assert data["ok"] is True
+    assert "no_invisible_chars" in data["warnings"]
+    assert "no_exclamation" in data["warnings"]
+    assert "body_word_count" in data["warnings"]
+
+
+def test_signals_schema_v2_reports_invalid_rows(sales_dir) -> None:
+    (sales_dir / "signals.json").write_text(
+        json.dumps(
+            {
+                "signals": [
+                    {
+                        "id": "s1",
+                        "name": "One",
+                        "confirmed": True,
+                        "code": "HIRING_ROLE",
+                        "observed_at": "2026-12-07T00:00:00+00:00",
+                        "source_url": "https://x.test",
+                    },
+                    {
+                        "id": "",
+                        "confirmed": "yes",
+                        "code": "bad code",
+                        "observed_at": "not-a-date",
+                        "source_url": "ftp://x",
+                    },
+                    {"id": "s3", "confirmed": False},
+                    "not-an-object",
+                ]
+            }
+        )
+    )
+    data = _payload(sales_mcp.sales_signals())
+    assert data["schema_version"] == 2
+    assert data["count"] == 3
+    assert data["confirmed_count"] == 1
+    assert data["with_code"] == 1
+    assert data["observed_count"] == 1
+    assert data["latest_observed_at"].startswith("2026-12-07")
+    assert data["invalid_count"] == 2
+    problems = " ".join(problem for row in data["invalid"] for problem in row["problems"])
+    for expected in ("id is required", "UPPER_SNAKE", "ISO-8601", "http(s)", "boolean"):
+        assert expected in problems, expected
