@@ -32,6 +32,17 @@ C2 (CMD-006):
 * Every config write snapshots the previous file to ``<name>.bak`` first;
   ``seed_module_ids`` lets a standalone department MCP create a registry with
   only its own module.
+
+Default module set (Owner product policy, 2026-12-08): a fresh install starts
+with only ``solocorp`` (Core MCP), ``central-bus`` (the data layer) and ``cto``
+(the one department the standard CEO setup needs) enabled. Every other module
+keeps its entry and metadata but starts ``disabled``; the MCP hub enables it
+later. Nothing here pre-spawns a module: an enabled module still connects
+lazily on first use or health check.
+
+The three are *locked*: ``CORE_MODULE_IDS`` is the single source of truth, the
+MCP hub groups them first and refuses to toggle them off, and the app
+re-asserts them as enabled on every startup.
 """
 
 from __future__ import annotations
@@ -139,6 +150,21 @@ VALID_STATUSES = PERSISTENT_STATUSES | RUNTIME_STATUSES
 # validation loudly instead of being silently dropped.
 RUNTIME_ONLY_FIELDS = frozenset({"last_checked", "response_time_ms", "last_error"})
 
+#: The locked AXIS default modules, in display order. They are the ones a
+#: fresh install enables, the MCP hub groups them first and refuses to turn
+#: off, and the app re-enables on every startup. ``DEFAULT_MODULES`` below must
+#: keep exactly these entries enabled and every other entry disabled
+#: (guarded by ``tests/test_module_registry.py``).
+CORE_MODULE_IDS: tuple[str, ...] = ("solocorp", "central-bus", "cto")
+CORE_MODULE_ID_SET = frozenset(CORE_MODULE_IDS)
+
+
+def is_core_module(module_id: str) -> bool:
+    """Return True for the locked AXIS default modules."""
+
+    return module_id in CORE_MODULE_ID_SET
+
+
 DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "solocorp": {
         "status": "enabled",
@@ -165,7 +191,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         "description": "Central Bus — Storage & Queue",
     },
     "content-creator": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.departments.content_mcp"],
         "name": "Content Creator",
@@ -179,7 +205,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         "description": "Content Creator Department",
     },
     "product": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.departments.product_mcp"],
         "name": "Product",
@@ -191,7 +217,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         "description": "Product department MCP: identity, roadmap features, PRD drafts (no LLM, no publish)",
     },
     "legal": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.departments.legal_mcp"],
         "name": "Legal",
@@ -218,7 +244,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         ),
     },
     "coo": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.coo"],
         "name": "COO — L3 gatekeeper",
@@ -233,7 +259,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         ),
     },
     "cfo": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.departments.cfo_mcp"],
         "name": "CFO — finance",
@@ -248,7 +274,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         ),
     },
     "sales": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.departments.sales_mcp"],
         "name": "Sales",
@@ -263,7 +289,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         ),
     },
     "cmo": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.departments.cmo_mcp"],
         "name": "CMO",
@@ -279,7 +305,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         ),
     },
     "web3": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.departments.web3_mcp"],
         "name": "Web3",
@@ -295,7 +321,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         ),
     },
     "caio": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": ["self", "-m", "axis_mcp.caio.server"],
         "name": "CAIO",
@@ -312,7 +338,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         ),
     },
     "departments": {
-        "status": "enabled",
+        "status": "disabled",
         "transport": "stdio",
         "command": [
             "self",

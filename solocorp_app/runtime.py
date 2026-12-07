@@ -26,7 +26,7 @@ from typing import Any
 
 from axis_mcp import paths
 from axis_mcp.module_host import ModuleHost, ModuleHostError
-from axis_mcp.module_registry import ModuleRegistry
+from axis_mcp.module_registry import CORE_MODULE_IDS, ModuleRegistry, is_core_module
 from axis_mcp.module_registry_schema import RUNTIME_STATUSES
 from axis_mcp.task_tracking import TaskTracker
 
@@ -40,6 +40,8 @@ from .ceo_loop import (
     redact_brief_for_api,
     route_brief,
     SMALL_TALK_REPLY,
+    ceo_quick_intent,
+    ceo_quick_reply,
     timeout_for_tool,
     is_small_talk,
     validate_brief,
@@ -113,6 +115,7 @@ class AppRuntime:
                     "permissions": config.get("permissions") or [],
                     "entry_repo": config.get("entry_repo"),
                     "enabled": enabled,
+                    "core": is_core_module(module_id),
                     "intent": config.get("status") or "unknown",
                     "observation": observation,
                     "status_text": _status_text(enabled, observation),
@@ -227,6 +230,11 @@ class AppRuntime:
         config = self.registry.module_config(module_id)
         if config is None:
             raise UnknownModuleError(module_id)
+        if not enabled and is_core_module(module_id):
+            # Defence in depth: the HTTP route refuses first with a "locked"
+            # notice; this guard keeps any other caller from turning a locked
+            # default off as well.
+            raise ValueError(f"module {module_id} is locked and always enabled")
 
         target_status = "enabled" if enabled else "disabled"
         self.registry.update(module_id, target_status)
@@ -315,6 +323,29 @@ class AppRuntime:
         """
 
         trimmed = validate_brief(brief)
+        # CEO quick intents first: the home shortcuts are AXIS CEO level
+        # commands answered from local app state only. This check must run
+        # before small_talk ("ดูงานค้าง" is short) and before any department
+        # routing/tool/provider call, and it never creates a task.
+        quick_intent = ceo_quick_intent(trimmed)
+        if quick_intent is not None:
+            return {
+                "task": None,
+                "route_reason": f"ceo_quick_status:{quick_intent}",
+                "result": None,
+                "error": None,
+                "artifacts": [],
+                "provider": {
+                    "state": "ceo_quick",
+                    "provider": None,
+                    "model": None,
+                    "text": ceo_quick_reply(quick_intent, self._ceo_quick_stats()),
+                    "error": None,
+                    "usage": None,
+                    "estimate": None,
+                    "duration_ms": 0.0,
+                },
+            }
         if is_small_talk(trimmed):
             return {
                 "task": None,
@@ -546,6 +577,50 @@ class AppRuntime:
             "tool": tool_name,
         }
 
+    def _ceo_quick_stats(self) -> dict[str, Any]:
+        """Local-only stats for CEO quick replies; every source fails to None.
+
+        Never calls a department tool or provider: counts come from the
+        registry view, tasks from the tracker and queue depth from the
+        fail-open bus queue reader. Unreadable sources stay ``None`` so the
+        reply renders ``—`` instead of inventing a number.
+        """
+
+        stats: dict[str, Any] = {
+            "modules_enabled": None,
+            "modules_connected": None,
+            "modules_total": None,
+            "tasks_total": None,
+            "tasks_pending": None,
+            "queue_depth": None,
+        }
+        try:
+            counts = self.counts()
+            stats["modules_enabled"] = counts.get("enabled")
+            stats["modules_connected"] = counts.get("connected")
+            stats["modules_total"] = counts.get("total")
+        except Exception:  # noqa: BLE001 - a status reply must never crash
+            pass
+        try:
+            tasks = self.tasks()
+            stats["tasks_total"] = len(tasks)
+            stats["tasks_pending"] = sum(
+                1
+                for task in tasks
+                if str(task.get("status") or "") in {"pending", "running", "routed"}
+            )
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from .live import queue_depths
+
+            queue = queue_depths()
+            if str(queue.get("queue_source") or "") != "unavailable":
+                stats["queue_depth"] = queue.get("total")
+        except Exception:  # noqa: BLE001
+            pass
+        return stats
+
     def _intent_helpers(self) -> tuple[Any, Any]:
         """B3/B4: return (classifier, extractor) or (None, None).
 
@@ -764,7 +839,7 @@ class AppRuntime:
     # -------------------------------------------------------------- lifecycle
 
     def start(self) -> None:
-        """Reset stale observations, then start the health poller.
+        """Re-assert the locked defaults, reset stale observations, poll.
 
         A ``connected`` entry in the state file means *this host process* had a
         live module process. After a restart nothing is connected, so any
@@ -772,8 +847,13 @@ class AppRuntime:
         the poller only re-probes modules this host owns, a stale ``connected``
         would otherwise be displayed forever (a failure reported as success,
         PRD §9). Clearing at startup makes the first render true.
+
+        The locked AXIS default modules are forced back to ``enabled`` first,
+        so the first page already tells the truth even when someone edited the
+        config to disable one of them.
         """
 
+        self._ensure_core_modules_enabled()
         self._reset_stale_observations()
 
         if self.health_interval <= 0 or self._poll_thread is not None:
@@ -784,6 +864,30 @@ class AppRuntime:
         )
         self._poll_thread = thread
         thread.start()
+
+    def _ensure_core_modules_enabled(self) -> list[str]:
+        """Force the locked AXIS default modules back to ``enabled``.
+
+        Owner policy: the default trio is always on, so every app start
+        repairs a config that was edited (or corrupted) to disable one of
+        them. Writes only when the stored status differs, touches only the
+        core modules and never spawns a process — the module still connects
+        lazily through the normal path. Fail-soft per module: an unreadable or
+        unwritable registry must never stop the app from starting; the normal
+        registry error still surfaces on the MCP hub.
+        """
+
+        repaired: list[str] = []
+        for module_id in CORE_MODULE_IDS:
+            try:
+                config = self.registry.module_config(module_id)
+                if config is None or config.get("status") == "enabled":
+                    continue
+                self.registry.update(module_id, "enabled")
+            except Exception:  # noqa: BLE001 - startup must never fail here
+                continue
+            repaired.append(module_id)
+        return repaired
 
     def _reset_stale_observations(self) -> int:
         """Drop observations for modules this host is not connected to."""

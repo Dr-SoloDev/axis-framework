@@ -147,5 +147,120 @@
     autosizeBrief();
   }
 
+  // Chat thread: a long thread opens on its latest message, once, at load.
+  // #threadTurns is the thread's own scroller (the page does not scroll in
+  // thread mode), so set its scroll position directly in the first frame
+  // after layout — no animated travel through the history. Short threads
+  // (no overflow) keep the default top position. This is load-only: the
+  // summary refresh below must never pull a reader back to the bottom.
+  const threadTurns = document.getElementById('threadTurns');
+  if (threadTurns) {
+    window.requestAnimationFrame(() => {
+      if (threadTurns.scrollHeight > threadTurns.clientHeight) {
+        threadTurns.scrollTop = threadTurns.scrollHeight;
+      }
+    });
+  }
+
+  // Scroll-to-latest button (thread pages only): appears above the composer
+  // only while the reader has scrolled away from the bottom, and hides again
+  // at the bottom. Clicking is the only way back down — nothing here pulls
+  // the reader down automatically while they read history (the load-only
+  // positioning above is the single exception). Reduced-motion users get an
+  // instant jump instead of a smooth scroll.
+  const scrollLatestBtn = document.getElementById('scrollLatestBtn');
+  if (threadTurns && scrollLatestBtn) {
+    const BOTTOM_THRESHOLD_PX = 48;
+    const syncScrollLatestBtn = () => {
+      const distanceFromBottom =
+        threadTurns.scrollHeight - threadTurns.scrollTop - threadTurns.clientHeight;
+      scrollLatestBtn.hidden =
+        distanceFromBottom <= BOTTOM_THRESHOLD_PX ||
+        threadTurns.scrollHeight <= threadTurns.clientHeight;
+    };
+    threadTurns.addEventListener('scroll', syncScrollLatestBtn, { passive: true });
+    window.addEventListener('resize', syncScrollLatestBtn);
+    syncScrollLatestBtn();
+    scrollLatestBtn.addEventListener('click', () => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      threadTurns.scrollTo({
+        top: threadTurns.scrollHeight,
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
+    });
+  }
+
+  // Whole chat frame wheel: wheel events only moved the thread when the
+  // pointer was directly over #threadTurns, because the head and the
+  // composer zone are not scrollers and every ancestor above them is
+  // overflow:hidden, so a wheel there had nowhere to go. Forward vertical
+  // wheel events from anywhere inside the chat frame — the thread page
+  // section that owns the thread, below the topbar and outside the
+  // sidebar — to #threadTurns, so the messages move under the pointer
+  // wherever in the frame it rests. Inner scrollers keep priority (below),
+  // and the programmatic move fires the same scroll event the direct
+  // scroller produces, so the scroll-to-latest button stays in sync.
+  const threadFrame =
+    threadTurns?.closest('.chat-thread') || threadTurns?.closest('.thread');
+  if (threadTurns && threadFrame) {
+    const canScrollInDirection = (el, delta) => {
+      const maxScrollTop = el.scrollHeight - el.clientHeight;
+      if (maxScrollTop <= 0) return false;
+      return delta > 0 ? el.scrollTop < maxScrollTop : el.scrollTop > 0;
+    };
+    // Nearest inner scroller between the pointer target and the frame
+    // that can still move in the wheel direction: a textarea / input /
+    // select, the args form's own overflow area, or any other element
+    // that scrolls itself. While such an element can move, it wins and
+    // the thread must not be dragged along with it.
+    const innerScrollerFrom = (target, delta) => {
+      let el = target;
+      while (el && el !== threadFrame && el !== threadTurns) {
+        const isFormControl = el.matches?.('textarea, input, select');
+        // Only a real scroll container counts: content merely
+        // overflowing a visible-overflow ancestor must not block the
+        // forward to the thread.
+        const overflowY = getComputedStyle(el).overflowY;
+        const scrollsItself = overflowY === 'auto' || overflowY === 'scroll';
+        if (
+          (isFormControl || scrollsItself) &&
+          canScrollInDirection(el, delta)
+        ) {
+          return el;
+        }
+        el = el.parentElement;
+      }
+      return null;
+    };
+    threadFrame.addEventListener('wheel', (event) => {
+      if (event.defaultPrevented || !event.deltaY || event.ctrlKey) return;
+      // A mainly-horizontal wheel is not a vertical scroll command.
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      // Over the message list itself the native scroll already does
+      // the right thing (and feeds the scroll-to-latest button).
+      if (target.closest('#threadTurns')) return;
+
+      // Normalise delta units: 0 = pixels, 1 = lines, 2 = pages.
+      let deltaY = event.deltaY;
+      if (event.deltaMode === 1) deltaY *= 24;
+      else if (event.deltaMode === 2) deltaY *= threadTurns.clientHeight;
+
+      if (innerScrollerFrom(target, deltaY)) return;
+
+      const maxScrollTop = threadTurns.scrollHeight - threadTurns.clientHeight;
+      if (maxScrollTop <= 0) return;
+      if (deltaY > 0 && threadTurns.scrollTop >= maxScrollTop) return;
+      if (deltaY < 0 && threadTurns.scrollTop <= 0) return;
+
+      // Only now, when the thread itself will actually move, take
+      // over the wheel — inner scrollers had their turn first, and
+      // at the thread's own edges nothing chains outwards.
+      event.preventDefault();
+      threadTurns.scrollBy({ top: deltaY, behavior: 'auto' });
+    }, { passive: false });
+  }
+
   window.setInterval(refreshHome, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshHome(); });

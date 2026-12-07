@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import logging
 import os
 
 import pytest
@@ -331,3 +332,105 @@ def test_generate_image_tool_still_registered_with_nvidia_default(isolated_bus):
     raw = json.loads(content_mcp_module.generate_image("a quiet pagoda at dawn"))
     assert raw["status"] == "error"
     assert raw["error"] == "missing_api_key"
+
+
+# ---------------------------------------------------------------------------
+# NVIDIA NIM _extract_nvidia_image observability (structure-only logging)
+# Synthetic fixtures only — no real image bytes or secrets. The log may carry
+# field NAMES, artifacts type/length, sanitized finishReason and a base64
+# STATUS word; it must never carry the base64 payload or image-field values.
+# ---------------------------------------------------------------------------
+
+_NIM_LOGGER = "axis_mcp.departments.content_service"
+_MISSING_BASE64_MSG = (
+    "NVIDIA NIM response contained no image (missing artifacts[0].base64)"
+)
+
+
+def test_extract_nvidia_empty_artifact_logs_finish_reason(caplog):
+    with caplog.at_level(logging.WARNING, logger=_NIM_LOGGER):
+        with pytest.raises(content_service.ContentServiceError) as excinfo:
+            content_service._extract_nvidia_image(
+                {"artifacts": [{"finishReason": "SUCCESS"}]}
+            )
+    assert str(excinfo.value) == _MISSING_BASE64_MSG
+    assert "reason=missing_base64" in caplog.text
+    assert "top_fields=['artifacts']" in caplog.text
+    assert "artifacts=list:length=1" in caplog.text
+    assert "artifact0_fields=['finishReason']" in caplog.text
+    assert "finishReason=SUCCESS" in caplog.text
+    assert "base64_status=missing" in caplog.text
+
+
+def test_extract_nvidia_url_artifact_rejected_and_value_not_logged(caplog):
+    sentinel = "SENTINEL_URL_VALUE_DO_NOT_LOG_9f27"
+    with caplog.at_level(logging.WARNING, logger=_NIM_LOGGER):
+        with pytest.raises(content_service.ContentServiceError) as excinfo:
+            content_service._extract_nvidia_image(
+                {"artifacts": [{"url": sentinel, "finishReason": "SUCCESS"}]}
+            )
+    # URL fallback must NOT be accepted in this observability-only change.
+    assert str(excinfo.value) == _MISSING_BASE64_MSG
+    assert "url" in caplog.text  # field NAME is observable ...
+    assert sentinel not in caplog.text  # ... its VALUE is not
+    assert "finishReason=SUCCESS" in caplog.text
+    assert "base64_status=missing" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("base64_value", "expected_status"),
+    [
+        (None, "null"),
+        ("", "empty"),
+        (987654321, "non-string:int"),
+    ],
+)
+def test_extract_nvidia_bad_base64_status_logged_without_value(
+    caplog, base64_value, expected_status
+):
+    with caplog.at_level(logging.WARNING, logger=_NIM_LOGGER):
+        with pytest.raises(content_service.ContentServiceError) as excinfo:
+            content_service._extract_nvidia_image(
+                {"artifacts": [{"base64": base64_value, "finishReason": "SUCCESS"}]}
+            )
+    assert str(excinfo.value) == _MISSING_BASE64_MSG
+    assert f"base64_status={expected_status}" in caplog.text
+    if isinstance(base64_value, int):
+        assert str(base64_value) not in caplog.text
+
+
+def test_extract_nvidia_success_returns_bytes_and_does_not_log_base64(caplog):
+    encoded = base64.b64encode(FAKE_JPEG_BYTES).decode("ascii")
+    with caplog.at_level(logging.DEBUG, logger=_NIM_LOGGER):
+        result = content_service._extract_nvidia_image(
+            {"artifacts": [{"base64": encoded, "finishReason": "SUCCESS"}]}
+        )
+    assert result == FAKE_JPEG_BYTES
+    assert encoded not in caplog.text
+    assert encoded[:32] not in caplog.text
+
+
+def test_extract_nvidia_nonstring_finish_reason_logged_by_type_only(caplog):
+    sentinel = "SENTINEL_FINISHREASON_VALUE_DO_NOT_LOG_51c8"
+    with caplog.at_level(logging.WARNING, logger=_NIM_LOGGER):
+        with pytest.raises(content_service.ContentServiceError) as excinfo:
+            content_service._extract_nvidia_image(
+                {"artifacts": [{"finishReason": {"detail": sentinel}}]}
+            )
+    assert str(excinfo.value) == _MISSING_BASE64_MSG
+    assert "finishReason=<dict>" in caplog.text
+    assert sentinel not in caplog.text
+
+
+def test_extract_nvidia_missing_artifacts_logs_structure(caplog):
+    with caplog.at_level(logging.WARNING, logger=_NIM_LOGGER):
+        with pytest.raises(content_service.ContentServiceError) as excinfo:
+            content_service._extract_nvidia_image({"requestId": "synthetic-req-1"})
+    assert (
+        str(excinfo.value)
+        == "NVIDIA NIM response contained no image (missing artifacts[0])"
+    )
+    assert "reason=missing_artifacts0" in caplog.text
+    assert "top_fields=['requestId']" in caplog.text
+    assert "artifacts=missing" in caplog.text
+    assert "finishReason=<missing>" in caplog.text

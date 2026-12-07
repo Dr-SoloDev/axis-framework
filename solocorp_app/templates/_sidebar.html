@@ -1,14 +1,5 @@
 <aside class="sidebar" aria-label="แถบด้านข้าง">
   <div class="sb-top">
-    <div class="sb-head">
-      <div class="brand">
-        <div class="brand-mark">A</div>
-        <div class="brand-text"><b>AXIS</b><small>Local workspace</small></div>
-      </div>
-      <button class="sb-collapse" id="collapseBtn" title="ย่อ/ขยายแถบด้านข้าง" aria-label="ย่อ/ขยายแถบด้านข้าง" aria-expanded="true">
-        <svg class="ico"><use href="#i-collapse"/></svg>
-      </button>
-    </div>
     <div class="sb-search">
       <svg class="ico"><use href="#i-search"/></svg>
       <input placeholder="ค้นหา MCP, งาน, ประวัติ..." aria-label="ค้นหา" />
@@ -22,11 +13,11 @@
       </a>
       {% endfor %}
     </nav>
-    <a class="sb-tools-link" href="/modules#tools">MCP tools</a>
   </div>
 
   <div class="sb-bottom">
     <div class="history">
+      <a class="sb-new-chat" href="/"><svg class="ico"><use href="#i-chat"/></svg><span>New chat</span></a>
       <div class="history-head">
         <span>ประวัติแชท</span>
         <button title="ค้นหาประวัติ" aria-label="ค้นหาประวัติ"><svg class="ico"><use href="#i-search"/></svg></button>
@@ -47,7 +38,7 @@
         <button class="settings-item" id="themeBtn" title="สลับโหมด">
           <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg><span class="label" id="themeLabel">โหมดสว่าง</span>
         </button>
-        <a class="settings-item icon-only" href="/settings" title="ตั้งค่า" aria-label="ตั้งค่า">
+        <a class="settings-item icon-only{% if active_page == "settings" %} active{% endif %}" href="/settings" title="ตั้งค่า" aria-label="ตั้งค่า"{% if active_page == "settings" %} aria-current="page"{% endif %}>
           <svg class="ico"><use href="#i-settings"/></svg>
         </a>
       </div>

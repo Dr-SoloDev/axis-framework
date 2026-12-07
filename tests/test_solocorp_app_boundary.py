@@ -151,7 +151,7 @@ def test_mutation_without_a_csrf_token_is_refused(runtime):
 
     assert response.status_code == 403
     assert "CSRF" in response.json()["detail"]
-    assert runtime.registry.module_config("content-creator")["status"] == "enabled"
+    assert runtime.registry.module_config("content-creator")["status"] == "disabled"
 
 
 def test_desktop_browser_opaque_origin_form_post_is_accepted(runtime):
@@ -163,6 +163,7 @@ def test_desktop_browser_opaque_origin_form_post_is_accepted(runtime):
     """
 
     app = create_app(runtime)
+    runtime.registry.update("content-creator", "enabled")
     with TestClient(app, base_url=BASE_URL) as client:
         client.get("/modules")
         token = client.cookies.get("solocorp_csrf")
@@ -189,7 +190,7 @@ def test_opaque_origin_from_a_cross_site_request_is_still_refused(runtime):
         )
 
     assert response.status_code == 403
-    assert runtime.registry.module_config("content-creator")["status"] == "enabled"
+    assert runtime.registry.module_config("content-creator")["status"] == "disabled"
 
 
 def test_mutation_with_a_wrong_csrf_token_is_refused(runtime):
@@ -205,6 +206,7 @@ def test_mutation_with_a_wrong_csrf_token_is_refused(runtime):
 
 def test_csrf_header_works_for_a_scripted_client(runtime):
     app = create_app(runtime)
+    runtime.registry.update("product", "enabled")
     with TestClient(app, base_url=BASE_URL) as client:
         client.get("/modules")
         token = client.cookies.get("solocorp_csrf")

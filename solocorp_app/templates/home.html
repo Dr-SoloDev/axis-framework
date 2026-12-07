@@ -11,17 +11,17 @@
             <div class="thread">
               <header class="thread-head">
                 <div>
-                  <h1>{{ conversation.title }}</h1>
-                  <p class="muted small">{{ conversation.turns|length }} ข้อความ · เริ่ม {{ conversation.created_at | short_ts }}</p>
+                  <h1 title="{{ conversation.title }}">{{ conversation.title }}</h1>
+                  <p class="thread-participant">สนทนากับ <strong>AXIS CEO</strong> <span class="muted small">({{ conversation.participant or 'axis-ceo' }})</span></p>
+                  <p class="thread-meta muted small">{{ conversation.turns|length }} ข้อความ · เริ่ม {{ conversation.created_at | short_ts }}</p>
                 </div>
-                <a class="btn btn--ghost" href="/">New chat</a>
               </header>
 
               <div class="thread-turns" id="threadTurns">
                 {% for turn in conversation.turns %}
                 <div class="turn turn--{{ turn.role }}" data-task-id="{{ turn.task_id or '' }}">
-                  {% if turn.role == "assistant" %}<div class="turn-avatar" aria-hidden="true">A</div>{% endif %}
                   <div class="turn-body">
+                    {% if turn.role == "assistant" %}<div class="turn-sender">AXIS CEO</div>{% endif %}
                     <div class="bubble">{{ turn.text }}</div>
                     <div class="turn-meta">
                       {{ turn.ts | short_ts }}
@@ -30,7 +30,7 @@
                     {% if turn.role == "assistant" and turn.task %}
                     <div class="chat-task-card">
                       <div class="chat-task-head">
-                        <span class="chip">แผนก: {{ (turn.task.module or '—')|upper }}</span>
+                        <span class="chip">งานที่มอบหมายให้แผนก: {{ (turn.task.module or '—')|upper }}</span>
                         {% if turn.task.tool %}<span class="mono chat-task-tool">tool: {{ turn.task.tool }}</span>{% endif %}
                         <span class="status status--{{ turn.task.status }}">{{ turn.task.status }}</span>
                         {% if turn.task.completed_at %}<span class="chat-task-time">{{ turn.task.completed_at | short_ts }}</span>{% endif %}
@@ -82,13 +82,16 @@
               </form>
               {% endif %}
 
-              {% include "_composer.html" %}
+              <div class="thread-bottom">
+                <button type="button" class="scroll-latest" id="scrollLatestBtn" title="ข้อความล่าสุด" aria-label="เลื่อนลงข้อความล่าสุด" hidden><svg class="ico"><use href="#i-arrow-down"/></svg></button>
+                {% include "_composer.html" %}
+              </div>
             </div>
 {% else %}
             <div class="hero">
               <div class="hero-mark">A</div>
               <h1>สวัสดีครับ Owner</h1>
-              <p>วันนี้อยากให้ AXIS ช่วยอะไรครับ?</p>
+              <p>วันนี้อยากให้ AXIS CEO ช่วยอะไรครับ?</p>
             </div>
 
             <section class="mobile-summary" aria-label="สรุปสถานะวันนี้">

@@ -99,6 +99,9 @@ def shell(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
     )
+    # The loop's content path is what this file tests; content-creator starts
+    # disabled in the Default set, so opt in (the disabled path disables it).
+    registry.update("content-creator", "enabled")
     clients: list[FakeClient] = []
 
     def factory(command, **kwargs):

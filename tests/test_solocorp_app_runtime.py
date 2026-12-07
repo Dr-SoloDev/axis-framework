@@ -222,6 +222,7 @@ def test_forms_carry_a_usable_token_on_first_load(shell):
 
 
 def test_disable_writes_intent_and_clears_observation(shell):
+    shell.registry.update("content-creator", "enabled")
     shell.host.connect("content-creator")
     assert module_state(shell, "content-creator")["status_text"] == "connected"
 
@@ -291,9 +292,7 @@ def test_toggle_rejects_an_unknown_module_with_a_notice(shell):
 
     assert response.status_code == 303
     assert "notice=module-unknown" in response.headers["location"]
-    declared = {
-        key for key, entry in read_config(shell).items() if key != "_meta"
-    }
+    declared = {key for key, entry in read_config(shell).items() if key != "_meta"}
     assert {"solocorp", "central-bus", "content-creator"} <= declared
     assert "not-a-module" not in declared
 
@@ -347,6 +346,7 @@ def test_check_health_connects_an_enabled_idle_module(shell):
 
 
 def test_check_all_probes_only_live_connections(shell):
+    shell.registry.update("product", "enabled")
     shell.host.connect("product")
     shell.clients[0].fail = True
 
@@ -358,7 +358,9 @@ def test_check_all_probes_only_live_connections(shell):
 
     assert response.status_code == 303
     assert module_state(shell, "product")["status_text"] == "error"
-    assert "module process exited" in (module_state(shell, "product")["last_error"] or "")
+    assert "module process exited" in (
+        module_state(shell, "product")["last_error"] or ""
+    )
 
 
 # ------------------------------------------------------------------- api/health
@@ -478,7 +480,7 @@ def test_start_clears_observations_left_by_a_previous_process(tmp_path: Path):
 
     qa = next(module for module in modules if module["id"] == "product")
     assert qa["observation"] is None
-    assert qa["status_text"] == "enabled"
+    assert qa["status_text"] == "disabled"
     assert qa["last_error"] is None
     assert "product" not in json.loads(registry.state_path.read_text(encoding="utf-8"))
     runtime.close()
@@ -544,3 +546,121 @@ def test_clear_credential_reports_cleared_only_when_removed(shell):
         follow_redirects=False,
     )
     assert "notice=provider-nothing" in follow.headers["location"]
+
+
+# ----------------------------------- locked AXIS defaults (Owner policy 12-08)
+
+
+def _locked_runtime(tmp_path: Path) -> AppRuntime:
+    """A runtime on a temp registry, for tests that must arrange state *before*
+    the app starts (the ``shell`` fixture starts the app immediately)."""
+
+    registry = ModuleRegistry(
+        registry_path=tmp_path / "config" / "module-registry.json",
+        state_path=tmp_path / "state" / "module-registry.state.json",
+    )
+    return AppRuntime(
+        registry=registry,
+        host=ModuleHost(
+            registry, client_factory=lambda *a, **k: FakeClient(), cwd=tmp_path
+        ),
+        provider=ProviderStore(
+            config_path=tmp_path / "config" / "provider.json",
+            credentials_path=tmp_path / "config" / "provider.credentials.json",
+            env={},
+        ),
+        tracker=TaskTracker(tmp_path / "tasks"),
+        health_interval=0,
+    )
+
+
+def test_startup_reenables_the_locked_core_modules(tmp_path: Path):
+    """A config edited to disable a default is repaired before the first page."""
+
+    runtime = _locked_runtime(tmp_path)
+    runtime.registry.update("solocorp", "disabled")
+    runtime.registry.update("cto", "disabled")
+
+    with TestClient(create_app(runtime), base_url=BASE_URL) as client:
+        assert client.get("/modules").status_code == 200
+        config = json.loads(runtime.registry.path.read_text(encoding="utf-8"))
+
+    for module_id in ("solocorp", "central-bus", "cto"):
+        assert config[module_id]["status"] == "enabled", module_id
+    # Repair touches only the locked trio: the other ten keep their intent.
+    assert config["product"]["status"] == "disabled"
+    assert config["content-creator"]["status"] == "disabled"
+
+
+def test_startup_does_not_rewrite_an_already_valid_registry(tmp_path: Path):
+    """No repair needed → the tracked config file is byte-identical."""
+
+    runtime = _locked_runtime(tmp_path)
+    before = runtime.registry.path.read_bytes()
+
+    with TestClient(create_app(runtime), base_url=BASE_URL):
+        pass
+
+    assert runtime.registry.path.read_bytes() == before
+
+
+def test_startup_fails_soft_when_the_registry_is_unreadable(tmp_path: Path):
+    """Startup repair never blocks the app; the registry error still shows."""
+
+    runtime = _locked_runtime(tmp_path)
+    runtime.registry.path.write_text("{ this is not json", encoding="utf-8")
+
+    with TestClient(create_app(runtime), base_url=BASE_URL) as client:
+        response = client.get("/modules")
+
+    assert response.status_code == 200
+    assert "Registry config invalid." in response.text
+
+
+@pytest.mark.parametrize("module_id", ["solocorp", "central-bus", "cto"])
+def test_toggle_is_refused_for_the_locked_core_modules(shell, module_id: str):
+    """The server rejects a core toggle even from a raw HTTP client."""
+
+    before = read_config(shell)[module_id]
+    response = shell.client.post(
+        f"/modules/{module_id}/toggle",
+        data={"csrf_token": csrf(shell)},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 303
+    assert "notice=module-locked" in response.headers["location"]
+    after = read_config(shell)[module_id]
+    assert after["status"] == "enabled"
+    assert after.get("updated_at") == before.get("updated_at")
+
+
+def test_toggle_never_changes_a_hand_disabled_core_module(shell):
+    """Even a core entry edited to disabled is not toggleable either way."""
+
+    shell.registry.update("cto", "disabled")
+    before = read_config(shell)["cto"]
+
+    response = shell.client.post(
+        "/modules/cto/toggle",
+        data={"csrf_token": csrf(shell)},
+        follow_redirects=False,
+    )
+
+    assert "notice=module-locked" in response.headers["location"]
+    after = read_config(shell)["cto"]
+    assert after["status"] == "disabled"
+    assert after["updated_at"] == before["updated_at"]
+
+
+def test_toggle_still_works_for_a_non_core_module(shell):
+    shell.registry.update("product", "disabled")
+
+    response = shell.client.post(
+        "/modules/product/toggle",
+        data={"csrf_token": csrf(shell)},
+        follow_redirects=False,
+    )
+
+    assert "notice=module-enabled" in response.headers["location"]
+    assert read_config(shell)["product"]["status"] == "enabled"

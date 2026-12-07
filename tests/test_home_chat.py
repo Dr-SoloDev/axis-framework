@@ -86,7 +86,9 @@ def test_post_creates_conversation_and_redirects(shell) -> None:
 
     assert response.status_code == 303
     location = response.headers["location"]
-    match = re.fullmatch(r"/\?c=(c-[a-f0-9]{12})", location)
+    # A turn with a completed artifact redirects with the one-time
+    # &panel=result signal (pinned in test_smalltalk); accept it here.
+    match = re.fullmatch(r"/\?c=(c-[a-f0-9]{12})(&panel=result)?", location)
     assert match, location
 
     conversation_id = match.group(1)
@@ -145,7 +147,12 @@ def test_second_message_appends_to_the_same_conversation(shell) -> None:
         follow_redirects=False,
     )
     assert second.status_code == 303
-    assert second.headers["location"] == f"/?c={conversation_id}"
+    # Same conversation; the one-time panel=result signal may be appended
+    # when the turn produced a completed artifact (see test_smalltalk).
+    assert second.headers["location"] in (
+        f"/?c={conversation_id}",
+        f"/?c={conversation_id}&panel=result",
+    )
 
     record = runtime.conversations.get(conversation_id)
     assert [turn["text"] for turn in record["turns"]][::2] == [
@@ -179,6 +186,35 @@ def test_invalid_conversation_id_falls_back_to_start(shell) -> None:
 
     assert 'class="hero"' in html
     assert 'class="thread"' not in html
+
+
+def test_status_pill_shows_no_mcp_and_links_to_the_hub(shell) -> None:
+    """Configured provider + zero connected MCPs: the topbar pill still says
+    "ยังไม่มี MCP เชื่อมต่อ" and is now the shortcut into the MCP hub; the
+    mobile header pill follows the same destination and the tab bar is
+    untouched."""
+
+    client, runtime = shell
+    runtime.provider.save(
+        provider="deepseek", model="deepseek-v4.1-flash", api_key="test-key"
+    )
+
+    html = client.get("/").text
+    pill = re.search(r'<a\b[^>]*id="homeStatusPill"[^>]*>.*?</a>', html, re.S)
+    assert pill, "topbar status pill missing"
+    assert "ยังไม่มี MCP เชื่อมต่อ" in pill.group(0)
+    assert 'href="/modules"' in pill.group(0)
+
+    mobile = re.search(r'<a\b[^>]*class="mh-status[^"]*"[^>]*>.*?</a>', html, re.S)
+    assert mobile, "mobile status pill missing"
+    assert 'href="/modules"' in mobile.group(0)
+    # the mobile tab bar keeps its own labels
+    assert re.findall(r'<span class="mobile-tab__label">([^<]+)</span>', html) == [
+        "Home",
+        "MCP",
+        "งาน",
+        "ตั้งค่า",
+    ]
 
 
 def test_store_title_is_capped_at_40_chars(tmp_path: Path) -> None:

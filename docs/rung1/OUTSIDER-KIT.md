@@ -83,6 +83,9 @@ solocorp
 
 ## 6. งานแรก — ได้ไฟล์จริง (ยังไม่ต้องใช้ key)
 
+> ⚠️ Default เปิดเฉพาะ `solocorp`, `central-bus` และ `cto` — `content-creator` ปิดอยู่
+> เปิดที่หน้า MCP (`/modules`) ก่อน ถ้ายังปิดอยู่คำสั่งจะจบด้วย exit 1 พร้อม hint
+
 ```bash
 solocorp draft \
   --title "ทดสอบระบบครั้งแรก" \

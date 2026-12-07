@@ -108,6 +108,7 @@ def test_api_tools_is_empty_and_fail_open_when_nothing_is_connected(
 
 def test_api_tools_lists_only_connected_modules(tmp_path: Path) -> None:
     runtime, registry, host = _runtime(tmp_path)
+    registry.update("content-creator", "enabled")
     host.connect("content-creator")
     registry.update("cfo", "disabled")
     # cto stays enabled but was never connected → must not appear
@@ -174,7 +175,8 @@ def test_api_tools_survives_a_client_exception(tmp_path: Path) -> None:
 
 
 def test_tools_tab_renders_the_catalog_server_side(tmp_path: Path) -> None:
-    runtime, _, host = _runtime(tmp_path)
+    runtime, registry, host = _runtime(tmp_path)
+    registry.update("content-creator", "enabled")
     host.connect("content-creator")
 
     with _client(runtime) as client:
@@ -210,7 +212,8 @@ def test_tools_moved_from_nav_to_the_sidebar_hub_button(tmp_path: Path) -> None:
         html = client.get("/").text
 
     assert 'href="/tools"' not in html
-    assert 'class="sb-tools-link" href="/modules#tools">MCP tools</a>' in html
+    assert 'href="/modules#tools"' in html
+    assert 'class="sb-tools-link"' not in html
     assert ">Tools<" not in html
 
 

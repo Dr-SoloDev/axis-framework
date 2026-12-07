@@ -26,10 +26,11 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.responses import Response
 
 from axis_mcp import paths
+from axis_mcp.module_registry import CORE_MODULE_IDS, is_core_module
 
 from . import APP_VERSION
 from .ceo_loop import redact_brief_for_api
-from .conversations import ConversationStore
+from .conversations import ConversationStore, participant_of
 from .cost import estimate_from_store
 from .live import live_status, queue_depths
 from .provider import PROVIDER_PRESETS, ProviderError
@@ -90,17 +91,28 @@ PAGE_LABELS: dict[str, str] = {
     "settings": "ตั้งค่า",
 }
 
-#: Sidebar navigation — flat 5 features (P2), each a real full page. Labels
+#: Sidebar navigation — flat 4 features (P2), each a real full page. Labels
 #: follow the mockup wording; order is the Owner-approved feature order.
+#: Settings is deliberately absent here: its single link lives at the bottom
+#: of the sidebar (``.settings-row`` in ``_sidebar.html``), so the main menu
+#: must not duplicate it. It stays in ``NAV_ITEMS`` above because
+#: ``MOBILE_TABS`` is sourced from the same tuple.
 SIDEBAR_LABELS: dict[str, str] = {
     "home": "หน้าแรก",
-    "modules": "MCP",
+    "modules": "MCP tools",
     "tasks": "งาน",
     "live": "Live",
-    "settings": "ตั้งค่า",
 }
+#: Sidebar destination overrides. The MCP entry opens the hub's tools section
+#: (the anchor the old standalone ``MCP tools`` button used); ``NAV_ITEMS``
+#: keeps ``/modules`` so the mobile tab bar is unchanged.
+SIDEBAR_HREFS: dict[str, str] = {"modules": "/modules#tools"}
 SIDEBAR_ITEMS = tuple(
-    {**item, "label": SIDEBAR_LABELS[item["key"]]}
+    {
+        **item,
+        "href": SIDEBAR_HREFS.get(item["key"], item["href"]),
+        "label": SIDEBAR_LABELS[item["key"]],
+    }
     for item in NAV_ITEMS
     if item["key"] in SIDEBAR_LABELS
 )
@@ -118,6 +130,13 @@ NOTICES: dict[str, dict[str, str]] = {
     "module-checked": {
         "kind": "ok",
         "text": "Health check finished — see the module status below.",
+    },
+    "module-locked": {
+        "kind": "warn",
+        "text": (
+            "Module locked — the AXIS default modules (Core MCP, Central Bus, "
+            "CTO) are always enabled and cannot be turned off."
+        ),
     },
     "module-unknown": {
         "kind": "error",
@@ -276,6 +295,12 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
         },
         "shell": shell,
         "panel_enabled": False,
+        # ``panel_enabled`` only means "this page renders a right panel";
+        # ``panel_open`` is the initial open state and defaults closed.
+        # The panel opens on load only via the one-time ``?panel=result``
+        # signal (see ``_turn_has_visible_artifact``), never from an old
+        # latest task/artifact already present on the page.
+        "panel_open": False,
         "app_version": APP_VERSION,
         "csrf_token": getattr(request.state, "csrf_token", "")
         or request.cookies.get(CSRF_COOKIE, ""),
@@ -558,8 +583,20 @@ def _assistant_text(turn: dict[str, Any]) -> str:
 
 
 TEXT_ARTIFACT_SUFFIXES = {
-    ".md", ".txt", ".json", ".jsonl", ".log", ".csv", ".tsv",
-    ".yaml", ".yml", ".toml", ".xml", ".html", ".srt", ".vtt",
+    ".md",
+    ".txt",
+    ".json",
+    ".jsonl",
+    ".log",
+    ".csv",
+    ".tsv",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".xml",
+    ".html",
+    ".srt",
+    ".vtt",
 }
 ARTIFACT_PREVIEW_BYTES = 200_000
 
@@ -615,6 +652,35 @@ def _task_stages(task: dict[str, Any]) -> list[dict[str, Any]]:
         }
     )
     return stages
+
+
+#: One-time redirect signal: ``/?c=<id>&panel=result`` asks the thread page
+#: to open the right panel (results tab) once for the turn that just ran.
+#: The page JS strips it from the URL after reading it, so a reload or a
+#: later visit to the same room never re-opens from an old artifact.
+PANEL_RESULT_PARAM = "panel"
+PANEL_RESULT_VALUE = "result"
+
+
+def _panel_open_from_request(request: Request) -> bool:
+    return request.query_params.get(PANEL_RESULT_PARAM) == PANEL_RESULT_VALUE
+
+
+def _turn_has_visible_artifact(turn: dict[str, Any]) -> bool:
+    """True only when this turn completed with a real artifact to show.
+
+    Small-talk, CEO quick replies, args-requests and failed turns all
+    return False here (no completed task and/or no artifacts), so their
+    HTML redirects carry no panel signal and the panel stays closed.
+    """
+
+    task = turn.get("task") if isinstance(turn.get("task"), dict) else None
+    if not task or str(task.get("status") or "") != "completed":
+        return False
+    for artifact in turn.get("artifacts") or []:
+        if isinstance(artifact, dict) and str(artifact.get("path") or "").strip():
+            return True
+    return False
 
 
 def _task_card_meta(turn: dict[str, Any]) -> dict[str, Any] | None:
@@ -847,6 +913,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "conversation": conversation,
                 "active_conversation_id": conversation["id"] if conversation else "",
                 "panel_enabled": True,
+                "panel_open": _panel_open_from_request(request),
             }
         )
         return _render(
@@ -939,6 +1006,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                         conversation["id"] if conversation else ""
                     ),
                     "panel_enabled": True,
+                    "panel_open": False,
                     "chat_error": "brief must be 1-2000 characters",
                 }
             )
@@ -1013,6 +1081,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     "conversation": store.get(conversation_id),
                     "active_conversation_id": conversation_id,
                     "panel_enabled": True,
+                    "panel_open": False,
                     "args_request": {**args_request, "brief": trimmed},
                 }
             )
@@ -1022,11 +1091,15 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             # P2-08: single-task echo must never carry the full brief.
             # Runtime already redacts, but re-apply here so a future
             # runtime change cannot re-open the leak. Raw stays on disk.
-            if task_id is None and turn.get("route_reason") == "small_talk":
+            route_reason = str(turn.get("route_reason") or "")
+            if task_id is None and (
+                route_reason == "small_talk" or route_reason.startswith("ceo_quick")
+            ):
                 return JSONResponse(
                     {
-                        "status": "small_talk",
+                        "status": route_reason,
                         "reply": _assistant_text(turn),
+                        "participant": participant_of(conversation),
                         "conversation_id": conversation_id,
                         "conversation_url": f"/?c={conversation_id}",
                     },
@@ -1043,6 +1116,14 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             task_payload["conversation_id"] = conversation_id
             task_payload["conversation_url"] = f"/?c={conversation_id}"
             return JSONResponse(task_payload, status_code=200)
+        # HTML path only: open the panel once when this very turn produced
+        # a completed task with a real artifact. Every other turn (small
+        # talk, CEO quick, failed without artifact) redirects plain and
+        # the thread loads with the panel closed.
+        if _turn_has_visible_artifact(turn):
+            return _redirect(
+                f"/?c={conversation_id}&{PANEL_RESULT_PARAM}={PANEL_RESULT_VALUE}"
+            )
         return _redirect(f"/?c={conversation_id}")
 
     # -------------------------------------------------------------- modules
@@ -1057,12 +1138,24 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except Exception:  # noqa: BLE001 - the hub still renders modules
             catalog = []
             tool_total = None
+        # The locked defaults render as one block above everything else, in
+        # CORE_MODULE_IDS order (not alphabetical); the rest keeps the
+        # registry's original order. ``modules`` stays the full list for the
+        # legacy/mobile grid.
+        modules = runtime.modules()
+        by_id = {module["id"]: module for module in modules}
+        core_modules = [
+            by_id[module_id] for module_id in CORE_MODULE_IDS if module_id in by_id
+        ]
+        other_modules = [module for module in modules if not module.get("core")]
         return _render(
             request,
             "modules.html",
             active_page="modules",
             extra={
-                "modules": runtime.modules(),
+                "modules": modules,
+                "core_modules": core_modules,
+                "other_modules": other_modules,
                 "counts": runtime.counts(),
                 "registry": runtime.registry_health(),
                 "catalog": catalog,
@@ -1076,6 +1169,13 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             _module_id_or_error(module_id)
         except UnknownModuleError:
             return _redirect("/modules?notice=module-unknown")
+
+        # The AXIS default modules are locked. Refuse before reading or
+        # writing the registry, for a form post and a raw HTTP client alike,
+        # so a disabled core entry can neither be turned off again nor used
+        # as a path around the lock.
+        if is_core_module(module_id):
+            return _redirect(f"/modules?notice=module-locked&module={module_id}")
 
         current = runtime.registry.module_config(module_id)
         if current is None:

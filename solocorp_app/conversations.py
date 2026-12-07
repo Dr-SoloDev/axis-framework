@@ -7,6 +7,7 @@ Layout::
 
     {
       "id": "c-<12hex>",
+      "participant": "axis-ceo",
       "title": "<first user text, first 40 chars>",
       "created_at": "...",
       "updated_at": "...",
@@ -39,6 +40,23 @@ from .ceo_loop import redact_brief_for_api
 CONVERSATION_ID_RE = re.compile(r"^c-[a-f0-9]{12}$")
 TITLE_LIMIT = 40
 VALID_ROLES = frozenset({"user", "assistant"})
+
+#: Every conversation in the app is with the AXIS CEO. Departments only
+#: receive delegated work (task cards) — they are never the counterpart.
+#: Pre-existing records without ``participant`` fall back to this value on
+#: read (in memory only; the stored file/history is never rewritten).
+DEFAULT_PARTICIPANT = "axis-ceo"
+PARTICIPANT_LABELS = {DEFAULT_PARTICIPANT: "AXIS CEO"}
+
+
+def participant_of(record: dict[str, Any] | None) -> str:
+    value = str((record or {}).get("participant") or "").strip()
+    return value or DEFAULT_PARTICIPANT
+
+
+def participant_label(record: dict[str, Any] | None) -> str:
+    participant = participant_of(record)
+    return PARTICIPANT_LABELS.get(participant, participant)
 
 
 def _now() -> str:
@@ -104,6 +122,13 @@ class ConversationStore:
         turns = record.get("turns")
         if not isinstance(turns, list):
             record["turns"] = []
+        # Legacy rooms (created before participant existed) read as AXIS CEO
+        # conversations without rewriting the stored file or its turns.
+        if (
+            not isinstance(record.get("participant"), str)
+            or not record["participant"].strip()
+        ):
+            record["participant"] = DEFAULT_PARTICIPANT
         return record
 
     def _read_index(self) -> list[dict[str, Any]] | None:
@@ -126,6 +151,7 @@ class ConversationStore:
             entries.append(
                 {
                     "id": conversation_id,
+                    "participant": participant_of(item),
                     "title": str(item.get("title") or ""),
                     "updated_at": str(item.get("updated_at") or ""),
                 }
@@ -150,6 +176,7 @@ class ConversationStore:
             entries.append(
                 {
                     "id": path.stem,
+                    "participant": participant_of(record),
                     "title": str(record.get("title") or ""),
                     "updated_at": str(record.get("updated_at") or ""),
                 }
@@ -167,6 +194,7 @@ class ConversationStore:
         now = _now()
         record = {
             "id": f"c-{uuid4().hex[:12]}",
+            "participant": DEFAULT_PARTICIPANT,
             "title": text[:TITLE_LIMIT] or "New chat",
             "created_at": now,
             "updated_at": now,
@@ -213,6 +241,7 @@ class ConversationStore:
         entries.append(
             {
                 "id": conversation_id,
+                "participant": participant_of(record),
                 "title": str(record.get("title") or ""),
                 "updated_at": str(record.get("updated_at") or ""),
             }
@@ -221,4 +250,12 @@ class ConversationStore:
         _atomic_write(self.index_path, entries)
 
 
-__all__ = ["ConversationStore", "CONVERSATION_ID_RE", "TITLE_LIMIT"]
+__all__ = [
+    "ConversationStore",
+    "CONVERSATION_ID_RE",
+    "DEFAULT_PARTICIPANT",
+    "PARTICIPANT_LABELS",
+    "TITLE_LIMIT",
+    "participant_label",
+    "participant_of",
+]

@@ -93,6 +93,11 @@ def _runtime(tmp_path: Path, factory=None):
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
     )
+    # These tests exercise routing, not the Default module set: enable every
+    # declared module so a department route is reachable (tests that need a
+    # disabled module disable it explicitly).
+    for module_id in registry.status()["modules"]:
+        registry.update(module_id, "enabled")
     host = ModuleHost(
         registry,
         client_factory=factory or (lambda command, **kw: FakeClient()),
@@ -380,6 +385,7 @@ def test_allowlist_is_stable_and_zero_arg_examples() -> None:
     assert DEPT_ALLOWLIST["legal"][0] == "legal_list_matters"
     assert "cfo_llm_cost" in DEPT_ALLOWLIST["cfo"]
     assert tool_output_text({"result": '{"a": 1}'}) == '{\n  "a": 1\n}'
+
 
 def test_dept_task_renders_chat_card(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))

@@ -37,7 +37,7 @@
 | OpenCode agent files (`.opencode/agents/*.md`) | **87** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
 | MCP servers (`opencode.jsonc` → `mcp.servers`) | **11** (10 enabled, `stealth-browser` disabled) |
-| Registry modules (`config/module-registry.json`) | **13** (10 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) |
+| Registry modules (`config/module-registry.json`) | **13 entries** (10 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`); the other 10 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **10** — CTO · Content · Product · Legal · COO · CFO · Sales · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **1** — Support |
 | Profile classification | **22/22** in `config/departments.json` (operational / function / planned / support) |

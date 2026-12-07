@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from typing import Any
 
 BRIEF_MAX_CHARS = 2000
@@ -320,6 +321,135 @@ def is_small_talk(brief: str) -> bool:
     return len(normalized) < 12
 
 
+#: CEO-level quick intents for the home-page shortcut buttons. These are
+#: answered by the AXIS CEO inside the app from local state only — they must
+#: never create a task/artifact or call a department tool/provider. Matching
+#: is exact after stripping a small set of polite prefixes/suffixes, so a
+#: work brief with trailing content ("สรุปสถานะวันนี้เป็นโพสต์ LinkedIn")
+#: still flows to the normal department routing.
+CEO_QUICK_INTENT_TODAY_STATUS = "today_status"
+CEO_QUICK_INTENT_PENDING_TASKS = "pending_tasks"
+CEO_QUICK_INTENT_MCP_CATALOG = "mcp_catalog"
+
+_CEO_QUICK_KEYS: dict[str, str] = {
+    "สรุปสถานะวันนี้": CEO_QUICK_INTENT_TODAY_STATUS,
+    "ดูงานค้าง": CEO_QUICK_INTENT_PENDING_TASKS,
+    "เปิดแคตตาล็อกmcp": CEO_QUICK_INTENT_MCP_CATALOG,
+    "เปิดแคตตาล็อก": CEO_QUICK_INTENT_MCP_CATALOG,
+    "ดูแคตตาล็อกmcp": CEO_QUICK_INTENT_MCP_CATALOG,
+    "openmcpcatalog": CEO_QUICK_INTENT_MCP_CATALOG,
+    "showmcpcatalog": CEO_QUICK_INTENT_MCP_CATALOG,
+    "mcpcatalog": CEO_QUICK_INTENT_MCP_CATALOG,
+}
+
+_CEO_QUICK_PREFIXES = ("กรุณา", "โปรด", "ช่วย", "ขอ")
+_CEO_QUICK_SUFFIXES = (
+    "ให้หน่อยครับ",
+    "ให้หน่อยค่ะ",
+    "หน่อยครับ",
+    "หน่อยค่ะ",
+    "นะครับ",
+    "ให้หน่อย",
+    "ครับ",
+    "ค่ะ",
+    "คะ",
+    "หน่อย",
+    "นะ",
+)
+
+
+def _normalize_quick_text(value: str) -> str:
+    """Lowercase + drop whitespace/punctuation, keep Thai combining marks.
+
+    ``_normalize_text`` strips Thai vowel/tone marks (they are not ``\\w``),
+    which would mangle every Thai shortcut phrase, so quick intents use
+    this category-based normalization instead.
+    """
+
+    lowered = value.lower()
+    return "".join(
+        char
+        for char in lowered
+        if not char.isspace() and not unicodedata.category(char).startswith("P")
+    )
+
+
+def ceo_quick_intent(brief: str) -> str | None:
+    """Return the CEO quick intent for an exact shortcut phrase, else None.
+
+    Only the three home-page shortcut phrases (plus polite variants such as
+    "ช่วยสรุปสถานะวันนี้ให้หน่อยครับ") match. Anything with extra work
+    content after the phrase returns ``None`` and keeps the normal routing.
+    """
+
+    raw = str(brief or "").strip()
+    if not raw:
+        return None
+    key = _normalize_quick_text(raw)
+    for prefix in _CEO_QUICK_PREFIXES:
+        if key.startswith(prefix) and len(key) > len(prefix):
+            key = key[len(prefix) :]
+            break
+    changed = True
+    while changed:
+        changed = False
+        for suffix in _CEO_QUICK_SUFFIXES:
+            if key.endswith(suffix) and len(key) > len(suffix):
+                key = key[: -len(suffix)]
+                changed = True
+                break
+    return _CEO_QUICK_KEYS.get(key)
+
+
+def is_ceo_quick_intent(brief: str) -> bool:
+    return ceo_quick_intent(brief) is not None
+
+
+def _ceo_quick_num(value: Any) -> str:
+    if value is None or isinstance(value, bool):
+        return "—"
+    try:
+        return str(int(value))
+    except (TypeError, ValueError):
+        return "—"
+
+
+def ceo_quick_reply(intent: str, stats: dict[str, Any] | None = None) -> str:
+    """Thai AXIS CEO reply for a quick intent from local stats (fail-soft).
+
+    ``stats`` keys (all optional, missing → ``—``, never invented):
+    ``modules_enabled``, ``modules_connected``, ``modules_total``,
+    ``tasks_total``, ``tasks_pending``, ``queue_depth``.
+    """
+
+    values = stats or {}
+    connected = _ceo_quick_num(values.get("modules_connected"))
+    enabled = _ceo_quick_num(values.get("modules_enabled"))
+    total_modules = _ceo_quick_num(values.get("modules_total"))
+    tasks_total = _ceo_quick_num(values.get("tasks_total"))
+    tasks_pending = _ceo_quick_num(values.get("tasks_pending"))
+    queue_depth = _ceo_quick_num(values.get("queue_depth"))
+    mcp_line = f"โมดูลเปิดใช้งาน {enabled} (เชื่อมต่อ {connected}/{total_modules})"
+    tasks_line = f"งานทั้งหมด {tasks_total} · รอดำเนินการ {tasks_pending}"
+    if intent == CEO_QUICK_INTENT_PENDING_TASKS:
+        return (
+            "ผม AXIS CEO ครับ — งานค้างตอนนี้: "
+            f"{tasks_line} · {mcp_line} · งานค้างในคิว {queue_depth} ครับ "
+            "ดูรายการงานได้ที่หน้า งาน (/tasks) ครับ"
+        )
+    if intent == CEO_QUICK_INTENT_MCP_CATALOG:
+        return (
+            "ผม AXIS CEO ครับ — แคตตาล็อก MCP: "
+            f"{mcp_line} · {tasks_line} · งานค้างในคิว {queue_depth} ครับ "
+            "เปิดดูโมดูลและเครื่องมือทั้งหมดได้ที่หน้า MCP (/modules) ครับ"
+        )
+    return (
+        "ผม AXIS CEO ครับ — สรุปสถานะวันนี้: "
+        f"{mcp_line} · {tasks_line} · งานค้างในคิว {queue_depth} ครับ "
+        "ดูรายละเอียดได้ที่หน้า MCP (/modules) และ งาน (/tasks) ครับ"
+    )
+
+
 def route_brief(
     brief: str, modules_view: list[dict[str, Any]]
 ) -> tuple[str, str, dict[str, Any], str]:
@@ -591,6 +721,12 @@ __all__ = [
     "redact_brief_for_api",
     "route_brief",
     "is_small_talk",
+    "is_ceo_quick_intent",
+    "ceo_quick_intent",
+    "ceo_quick_reply",
+    "CEO_QUICK_INTENT_MCP_CATALOG",
+    "CEO_QUICK_INTENT_PENDING_TASKS",
+    "CEO_QUICK_INTENT_TODAY_STATUS",
     "SMALL_TALK_REPLY",
     "SUPPORTED_ROUTES",
     "timeout_for_tool",

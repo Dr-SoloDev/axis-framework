@@ -29,10 +29,14 @@ class FakeClient:
 
 @pytest.fixture
 def registry(tmp_path: Path) -> ModuleRegistry:
-    return ModuleRegistry(
+    registry = ModuleRegistry(
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
     )
+    # These tests exercise connect/health mechanics, not the Default module
+    # set: content-creator starts disabled, so enable it explicitly.
+    registry.update("content-creator", "enabled")
+    return registry
 
 
 def test_module_host_connects_polls_calls_and_disconnects(registry, tmp_path):

@@ -1,8 +1,11 @@
-"""P2 — sidebar content: flat 5 features, MCP tools button, chat history.
+"""P2 — sidebar content: flat 4 main-nav features, settings at the bottom row,
+MCP tools button, chat history.
 
 Owner interaction model: every feature is a flat sidebar link that opens its own
 full page. No nested menus, no accordions, no feature views inside the panel.
 Tools lives inside the MCP hub; the sidebar carries a single button for it.
+Settings is not a main-nav item: its one link sits in the bottom
+``.settings-row`` next to the theme toggle.
 """
 
 from __future__ import annotations
@@ -66,7 +69,7 @@ def _sidebar(html: str) -> str:
     return match.group(0)
 
 
-# ── flat 6 features + MCP tools button ─────────────────────────────────────
+# ── flat 4 main-nav features + MCP tools button ────────────────────────────
 
 
 def test_sidebar_order_and_labels(shell) -> None:
@@ -82,19 +85,21 @@ def test_sidebar_order_and_labels(shell) -> None:
 
     assert [href for href, _body in anchors] == [
         "/",
-        "/modules",
+        "/modules#tools",
         "/tasks",
         "/live",
-        "/settings",
     ]
-    assert labels == ["หน้าแรก", "MCP", "งาน", "Live", "ตั้งค่า"]
+    assert labels == ["หน้าแรก", "MCP tools", "งาน", "Live"]
     assert [item["key"] for item in SIDEBAR_ITEMS] == [
         "home",
         "modules",
         "tasks",
         "live",
-        "settings",
     ]
+    # settings survives exactly once in the sidebar: the bottom row link
+    assert html.count('href="/settings"') == 1
+    row = re.search(r'<div class="settings-row">(.*?)</div>', html, re.S)
+    assert row and 'href="/settings"' in row.group(1)
 
 
 def test_no_nested_menus_or_feature_drawer(shell) -> None:
@@ -119,12 +124,14 @@ def test_every_sidebar_link_is_a_full_page(shell) -> None:
         hrefs = re.findall(r'class="nav-item[^"]*"[^>]*href="([^"]+)"', html)
         assert hrefs == [
             "/",
-            "/modules",
+            "/modules#tools",
             "/tasks",
             "/live",
-            "/settings",
         ]
-        assert 'class="sb-tools-link" href="/modules#tools">MCP tools</a>' in html
+        assert html.count('href="/settings"') == 1, path
+        # one MCP tools entry inside the nav; the old middle button is gone
+        assert html.count(">MCP tools</span>") == 1, path
+        assert 'class="sb-tools-link"' not in html, path
 
 
 # ── breadcrumb ─────────────────────────────────────────────────────────────
@@ -150,9 +157,21 @@ def test_sidebar_has_mcp_tools_button_and_no_card(shell) -> None:
     client, _runtime_, _registry, _tmp = shell
     html = _sidebar(client.get("/").text)
 
-    assert 'class="sb-tools-link" href="/modules#tools">MCP tools</a>' in html
+    assert 'class="nav-item" href="/modules#tools"' in html
+    assert re.search(
+        r'href="/modules#tools"[^>]*>\s*<svg.*?<span class="label">MCP tools</span>',
+        html,
+        re.S,
+    )
     # the old status card is gone: no counter, names, dot or manage button
-    for stale in ("sb-status", "sbStatus", "0/12", "ยังไม่มี MCP เชื่อมต่อ", "จัดการ MCP"):
+    for stale in (
+        "sb-tools-link",
+        "sb-status",
+        "sbStatus",
+        "0/12",
+        "ยังไม่มี MCP เชื่อมต่อ",
+        "จัดการ MCP",
+    ):
         assert stale not in html, stale
 
 
@@ -162,7 +181,7 @@ def test_sidebar_button_does_not_render_connected_data(shell) -> None:
         registry.record_runtime_state(module_id, "connected")
 
     html = _sidebar(client.get("/").text)
-    assert 'href="/modules#tools">MCP tools</a>' in html
+    assert 'href="/modules#tools"' in html
     assert "5/12" not in html
     assert "sbStatus" not in html
     assert "ยังไม่มี MCP เชื่อมต่อ" not in html
@@ -183,9 +202,7 @@ def _conversation(
     }
 
 
-def _write_conversations(
-    root: Path, records: list[dict[str, object]]
-) -> None:
+def _write_conversations(root: Path, records: list[dict[str, object]]) -> None:
     root.mkdir(parents=True, exist_ok=True)
     for record in records:
         (root / f"{record['id']}.json").write_text(
@@ -214,15 +231,9 @@ def test_history_groups_conversations_today_yesterday_and_7_days(shell) -> None:
         root,
         [
             _conversation("c-aaaaaaaaaaaa", "คุยวันนี้", when=now),
-            _conversation(
-                "c-bbbbbbbbbbbb", "คุยเมื่อวาน", when=now - timedelta(days=1)
-            ),
-            _conversation(
-                "c-cccccccccccc", "คุยสามวันก่อน", when=now - timedelta(days=3)
-            ),
-            _conversation(
-                "c-dddddddddddd", "คุยเดือนก่อน", when=now - timedelta(days=30)
-            ),
+            _conversation("c-bbbbbbbbbbbb", "คุยเมื่อวาน", when=now - timedelta(days=1)),
+            _conversation("c-cccccccccccc", "คุยสามวันก่อน", when=now - timedelta(days=3)),
+            _conversation("c-dddddddddddd", "คุยเดือนก่อน", when=now - timedelta(days=30)),
         ],
     )
 
@@ -241,11 +252,7 @@ def test_history_item_is_the_conversation_title(shell) -> None:
     long_title = "x" * 40
     _write_conversations(
         runtime.conversations.root,
-        [
-            _conversation(
-                "c-eeeeeeeeeeee", long_title, when=datetime.now(timezone.utc)
-            )
-        ],
+        [_conversation("c-eeeeeeeeeeee", long_title, when=datetime.now(timezone.utc))],
     )
 
     html = _sidebar(client.get("/").text)
@@ -267,11 +274,7 @@ def test_history_links_to_the_conversation_thread(shell) -> None:
     client, runtime, _registry, _tmp = shell
     _write_conversations(
         runtime.conversations.root,
-        [
-            _conversation(
-                "c-ffffffffffff", "เปิดเธรดนี้", when=datetime.now(timezone.utc)
-            )
-        ],
+        [_conversation("c-ffffffffffff", "เปิดเธรดนี้", when=datetime.now(timezone.utc))],
     )
 
     html = _sidebar(client.get("/").text)

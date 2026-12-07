@@ -59,6 +59,10 @@ def test_catalog_has_card_view_search_toggle_expand(client) -> None:
 
 def test_toggle_is_a_real_form_to_the_existing_endpoint(client) -> None:
     test_client, runtime = client
+    # Arrange the intent explicitly: the default set changed on 2026-12-08 and
+    # this test is about the toggle route working, not about which module is
+    # enabled out of the box.
+    runtime.registry.update("content-creator", "disabled")
     html = test_client.get("/modules").text
 
     assert 'action="/modules/content-creator/toggle"' in html
@@ -69,7 +73,7 @@ def test_toggle_is_a_real_form_to_the_existing_endpoint(client) -> None:
         follow_redirects=False,
     )
     assert response.status_code == 303
-    assert runtime.registry.module_config("content-creator")["status"] == "disabled"
+    assert runtime.registry.module_config("content-creator")["status"] == "enabled"
 
 
 def test_mobile_keeps_the_legacy_grid() -> None:

@@ -46,18 +46,20 @@ def client(tmp_path: Path, monkeypatch):
         yield test_client
 
 
-def test_sidebar_has_all_five_links_in_order(client) -> None:
+def test_sidebar_has_all_four_main_links_in_order(client) -> None:
     html = client.get("/").text
     nav = re.search(r'<nav class="nav"[^>]*>(.*?)</nav>', html, re.S)
     assert nav, "sidebar nav missing"
     hrefs = re.findall(r'class="nav-item[^"]*"[^>]*href="([^"]+)"', nav.group(1))
     assert hrefs == [
         "/",
-        "/modules",
+        "/modules#tools",
         "/tasks",
         "/live",
-        "/settings",
     ]
+    # settings is not a main-nav item; its one link is the bottom-row one
+    aside = re.search(r'<aside class="sidebar".*?</aside>', html, re.S)
+    assert aside and aside.group(0).count('href="/settings"') == 1
 
 
 def test_short_viewport_rule_gives_the_top_block_its_content_height() -> None:
@@ -72,12 +74,14 @@ def test_short_viewport_rule_gives_the_top_block_its_content_height() -> None:
 
     # content-sized top: nav + MCP card are not squeezed into half the viewport
     assert ".sb-top { flex: 0 0 auto; overflow: visible; }" in block
-    # the bottom keeps the remaining height; history scrolls, settings is not
-    # squeezed into (and therefore cannot overlap) history
-    assert ".sb-bottom { flex: 1 1 auto; min-height: 0; }" in block
-    assert ".history { flex: 1 1 auto; min-height: 0; }" in block
-    assert ".settings { flex: 0 0 auto; }" in block
+    # short heights use the same whole-bar flow: nothing shrinks or clips,
+    # the bottom group keeps its content height after the history, and no
+    # nested scroller returns — the sidebar bar itself scrolls
+    assert ".sb-bottom { flex: 1 0 auto; overflow: visible; }" in block
+    assert ".history { flex: 0 0 auto; overflow: visible; }" in block
+    assert ".settings { flex: 0 0 auto; margin-top: auto; overflow: visible; }" in block
+    assert "overflow: auto" not in block
 
-    # the rule is scoped: desktop >900px keeps the mockup 50/50 layout
+    # the rule is scoped to short desktop heights (>=721px wide only)
     assert "max-height: 900px" in match.group(0)
     assert "min-width: 721px" in match.group(0)

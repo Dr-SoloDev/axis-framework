@@ -1,8 +1,4 @@
 {
-  "_meta": {
-    "schema_version": 2,
-    "total_modules": 13
-  },
   "solocorp": {
     "status": "enabled",
     "transport": "stdio",
@@ -24,7 +20,8 @@
       "admin"
     ],
     "entry_repo": "internal",
-    "description": "Core MCP — Organization & Routing"
+    "description": "Core MCP — Organization & Routing",
+    "updated_at": "2026-12-07T20:58:47.411547+00:00"
   },
   "central-bus": {
     "status": "enabled",
@@ -44,10 +41,11 @@
       "public"
     ],
     "entry_repo": "internal",
-    "description": "Central Bus — Storage & Queue"
+    "description": "Central Bus — Storage & Queue",
+    "updated_at": "2026-12-07T20:57:44.032512+00:00"
   },
   "content-creator": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -68,7 +66,7 @@
     "description": "Content Creator Department"
   },
   "departments": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -105,10 +103,11 @@
       "public"
     ],
     "entry_repo": "internal",
-    "description": "CTO MCP: architect routing/pipelines, engineering artifact registration, QA pytest execution with evidence (records tool_calls)"
+    "description": "CTO MCP: architect routing/pipelines, engineering artifact registration, QA pytest execution with evidence (records tool_calls)",
+    "updated_at": "2026-12-07T20:57:58.462712+00:00"
   },
   "product": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -128,7 +127,7 @@
     "description": "Product department MCP: identity, roadmap features, PRD drafts (no LLM, no publish)"
   },
   "legal": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -148,7 +147,7 @@
     "description": "Legal department MCP: identity, matters, review requests — every output requires human review"
   },
   "coo": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -165,10 +164,11 @@
       "public"
     ],
     "entry_repo": "internal",
-    "description": "COO control layer: handoff policy/digest/inbox/ack/SLA/escalate. Rules are enforced by busd; this server carries no artifact bytes."
+    "description": "COO control layer: handoff policy/digest/inbox/ack/SLA/escalate. Rules are enforced by busd; this server carries no artifact bytes.",
+    "updated_at": "2026-12-07T20:58:10.659375+00:00"
   },
   "cfo": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -188,7 +188,7 @@
     "description": "CFO read-only finance: budget/spend advice/runway/subscriptions/LLM cost/monthly report from finance/, never moves money or stores credentials."
   },
   "sales": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -208,7 +208,7 @@
     "description": "Sales read-only pipeline: summary/health/stale/forecast, advisory pre-send gate (never sends), signal catalog, append-only activity."
   },
   "cmo": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -228,7 +228,7 @@
     "description": "CMO direction and briefs: brand guide, content brief (four audience-insight fields required), campaign plan, channel health, SEO checklist, append-only experiment log. Never produces media, sends, or approves budget."
   },
   "web3": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -248,7 +248,7 @@
     "description": "Web3 offline review: address check (EVM/Solana, secret refusal), approval review, advisory transaction preflight (never signs or broadcasts), contract checklist, protocol risk and append-only review log."
   },
   "caio": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -265,6 +265,12 @@
       "public"
     ],
     "entry_repo": "internal",
-    "description": "AI operations: model routing policy, quota/context, usage audit, guarded worker override (locked/allowlisted/TTL/thrash-guarded, reversible), AI-health handoff to COO. Never touches the app provider config, never guesses a price or limit, always human review."
+    "description": "AI operations: model routing policy, quota/context, usage audit, guarded worker override (locked/allowlisted/TTL/thrash-guarded, reversible), AI-health handoff to COO. Never touches the app provider config, never guesses a price or limit, always human review.",
+    "updated_at": "2026-12-07T20:57:30.871624+00:00"
+  },
+  "_meta": {
+    "last_updated": "2026-12-07T20:58:47.411898+00:00",
+    "total_modules": 13,
+    "schema_version": 2
   }
 }

@@ -84,6 +84,10 @@ solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็
 # → JSON: status=completed · task_id · artifact path · sha256
 ```
 
+> ⚠️ Default ของการติดตั้งใหม่เปิดเฉพาะ `solocorp`, `central-bus` และ `cto` —
+> `content-creator` ปิดอยู่ เปิดได้ที่หน้า MCP (`/modules`) ก่อนใช้ `solocorp draft`;
+> ถ้ายังปิดอยู่ คำสั่งจะจบด้วย exit 1 และบอกให้ไปเปิดที่ MCP hub (ไม่แกล้งว่างานสำเร็จ)
+
 จากนั้นใส่ provider key ของคุณเองที่ `http://127.0.0.1:8766/settings`
 (เก็บในเครื่องคุณ, `provider.credentials.json` mode 0600 — ไม่ผ่านเซิร์ฟเวอร์เรา)
 

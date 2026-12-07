@@ -1,7 +1,7 @@
 
     <div class="rp-head">
       <b>แผงเครื่องมือ</b>
-      <button id="rpClose" title="ปิดแผง" aria-label="ปิดแผง"><svg class="ico"><use href="#i-close"/></svg></button>
+      <button id="rpClose" title="ปิดแผง" aria-label="ปิดแผง" aria-expanded="{{ 'true' if panel_open else 'false' }}"><svg class="ico"><use href="#i-close"/></svg></button>
     </div>
     <div class="rp-tabs" role="tablist" aria-label="แผงเครื่องมือ">
       <button class="rp-tab active" id="rp-tab-output" data-tab="output" role="tab" aria-selected="true" aria-controls="rp-view-output" tabindex="0">ผลลัพธ์</button>

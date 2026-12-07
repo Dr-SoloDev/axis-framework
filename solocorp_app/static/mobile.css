@@ -110,8 +110,9 @@
     display: grid;
     place-items: center;
     border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: var(--accent-ink);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
     font-size: 18px;
     font-weight: 800;
   }
@@ -150,6 +151,13 @@
     font-size: 12px;
     white-space: nowrap;
     overflow: hidden;
+    text-decoration: none;
+  }
+
+  .mh-status:hover {
+    background: var(--hover);
+    color: var(--text);
+    text-decoration: none;
   }
 
   .mh-status span {
@@ -189,7 +197,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    width: min(740px, 100%);
+    width: min(768px, 100%);
     margin: 0 0 20px;
   }
 

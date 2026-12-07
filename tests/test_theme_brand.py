@@ -1,8 +1,9 @@
 """P1a — AXIS theme system (light default) + brand.
 
-Source of truth for colour tokens: ``docs/design/mockups/axis-home-v0/index.html``
-(and ``AXIS-HOME-DESIGN-v0.md`` §3). These tests pin the tokens, the default
-theme, the localStorage key, the brand strings and WCAG contrast.
+Colour tokens are the Grok-inspired near-black/near-white surface system
+(violet AXIS accent, hairline borders) shared by ``app.css`` and
+``home.css``. These tests pin the tokens, the default theme, the
+localStorage key, the brand strings and WCAG contrast.
 """
 
 from __future__ import annotations
@@ -27,34 +28,34 @@ TEMPLATES = REPO / "solocorp_app" / "templates"
 
 LIGHT = {
     "--bg": "#ffffff",
-    "--sidebar": "#f7f8fa",
-    "--panel": "#fbfcfd",
-    "--panel-2": "#f1f4f8",
-    "--line": "#e3e7ee",
-    "--line-soft": "#edf0f4",
-    "--text": "#111318",
-    "--muted": "#5e6673",
-    "--faint": "#8b929e",
-    "--hover": "#eef4f8",
-    "--accent": "#7dd3fc",
-    "--accent-2": "#86efac",
-    "--accent-ink": "#073344",
+    "--sidebar": "#f7f7f7",
+    "--panel": "#ffffff",
+    "--panel-2": "#f0f0f1",
+    "--line": "#e5e5e7",
+    "--line-soft": "#ececee",
+    "--text": "#101012",
+    "--muted": "#5f5f63",
+    "--faint": "#8e8e93",
+    "--hover": "#f0f0f1",
+    "--accent": "#6a55d6",
+    "--accent-2": "#7c6cf0",
+    "--accent-ink": "#ffffff",
     "--ok": "#16a34a",
 }
 DARK = {
-    "--bg": "#08090b",
-    "--sidebar": "#0b0c0f",
-    "--panel": "#0f1014",
-    "--panel-2": "#15171c",
-    "--line": "#22252c",
-    "--line-soft": "#1a1d22",
-    "--text": "#f3f5f8",
-    "--muted": "#9aa1ad",
-    "--faint": "#686f7b",
-    "--hover": "#15181e",
-    "--accent": "#7dd3fc",
-    "--accent-2": "#86efac",
-    "--accent-ink": "#062c3a",
+    "--bg": "#000000",
+    "--sidebar": "#0a0a0b",
+    "--panel": "#111113",
+    "--panel-2": "#1c1c1f",
+    "--line": "#26262b",
+    "--line-soft": "#1e1e22",
+    "--text": "#fcfcfc",
+    "--muted": "#9e9e9e",
+    "--faint": "#767676",
+    "--hover": "#1e1e21",
+    "--accent": "#a78bfa",
+    "--accent-2": "#7c6cf0",
+    "--accent-ink": "#1d1145",
     "--ok": "#4ade80",
 }
 
@@ -160,7 +161,12 @@ def test_home_css_defines_light_and_dark_tokens() -> None:
         assert f"{token}:" in light, token
         assert f"{token}:" in dark, token
     assert "--bg: #ffffff" in light
-    assert "--bg: #08090b" in dark
+    assert "--bg: #000000" in dark
+    # Grok-inspired near-black/near-white pair is pinned in both sheets:
+    # near-white text + mid-gray secondary text on the dark surface.
+    assert "--text: #fcfcfc" in dark
+    assert "--muted: #9e9e9e" in dark
+    assert "--text: #101012" in light
 
 
 def test_templates_and_other_static_files_have_no_hex_colours() -> None:
@@ -193,10 +199,13 @@ def test_brand_is_axis_everywhere(client) -> None:
     for path in ("/chat", "/modules", "/settings"):
         html = client.get(path).text
         assert "— AXIS</title>" in html, path
-        # P1b-1: the brand lives in the shared sidebar (mark + name)
-        assert re.search(
-            r'<div class="brand">\s*<div class="brand-mark">A</div>', html
-        ), path
+        # The sidebar brand row (mark + AXIS / Local workspace) was removed:
+        # the sidebar now starts with the search box. AXIS / Local workspace
+        # still render in the page title and the mobile header brand.
+        aside = re.search(r'<aside class="sidebar".*?</aside>', html, re.S)
+        assert aside, path
+        assert not re.search(r'<div class="brand">', aside.group(0)), path
+        assert "Local workspace" not in aside.group(0), path
         assert "AXIS" in html and "Local workspace" in html, path
         assert "SoloCorp App" not in html, path
 

@@ -76,6 +76,9 @@ def _runtime(tmp_path: Path):
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
     )
+    # Routing tests, not Default-set tests: make every department reachable.
+    for module_id in registry.status()["modules"]:
+        registry.update(module_id, "enabled")
     host = ModuleHost(registry, client_factory=lambda command, **kw: FakeClient())
     provider = ProviderStore(
         config_path=tmp_path / "provider" / "provider.json",
