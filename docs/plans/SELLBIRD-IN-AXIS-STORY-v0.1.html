@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sellbird ในองค์กรของเรา — เรื่องเล่าหนึ่งวันจากบรีฟถึงนัดประชุม</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#5b6577; --line:#e3e8ef; --bg:#fbfcfe; --card:#ffffff;
+    --accent:#2f5cf6; --accent-soft:#eaf0ff; --ok:#0f9d58; --warn:#b45309; --bad:#b91c1c;
+    --owner:#7c3aed; --owner-soft:#f3e8ff;
+    --axis:#2f5cf6; --axis-soft:#eaf0ff;
+    --sellbird:#0e7490; --sellbird-soft:#e0f2fe;
+    --dept:#0f9d58; --dept-soft:#e7f8f0;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai","Sarabun","Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:0 20px 80px}
+  header{padding:46px 0 22px; border-bottom:1px solid var(--line)}
+  .kicker{font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700}
+  h1{font-size:clamp(26px,4.4vw,42px); line-height:1.25; margin:8px 0 8px; letter-spacing:-.02em}
+  .sub{color:var(--muted); margin:0 0 18px; font-size:18px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px}
+  .pill{background:var(--accent-soft); color:#1e3fb9; border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600}
+  .pill.grey{background:#f1f4f9; color:#475569}
+
+  section{margin:40px 0 0}
+  h2{font-size:clamp(21px,2.6vw,28px); margin:0 0 6px; letter-spacing:-.01em}
+  h2 .n{color:var(--accent); margin-right:8px}
+  .lead{color:var(--muted); margin:0 0 18px}
+
+  /* cast */
+  .cast{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .who{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px}
+  .who .role{font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:2px}
+  .who p{margin:0; color:var(--muted); font-size:14.5px}
+  .dot{width:10px; height:10px; border-radius:50%; display:inline-block}
+  .dot.owner{background:var(--owner)} .dot.axis{background:var(--axis)}
+  .dot.sellbird{background:var(--sellbird)} .dot.dept{background:var(--dept)}
+
+  /* timeline */
+  .timeline{margin-top:8px; position:relative}
+  .timeline::before{content:""; position:absolute; left:19px; top:8px; bottom:8px; width:3px;
+    background:linear-gradient(var(--accent), #22b8a0); border-radius:3px; opacity:.35}
+  .event{position:relative; padding:0 0 18px 54px}
+  .event .clock{position:absolute; left:0; top:2px; width:40px; height:40px; border-radius:50%;
+    background:var(--card); border:2px solid var(--accent); color:var(--accent);
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800;
+    letter-spacing:-.02em; z-index:1}
+  .event .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  .event h3{margin:0 0 4px; font-size:17px}
+  .event p{margin:6px 0 0; color:var(--muted); font-size:15.5px}
+  .event .who-line{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px}
+  .tag{font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px}
+  .tag.owner{background:var(--owner-soft); color:var(--owner)}
+  .tag.axis{background:var(--axis-soft); color:var(--axis)}
+  .tag.sellbird{background:var(--sellbird-soft); color:var(--sellbird)}
+  .tag.dept{background:var(--dept-soft); color:var(--dept)}
+  .event code, code{font-family:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,monospace;
+    background:#f4f6fb; border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:13.5px}
+
+  /* gates */
+  .gates{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); margin-top:8px}
+  .gate{background:var(--card); border:1px solid var(--line); border-left:5px solid var(--bad);
+    border-radius:12px; padding:14px 18px}
+  .gate h3{margin:0 0 4px; font-size:16px}
+  .gate p{margin:0; color:var(--muted); font-size:14.5px}
+
+  /* split table */
+  .table-wrap{overflow-x:auto; margin:12px 0 0}
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line);
+    border-radius:10px; overflow:hidden; font-size:15px}
+  th,td{padding:10px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f6f8fc; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:#55617a}
+  tr:last-child td{border-bottom:none}
+  td.ok{color:var(--ok)} td.bad{color:var(--bad)}
+
+  .callout{border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:10px;
+    padding:14px 18px; margin:14px 0 0}
+  .callout.warn{border-left-color:var(--warn); background:#fffbeb}
+  .callout strong{display:inline-block; margin-bottom:2px}
+
+  footer{margin-top:56px; border-top:1px solid var(--line); padding-top:18px; color:var(--muted); font-size:14px}
+  @media print{
+    body{background:#fff; font-size:12pt}
+    .event .card,.who,.gate{box-shadow:none}
+    section{break-inside:avoid-page}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">AXIS · เรื่องเล่าเชิงปฏิบัติการ</div>
+    <h1>Sellbird ในองค์กรของเรา</h1>
+    <p class="sub">หนึ่งวันจากบรีฟของ Owner → รายชื่อ → อีเมลที่คนอนุมัติ → reply ที่มีคนตัดสิน</p>
+    <div class="meta">
+      <span class="pill">สถานการณ์สมมติ · กลไกจริง</span>
+      <span class="pill grey">อ้างอิง SELLBIRD-ANALYSIS v0.1 · runbook SELLBIRD-MCP</span>
+      <span class="pill grey">2026-12-07</span>
+    </div>
+  </header>
+
+  <section>
+    <h2><span class="n">1.</span>ตัวละครในเรื่อง</h2>
+    <div class="cast">
+      <div class="who">
+        <div class="role"><span class="dot owner"></span>Owner (Dr.solodev)</div>
+        <p>คนเดียวที่ approve / ส่ง / จ่ายเงิน / เปลี่ยน settings ได้</p>
+      </div>
+      <div class="who">
+        <div class="role"><span class="dot axis"></span>AXIS CEO (เทอโบ)</div>
+        <p>agent ใน OpenCode — คุยกับ Sellbird ผ่าน MCP (stdio) ด้วย token ของ agent ไม่ใช่ token ของ Owner</p>
+      </div>
+      <div class="who">
+        <div class="role"><span class="dot sellbird"></span>Sellbird MCP + Dashboard</div>
+        <p>เครื่องยนต์ outreach ที่ <code>127.0.0.1:5555</code> · heartbeat ทุก 15 นาที · gate ก่อนส่งทุกฉบับ</p>
+      </div>
+      <div class="who">
+        <div class="role"><span class="dot dept"></span>Sales MCP · CMO MCP · Content MCP</div>
+        <p>ของเราเอง: pipeline + gate + signals · brand + reply triage · draft + quality gate</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">2.</span>เรื่องเล่า: วันหนึ่งของร้าน D2C</h2>
+    <p class="lead">สมมติ Owner ขายบริการให้ร้านค้า D2C ไทย และต้องการหาลูกค้าใหม่ + เตรียมข้อความติดต่อ</p>
+
+    <div class="timeline">
+      <div class="event">
+        <div class="clock">08:30</div>
+        <div class="card">
+          <div class="who-line"><span class="tag sellbird">Sellbird</span></div>
+          <h3>Dashboard ตื่นก่อนใคร</h3>
+          <p>Owner เปิด <code>sellbird dashboard</code> ค้างไว้ · heartbeat รอบแรกของวัน: เช็ค budget → ดูคิวงาน → ตัดสินใจ → ลงมือ → บันทึก log → นอน 15 นาที ทำแบบนี้เองโดยไม่มีใครสั่ง</p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">08:45</div>
+        <div class="card">
+          <div class="who-line"><span class="tag owner">Owner</span><span class="tag axis">AXIS</span></div>
+          <h3>"หาร้านค้าที่น่าจะสนใจ แล้วเตรียมข้อความให้หน่อย"</h3>
+          <p>Owner พิมพ์บรีฟในแชท AXIS · AXIS เรียก <code>today</code> และ <code>setup_status</code> ก่อน เพื่อดูว่าพร้อมแค่ไหน</p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">08:46</div>
+        <div class="card">
+          <div class="who-line"><span class="tag axis">AXIS</span><span class="tag sellbird">Sellbird</span></div>
+          <h3>บอกความจริงก่อนลงมือ</h3>
+          <p><code>setup_status</code> ตอบว่ายังขาด mailbox และตัวตรวจอีเมล · AXIS รายงานตรง ๆ ว่า "หา list ได้ แต่ส่งอีเมลจริงยังไม่ได้" <strong>ไม่เดาและไม่สัญญาเกิน</strong></p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">09:00</div>
+        <div class="card">
+          <div class="who-line"><span class="tag axis">AXIS</span><span class="tag sellbird">Sellbird</span><span class="tag owner">Owner</span></div>
+          <h3>ประเมินค่าใช้จ่ายก่อนรัน</h3>
+          <p>AXIS เรียก <code>discover_estimate</code> (คำนวณราคา ไม่รันอะไร) แล้วบอกว่า "ฟรีถ้าใช้ OpenStreetMap, ใช้จ่ายเมื่อเลือกแหล่งข้อมูลเสริม" · <strong>Owner กดสั่ง discovery ใน dashboard</strong> เพราะ agent สั่งแทนไม่ได้</p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">09:20</div>
+        <div class="card">
+          <div class="who-line"><span class="tag sellbird">Sellbird</span></div>
+          <h3>Collectors ทำงานฟรี</h3>
+          <p>อ่านเว็บร้านค้าทีละราย: มีเบอร์อย่างเดียว ไม่มีระบบจองออนไลน์ เพจไม่อัปเดตนาน · สังเกตเป็น signal <code>NO_ONLINE_BOOKING</code> · <code>STALE_SOCIAL_PAGE</code> · <strong>ไม่มีการเรียกโมเดลในขั้นนี้</strong></p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">09:25</div>
+        <div class="card">
+          <div class="who-line"><span class="tag owner">Owner</span><span class="tag sellbird">Sellbird</span></div>
+          <h3>คนยืนยัน signal</h3>
+          <p>Owner เปิด dashboard ยืนยันว่า "ไม่มีระบบจอง = โอกาสซื้อจริง" · Sellbird ไม่เก็บอะไรที่ Owner ยังไม่อนุมัติ · fit score 0–100 คำนวณจาก sector · decision maker · reachability · buying signal</p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">09:40</div>
+        <div class="card">
+          <div class="who-line"><span class="tag sellbird">Sellbird</span></div>
+          <h3>หาคนที่ตัดสินใจ</h3>
+          <p>อ่านเว็บของร้านเอง หาเจ้าของ/ผู้จัดการที่ระบุชื่อ สูงสุด 2 คนต่อบริษัท · แล้วเรียนรูปแบบอีเมลของบริษัท และ verify ทีละที่อยู่ → <code>verified</code> / <code>risky</code> / <code>guess</code> / <code>invalid</code></p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">10:00</div>
+        <div class="card">
+          <div class="who-line"><span class="tag axis">AXIS</span><span class="tag sellbird">Sellbird</span><span class="tag owner">Owner</span></div>
+          <h3>ช่วยกันออกแบบ offer</h3>
+          <p>AXIS เรียก <code>offer_suggest</code> / <code>offer_preview</code> เพื่อเสนอข้อเสนอแรก · <strong>Owner ยืนยันใน dashboard</strong> ก่อนใช้จริง</p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">10:15</div>
+        <div class="card">
+          <div class="who-line"><span class="tag axis">AXIS</span><span class="tag sellbird">Sellbird</span><span class="tag dept">Content</span></div>
+          <h3>ร่างข้อความสั้น ๆ</h3>
+          <p>writer ร่างอีเมลแรก 30–50 คำ อ้างสิ่งที่เจอจริง · ก่อนส่ง AXIS ให้ Content quality gate ตรวจภาษาไทย/คำต้องห้าม/ความยาว · ร่างที่ผ่านเข้า <strong>Outbox</strong></p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">10:20</div>
+        <div class="card">
+          <div class="who-line"><span class="tag sellbird">Sellbird</span></div>
+          <h3>ด่านสุดท้ายก่อนส่ง (deterministic)</h3>
+          <p>gate ตรวจโค้ดล้วน ๆ: merge tag ค้าง · คำต้องห้าม · ลิงก์เกิน · ไม่มี opt-out · อีเมลไม่ deliverable · DNC · ถ้าไม่ผ่าน <strong>อีเมลไม่ถูกส่ง</strong> และบันทึกเหตุผลไว้</p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">10:25</div>
+        <div class="card">
+          <div class="who-line"><span class="tag owner">Owner</span><span class="tag sellbird">Sellbird</span></div>
+          <h3>Owner กด Approve ทีละฉบับ</h3>
+          <p>ไม่มีอะไรออกจากเครื่องจน Owner กด · sender ส่งตามโควตา (ค่าเริ่มต้น ≤50 ฉบับ/วัน) และเวลาทำการ · autopilot เป็นทางเลือกที่ Owner เปิดเองเท่านั้น</p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">11:00</div>
+        <div class="card">
+          <div class="who-line"><span class="tag sellbird">Sellbird</span><span class="tag axis">AXIS</span><span class="tag dept">CMO</span></div>
+          <h3>Reply เข้ามา</h3>
+          <p>handler อ่านทุก reply: auto-reply แยกออก · <strong>opt-out ตัดทันที</strong> · ที่เหลือ AXIS อ่านผ่าน <code>conversations_list</code> แล้วให้ CMO reply triage จัดหมวด (interested / objection / complaint / not_now / question) พร้อม action ที่แนะนำ · <strong>คนตอบ</strong></p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="clock">11:30</div>
+        <div class="card">
+          <div class="who-line"><span class="tag dept">Sales</span><span class="tag dept">CMO</span></div>
+          <h3>บันทึกหลักฐานเข้าระบบของเรา</h3>
+          <p>Sales MCP บันทึก activity/pipeline (append-only) · CMO บันทึก experiment · memory เก็บบทเรียนที่ตัดสินใจแล้ว เพื่อให้รอบหน้าฉลาดขึ้นโดยข้อมูลยังเป็นของผู้ใช้</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3.</span>ด่านที่ห้ามข้าม</h2>
+    <div class="gates">
+      <div class="gate"><h3>1. คนอนุมัติก่อนส่ง</h3><p>approve / ส่ง / resume / autopilot เป็นของ Owner · agent ที่พยายามจะได้ 403 จาก server ไม่ใช่แค่ prompt</p></div>
+      <div class="gate"><h3>2. Gate ก่อนทุกฉบับ</h3><p>ตรวจด้วยโค้ด ไม่ใช่ LLM · อีเมลที่ไม่ผ่านไม่ถูกส่งและมีเหตุผลบันทึกไว้</p></div>
+      <div class="gate"><h3>3. Deliverability</h3><p>ส่งได้เฉพาะ verified/risky · ต้องมีโดเมน+warmup+verifier · guess/invalid ห้ามส่ง</p></div>
+      <div class="gate"><h3>4. Opt-out / DNC</h3><p>ยกเลิกแล้วหยุดทันที · suppression list ถูกเคารพก่อนติดต่อ</p></div>
+      <div class="gate"><h3>5. Agent token allowlist</h3><p>token ของ agent เข้าถึงได้เฉพาะ route ที่อนุญาต · ทุกคำขอถูก log และปิดสวิตช์ได้</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4.</span>ใครทำอะไร</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ขั้น</th><th>AXIS agent ทำได้</th><th>Owner (คน) เท่านั้น</th></tr></thead>
+      <tbody>
+        <tr><td>หา/อ่าน</td><td class="ok">อ่านทุกอย่าง · ประเมินค่า discovery</td><td class="bad">กดรัน discovery / ใช้จ่าย</td></tr>
+        <tr><td>ข้อความ</td><td class="ok">ร่าง · เสนอ offer · ตรวจ quality gate</td><td class="bad">approve / ส่ง / resume / autopilot</td></tr>
+        <tr><td>ความปลอดภัย</td><td class="ok">pause การส่งได้</td><td class="bad">แก้ settings / keys / ลบข้อมูล</td></tr>
+        <tr><td>ตัดสินใจ</td><td class="ok">วิเคราะห์ · เสนอ · จัดหมวด</td><td class="bad">ยืนยัน signals · ตอบลูกค้า · นัดประชุม</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="n">5.</span>ถ้าเกิดอะไรขึ้น</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>เหตุการณ์</th><th>ระบบทำอะไร (ตามจริง)</th></tr></thead>
+      <tbody>
+        <tr><td>Dashboard ไม่ได้รัน</td><td>tool ตอบว่า "dashboard isn't running" พร้อมคำสั่งที่ต้องรัน</td></tr>
+        <tr><td>ยังไม่มี mailbox / verifier</td><td><code>setup_status</code> บอกว่าขาดอะไรและแก้ที่ไหน · หา list ได้ แต่ส่งไม่ได้</td></tr>
+        <tr><td>อีเมลเป็น <code>guess</code></td><td>gate ห้ามส่ง · ไม่มีข้อยกเว้นใน prompt</td></tr>
+        <tr><td>Agent พยายาม approve</td><td>dashboard ตอบ 403 (allowlist ฝั่ง server)</td></tr>
+        <tr><td>Sellbird ล่ม</td><td>เป็น process แยก · AXIS ทำงานอื่นต่อได้ · ไม่มีข้อมูลของเราเสีย</td></tr>
+        <tr><td>Owner ไม่อยู่</td><td>heartbeat ทำงานเฉพาะที่ได้อนุญาต · อะไรที่ต้องคนตัดสินจะค้างรอใน Today ไม่ทำแทน</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><strong>สรุปหลักคิด:</strong> Sellbird = เครื่องยนต์ outreach ที่ทำงานได้เองในขอบเขต · AXIS = ผู้ช่วยที่อ่าน/วางแผน/ตรวจ แต่ไม่ก้าวข้ามอำนาจคน · Owner = ผู้ตัดสินทุกจุดที่ irreversible</div>
+  </section>
+
+  <footer>
+    เรื่องนี้เป็นการสมมติเหตุการณ์เพื่ออธิบายกลไกจริง ที่มา: <code>docs/plans/SELLBIRD-ANALYSIS-v0.1.md</code> ·
+    <code>docs/runbooks/SELLBIRD-MCP.md</code> · ข้อจำกัด: Sellbird เป็น AGPL-3.0 process แยก (ไม่ copy โค้ดเข้า repo เรา) ·
+    ตัวเลข/โควตาเป็นค่าเริ่มต้นของ Sellbird ณ 2026-12-07 (heartbeat 15 นาที · ≤50 ส่ง/วัน)
+  </footer>
+</div>
+</body>
+</html>
