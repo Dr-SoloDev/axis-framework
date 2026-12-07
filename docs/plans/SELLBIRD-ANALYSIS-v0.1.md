@@ -80,7 +80,7 @@
 |:--|:--|:--|:--|
 | **0** | ตรวจแหล่งต้นทาง + เปรียบเทียบ + ทดลอง | เอกสารนี้ | ✅ 2026-12-07 |
 | **1** | Trial แบบไม่ผูกมัด: venv แยก + dashboard + MCP stdio ด้วย client ของเรา (ไม่แตะ `opencode.jsonc`) | tools/list และ tool อ่านได้ตอบจริง | ✅ 2026-12-07 (§6) |
-| **2** | ถ้า Owner อนุมัติ: เพิ่ม MCP config (opencode.jsonc) เพื่อใช้ใน session จริง | ใช้งานประจำได้ | ⏳ รอ Owner |
+| **2** | เพิ่ม MCP config เพื่อใช้ใน session จริง | ใช้งานประจำได้ | ✅ 2026-12-07 (Owner อนุมัติ; ใส่ใน global config ไม่ใช่ repo — ดู `docs/runbooks/SELLBIRD-MCP.md`) |
 | **3** | ปรับของเรา: Sales gate (DNC, unicode, variants, links), signals schema, CMO reply taxonomy | test ผ่าน + D3 evidence | ⏳ แนะนำทำต่อ |
 | **4** | พิจารณา Thai extension ของ Sellbird | ผ่านการทบทวน AGPL | ❌ ยังไม่ทำ |
 
