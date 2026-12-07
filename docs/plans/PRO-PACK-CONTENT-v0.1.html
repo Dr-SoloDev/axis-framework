@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRO-PACK-CONTENT v0.1 — ข้อเสนอ Pro Pack แรก</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#5b6577; --line:#e3e8ef; --bg:#fbfcfe; --card:#ffffff;
+    --accent:#2f5cf6; --accent-soft:#eaf0ff; --ok:#0f9d58; --warn:#b45309; --bad:#b91c1c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai","Sarabun",
+      "Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px 80px; display:grid; gap:32px;
+        grid-template-columns:250px minmax(0,1fr); align-items:start}
+  @media (max-width:960px){ .wrap{grid-template-columns:1fr} .toc{display:none} }
+
+  header{grid-column:1/-1; padding:44px 0 20px; border-bottom:1px solid var(--line)}
+  .kicker{font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700}
+  h1{font-size:clamp(26px,4vw,40px); line-height:1.25; margin:8px 0 6px; letter-spacing:-.02em}
+  .sub{color:var(--muted); margin:0 0 20px; font-size:17px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px}
+  .pill{background:var(--accent-soft); color:#1e3fb9; border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600}
+  .pill.grey{background:#f1f4f9; color:#475569}
+  .pill.warn{background:#fef3c7; color:var(--warn)}
+
+  .toc{position:sticky; top:20px; font-size:14px}
+  .toc h4{margin:0 0 8px; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#8b95a7}
+  .toc a{display:block; padding:6px 10px; border-radius:8px; color:#3c4759; text-decoration:none}
+  .toc a:hover{background:#eef2f9; color:var(--ink)}
+
+  section{margin:0 0 46px; scroll-margin-top:20px}
+  h2{font-size:clamp(21px,2.4vw,27px); margin:0 0 10px; letter-spacing:-.01em}
+  h2 .n{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+  .lead{color:var(--muted); margin:0 0 18px}
+  p{margin:0 0 14px}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px}
+  .callout{border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:10px; padding:14px 18px; margin:0 0 18px}
+  .callout.warn{border-left-color:var(--warn); background:#fffbeb}
+  .callout.bad{border-left-color:var(--bad); background:#fef2f2}
+  .callout strong{display:inline-block; margin-bottom:4px}
+
+  ul,ol{margin:0 0 14px; padding-left:22px}
+  li{margin:4px 0}
+
+  .table-wrap{overflow-x:auto; margin:0 0 18px}
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:15px}
+  th,td{padding:10px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f6f8fc; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:#55617a}
+  tr:last-child td{border-bottom:none}
+  td.ok{color:var(--ok); font-weight:600}
+  td.bad{color:var(--bad); font-weight:600}
+
+  .price{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin:0 0 18px}
+  .price .tier{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px}
+  .price .tier.hot{border-color:var(--accent); box-shadow:0 6px 24px rgba(47,92,246,.12)}
+  .price .name{font-weight:700; font-size:16px; margin-bottom:2px}
+  .price .amount{font-size:26px; font-weight:800; letter-spacing:-.02em}
+  .price .amount small{font-size:13px; font-weight:500; color:var(--muted)}
+  .price .what{color:var(--muted); font-size:14px; margin-top:6px}
+
+  .checklist{list-style:none; padding:0}
+  .checklist li{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px dashed var(--line)}
+  .checklist li:last-child{border-bottom:none}
+  .box{flex:0 0 18px; width:18px; height:18px; border:2px solid #b9c3d6; border-radius:5px; margin-top:4px}
+
+  .decide{counter-reset:item; list-style:none; padding:0}
+  .decide li{counter-increment:item; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px 12px 52px; position:relative; margin:0 0 10px}
+  .decide li::before{content:counter(item); position:absolute; left:14px; top:12px; width:24px; height:24px;
+    border-radius:50%; background:var(--accent-soft); color:#1e3fb9; font-weight:700; font-size:13px;
+    display:flex; align-items:center; justify-content:center}
+
+  footer{grid-column:1/-1; border-top:1px solid var(--line); padding-top:18px; color:var(--muted); font-size:14px}
+
+  @media print{
+    body{background:#fff; font-size:12pt}
+    .toc{display:none}
+    .wrap{display:block; max-width:none; padding:0}
+    section{break-inside:avoid-page}
+    .card,.callout,.table-wrap{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">AXIS · Strategic Proposal · Gate G3</div>
+    <h1>PRO-PACK-CONTENT v0.1</h1>
+    <p class="sub">ข้อเสนอ Pro Pack แรก — Content/Media + Thai quality</p>
+    <div class="meta">
+      <span class="pill">สถานะ: ร่างให้ Owner ตัดสิน</span>
+      <span class="pill grey">Authority: ADR-043 · ADR-030</span>
+      <span class="pill grey">STRATEGY-MOAT v0.1</span>
+      <span class="pill warn">ราคายังไม่ final</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h4>สารบัญ</h4>
+    <a href="#s1">1. บทสรุป 1 นาที</a>
+    <a href="#s2">2. อะไรเปิด อะไรปิด</a>
+    <a href="#s3">3. ลูกค้าและปัญหา</a>
+    <a href="#s4">4. ขอบเขต pack</a>
+    <a href="#s5">5. ทำไมคู่แข่งลอกยาก</a>
+    <a href="#s6">6. แผน eval ของ pack</a>
+    <a href="#s7">7. ราคา (ข้อเสนอ)</a>
+    <a href="#s8">8. แพ็ก/จัดส่ง/สิทธิ์</a>
+    <a href="#s9">9. ความเสี่ยง</a>
+    <a href="#s10">10. เกณฑ์เปิดขาย (G3)</a>
+    <a href="#s11">11. ให้ Owner ตัดสิน</a>
+  </nav>
+
+  <main>
+    <section id="s1">
+      <h2><span class="n">1.</span>บทสรุป 1 นาที</h2>
+      <ul>
+        <li><strong>ขายอะไร:</strong> ความรู้ + เครื่องมือคุณภาพงานคอนเทนต์ไทย ไม่ใช่โค้ด core
+          (playbook ที่ผ่านการตรวจ, eval suite ที่ calibrate แล้ว, quality gate, เทมเพลตแบรนด์, sector packs)</li>
+        <li><strong>ให้ใคร:</strong> SME / Solo Founder ไทยที่ส่งงานคอนเทนต์หรือคลิปสั้นเป็นประจำ</li>
+        <li><strong>ทำไมก่อน Legal/CFO:</strong> Content มีหลักฐาน D1–D4 ครบแล้ว และไม่ต้องมีผู้รับผิดชอบวิชาชีพ (ทนาย/CPA) ก่อนขาย</li>
+        <li><strong>ราคาเสนอ:</strong> Solo ฿690/เดือน (หรือ ฿6,900/ปี) · Studio ฿2,490/เดือน (≤5 คน) · ทดลอง 14 วัน</li>
+        <li><strong>ข้อจำกัดสำคัญ:</strong> ห้ามอิงเสียง Piper Thai (CC BY-NC-SA non-commercial) ใน output ที่ขาย
+          ต้องใช้ TTS ที่มีสิทธิ์เชิงพาณิชย์หรือเสียงของผู้ใช้เอง</li>
+      </ul>
+    </section>
+
+    <section id="s2">
+      <h2><span class="n">2.</span>หลักการ: อะไรเปิด อะไรปิด</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ส่วน</th><th>สถานะ</th><th>เหตุผล</th></tr></thead>
+        <tbody>
+          <tr><td>Content MCP adapter / tool contract</td><td class="ok">เปิด (MIT)</td><td>funnel — ต่อได้ทุก client</td></tr>
+          <tr><td>โค้ดที่เผยแพร่แล้วก่อนวันนี้</td><td class="ok">เปิดถาวร</td><td>snapshot MIT ปิดคืนไม่ได้ (ADR-030 ข้อ 4)</td></tr>
+          <tr><td><strong>Pro pack = ความรู้/สินทรัพย์ใหม่</strong>: playbooks, eval suites ที่ calibrate, quality gates, brand/voice templates, sector knowledge, updates</td><td class="bad">ปิด (commercial)</td><td>ลอกใน 1 สัปดาห์ไม่ได้ เพราะต้องใช้ข้อมูลทดสอบไทย + การตรวจโดยมนุษย์</td></tr>
+          <tr><td>โมเดล / TTS / FFmpeg</td><td>ของผู้ใช้หรือ vendor</td><td>เราไม่ขาย inference</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn"><strong>ข้อห้าม:</strong> ห้าม re-license โค้ดเก่าที่ MIT แล้วมาขายเป็น pack — pack ต้องเป็นของใหม่เท่านั้น</div>
+    </section>
+
+    <section id="s3">
+      <h2><span class="n">3.</span>ลูกค้าและปัญหา</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>กลุ่ม</th><th>ปัญหา</th><th>สิ่งที่ pack ให้</th></tr></thead>
+        <tbody>
+          <tr><td>Solo founder</td><td>เขียนไทยไม่สม่ำเสมอ ไม่มีเวลาตรวจ</td><td>playbook + quality gate ตรวจภาษา/รูปแบบก่อนส่ง</td></tr>
+          <tr><td>SME marketing 1–3 คน</td><td>แบรนด์เสียงไม่นิ่ง งานด่วน</td><td>brand voice template + sector pack</td></tr>
+          <tr><td>ทีมคอนเทนต์ขนาดเล็ก</td><td>ไม่มี eval ว่าชิ้นงานดีจริง</td><td>eval suite + รายงานคุณภาพที่อธิบายได้</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="s4">
+      <h2><span class="n">4.</span>ขอบเขต pack</h2>
+      <h3>อยู่ใน pack</h3>
+      <ol>
+        <li><strong>Thai Content Playbooks</strong> — สคริปต์/โพสต์/แคปชัน/อีเมล/คลิปสั้น ต่ออุตสาหกรรม พร้อมเกณฑ์คุณภาพ</li>
+        <li><strong>Quality Gate</strong> — ตรวจภาษาไทย (คำผิด/句式/ความยาว/CTA), ความสอดคล้องแบรนด์, ความปลอดภัย (claim check)</li>
+        <li><strong>Calibrated Eval Suite</strong> — ชุดทดสอบไทย + rubric + expected failure labels ที่ calibrate กับมนุษย์</li>
+        <li><strong>Brand / Voice Templates</strong> — โทน, คำต้องห้าม, ตัวอย่างดี/ไม่ดี</li>
+        <li><strong>Sector Packs (เริ่ม 1)</strong> — เลือก 1 อุตสาหกรรมนำร่อง (เช่น ร้านอาหาร/บริการ) ทำ knowledge ให้ลึกพร้อมอ้างอิง</li>
+        <li><strong>Updates</strong> ตามรอบ (รายเดือน/รายไตรมาส ตามสัญญา)</li>
+      </ol>
+      <h3>ไม่อยู่ใน pack</h3>
+      <ul>
+        <li>ค่าอินเฟอเรนซ์ (ผู้ใช้ใช้ API key ของตัวเอง)</li>
+        <li>คำปรึกษากฎหมาย/ภาษี (ต้องมีผู้เชี่ยวชาญ)</li>
+        <li>โมเดล TTS ที่ไม่มีสิทธิ์เชิงพาณิชย์ (Piper Thai NC)</li>
+        <li>ตัว adapter / เครื่องมือ core ที่เปิดอยู่แล้ว</li>
+      </ul>
+    </section>
+
+    <section id="s5">
+      <h2><span class="n">5.</span>ทำไมคู่แข่งลอกยาก</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ทรัพย์สิน</th><th>ทำไมยาก</th></tr></thead>
+        <tbody>
+          <tr><td>Eval suite ไทยที่ calibrate กับมนุษย์</td><td>ต้องเก็บข้อมูลจริง + ผู้ตรวจไทยจำนวนมาก</td></tr>
+          <tr><td>Playbook ที่ผ่านการใช้งานจริง</td><td>ต้องสะสมจากลูกค้าหลายราย ไม่ใช่ prompt สวย ๆ</td></tr>
+          <tr><td>Brand / sector knowledge</td><td>ต้องเข้าใจบริบทไทยเฉพาะอุตสาหกรรม</td></tr>
+          <tr><td>วัฒนธรรมหลักฐาน (D1–D4 + checker)</td><td>คู่แข่งประกาศความแม่นยำโดยไม่มีหลักฐานแบบเราไม่ได้</td></tr>
+          <tr><td>Memory ของลูกค้า</td><td>สะสมในระบบของเขาเอง (portable แต่ compounding)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="s6">
+      <h2><span class="n">6.</span>แผน eval ของ pack (D3 ของตัว pack เอง)</h2>
+      <ul>
+        <li><strong>ชุดทดสอบ:</strong> 30 briefs (10 ประเภท × 3 ยากง่าย) ครอบคลุม 5 ประเภทคอนเทนต์</li>
+        <li><strong>Rubric (1–5):</strong> ความถูกต้องของภาษาไทย · ความสอดคล้องแบรนด์ · ความครบของบรีฟ · ความปลอดภัยของ claim · รูปแบบพร้อมใช้</li>
+        <li><strong>ผ่านเมื่อ:</strong> ค่าเฉลี่ย ≥ 4.0, ไม่มีข้อใดต่ำกว่า 3, claim ที่ผิดข้อเท็จจริง = FAIL ทันที</li>
+        <li><strong>ผู้ตรวจ:</strong> คนไทยอย่างน้อย 2 คนต่อชิ้นแบบ blind (ไม่รู้ว่ามาจาก pack หรือ baseline)</li>
+        <li><strong>หลักฐาน:</strong> ตาราง expected vs actual + เหตุผล (แบบ D3 ของเรา)</li>
+        <li><strong>เกณฑ์เทียบ:</strong> ต้องชนะ baseline (Content MCP เปิด + prompt ธรรมดา) อย่างมีนัยยะ ไม่ใช่แค่ "ผ่าน"</li>
+      </ul>
+    </section>
+
+    <section id="s7">
+      <h2><span class="n">7.</span>ราคา (ข้อเสนอ)</h2>
+      <div class="price">
+        <div class="tier">
+          <div class="name">Free</div>
+          <div class="amount">฿0</div>
+          <div class="what">core + adapter + draft พื้นฐาน</div>
+        </div>
+        <div class="tier hot">
+          <div class="name">Pro Solo</div>
+          <div class="amount">฿690 <small>/เดือน · หรือ ฿6,900/ปี</small></div>
+          <div class="what">คนเดียว: playbooks + gate + eval report + updates</div>
+        </div>
+        <div class="tier">
+          <div class="name">Pro Studio</div>
+          <div class="amount">฿2,490 <small>/เดือน · หรือ ฿24,900/ปี</small></div>
+          <div class="what">≤5 คน: ทุกอย่าง + brand templates + sector pack + priority updates</div>
+        </div>
+        <div class="tier">
+          <div class="name">Trial</div>
+          <div class="amount">ฟรี <small>14 วัน</small></div>
+          <div class="what">ทั้งสอง tier · ไม่ต้องผูกบัตร</div>
+        </div>
+      </div>
+      <p class="lead">เหตุผล (ยังต้องยืนยันด้วยข้อมูลจริง): ต้นทุนหลักของเราคือการทำความรู้ + evaluator ไม่ใช่ inference
+        ราคาอยู่ในระดับที่ SME ไทยทดลองได้ และ annual = ประมาณ 2 เดือนฟรี
+        <strong>ยังไม่มีข้อมูล demand จริง</strong> — ต้อง pilot กับลูกค้า 5–10 รายก่อนตั้งราคาสุดท้าย</p>
+    </section>
+
+    <section id="s8">
+      <h2><span class="n">8.</span>การแพ็ก / จัดส่ง / สิทธิ์</h2>
+      <ul>
+        <li>แพ็กเกจแยก: repo ส่วนตัว → wheel/แพ็ก (ชื่อ proposed: <code>solocorp-content-pro</code>) ติดตั้งบนเครื่องผู้ใช้</li>
+        <li>License: ไฟล์ license ผูกเครื่อง/องค์กร, ตรวจแบบ offline-first; ไม่ phone-home โดยปริยาย (privacy)</li>
+        <li>Content MCP ตรวจเจอ pack ด้วย entry point แล้วเปิด capability เพิ่ม (adapter เดิมไม่เปลี่ยน)</li>
+        <li>Rev share (ถ้ามีผู้สร้างภายนอก): 70/30 ตาม STRATEGY-MOAT (ยังไม่ตัดสิน)</li>
+      </ul>
+    </section>
+
+    <section id="s9">
+      <h2><span class="n">9.</span>ความเสี่ยง</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ความเสี่ยง</th><th>ระดับ</th><th>มาตรการ</th></tr></thead>
+        <tbody>
+          <tr><td>Piper Thai NC ถูกใช้เชิงพาณิชย์</td><td class="bad">สูง</td><td>ห้ามใช้ใน commercial output; ใช้ TTS ที่มีสิทธิ์หรือเสียงผู้ใช้; ระบุในสัญญา</td></tr>
+          <tr><td>Eval ไทยไม่มีมนุษย์ตรวจ → คุณภาพลวง</td><td class="bad">สูง</td><td>blind human review ≥2 คน + เก็บหลักฐาน</td></tr>
+          <tr><td>ลูกค้าคาดหวังคำปรึกษากฎหมาย</td><td>กลาง</td><td>disclaimer + ส่งต่อพาร์ทเนอร์วิชาชีพ</td></tr>
+          <tr><td>ราคาสูงเกินตลาด SME</td><td>กลาง</td><td>pilot 5–10 รายก่อนตัดสิน; annual discount</td></tr>
+          <tr><td>คู่แข่งเปิดของคล้ายในราคา 0</td><td>กลาง</td><td>moat = eval + playbook ที่ผ่านจริง + updates ไม่ใช่ feature</td></tr>
+          <tr><td>Vendor TTS/Concat เปลี่ยนเงื่อนไข</td><td>กลาง</td><td>BYOM / BYOTTS; ไม่ผูก vendor เดียว</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="s10">
+      <h2><span class="n">10.</span>เกณฑ์เปิดขาย (G3 launch checklist)</h2>
+      <ul class="checklist">
+        <li><span class="box"></span><span>Owner อนุมัติราคาและ tier</span></li>
+        <li><span class="box"></span><span>Eval suite ผ่านเกณฑ์ §6 และชนะ baseline</span></li>
+        <li><span class="box"></span><span>Quality gate มี test ของตัวเอง (ผ่าน/ไม่ผ่านชัด)</span></li>
+        <li><span class="box"></span><span>License / activation ทำงาน offline ได้</span></li>
+        <li><span class="box"></span><span>Terms + disclaimer (ไม่ใช่คำปรึกษากฎหมาย/ภาษี)</span></li>
+        <li><span class="box"></span><span>Pilot 5–10 รายให้ผลบวก</span></li>
+        <li><span class="box"></span><span>เอกสารติดตั้ง / คืนเงิน / ยกเลิกชัด</span></li>
+      </ul>
+    </section>
+
+    <section id="s11">
+      <h2><span class="n">11.</span>ต้องให้ Owner ตัดสิน</h2>
+      <ol class="decide">
+        <li>ราคาและ tier (§7) — เห็นด้วย 690 / 2,490 หรือไม่</li>
+        <li>Sector pack แรกจะเป็นอุตสาหกรรมอะไร</li>
+        <li>ขายเป็นรายเดือน / รายปี / ตลอดชีพ</li>
+        <li>License: ผูกเครื่องหรือผูกองค์กร</li>
+        <li>จะเปิดให้ผู้สร้างภายนอกขาย pack ได้ตั้งแต่ v1 หรือรอ G4</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    PRO-PACK-CONTENT v0.1 · ข้อเสนอร่าง · Authority: ADR-043, ADR-030, STRATEGY-MOAT v0.1 ·
+    ทุกตัวเลขราคาเป็นข้อเสนอที่ Owner ต้องอนุมัติ · ต้นฉบับ Markdown: <code>docs/plans/PRO-PACK-CONTENT-v0.1.md</code>
+  </footer>
+</div>
+</body>
+</html>
