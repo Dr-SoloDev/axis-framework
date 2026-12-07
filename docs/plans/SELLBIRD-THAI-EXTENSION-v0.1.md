@@ -14,6 +14,7 @@ Extension สำหรับ Sellbird ผ่านจุดต่อขยาย
 |:--|:--|
 | send rule `axis_thai.claims` | ยกเลิก (Cancel) อีเมลที่ออกไปแล้วจะผิดกฎไทย: claim สุขภาพ/การันตี, placeholder ค้าง, invisible chars, secret หลุด, subject ยาวเกิน |
 | CLI `sellbird thai-check <text-or-file> [--all]` | ตรวจด้วยมือแบบเดียวกัน (exit 1 เมื่อพบ block) |
+| dashboard routes `/api/axis-thai/rules` · `/api/axis-thai/check` | API อ่านอย่างเดียว (อยู่หลัง sign-in ของ dashboard) — ไม่แตะข้อมูล Sellbird |
 
 **ไม่ทำ:** ไม่ส่งอีเมล ไม่ approve ไม่ bypass ด่านของ Sellbot ไม่เรียก network ไม่ส่งข้อมูลออกเครื่อง
 
@@ -65,7 +66,6 @@ Tests ใน repo: `tests/test_sellbird_thai_extension.py` **10 passed**
 
 ## 5. ยังไม่ทำ (v0.1)
 
-- dashboard route ของไทย (ตัวชี้วัด/รายงาน) — ยังไม่มีข้อมูลจริง
 - Thai prompt/skill pack ที่แก้พฤติกรรม writer ของ Sellbird (จะเป็นการแก้ prompts มากกว่าจุดต่อขยาย)
 - การแจกจ่าย extension ให้คนนอก (รอ legal review)
 

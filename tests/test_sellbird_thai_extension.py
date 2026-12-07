@@ -70,3 +70,54 @@ def test_hard_blocks_keeps_only_blocks() -> None:
     blocked = rules.hard_blocks(findings)
     assert blocked and all(f.severity == "block" for f in blocked)
     assert len(blocked) == 1
+
+
+# ── dashboard routes (no Sellbird import needed) ─────────────────────
+
+
+def _routes():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "integrations" / "sellbird-thai"))
+    from axis_sellbird_thai import routes
+
+    return routes
+
+
+def _client():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    app = FastAPI()
+    app.include_router(_routes().router)
+    return TestClient(app)
+
+
+def test_rules_route_is_a_read_only_catalog() -> None:
+    data = _client().get("/api/axis-thai/rules").json()
+    assert data["status"] == "ok"
+    assert data["license"] == "AGPL-3.0-only"
+    assert "รักษาโรค" in data["block_claims"]
+    assert data["note"].startswith("read-only")
+
+
+def test_check_route_reports_blocking_findings() -> None:
+    client = _client()
+    bad = client.post("/api/axis-thai/check", json={"subject": "hi", "body": "รักษาโรคหายขาด"})
+    assert bad.status_code == 200
+    assert bad.json()["ok"] is False
+    assert "banned_claim" in bad.json()["blocking"]
+
+    good = client.post("/api/axis-thai/check", json={"body": "สนใจระบบจองไหมครับ"})
+    assert good.json()["ok"] is True
+    assert good.json()["blocking"] == []
+
+
+def test_check_route_rejects_an_empty_payload() -> None:
+    assert _client().post("/api/axis-thai/check", json={}).status_code == 400
+    assert (
+        _client()
+        .post("/api/axis-thai/check", json={"body": "x" * 20_001})
+        .status_code
+        == 400
+    )

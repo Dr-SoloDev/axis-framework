@@ -11,6 +11,7 @@ from pathlib import Path
 
 from sellbird.send_hooks import Cancel
 
+from .routes import router
 from .thai_rules import evaluate, hard_blocks
 
 RULE_NAME = "axis_thai.claims"
@@ -57,6 +58,7 @@ def _configure_check(parser):
 
 
 def install(registry) -> None:
+    registry.add_router(router)
     registry.add_send_rule(RULE_NAME, thai_claims)
     registry.add_cli_command(
         COMMAND_NAME,
