@@ -36,6 +36,7 @@ from .content_service import (
     save_human_edited_artifact as _save_human_edited_artifact,
     sop_resource,
 )
+from .content_quality import check_content
 from .media_service import (
     list_earshot_sounds as _list_earshot_sounds,
     render_campaign_sfx as _render_campaign_sfx,
@@ -139,6 +140,35 @@ def content_department_info() -> str:
     from ..runtime_freshness import with_freshness
 
     return result_json(with_freshness(department_info()))
+
+
+@mcp.tool()
+def content_quality_check(
+    text: str,
+    profile: str = "social_post",
+    platform: str = "",
+    required_terms: list[str] | None = None,
+    forbidden_terms: list[str] | None = None,
+    stage: str = "final",
+) -> str:
+    """Check Thai commerce content with a deterministic quality gate.
+
+    Returns ok, blocking codes, warnings and metrics. Never rewrites the text.
+    """
+
+    try:
+        return result_json(
+            check_content(
+                text,
+                profile=profile,
+                platform=platform,
+                required_terms=required_terms or (),
+                forbidden_terms=forbidden_terms or (),
+                stage=stage,
+            ).as_dict()
+        )
+    except (ValueError, OSError, UnicodeError) as exc:
+        return _error(exc)
 
 
 @mcp.tool()
