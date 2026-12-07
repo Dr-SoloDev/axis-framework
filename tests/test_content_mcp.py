@@ -329,6 +329,7 @@ def test_publish_gate_truncates_long_report_task_id(isolated_bus):
 # Department-scoped tools owned by the Content Creator department.
 CONTENT_DEPARTMENT_TOOLS = {
     "content_department_info",
+    "content_quality_check",
     "create_content_draft",
     "create_video_script",
     "design_visual_prompt",
