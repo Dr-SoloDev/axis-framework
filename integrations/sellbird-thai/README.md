@@ -8,6 +8,9 @@ It registers:
   characters, possible secrets, over-long subject). It never lets an email
   through that Sellbird's own checks stopped.
 - **CLI `sellbird thai-check <text-or-file> [--all]`** — the same checks by hand.
+- **dashboard routes** (behind the dashboard sign-in):
+  - `GET /api/axis-thai/rules` — the rule catalog (no user data)
+  - `POST /api/axis-thai/check` `{"subject","body"}` — findings + blocking codes
 
 ## Install (into Sellbird's venv)
 
