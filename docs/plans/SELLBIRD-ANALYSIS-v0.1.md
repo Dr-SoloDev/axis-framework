@@ -1,114 +1,119 @@
-# Sellbird (formerly Harvey) — analysis v0.1
+# SELLBIRD-ANALYSIS v0.1 — ตรวจแหล่งต้นทาง · จุดร่วมกับ Sales/CMO · ใช้ของเขาหรือสร้างเอง
 
-> **วันที่:** 2026-11-30 · **ผู้วิเคราะห์:** CEO · **สถานะ:** ข้อเสนอ — ยังไม่มีการนำโค้ดมาใช้
-> **Repo:** https://github.com/ethanplusai/sellbird · **ใช้ร่วมกับ:** Sales MCP D1/D2 (`docs/certification/D1-sales-mcp.md`)
+> **Authority:** Owner request (2026-12-07): วิเคราะห์ลึก ตรวจข้อเท็จจริงจากแหล่งต้นทาง แล้วประเมินว่าจะนำมาใช้กับทีม Sales/CMO อย่างไร พร้อมแผนงานและทดลองกับ AXIS
+> **Sources:** repo clone `ethanplusai/sellbird` @ `6b118c6` (v0.5.0, depth 1), GitHub REST API (metadata), เอกสารใน repo, และ MCP ของเรา (`axis_mcp/departments/`)
+> **กติกา:** ข้อความจากสไลด์ไม่ถือเป็นข้อเท็จจริงจนกว่าจะตรงกับแหล่งต้นทาง
 
-## 0. สรุปสั้น (อ่านบรรทัดเดียว)
+---
 
-**Sellbird = ตัวอย่างสถาปัตยกรรม outreach ที่ดีมากสำหรับ "อ่านแบบ" — แต่โค้ดปัจจุบันเป็น AGPL-3.0 ไม่ใช่ MIT**
-→ ใช้เป็น **แรงบันดาลใจ/แม่แบบแนวคิด** ได้ · **ห้าม copy code เข้า AXIS** · ถ้าจะใช้จริงให้รันเป็นเครื่องมือแยก
+## 1. บทสรุปผู้บริหาร (PREP)
 
-## 1. ข้อเท็จจริง (ณ 2026-11-30)
+**P:** ใช้ Sellbird เป็น **เครื่องมือ discovery/export ผ่าน MCP** (ใช้ของเขาตรง ๆ) และ **ยืมแนวคิด** (ไม่ใช่โค้ด) มาอัปเกรด Sales/CMO MCP ของเรา
+**R:** เพราะ AGPL-3.0 ห้ามนำโค้ดไปรวมกับ repo MIT ของเรา แต่การรันเป็น process แยกผ่าน MCP เปิดช่องให้ใช้ได้ถูกกฎหมาย ขณะที่คุณค่าที่แท้จริงของเราอยู่ที่ความรู้ไทย+หลักฐาน ซึ่ง Sellbird ก็ไม่มี
+**E:** แหล่งต้นทางยืนยัน AGPL-3.0, v0.5.0, 56 MCP tools ที่ runtime และการทดลองของ AXIS เชื่อมต่อสำเร็จ (รายละเอียด §6)
+**P:** อนุมัติ Phase 2 (เพิ่ม config ใน `opencode.jsonc`) หรือไม่ก็ได้; ขั้นต่อไปคือปรับ pre-send gate ของ Sales ด้วยแนวคิดที่ลอกได้อย่างปลอดภัย
 
-| Field | Value |
-|:--|:--|
-| Stars / Forks | **7,648** / **1,609** |
-| Language | Python 3.11+ (FastAPI, SQLite/aiosqlite, httpx, Playwright, dnspython, aiosmtplib) |
-| Version | 0.5.0 · active (push ล่าสุด 2026-11-29) · 113 open issues |
-| Tests | **242 tests** (repo อ้าง) |
-| MCP | มี dependency `mcp>=2.3` — ตัวโปรเจกต์มี MCP surface ของตัวเอง |
-| **License** | **AGPL-3.0-only** ตั้งแต่ 0.4.0 |
-| License เดิม | Harvey ≤ 0.3.x = **MIT** (เก็บ notice ไว้ใน `NOTICE`) |
+---
 
-### ⚠️ จุดที่ต้องแก้ความเข้าใจ
+## 2. ข้อเท็จจริงจากแหล่งต้นทาง (ตรวจ 2026-12-07)
 
-Owner แจ้งว่า "เป็น MIT" — **ไม่จริงสำหรับเวอร์ชันปัจจุบัน**
-หลักฐาน:
-- `pyproject.toml`: `license = "AGPL-3.0-only"`
-- GitHub API: `"license": {"spdx_id": "AGPL-3.0"}`
-- `NOTICE`: "Starting with version 0.4.0, Sellbird is licensed under AGPL-3.0-only.
-  Versions up to and including 0.3.x were released as Harvey under the MIT License."
+| # | ข้อ | ผล | วิธีตรวจ |
+|:-:|:--|:--|:--|
+| 1 | License | **AGPL-3.0-only** | `LICENSE`, `pyproject.toml` |
+| 2 | ชื่อ | Sellbird (เดิม Harvey) | README + `harvey/` package |
+| 3 | เวอร์ชัน | **0.5.0 (beta)** | `pyproject.toml` |
+| 4 | Python | `>=3.11` | `pyproject.toml` |
+| 5 | ขนาด/ทดสอบ | ~25 MB · 235 ไฟล์ .py · **2,254 tests** | `du`, `find`, `grep -rn "def test_"` |
+| 6 | MCP tools | **56 advertised ที่ runtime** (51 `@server.tool()` + workspace variants) | `tools/list` จาก AXIS client (สไลด์บอก ~40) |
+| 7 | Skills/ความรู้ | **18 ไฟล์ Markdown** ใน `skills/` + mapping skill→agent | `skills/README.md` |
+| 8 | Prompts | 4 (`scout`, `writer`, `handler`, `system`) | `prompts/` |
+| 9 | Stars/Forks | **8,856 / 1,870** (สไลด์บอก 8.9k/1.9k ≈ ถูก) | GitHub API |
+| 10 | Open issues | 136 | GitHub API |
+| 11 | Extension point | entry point `sellbird.extensions` (route/tick/cli/send-rule/headers) โดยไม่ fork | `sellbird/extensions.py`, `docs/extensions.md` |
+| 12 | สถาปัตยกรรม | MCP (stdio) → dashboard loopback ด้วย agent-token · `agent_policy.py` allowlist ฝั่ง server | `mcp_server.py`, `agent_policy.py` |
+| 13 | หลักการเขียนเอเจนต์ | "ถ้าใช้โค้ดล้วนตัดสินได้ อย่าเปลือง model" — gate/dedupe/queue เป็น deterministic | README + `gate.py` |
 
-**ผลทางกฎหมาย:**
-- **copy/ดัดแปลงโค้ด Sellbird เข้า AXIS** → ต้องเปิดซอร์ส AXIS ภายใต้ AGPL (copyleft) — ไม่เหมาะกับผลิตภัณฑ์ที่อยากปิด
-- **รันเป็นโปรแกรมแยก** (internal use, ไม่แจกจ่าย) → ทำได้ แต่ถ้าแก้แล้วให้คนอื่นใช้ผ่าน network ต้องเปิด source ที่แก้
-- **MIT code มีแค่ Harvey ≤0.3.x** — เก่ากว่า 2 เวอร์ชันใหญ่ ความสามารถน้อยกว่า; ถ้าอยากได้ MIT ต้อง pin tag เก่า
+**ข้อที่สไลด์กล่าวแต่ยังยืนยันจาก clone ไม่ได้:** จำนวน commits, สถานะ license ของเวอร์ชัน ≤0.3 (ต้องดู history/tags จึงยืนยันได้) — บันทึกว่า "ยังไม่ยืนยัน" ไม่ใช่ "จริง"
 
-## 2. สถาปัตยกรรมที่น่าสนใจ (อ่านโค้ด/เอกสาร)
+---
 
-```
-heartbeat (15m): wake → quiet hours? → budget? → decide → act → log → sleep
-decide = deterministic: handle replies > send > write > prospect > idle
-pipeline: DISCOVER → PROFILE → ENRICH → VERIFY → WRITE → SEND → HANDLE REPLY
-gate.py: pre-send check แบบ deterministic (ไม่ใช้โมเดล)
-state.py: SQLite เป็น asset (signals สะสมข้ามไตรมาส)
-```
+## 3. จุดร่วมกับ Sales และ CMO ของเรา
 
-**10 แนวคิดที่ควรเอาไปใช้ (clean-room — เขียนเอง ไม่ copy):**
-
-| # | แนวคิด | ทำไมดี |
-|:-:|:--|:--|
-| 1 | **Deterministic pre-send gate** | merge tag ค้าง, คำต้องห้าม, link เกิน, อีเมลใช้ไม่ได้ → ปฏิเสธก่อนส่ง โดยไม่เสีย token |
-| 2 | **Approval queue เป็นค่าเริ่มต้น** | "autonomous ≠ unsupervised"; autopilot ต้องเปิดเอง |
-| 3 | **แยกงานที่ตัดสินได้ด้วยโค้ดออกจากงานที่ต้องใช้ LLM** | priority จาก 4 ตัวนับ ไม่ต้องเรียกโมเดล |
-| 4 | **Verification states** (verified/risky/guess/invalid) | ส่งเฉพาะ deliverable; ที่เหลือไม่ส่ง |
-| 5 | **Signals catalog + ให้คนยืนยัน** | prospect list ต้องอธิบายได้ ("ทำไมคนนี้") |
-| 6 | **Failure = observation** | "ไม่พบ team page" คือผลลัพธ์ ไม่ใช่ความเงียบ |
-| 7 | **SQLite เป็น asset ไม่ใช่ agent** | มูลค่าอยู่ที่ข้อมูลสะสม ไม่ใช่ prompt |
-| 8 | **Quiet hours / daily cap / warmup / opt-out ทันที** | ป้องกัน repute โดเมนและกฎหมาย |
-| 9 | **Agent key แยก + audit + kill switch** | agent เห็น/ทำได้จำกัด ไม่ใช้ token dashboard |
-| 10 | **Isolated Claude CLI** (`--safe-mode`, no CLAUDE.md/hooks/MCP, temp dir) | กัน prompt injection จาก repo ผู้ใช้ |
-
-## 3. สิ่งที่ **ไม่ควร** ทำ
-
-- ❌ copy ไฟล์/โค้ดจาก repo (AGPL) หรือ vendor เข้า `axis_mcp/`
-- ❌ เพิ่มเป็น dependency ในผลิตภัณฑ์ที่ปิดsource
-- ❌ ให้ agent ส่งอีเมลเองโดยไม่มี approval gate — ขัด hard stop ของ Sales MCP (D1 §5)
-- ❌ เก็บ mailbox credential/OAuth token ใน repo หรือใน agent memory
-- ❌ ยิง cold email จากโดเมนหลักของ AXIS โดยไม่มี warmup + legal review
-
-## 4. Fit กับ AXIS Sales MCP (D1/D2 ที่เพิ่งสร้าง)
-
-| Sellbird | AXIS Sales MCP วันนี้ | ข้อเสนอ |
-|:--|:--|:--|
-| pipeline + stages | ✅ มี (`pipeline.json`) | คงไว้ |
-| verification states | ❌ ยังไม่มี | เพิ่ม field `email_status` ในดีล (D3) |
-| pre-send gate | ❌ ไม่มี (และไม่ส่ง) | เพิ่ม `sales_pre_send_check` แบบ **advisory** (ไม่ส่ง) |
-| approval queue | — | อยู่นอก scope Sales MCP (Owner/COO อนุมัติ) |
-| signals catalog | ❌ ยังไม่มี | เพิ่ม `sales_signals()` อ่านจาก `sales/signals.json` (D3) |
-| activity log | ✅ มี (append-only) | คงไว้ |
-| forecast | ✅ มี | คงไว้ |
-
-> **ข้อสรุป:** AXIS ควร borrow *pattern* 3 อย่างใน D3 — verification state, pre-send checker, signals catalog
-> แต่ **ไม่ควร** กลายเป็นระบบส่งอีเมลในเฟสนี้
-
-## 5. ทางเลือกการใช้งาน (เรียงตามความเสี่ยง)
-
-| ทาง | ข้อดี | ข้อเสีย | คำตัดสิน |
+| แนวคิด | Sellbird | ของเรา (Sales/CMO MCP) | ช่องว่างที่ควรปิด |
 |:--|:--|:--|:--|
-| **A. Inspiration only** (ตอนนี้) | ปลอดภัยทาง license · ได้ pattern | ไม่ได้ระบบส่งจริง | ✅ **แนะนำตอนนี้** |
-| **B. รัน Sellbird แยกเครื่อง** (operator tool) | ได้ระบบครบ · ไม่ปนโค้ด | ต้องมี Claude/ChatGPT plan · ดูแล mailbox/โดเมน · AGPL ถ้าแก้/ให้คนอื่นใช้ | ⏳ เมื่อมี offer จริง |
-| **C. พอร์ตโค้ดเข้า AXIS** | รวม UX | AGPL บังคับเปิด source · แบก dependency หนัก (Playwright ฯลฯ) | ❌ |
+| **Pre-send gate** | 529 บรรทัด: DNC matching, NFKC + invisible chars, merge tags หลายรูปแบบ, banned phrases, links ≤1, body ≤220 words | `sales_pre_send_check`: email verified, subject/body present, ≤80/≤1200 chars, merge tags, banned phrases, links ≤2, opt-out | DNC, unicode normalization, merge-tag variants, links ≤1, word cap |
+| **Signals** | ~30 signal codes จากเว็บ (HIRING_ROLE, RUNNING_GOOGLE_ADS, NO_ONLINE_BOOKING, …) + playbook | `sales_signals()` อ่าน catalog ที่ Owner ยืนยัน (`sales/signals.json`) | schema observation (code, value, observed_at, source URL) |
+| **ICP fit score** | 0–100 ถ่วงน้ำหนัก (sector 20 · decision maker 30 · reachable 25 · buying signal 25) | `sales_deal_health` ต่อดีล | company-fit score ที่อธิบายเหตุผลได้ |
+| **Discovery** | collectors (OpenStreetMap ฟรี, อ่านเว็บฟรี) | ไม่มี | ใช้ Sellbird ผ่าน MCP ก่อน |
+| **Pipeline/CRM** | companies · prospects · conversations · outbox | `sales/pipeline.json` + append-only activity | map เข้ากันเมื่อใช้จริง |
+| **Approval/HITL** | outbox + agent token + allowlist (approve/send = คนเท่านั้น) | handoff governance + human approval + COO inbox | แนวคิดเดียวกันแล้ว |
+| **Skills ความรู้** | 18 md แยกตาม agent | `skills/@axis` + profiles 22 | mapping แผนก→skill ที่ประกาศชัด |
+| **CMO/Social** | `posting_to_social`, `social.py`, mentions | `cmo_brand_guide`, `cmo_campaign_plan`, `cmo_channel_health`, `cmo_seo_checklist`, `cmo_experiment_log` | reply/inbound taxonomy, social playbook, offer strategy |
+| **Loop/heartbeat** | heartbeat 15 นาที: budget → decide → act → log | `loop_runner` 4 loops | pattern เดียวกัน |
 
-## 6. ความเป็นจริงเรื่องต้นทุน/ปฏิบัติการ (ถ้าไปทาง B)
+**สรุปจุดร่วม:** สถาปัตยกรรมความคิดเหมือนกัน (agent ห่อเครื่องมือ, deterministic ก่อน LLM, คนอนุมัติสุดท้าย) ต่างกันที่ Sellbird เน้น *outreach execution* ส่วนเราเน้น *องค์กร + หลักฐาน + ภาษาไทย*
 
-- ต้องมี **Claude Pro/Max หรือ ChatGPT plan + Codex CLI** — AXIS ใช้ OpenCode Go อยู่; ต้องเพิ่ม/เช่า
-- mailbox แยกโดเมน + warmup (~$7/เดือน + เวลา 2–4 สัปดาห์)
-- ที่อยู่/ข้อมูลติดต่อจริง = **PDPA (ไทย) / GDPR (EU) / CAN-SPAM (US)** — ต้องมีฐานทางกฎหมาย, opt-out, บันทึก consent
-- อัตราตอบกลับต่ำเป็นปกติ; ต้องวัดด้วยตัวเลขจริง ไม่ใช่ความหวัง
+---
 
-## 7. Security checklist (ถ้าจะลอง)
+## 4. ใช้ของเขา หรือ สร้างเอง
 
-1. รันในเครื่อง/บัญชีแยก · ไม่ใช้โดเมนหลัก
-2. ตรวจ MCP surface ของ Sellbird ก่อนต่อ agent (keys, scope, audit)
-3. ห้ามให้ agent เห็น credential — ใช้ keyring/OAuth ของแอป
-4. ตั้ง daily cap + quiet hours + kill switch
-5. Log ทุกการส่ง; ทบทวนรายสัปดาห์
-6. Legal review ก่อนส่งจริงครั้งแรก
+เกณฑ์: License · Maintenance · Thai fit · Control · Time to value
 
-## 8. ข้อเสนอต่อ Owner
+| องค์ประกอบ | ใช้ของเขา | สร้างเอง/ยืมแนวคิด | เหตุผล |
+|:--|:--:|:--:|:--|
+| Discovery/export รายชื่อ | ✅ | | ฟรี OSM + อ่านเว็บ, ไม่ต้อง copy โค้ด, AGPL อยู่ที่ process ของเขา |
+| Dashboard/cards | ▲ | | ใช้ในแอปของเขาได้ แต่ดูผ่าน MCP ใน OpenCode ได้ |
+| Sending/reply handling | ▲ | | ใช้ได้เมื่อ Owner ตั้งใจส่งอีเมลจริง (ต้องมี mailbox + verifier) มิฉะนั้นไม่จำเป็น |
+| Pre-send gate | | ✅ | ของเรามี D1–D4 แล้ว; เพิ่ม DNC/unicode/variants จากแนวคิด |
+| Signals + ICP fit | | ✅ | ต้องเป็น signal ไทย (LINE, Shopee ranking, TikTok Shop) ที่เขาไม่มี |
+| Skills ความรู้ไทย | | ✅ | นี่คือ moat (Thai sales/CMO/marketing) |
+| Extension สำหรับตลาดไทย | ▲ | | เขามีจุดต่อขยาย; แต่ extension เป็น trusted code ใน process เดียวกัน → ต้องทบทวนสิทธิ์ AGPL ก่อนแจก |
+| Brain provider (Phase 3 ของสไลด์) | ❌ | | ซับซ้อน บำรุงยาก ไม่ต้องทำตอนนี้ |
 
-1. **บันทึกว่า license = AGPL-3.0** (แก้ความเข้าใจเดิม) — อย่าเพิ่งนำโค้ดมาใช้
-2. ให้ Sales MCP D3 เพิ่ม 3 pattern: `email_status`, `sales_pre_send_check` (advisory), `sales_signals`
-3. เก็บ Sellbird เป็น **benchmark** ในแคตตาล็อก: "คู่แข่ง/แรงบันดาลใจ" ไม่ใช่ dependency
-4. ถ้าจะทดลองส่งจริง → ทาง B (แยกเครื่อง) + legal + โดเมนแยก + งบ ≤ ที่ Owner กำหนด
+**คำตอบ:** ใช้ของเขาที่ **discovery + dashboard** · สร้างเองที่ **knowledge, signals, gate** · ยังไม่ทำ fork หรือ brain provider
+
+---
+
+## 5. แผนงาน
+
+| Phase | งาน | เส้นชัย | สถานะ |
+|:--|:--|:--|:--|
+| **0** | ตรวจแหล่งต้นทาง + เปรียบเทียบ + ทดลอง | เอกสารนี้ | ✅ 2026-12-07 |
+| **1** | Trial แบบไม่ผูกมัด: venv แยก + dashboard + MCP stdio ด้วย client ของเรา (ไม่แตะ `opencode.jsonc`) | tools/list และ tool อ่านได้ตอบจริง | ✅ 2026-12-07 (§6) |
+| **2** | ถ้า Owner อนุมัติ: เพิ่ม MCP config (opencode.jsonc) เพื่อใช้ใน session จริง | ใช้งานประจำได้ | ⏳ รอ Owner |
+| **3** | ปรับของเรา: Sales gate (DNC, unicode, variants, links), signals schema, CMO reply taxonomy | test ผ่าน + D3 evidence | ⏳ แนะนำทำต่อ |
+| **4** | พิจารณา Thai extension ของ Sellbird | ผ่านการทบทวน AGPL | ❌ ยังไม่ทำ |
+
+---
+
+## 6. ผลการทดสอบกับ AXIS (2026-12-07)
+
+| ขั้น | คำสั่ง | ผล |
+|:--|:--|:--|
+| ติดตั้ง | `python3 -m venv .venv && pip install -e .` | สำเร็จ (`import sellbird` ok) |
+| รัน dashboard | `SELLBIRD_HOME=/tmp/opencode/sellbird-home sellbird dashboard --port 5599` | HTTP 200 ภายในไม่กี่วินาที |
+| ต่อ MCP ด้วยโค้ดของเรา | `MCPStdioClient([.../python, "-P", "-m", "sellbird", "mcp"])` | **เชื่อมต่อสำเร็จ · 56 tools** |
+| เรียก tool อ่านข้อมูล | `setup_status`, `today` | ตอบ JSON จริงจาก dashboard (checks, signals waiting) |
+| ปิด | `pkill` dashboard | port 5599 ปิดแล้ว ไม่มี process ค้าง |
+
+**ไม่ได้ทดสอบ:** การส่งอีเมล, approval flow, MCP cards บน UI, การใช้ token ของผู้ใช้
+**สรุป:** integration point ใช้งานได้จริงโดยไม่ต้องแก้โค้ดของเขาเลย และไม่ต้องมี mailbox
+
+---
+
+## 7. ข้อควรระวัง
+
+1. **AGPL-3.0** — ใช้เป็น process แยกได้; ห้าม copy โค้ดเข้า repo เรา; ถ้า distribute/ให้บริการ hosted ต้องเปิดส่วนที่แก้
+2. **Deliverability** — cold email ไทยต้องมีโดเมน+warmup+verifier; เราไม่ควรลงทุนจนกว่าจะมีเหตุผล
+3. **LinkedIn automation** เสี่ยง ToS ของ LinkedIn
+4. **Beta** v0.5.0 เคลื่อนเร็ว; fork ต้องตาม upstream
+5. **Extension = trusted code ใน process** ของ Sellbird; ถ้าแจกต้องตรวจผลของ AGPL
+
+---
+
+## 8. ขั้นต่อไปที่แนะนำ
+
+1. Owner อนุมัติ **Phase 2** (config) หรือไม่ก็ข้ามไปทำ **Phase 3** (ปรับ gate/signals ของเรา)
+2. Phase 3 ข้อแรก: อัปเกรด `sales_pre_send_check` ด้วย DNC + unicode normalization + merge-tag variants + links ≤1 + word cap (แนวคิดเท่านั้น) พร้อม tests
+3. ข้อสอง: signals observation schema (`code`, `value_text`, `value_num`, `observed_at`, `source_url`) + Thai signal catalog
+4. ใช้ `/pdca` วัดว่า Phase 3 ลด rework / เพิ่ม gate ที่จับของจริงได้กี่เคส
