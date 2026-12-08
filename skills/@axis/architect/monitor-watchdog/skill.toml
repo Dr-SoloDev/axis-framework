@@ -1,0 +1,28 @@
+[skill]
+name = "@axis/architect/monitor-watchdog"
+version = "0.1.0"
+description = "Monitor Watchdog — เฝ้าสุขภาพ pipeline, SLA, health probe และ trigger auto-recovery"
+category = "architect"
+
+[dept]
+owner = "architect"
+consumers = ["architect", "ceo", "coo"]
+
+[bus]
+endpoint = "/v1/skills/architect/monitor-watchdog"
+queue_topic = "skill.architect.monitor_watchdog"
+lifecycle = "skill_invoke → execute → complete"
+
+[mirror]
+minimum_level = "L2"
+check_on_invoke = false
+description = "งานภายใน architect ตาม SOP — ไม่เปลี่ยน policy/สิทธิ์"
+
+[dependencies]
+skills = []
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/monitor-watchdog"
+description = "เฝ้า health/SLA และ trigger recovery"
+platforms = ["opencode"]

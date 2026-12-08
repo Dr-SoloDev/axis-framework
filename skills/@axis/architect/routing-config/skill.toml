@@ -1,0 +1,28 @@
+[skill]
+name = "@axis/architect/routing-config"
+version = "0.1.0"
+description = "Routing Config — กำหนด routing rules, circuit breaker และ handoff protocol ให้ pipeline"
+category = "architect"
+
+[dept]
+owner = "architect"
+consumers = ["architect", "ceo", "coo"]
+
+[bus]
+endpoint = "/v1/skills/architect/routing-config"
+queue_topic = "skill.architect.routing_config"
+lifecycle = "skill_invoke → execute → complete"
+
+[mirror]
+minimum_level = "L2"
+check_on_invoke = false
+description = "งานภายใน architect ตาม SOP — ไม่เปลี่ยน policy/สิทธิ์"
+
+[dependencies]
+skills = []
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/routing-config"
+description = "ตั้ง routing/circuit breaker/handoff protocol ให้ pipeline"
+platforms = ["opencode"]

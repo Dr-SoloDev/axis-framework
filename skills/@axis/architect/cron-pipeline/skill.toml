@@ -1,0 +1,28 @@
+[skill]
+name = "@axis/architect/cron-pipeline"
+version = "0.1.0"
+description = "Cron Pipeline — ตั้ง schedule, durable retry และ monitoring สำหรับ pipeline ที่รันตามเวลา"
+category = "architect"
+
+[dept]
+owner = "architect"
+consumers = ["architect", "ceo", "coo"]
+
+[bus]
+endpoint = "/v1/skills/architect/cron-pipeline"
+queue_topic = "skill.architect.cron_pipeline"
+lifecycle = "skill_invoke → execute → complete"
+
+[mirror]
+minimum_level = "L2"
+check_on_invoke = false
+description = "งานภายใน architect ตาม SOP — ไม่เปลี่ยน policy/สิทธิ์"
+
+[dependencies]
+skills = []
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/cron-pipeline"
+description = "ตั้ง cron/schedule + durable retry + monitoring"
+platforms = ["opencode"]
