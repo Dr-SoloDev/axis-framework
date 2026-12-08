@@ -95,6 +95,20 @@ curl -s http://127.0.0.1:8766/api/modules | head -c 300                  # JSON
 
 ## 4. งานแรกที่ได้ "ไฟล์จริง" — Content draft
 
+### เปิด Content Creator ก่อน (1 คลิก)
+
+การติดตั้งใหม่เปิดโมดูลไว้แค่ `solocorp`, `central-bus`, `cto` (ล็อกไว้) —
+**`content-creator` ปิดอยู่**
+
+1. เปิด `http://127.0.0.1:8766/modules` (หน้า **MCP hub**)
+2. การ์ด **Content Creator** จะขึ้นสถานะ `disabled` → กดสวิตช์เปิด
+3. ต้องเห็นสถานะเปลี่ยนเป็น `enabled` (แล้วเป็น `connected` เมื่อเชื่อมต่อได้)
+
+> ยังไม่เปิดแล้วสั่ง `solocorp draft` → จบด้วย **exit 1** พร้อม hint ให้ไปเปิดที่
+> MCP hub (`/modules`) — นี่คือพฤติกรรมที่ถูกต้อง ไม่ใช่บั๊ก
+
+### สั่งงาน
+
 ```bash
 solocorp draft \
   --title "สรุปบริการของเรา 1 หน้า" \

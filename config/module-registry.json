@@ -107,7 +107,7 @@
     "updated_at": "2026-12-07T20:57:58.462712+00:00"
   },
   "product": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -148,7 +148,7 @@
     "description": "Legal department MCP: identity, matters, review requests — every output requires human review"
   },
   "coo": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -249,7 +249,7 @@
     "description": "Web3 offline review: address check (EVM/Solana, secret refusal), approval review, advisory transaction preflight (never signs or broadcasts), contract checklist, protocol risk and append-only review log."
   },
   "caio": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",

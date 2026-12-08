@@ -77,16 +77,15 @@ solocorp workspace init          # สร้างไฟล์ตัวอย่
 > ⚠️ **ห้ามแตกไฟล์ `.whl`** — ข้างในเป็น zip จริง แต่ต้องส่งไฟล์ให้ `pipx` ตรง ๆ
 > ถ้าแตกเองจะไม่มี dependencies และไม่มีคำสั่ง `solocorp` (ทดสอบแล้ว: `ImportError: jinja2`)
 
-**งานแรก — ได้ไฟล์จริงโดยยังไม่ต้องใช้ key:**
+**งานแรก — ได้ไฟล์จริงโดยยังไม่ต้องใช้ key:** เปิด **Content Creator** ที่ `/modules` 1 คลิกก่อน
 
 ```bash
 solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็กต้องมีระบบ" --audience "เจ้าของธุรกิจ"
 # → JSON: status=completed · task_id · artifact path · sha256
 ```
 
-> ⚠️ Default ของการติดตั้งใหม่เปิดเฉพาะ `solocorp`, `central-bus` และ `cto` —
-> `content-creator` ปิดอยู่ เปิดได้ที่หน้า MCP (`/modules`) ก่อนใช้ `solocorp draft`;
-> ถ้ายังปิดอยู่ คำสั่งจะจบด้วย exit 1 และบอกให้ไปเปิดที่ MCP hub (ไม่แกล้งว่างานสำเร็จ)
+> ⚠️ การติดตั้งใหม่เปิดแค่ `solocorp`, `central-bus`, `cto` — `content-creator` ปิดอยู่
+> ยังไม่เปิดแล้วสั่ง `solocorp draft` → **exit 1** + hint ชี้ไปหน้า MCP hub (ถูกต้อง ไม่ใช่บั๊ก)
 
 จากนั้นใส่ provider key ของคุณเองที่ `http://127.0.0.1:8766/settings`
 (เก็บในเครื่องคุณ, `provider.credentials.json` mode 0600 — ไม่ผ่านเซิร์ฟเวอร์เรา)

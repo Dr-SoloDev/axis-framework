@@ -26,11 +26,30 @@ from axis_mcp.task_tracking import TaskTracker
 EXPECTED = {"MANIFEST.md", "SHA256SUMS", "task.json", "usage.json", "verify.sh"}
 
 
+def _enable_content_creator() -> None:
+    """Do the operator step the MCP hub does: enable Content Creator once.
+
+    ``content-creator`` ships disabled in the Default module set (Owner
+    product policy, 2026-12-08), so a real draft requires enabling it first —
+    the same one-click a person makes at Modules → MCP hub. This is not a
+    production bypass; it mirrors the documented outsider flow.
+    """
+
+    from axis_mcp.module_registry import ModuleRegistry
+
+    ModuleRegistry().update("content-creator", "enabled")
+
+
 def _real_task(tmp_path: Path, monkeypatch) -> tuple[str, Path]:
     """Create one task through the CLI (the same path the app uses)."""
 
     data_root = tmp_path / "data"
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data_root))
+    # Keep every runtime root under this test's data dir; never read or write
+    # the repo's tracked config/module-registry.json.
+    monkeypatch.delenv("SOLOCORP_BUS_ROOT", raising=False)
+    monkeypatch.delenv("SOLOCORP_TASKS_ROOT", raising=False)
+    _enable_content_creator()
     code = draft_command(
         ["--title", "Evidence proof", "--topic", "bundle", "--audience", "operators"]
     )
@@ -230,7 +249,9 @@ def _verify(bundle: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_extra_file_in_artifact_is_rejected(tmp_path: Path, monkeypatch, capsys) -> None:
+def test_extra_file_in_artifact_is_rejected(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
     task_id, _ = _real_task(tmp_path, monkeypatch)
     capsys.readouterr()
     out = tmp_path / "bundle"
@@ -316,7 +337,9 @@ def _task_with_provider(tmp_path: Path, provider: dict) -> tuple[str, Path]:
         record["task_id"],
         "completed",
         artifact_refs=[str(artifact)],
-        artifacts=[{"path": str(artifact), "sha256": digest, "bytes": artifact.stat().st_size}],
+        artifacts=[
+            {"path": str(artifact), "sha256": digest, "bytes": artifact.stat().st_size}
+        ],
         provider=provider,
     )
     return record["task_id"], artifact
@@ -410,7 +433,9 @@ def _assert_bundle_text_is_lf(bundle: Path) -> None:
         relative = path.relative_to(bundle)
         if relative.parts[0] == "artifact":
             continue
-        assert relative.as_posix() in BUNDLE_TEXT_FILES, f"unexpected bundle file: {relative}"
+        assert relative.as_posix() in BUNDLE_TEXT_FILES, (
+            f"unexpected bundle file: {relative}"
+        )
         assert b"\r\n" not in path.read_bytes(), f"{relative} contains CRLF"
 
 
@@ -433,7 +458,9 @@ def test_bundle_text_files_are_lf_only(tmp_path: Path, monkeypatch, capsys) -> N
     assert b"\r\n" not in (out / "task.json").read_bytes()
 
 
-def test_lf_checker_catches_a_crlf_task_json(tmp_path: Path, monkeypatch, capsys) -> None:
+def test_lf_checker_catches_a_crlf_task_json(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
     """Negative control: the LF checker must actually fail on a CRLF file."""
 
     task_id, _ = _real_task(tmp_path, monkeypatch)
