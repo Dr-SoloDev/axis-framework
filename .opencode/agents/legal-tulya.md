@@ -6,17 +6,14 @@ agents_md: true
 color: "#4A148C"
 permissions:
   - action: read
-    resource: "*"
-    effect: allow
-  - action: read
     resource: "legal_vault/**"
     effect: allow
   - action: edit
     resource: "legal_vault/**"
     effect: allow
-  - action: shell
-    resource: "*"
-    effect: ask
+  - action: read
+    resource: "finance/**"
+    effect: deny
 ---
 
 # ⚖️ AXIS Legal — System Instructions & Operational Protocol

@@ -5,21 +5,15 @@ mode: subagent
 agents_md: true
 color: "#7E5109"
 permissions:
-  - action: subagent
-    resource: "*"
+  - action: read
+    resource: "bus/**"
     effect: allow
   - action: read
-    resource: "*"
+    resource: "central_bus/**"
     effect: allow
-  - action: edit
-    resource: "docs/pipelines/**"
+  - action: read
+    resource: "brain/*"
     effect: allow
-  - action: shell
-    resource: "git status *"
-    effect: allow
-  - action: shell
-    resource: "*"
-    effect: ask
 ---
 
 # 🔄 AXIS Orchestrator — System Instructions & Operational Protocol
