@@ -73,6 +73,21 @@ class BuildError(ValueError):
         self.code = code
 
 
+#: ``workers.llm_provider.think`` returns this text (instead of raising) when
+#: every model is quota-locked. It is not a generation, so it must be reported
+#: as an unavailable LLM, not as an unparseable answer.
+_LLM_NOT_READY_MARKERS = ("⚠️ LLM", "LLM ไม่พร้อม", "LLM หมดโอกาส")
+
+
+def _llm_not_ready(answer: str) -> str | None:
+    text = str(answer or "").strip()
+    if not text:
+        return "LLM ตอบว่าง"
+    if any(marker in text[:80] for marker in _LLM_NOT_READY_MARKERS):
+        return text[:300]
+    return None
+
+
 async def _think(prompt: str, system_prompt: str) -> str:
     """One LLM call through the repo gateway (lazy import keeps MCP standalone)."""
 
@@ -95,7 +110,10 @@ def _parse_file_plan(text: str) -> list[dict[str, str]]:
     raw = str(text or "")
     start, end = raw.find("["), raw.rfind("]")
     if start == -1 or end <= start:
-        raise BuildError("invalid_generation", "คำตอบจากโมเดลไม่มี JSON array")
+        raise BuildError(
+            "invalid_generation",
+            f"คำตอบจากโมเดลไม่มี JSON array: {raw.strip()[:120]!r}",
+        )
     try:
         data = json.loads(raw[start : end + 1])
     except json.JSONDecodeError as exc:
@@ -195,6 +213,14 @@ class EngineeringModule(BaseModule):
                 "status": "error",
                 "error": "llm_unavailable",
                 "message": f"{type(exc).__name__}: {exc}"[:300],
+            }
+        not_ready = _llm_not_ready(answer)
+        if not_ready is not None:
+            return {
+                **base_result,
+                "status": "error",
+                "error": "llm_unavailable",
+                "message": not_ready,
             }
         try:
             plan = _parse_file_plan(answer)

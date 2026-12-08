@@ -380,6 +380,30 @@ def test_build_llm_failure_is_reported_not_faked(
     assert result["artifacts"] == []
 
 
+def test_build_reports_quota_sentinel_as_llm_unavailable(
+    cto_db_path: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from axis_mcp.cto.modules import engineering_module as eng
+
+    monkeypatch.setattr(eng, "ROOT", tmp_path)
+
+    async def fake_think(prompt: str, system_prompt: str) -> str:
+        return (
+            "⚠️ LLM ไม่พร้อม: free-tier/quota หมด: การเรียกผ่าน opencode run "
+            "ถูกจำกัด (ADR-017) — ล็อกถึง 2026-12-08T22:27:59+07:00"
+        )
+
+    monkeypatch.setattr(eng, "_think", fake_think)
+    result = asyncio.run(
+        eng.EngineeringModule().build_backend("เพิ่ม endpoint /health", "proj-1")
+    )
+
+    assert result["status"] == "error"
+    assert result["error"] == "llm_unavailable"
+    assert "quota" in result["message"]
+    assert result["artifacts"] == []
+
+
 def test_build_validates_spec_and_project_id(cto_db_path: Path) -> None:
     from axis_mcp.cto.modules.engineering_module import EngineeringModule
 
