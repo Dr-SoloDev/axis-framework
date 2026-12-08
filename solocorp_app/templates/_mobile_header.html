@@ -10,6 +10,7 @@
   <a class="mh-status mh-status--{{ mobile_status.tone }}" href="/modules" title="ไปหน้า MCP hub" aria-live="polite">
     <i aria-hidden="true"></i><span>{{ mobile_status.label }}</span><span class="sr-only"> · ไปหน้า MCP hub</span>
   </a>
+  {% if context_meter %}{% include "_context_meter.html" %}{% endif %}
   {% if mobile_header_panel %}
   <button
     class="icon-btn mh-panel"

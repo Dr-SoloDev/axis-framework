@@ -35,6 +35,7 @@
           </div>
           <span class="spacer"></span>
           <a class="status-pill status-pill--{{ shell.status_tone }}" id="homeStatusPill" href="/modules" title="ไปหน้า MCP hub" aria-live="polite"><i aria-hidden="true"></i><span id="homeStatusLabel">{{ shell.status_label }}</span><span class="sr-only"> · ไปหน้า MCP hub</span></a>
+          {% if context_meter %}{% include "_context_meter.html" %}{% endif %}
           {% if panel_enabled %}
           <button class="icon-btn panel-toggle" id="panelBtn" title="เปิด/ปิดแผงเครื่องมือ" aria-label="เปิด/ปิดแผงเครื่องมือ" aria-expanded="{{ 'true' if panel_open else 'false' }}">
             <svg class="ico"><use href="#i-panel"/></svg>

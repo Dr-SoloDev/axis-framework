@@ -1,14 +1,9 @@
 <aside class="sidebar" aria-label="แถบด้านข้าง">
   <div class="sb-top">
-    <div class="sb-search">
-      <svg class="ico"><use href="#i-search"/></svg>
-      <input placeholder="ค้นหา MCP, งาน, ประวัติ..." aria-label="ค้นหา" />
-      <kbd>⌘K</kbd>
-    </div>
     <nav class="nav" aria-label="หลัก">
       {% for item in sidebar_nav %}
       <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
-        <svg class="ico"><use href="#i-{{ {'home': 'home', 'live': 'live', 'modules': 'grid', 'tasks': 'task', 'settings': 'settings'}[item.key] }}"/></svg>
+        <svg class="ico"><use href="#i-{{ {'live': 'live', 'modules': 'grid', 'tasks': 'task'}[item.key] }}"/></svg>
         <span class="label">{{ item.label }}</span>
       </a>
       {% endfor %}
@@ -20,7 +15,6 @@
       <a class="sb-new-chat" href="/"><svg class="ico"><use href="#i-chat"/></svg><span>New chat</span></a>
       <div class="history-head">
         <span>ประวัติแชท</span>
-        <button title="ค้นหาประวัติ" aria-label="ค้นหาประวัติ"><svg class="ico"><use href="#i-search"/></svg></button>
       </div>
       <input class="history-search" id="historySearch" type="search" placeholder="ค้นหาประวัติแชท..." aria-label="ค้นหาประวัติแชท" />
       {% for group in shell.conversation_groups %}

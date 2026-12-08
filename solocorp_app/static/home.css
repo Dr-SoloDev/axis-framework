@@ -197,37 +197,9 @@
     color: var(--text);
     font-weight: 800;
   }
-  .sb-search {
-    margin: 12px 10px 8px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    background: var(--panel);
-    border: 1px solid var(--line-soft);
-    border-radius: 999px;
-    padding: 7px 11px;
-    color: var(--faint);
-  }
-  .sb-search input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--text);
-    font-size: 12px;
-  }
-  .sb-search input::placeholder { color: var(--faint); }
-  .sb-search kbd {
-    font-size: 9px;
-    color: var(--faint);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 1px 4px;
-  }
   .nav {
     flex: 0 0 auto;
-    padding: 4px 8px 10px;
+    padding: 12px 8px 10px;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -288,11 +260,6 @@
     padding: 3px 7px 7px;
   }
   .history-head span { font-size: 10px; letter-spacing: .11em; text-transform: uppercase; color: var(--faint); }
-  .history-head button {
-    width: 24px; height: 24px; border: 0; border-radius: 6px;
-    background: transparent; color: var(--faint); display: grid; place-items: center;
-  }
-  .history-head button:hover { background: var(--panel-2); color: var(--text); }
   .group-label { padding: 8px 8px 4px; font-size: 10.5px; color: var(--faint); }
   .history-item {
     display: block;
@@ -424,8 +391,11 @@
     display: grid; place-items: center;
   }
   .icon-btn:hover { background: var(--panel-2); color: var(--text); }
-  /* Right-panel toggle is a quiet ghost icon (aria-expanded/behaviour unchanged). */
-  .icon-btn.panel-toggle { border-color: transparent; background: transparent; }
+  /* Right-panel toggle: one small ghost icon that both opens and closes the
+     panel (no separate X inside it). Desktop-only topbar; the mobile header
+     keeps its own 40px button. */
+  .icon-btn.panel-toggle { width: 28px; height: 28px; border-color: transparent; background: transparent; }
+  .icon-btn.panel-toggle .ico { width: 16px; height: 16px; flex: 0 0 16px; }
   #mobileSidebar { display: grid; }
   .crumb { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--faint); }
   .crumb b { color: var(--text); font-weight: 550; }
@@ -457,6 +427,23 @@
   .status-pill--bad i { background: var(--bad); }
   .dot-warn { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex: 0 0 7px; }
   .dot-bad { width: 7px; height: 7px; border-radius: 50%; background: var(--bad); flex: 0 0 7px; }
+  /* Context-size badge next to the panel toggle: a quiet number, never a
+     fake ring. "≈" marks the characters/4 estimate; a bare number means the
+     value came from recorded provider usage. */
+  .context-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    color: var(--faint);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: default;
+  }
+  .context-meter:hover { background: var(--hover); color: var(--muted); }
+  .context-meter .ico { width: 14px; height: 14px; flex: 0 0 14px; }
 
   .chat-home {
     flex: 1;
@@ -647,9 +634,12 @@
   }
   .hero p { margin: 0; color: var(--muted); font-size: 14.5px; }
   /* Composer: the form is a transparent column; the visible surface is the
-     pill (28px radius on .composer-pill). IDs/names/handlers are unchanged;
-     only the layout inside the pill changed (attach left, controls right,
-     estimate as a small line under the pill). */
+     pill (28px radius on .composer-pill). IDs/names/handlers are unchanged.
+     One compact row like the Grok composer: attach on the left, the brief in
+     the middle, and the model chip / mic / send group on the right; the
+     estimate is a tiny single line under the pill. The textarea starts at one
+     line and autosizes up to 140px (home.js), then scrolls inside itself
+     instead of pushing the page or the composer off screen. */
   .composer {
     width: min(768px, 100%);
     margin: 0;
@@ -659,53 +649,63 @@
     padding: 0;
   }
   .composer-pill {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-soft);
     border-radius: 28px;
-    box-shadow: var(--panel-shadow);
-    padding: 10px 12px 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .10);
+    padding: 6px 8px;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
   .composer-pill:focus-within {
     border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent), var(--panel-shadow);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent), 0 1px 3px rgba(0, 0, 0, .10);
   }
+  .composer .icon-btn { width: 30px; height: 30px; flex: 0 0 30px; }
+  .composer .icon-btn .ico { width: 16px; height: 16px; }
   .composer textarea {
-    width: 100%;
-    min-height: 44px;
-    max-height: 180px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    max-height: 140px;
     border: 0;
     outline: 0;
     resize: none;
+    overflow-y: auto;
     background: transparent;
     color: var(--text);
-    font-size: 14.5px;
-    line-height: 1.55;
-    padding: 4px 8px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 6px 2px;
   }
   .composer textarea::placeholder { color: var(--faint); }
   .composer-estimate {
-    margin: 6px 12px 0;
-    font-size: 10.5px;
+    margin: 4px 14px 0;
+    font-size: 10px;
+    line-height: 1.3;
     color: var(--faint);
     text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .composer-bar { display: flex; align-items: center; gap: 5px; padding-top: 5px; }
+  .composer-bar { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
   .composer-bar .icon-btn { border-radius: 50%; }
   .model-chip {
-    margin-left: auto;
     border: 1px solid var(--line-soft);
     background: transparent;
     color: var(--muted);
     border-radius: 999px;
     padding: 4px 9px;
-    font-size: 11.5px;
+    font-size: 11px;
     white-space: nowrap;
   }
   .model-chip b { color: var(--muted); font-weight: 600; }
   .send-btn {
     flex: 0 0 auto;
-    width: 36px; height: 36px;
+    width: 32px; height: 32px;
     border: 0; border-radius: 50%;
     background: var(--accent);
     color: var(--accent-ink);
@@ -738,14 +738,26 @@
   .rp-head {
     height: 52px;
     flex: 0 0 auto;
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; gap: 8px;
     padding: 0 12px 0 14px;
     border-bottom: 1px solid var(--line-soft);
+    min-width: 0;
   }
-  .rp-head b { font-size: 12.5px; font-weight: 600; }
+  /* Name + short description of the selected task's MCP department. Both
+     ellipsize instead of growing, so the close button keeps its corner at
+     every width. */
+  .rp-head b { flex: 0 1 auto; min-width: 0; max-width: 62%; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp-head-desc { flex: 1 1 auto; min-width: 0; color: var(--faint); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Secondary close button (Owner request): always visible at the top-right
+     of the panel header, including the <=900px overlay where the panel covers
+     the topbar toggle. 28px matches the original pattern; touch widths get
+     a bigger target in the <=720px block. */
   .rp-head button {
+    flex: 0 0 auto;
+    margin-left: auto;
     width: 28px; height: 28px; border: 0; border-radius: 7px;
     background: transparent; color: var(--muted); display: grid; place-items: center;
+    cursor: pointer;
   }
   .rp-head button:hover { background: var(--panel-2); color: var(--text); }
   .rp-tabs {
@@ -818,6 +830,35 @@
   }
   .rp-task-error { margin-top: 7px; color: var(--bad); font-size: 11px; line-height: 1.45; }
   .rp-link { display: inline-block; margin-top: 10px; color: var(--accent); font-size: 11.5px; text-decoration: none; }
+  /* Room task list: one chip per task linked to this room's turns. It sits
+     under the tool tabs so the same task stays selected in every tab. */
+  .rp-task-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); flex: 0 0 auto; max-height: 96px; overflow-y: auto; }
+  .rp-task-chip {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+    border-radius: 999px; padding: 5px 9px; font-size: 10.5px; cursor: pointer;
+  }
+  .rp-task-chip:hover { color: var(--text); }
+  .rp-task-chip.active { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--text); background: var(--hover); }
+  .rp-task-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp-task-chip-id { color: var(--faint); font-size: 9.5px; }
+  .rp-task-desc { margin: 4px 0 6px; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+  .rp-stages { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .rp-stage { display: flex; align-items: baseline; gap: 6px; font-size: 10.5px; color: var(--muted); }
+  .rp-stage .stage-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: 0 0 6px; }
+  .rp-stage--failed .stage-dot { background: var(--bad); }
+  .rp-stage--pending .stage-dot, .rp-stage--unknown .stage-dot { background: var(--warn); }
+  .rp-stage-name { color: var(--text); }
+  .rp-stage-detail { color: var(--faint); overflow-wrap: anywhere; }
+  .rp-stage-at { margin-left: auto; color: var(--faint); white-space: nowrap; }
+  .rp-artifacts { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .rp-artifact { display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 11px; text-decoration: none; overflow-wrap: anywhere; }
+  .rp-artifact--plain { color: var(--muted); }
+  .rp-subhead { display: flex; align-items: baseline; gap: 8px; padding: 4px 2px 8px; }
+  .rp-subhead b { font-size: 12px; }
+  .rp-files .file-row b a { color: var(--text); text-decoration: none; }
+  .rp-files .file-row b a:hover { color: var(--accent); }
+  .term-note { margin: 8px 0 0; color: var(--faint); font-size: 10px; line-height: 1.5; }
   .file-row, .inspect-row {
     display: flex; align-items: center; gap: 9px;
     padding: 9px 6px;
@@ -942,7 +983,6 @@
       background: rgba(0, 0, 0, .42);
     }
     .app.sb-open .sidebar .history { display: block; }
-    .app.sb-open .sidebar .sb-search { display: flex; }
     .app.sb-open .sidebar .nav-item .label,
     .app.sb-open .sidebar .nav-sub,
     .app.sb-open .sidebar .badge,
@@ -952,6 +992,9 @@
     .chat-home { padding: 20px 16px 7vh; }
     .hero h1 { font-size: 26px; }
     .status-pill { display: none; }
+    /* Touch target for the panel's X: the only always-reachable close
+       control while the overlay panel is open on a phone. */
+    .rp-head button { width: 36px; height: 36px; }
     /* Floating head goes compact on narrow screens: secondary meta line
        folds away and title/participant ellipsise instead of wrapping
        over the first message; list top padding shrinks to match. */

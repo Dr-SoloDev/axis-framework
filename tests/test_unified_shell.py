@@ -139,10 +139,14 @@ def test_sidebar_active_state_matches_page(client) -> None:
             assert 'class="settings-item icon-only active"' in link, path
             assert 'aria-current="page"' in link, path
             continue
+        if key == "home":
+            # Home is not a sidebar item any more (Home and New chat are the
+            # same place): no main-nav item claims to be current.
+            assert active == [], path
+            continue
         assert len(active) == 1, path
         href = {item["href"] for item in active}
         expected = {
-            "home": "/",
             "modules": "/modules#tools",
             "tasks": "/tasks",
             "live": "/live",
@@ -158,14 +162,13 @@ def test_sidebar_active_state_matches_page(client) -> None:
 def test_sidebar_lists_the_nav_items_once(client) -> None:
     nav = _sidebar_nav(client.get("/").text)
     assert [item["href"] for item in nav] == [
-        "/",
         "/modules#tools",
         "/tasks",
         "/live",
     ]
 
 
-def test_sidebar_starts_with_search_and_has_no_brand_row(client) -> None:
+def test_sidebar_has_no_top_search_or_brand_row(client) -> None:
     for path, _key in PAGES:
         html = client.get(path).text
         aside = re.search(r'<aside class="sidebar".*?</aside>', html, re.S)
@@ -177,20 +180,16 @@ def test_sidebar_starts_with_search_and_has_no_brand_row(client) -> None:
         assert "brand-mark" not in sidebar, path
         assert "Local workspace" not in sidebar, path
         assert 'id="collapseBtn"' not in sidebar, path
-        # search is the first element inside .sb-top, before the main nav
-        assert re.search(r'<div class="sb-top">\s*<div class="sb-search">', sidebar), (
-            path
-        )
-        assert sidebar.index('class="sb-search"') < sidebar.index('<nav class="nav"'), (
-            path
-        )
-        # exactly one sidebar search input (the history box is separate)
-        assert sidebar.count('placeholder="ค้นหา MCP, งาน, ประวัติ..."') == 1, path
-        assert sidebar.count('aria-label="ค้นหา"') == 1, path
-        assert "<kbd>⌘K</kbd>" in sidebar, path
-        # main nav and bottom settings link are untouched
+        # the top MCP/task/history search box is gone: the only search
+        # field left in the sidebar is the history one
+        assert 'class="sb-search"' not in sidebar, path
+        assert "ค้นหา MCP, งาน, ประวัติ..." not in sidebar, path
+        assert "<kbd>⌘K</kbd>" not in sidebar, path
+        assert sidebar.count('id="historySearch"') == 1, path
+        # the main nav is the first thing inside .sb-top
+        assert re.search(r'<div class="sb-top">\s*<nav class="nav"', sidebar), path
+        # main nav and bottom settings link are untouched (Home removed)
         assert [item["href"] for item in _sidebar_nav(html)] == [
-            "/",
             "/modules#tools",
             "/tasks",
             "/live",
@@ -211,7 +210,6 @@ def test_sidebar_has_exactly_one_settings_link_at_the_bottom(client) -> None:
         sidebar = aside.group(0)
         assert sidebar.count('href="/settings"') == 1, path
         assert [item["href"] for item in _sidebar_nav(html)] == [
-            "/",
             "/modules#tools",
             "/tasks",
             "/live",
@@ -299,12 +297,13 @@ def test_hide_is_persisted_migrates_legacy_and_hides_fully_on_desktop() -> None:
     mobile_tail = css.split("@media (max-width: 720px)", 1)[1]
     assert ".app.sb-hidden" not in mobile_tail
     assert ".app.sb-open .sidebar { transform: none; }" in css
-    # brand-row styles are gone; search is the top row with top spacing
+    # brand-row styles are gone; the top search box is gone too (the only
+    # sidebar search is the history input below)
     assert ".sb-head" not in css
     assert ".sb-collapse {" not in css
     assert ".sb-collapse:" not in css
     assert ".brand-mark" not in css
-    assert "margin: 12px 10px 8px;" in css
+    assert ".sb-search" not in css
     # hero mark in the middle of Home is not the sidebar brand row: it stays
     assert ".hero-mark" in css
 
@@ -389,7 +388,12 @@ def test_home_panel_starts_closed_by_default(client) -> None:
     assert 'class="app rp-closed"' in html
     assert _panel_aria(html, "panelBtn") == "false"
     assert _panel_aria(html, "panelBtnMobile") == "false"
-    assert _panel_aria(html, "rpClose") == "false"
+    # the topbar toggle is the primary open/close control; the X in the
+    # panel header is a secondary close affordance (Owner request) so the
+    # panel can always be closed even when it overlays the toggle
+    head = re.search(r'<div class="rp-head">(.*?)</div>', html, re.S)
+    assert head and 'id="rpClose"' in head.group(1)
+    assert 'aria-label="ปิดแผง"' in head.group(1)
 
 
 def test_home_panel_opens_only_with_one_time_result_signal(client) -> None:
@@ -397,7 +401,6 @@ def test_home_panel_opens_only_with_one_time_result_signal(client) -> None:
     assert 'class="app rp-closed"' not in html
     assert _panel_aria(html, "panelBtn") == "true"
     assert _panel_aria(html, "panelBtnMobile") == "true"
-    assert _panel_aria(html, "rpClose") == "true"
 
     plain = client.get("/?c=c-000000000000").text
     assert 'class="app rp-closed"' in plain
@@ -419,7 +422,24 @@ def test_panel_toggle_uses_one_time_signal_then_session_preference() -> None:
     # Mobile loads always start closed; every toggle syncs aria-expanded.
     assert "applyPanel(false, false)" in js
     assert "setPanelExpanded" in js
-    assert 'rpCloseBtn.setAttribute("aria-expanded"' in js
+    # one reusable toggle pattern; the panel-header X is a secondary close
+    # affordance that reuses the same applyPanel path (rp-closed + aria
+    # false on every toggle + persisted preference)
+    assert "bindToggle(" in js
+    assert re.search(
+        r'var rpCloseBtn = document\.getElementById\("rpClose"\);.*?'
+        r'rpCloseBtn\.addEventListener\("click", function \(\) \{\s*'
+        r"applyPanel\(false, true\);",
+        js,
+        re.S,
+    )
+    apply_body = re.search(
+        r"function applyPanel\(open, persist\) \{(.*?)\n  \}", js, re.S
+    )
+    assert apply_body
+    assert 'app.classList.toggle("rp-closed", !open)' in apply_body.group(1)
+    assert "setPanelExpanded(open)" in apply_body.group(1)
+    assert "if (persist) writePanelPref(open)" in apply_body.group(1)
 
 
 def test_home_polling_never_opens_the_panel_itself() -> None:
@@ -506,15 +526,14 @@ def test_sidebar_bar_is_the_only_sidebar_scroller() -> None:
     assert ".app.sb-hidden .sidebar { display: none; }" in css
 
 
-def test_sidebar_content_flows_from_search_to_settings_in_one_bar() -> None:
+def test_sidebar_content_flows_from_nav_to_settings_in_one_bar() -> None:
     template = (REPO / "solocorp_app" / "templates" / "_sidebar.html").read_text(
         encoding="utf-8"
     )
-    # one scroll flow in DOM order: search -> nav (MCP tools lives inside),
-    # history, and the settings/profile group last, reachable by scrolling
-    # the bar to its bottom when the flow is taller than the viewport
+    # one scroll flow in DOM order: nav (MCP tools lives inside), history,
+    # and the settings/profile group last, reachable by scrolling the bar to
+    # its bottom when the flow is taller than the viewport
     markers = [
-        'class="sb-search"',
         '<nav class="nav"',
         'class="history"',
         'class="settings"',
@@ -762,6 +781,49 @@ def test_composer_is_a_pill_and_keeps_every_control() -> None:
     assert "background: var(--accent)" in send_css
 
 
+def test_composer_is_one_compact_row_with_a_capped_autosize() -> None:
+    template = (TEMPLATES / "_composer.html").read_text(encoding="utf-8")
+    textarea = re.search(r'<textarea[^>]*id="brief"[^>]*>', template)
+    assert textarea
+    tag = textarea.group(0)
+    # starts at one line, not the old two-row box
+    assert 'rows="1"' in tag
+    assert 'rows="2"' not in tag
+    # the submit contract is untouched
+    for attr in ('name="brief"', 'maxlength="2000"', "required"):
+        assert attr in tag
+    # no new fake controls: the chip is still a plain label button (no
+    # dropdown/menu was added without a real handler behind it)
+    assert "<select" not in template
+    assert "aria-haspopup" not in template
+    assert template.count("<button") == 4
+    # estimate line keeps its endpoint and is still driven by app.js
+    assert 'id="estimate-line"' in template
+    assert 'data-endpoint="/api/chat/estimate"' in template
+    app_js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'getElementById("estimate-line")' in app_js
+    assert 'getAttribute("data-endpoint")' in app_js
+
+    css = (STATIC / "home.css").read_text(encoding="utf-8")
+    # the pill is one flex row: attach / brief / chip+mic+send
+    assert "display: flex" in _css_block(css, ".composer-pill")
+    ta_css = _css_block(css, ".composer textarea")
+    assert "max-height: 140px" in ta_css
+    assert "overflow-y: auto" in ta_css
+    assert "min-height: 44px" not in ta_css
+    # the estimate is a single truncated 10px line, not a wrapped paragraph
+    estimate_css = _css_block(css, ".composer-estimate")
+    assert "font-size: 10px" in estimate_css
+    assert "white-space: nowrap" in estimate_css
+    assert "text-overflow: ellipsis" in estimate_css
+
+    js = (STATIC / "home.js").read_text(encoding="utf-8")
+    # autosize grows from scrollHeight but is capped at 6 lines / 140px
+    assert "Math.min(brief.scrollHeight, maxHeight)" in js
+    assert "Math.min(lineHeight * 6 + 12, 140)" in js
+    assert "brief.addEventListener('input', autosizeBrief)" in js
+
+
 def test_scroll_to_latest_button_appears_only_when_away_from_bottom() -> None:
     template = (TEMPLATES / "home.html").read_text(encoding="utf-8")
     # rendered once, in the thread composer zone, hidden by default
@@ -891,10 +953,13 @@ def test_sidebar_and_topbar_active_states_are_quiet_gray() -> None:
     assert "box-shadow" not in active
     history_active = _css_block(css, ".history-item.active")
     assert "background: var(--panel-2)" in history_active
-    # topbar panel toggle is a ghost icon now (still the same button/aria)
+    # topbar panel toggle is a small ghost icon now (still the same
+    # button/aria, no thick frame, usable hit area)
     toggle = _css_block(css, ".icon-btn.panel-toggle")
     assert "background: transparent" in toggle
     assert "border-color: transparent" in toggle
+    assert "width: 28px" in toggle
+    assert "height: 28px" in toggle
 
 
 def test_rightpanel_tabs_are_quiet_pills() -> None:

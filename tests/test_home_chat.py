@@ -87,8 +87,11 @@ def test_post_creates_conversation_and_redirects(shell) -> None:
     assert response.status_code == 303
     location = response.headers["location"]
     # A turn with a completed artifact redirects with the one-time
-    # &panel=result signal (pinned in test_smalltalk); accept it here.
-    match = re.fullmatch(r"/\?c=(c-[a-f0-9]{12})(&panel=result)?", location)
+    # &panel=result&task=<id> signal (pinned in test_smalltalk); accept it.
+    match = re.fullmatch(
+        r"/\?c=(c-[a-f0-9]{12})(&panel=result(&task=task-[a-f0-9]{12})?)?",
+        location,
+    )
     assert match, location
 
     conversation_id = match.group(1)
@@ -147,12 +150,12 @@ def test_second_message_appends_to_the_same_conversation(shell) -> None:
         follow_redirects=False,
     )
     assert second.status_code == 303
-    # Same conversation; the one-time panel=result signal may be appended
-    # when the turn produced a completed artifact (see test_smalltalk).
-    assert second.headers["location"] in (
-        f"/?c={conversation_id}",
-        f"/?c={conversation_id}&panel=result",
-    )
+    # Same conversation; the one-time panel signal (with the task id) may be
+    # appended when the turn produced a completed artifact (test_smalltalk).
+    assert re.fullmatch(
+        rf"/\?c={conversation_id}(&panel=result(&task=task-[a-f0-9]{{12}})?)?",
+        second.headers["location"],
+    ), second.headers["location"]
 
     record = runtime.conversations.get(conversation_id)
     assert [turn["text"] for turn in record["turns"]][::2] == [

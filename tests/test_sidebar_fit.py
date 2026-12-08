@@ -46,13 +46,12 @@ def client(tmp_path: Path, monkeypatch):
         yield test_client
 
 
-def test_sidebar_has_all_four_main_links_in_order(client) -> None:
+def test_sidebar_has_all_main_links_in_order(client) -> None:
     html = client.get("/").text
     nav = re.search(r'<nav class="nav"[^>]*>(.*?)</nav>', html, re.S)
     assert nav, "sidebar nav missing"
     hrefs = re.findall(r'class="nav-item[^"]*"[^>]*href="([^"]+)"', nav.group(1))
     assert hrefs == [
-        "/",
         "/modules#tools",
         "/tasks",
         "/live",

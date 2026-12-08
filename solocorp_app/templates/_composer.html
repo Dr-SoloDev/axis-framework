@@ -2,10 +2,10 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
   {% if conversation %}<input type="hidden" name="conversation_id" value="{{ conversation.id }}" />{% endif %}
   <div class="composer-pill">
-    <textarea id="brief" name="brief" rows="2" maxlength="2000" required autofocus placeholder="{% if conversation %}พิมพ์ข้อความต่อ...{% else %}พิมพ์ข้อความ หรือสั่งงาน AXIS...{% endif %}"></textarea>
+    <button type="button" class="icon-btn composer-attach" title="แนบไฟล์" aria-label="แนบไฟล์"><svg class="ico"><use href="#i-clip"/></svg></button>
+    <textarea id="brief" name="brief" rows="1" maxlength="2000" required autofocus placeholder="{% if conversation %}พิมพ์ข้อความต่อ...{% else %}พิมพ์ข้อความ หรือสั่งงาน AXIS...{% endif %}"></textarea>
     <div class="composer-bar">
-      <button type="button" class="icon-btn" title="แนบไฟล์" aria-label="แนบไฟล์"><svg class="ico"><use href="#i-clip"/></svg></button>
-      <button type="button" class="model-chip"><b>AXIS Core</b> · local</button>
+      <button type="button" class="model-chip" title="โมเดล: AXIS Core (local)"><b>AXIS Core</b></button>
       <button type="button" class="icon-btn" title="พูด" aria-label="พูด"><svg class="ico"><use href="#i-mic"/></svg></button>
       <button type="submit" class="send-btn" title="ส่ง" aria-label="ส่ง"><svg class="ico"><use href="#i-send"/></svg></button>
     </div>

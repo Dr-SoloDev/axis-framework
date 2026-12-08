@@ -1,6 +1,76 @@
 
+  // ---------- Phase A: room task binding + remembered task/tab ----------
+  // The server renders every task linked to this room's turns. The selected
+  // task and the open tab are remembered per room in sessionStorage, so
+  // closing the panel (X or the topbar toggle) and opening it again returns
+  // to the same task/tab instead of resetting to some other task.
+  const PANEL_STATE_KEY = 'axis-panel-state';
+  const TASK_ID_RE = /^task-[a-f0-9]{12}$/;
+  let roomId = '';
+  try { roomId = new URLSearchParams(window.location.search).get('c') || ''; } catch (e) { /* URL API unavailable */ }
+
+  function readPanelState() {
+    try {
+      const raw = sessionStorage.getItem(PANEL_STATE_KEY);
+      const data = raw ? JSON.parse(raw) : null;
+      return data && typeof data === 'object' ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function writePanelState(patch) {
+    const next = readPanelState() || {};
+    next.c = roomId;
+    Object.keys(patch).forEach((key) => { next[key] = patch[key]; });
+    try { sessionStorage.setItem(PANEL_STATE_KEY, JSON.stringify(next)); } catch (e) { /* storage disabled */ }
+  }
+
+  const taskButtons = [...document.querySelectorAll('[data-panel-task]')];
+  // The panel header names the MCP department of the selected task. Each chip
+  // carries that metadata from the server, so switching chips updates the
+  // header immediately instead of keeping the previous task's department.
+  const headName = document.getElementById('rpHeadName');
+  const headDesc = document.getElementById('rpHeadDesc');
+  function updateHead(taskId) {
+    const btn = taskButtons.find((b) => b.dataset.panelTask === taskId);
+    if (!headName || !btn) return;
+    headName.textContent = btn.dataset.moduleHead || 'ยังไม่มีงาน';
+    if (headDesc) {
+      headDesc.textContent = btn.dataset.moduleDesc || '';
+      headDesc.hidden = !btn.dataset.moduleDesc;
+    }
+  }
+  const TASK_BLOCKS = [
+    { selector: '[data-task-panel]', key: 'taskPanel' },
+    { selector: '[data-task-files]', key: 'taskFiles' },
+    { selector: '[data-task-browser]', key: 'taskBrowser' },
+  ];
+  function taskExists(taskId) {
+    return TASK_ID_RE.test(taskId || '') && taskButtons.some((btn) => btn.dataset.panelTask === taskId);
+  }
+  function selectTask(taskId, persist) {
+    if (!taskExists(taskId)) return false;
+    taskButtons.forEach((btn) => {
+      const on = btn.dataset.panelTask === taskId;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+    });
+    TASK_BLOCKS.forEach((spec) => {
+      document.querySelectorAll(spec.selector).forEach((block) => {
+        block.hidden = block.dataset[spec.key] !== taskId;
+      });
+    });
+    updateHead(taskId);
+    if (persist) writePanelState({ task: taskId });
+    return true;
+  }
+  taskButtons.forEach((btn) => {
+    btn.addEventListener('click', () => selectTask(btn.dataset.panelTask, true));
+  });
+
   const tabs = [...document.querySelectorAll('.rp-tab')];
-  function activateTab(tab) {
+  function activateTab(tab, persist) {
     tabs.forEach((t) => {
       const on = t === tab;
       t.classList.toggle('active', on);
@@ -8,10 +78,11 @@
       t.tabIndex = on ? 0 : -1;
     });
     document.querySelectorAll('.rp-view').forEach(v => v.classList.toggle('active', v.dataset.view === tab.dataset.tab));
+    if (persist) writePanelState({ tab: tab.dataset.tab });
     if (tab.dataset.tab === 'terminal') loadTerminal();
   }
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('click', () => activateTab(tab, true));
     tab.addEventListener('keydown', (e) => {
       if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
       e.preventDefault();
@@ -20,9 +91,25 @@
       else if (e.key === 'End') next = tabs[tabs.length - 1];
       else next = tabs[(index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
       next.focus();
-      activateTab(next);
+      activateTab(next, true);
     });
   });
+
+  // Restore this room's remembered task/tab. A fresh one-time signal (the
+  // task id the server just validated for this room) wins over the memory;
+  // without a signal, reopening returns to the remembered task and tab.
+  const panelSignal = window.AXIS_PANEL_SIGNAL || {};
+  const storedPanelState = readPanelState();
+  const roomState = storedPanelState && storedPanelState.c === roomId ? storedPanelState : null;
+  if (taskExists(panelSignal.task)) {
+    selectTask(panelSignal.task, true);
+  } else if (roomState && taskExists(roomState.task)) {
+    selectTask(roomState.task, false);
+  }
+  if (!panelSignal.open && roomState && roomState.tab) {
+    const storedTab = tabs.find((tab) => tab.dataset.tab === roomState.tab);
+    if (storedTab) activateTab(storedTab, false);
+  }
 
   document.querySelectorAll('.nav-item').forEach((item) => {
     item.addEventListener('click', () => {
@@ -135,10 +222,13 @@
       refreshing = false;
     }
   }
-  // M2.3: composer autosize 1–5 lines (spec §2). No inline handlers.
+  // M2.3: composer autosize 1–6 lines, capped at the CSS max-height
+  // (140px): past the cap the textarea scrolls inside itself instead of
+  // pushing the thread/composer off screen. No inline handlers.
   if (brief) {
     const lineHeight = parseFloat(getComputedStyle(brief).lineHeight) || 21;
-    const maxHeight = lineHeight * 5;
+    // 6 lines + 12px vertical padding, never above the CSS cap
+    const maxHeight = Math.min(lineHeight * 6 + 12, 140);
     const autosizeBrief = () => {
       brief.style.height = 'auto';
       brief.style.height = Math.min(brief.scrollHeight, maxHeight) + 'px';

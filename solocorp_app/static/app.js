@@ -427,23 +427,32 @@
   });
 
   // ---- right panel toggle (only pages that render a panel) --------------
+  // One toggle per window: the topbar (or mobile header) button both opens
+  // and closes the panel. The X in the panel header is only a secondary
+  // close affordance (Owner request: in overlay mode the panel covers the
+  // topbar toggle, so there must always be a way to close it). bindToggle is
+  // the reusable pattern for every future feature window.
   // Default closed on every load. Open on load only for (a) the one-time
   // ?panel=result signal the server sends right after a turn that produced
   // a completed task with a real artifact, or (b) the user's own toggle
   // choice kept in sessionStorage for this tab (never localStorage, so a
   // fresh tab always starts closed). On mobile (<= 720px) every load
   // starts closed, signal or not; the user can still open it by hand.
+  function bindToggle(button, isOpen, setOpen) {
+    button.addEventListener("click", function () {
+      setOpen(!isOpen());
+    });
+  }
+
   var panelButtons = [
     document.getElementById("panelBtn"),
     document.getElementById("panelBtnMobile"),
   ].filter(Boolean);
   var PANEL_PREF_KEY = "axis-panel";
-  var rpCloseBtn = document.getElementById("rpClose");
   function setPanelExpanded(open) {
     panelButtons.forEach(function (btn) {
       btn.setAttribute("aria-expanded", String(open));
     });
-    if (rpCloseBtn) rpCloseBtn.setAttribute("aria-expanded", String(open));
   }
   function readPanelPref() {
     try {
@@ -467,13 +476,19 @@
   }
   if (panelButtons.length) {
     var panelSignalOpen = false;
+    var panelTaskSignal = "";
     try {
       var panelParams = new URLSearchParams(window.location.search);
       panelSignalOpen = panelParams.get("panel") === "result";
-      if (panelSignalOpen) {
+      panelTaskSignal = panelParams.get("task") || "";
+      // Shared with home.js before the signal is stripped: home.js binds the
+      // panel to this task (after checking it is rendered in this room).
+      window.AXIS_PANEL_SIGNAL = { open: panelSignalOpen, task: panelTaskSignal };
+      if (panelSignalOpen || panelTaskSignal) {
         // One-time: strip the signal so a reload or a later visit to this
         // room does not re-open from the old artifact. Keep ?c=... etc.
         panelParams.delete("panel");
+        panelParams.delete("task");
         var cleanSearch = panelParams.toString();
         window.history.replaceState(
           null,
@@ -499,10 +514,26 @@
     // closed state (aria-expanded="false" + rp-closed).
   }
   panelButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      applyPanel(app.classList.contains("rp-closed"), true);
-    });
+    bindToggle(
+      btn,
+      function () {
+        return !app.classList.contains("rp-closed");
+      },
+      function (open) {
+        applyPanel(open, true);
+      }
+    );
   });
+
+  // Secondary close button in the panel header. Same path as the toggle so
+  // rp-closed, every toggle's aria-expanded and the stored preference stay
+  // in sync; it exists because the overlay panel covers the topbar toggle.
+  var rpCloseBtn = document.getElementById("rpClose");
+  if (rpCloseBtn) {
+    rpCloseBtn.addEventListener("click", function () {
+      applyPanel(false, true);
+    });
+  }
 
   var mobileMq = window.matchMedia("(max-width: 720px)");
   function closePanelOnMobile(matches) {
@@ -515,10 +546,6 @@
   }
   mobileMq.addEventListener?.("change", function (event) {
     closePanelOnMobile(event.matches);
-  });
-
-  document.getElementById("rpClose")?.addEventListener("click", function () {
-    applyPanel(false, true);
   });
 
   // ---- resizable panes (drag like OpenCode) -----------------------------

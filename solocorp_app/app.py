@@ -31,7 +31,7 @@ from axis_mcp.module_registry import CORE_MODULE_IDS, is_core_module
 from . import APP_VERSION
 from .ceo_loop import redact_brief_for_api
 from .conversations import ConversationStore, participant_of
-from .cost import estimate_from_store
+from .cost import estimate_from_store, estimate_tokens
 from .live import live_status, queue_depths
 from .provider import PROVIDER_PRESETS, ProviderError
 from .runtime import AppRuntime, UnknownModuleError
@@ -91,14 +91,14 @@ PAGE_LABELS: dict[str, str] = {
     "settings": "ตั้งค่า",
 }
 
-#: Sidebar navigation — flat 4 features (P2), each a real full page. Labels
+#: Sidebar navigation — flat feature links (P2), each a real full page. Labels
 #: follow the mockup wording; order is the Owner-approved feature order.
-#: Settings is deliberately absent here: its single link lives at the bottom
-#: of the sidebar (``.settings-row`` in ``_sidebar.html``), so the main menu
-#: must not duplicate it. It stays in ``NAV_ITEMS`` above because
-#: ``MOBILE_TABS`` is sourced from the same tuple.
+#: Home is deliberately absent: the Home page and New chat are the same place,
+#: and old rooms stay reachable from history or New chat. It stays in
+#: ``NAV_ITEMS`` above because ``MOBILE_TABS`` is sourced from the same tuple.
+#: Settings is deliberately absent here too: its single link lives at the
+#: bottom of the sidebar (``.settings-row`` in ``_sidebar.html``).
 SIDEBAR_LABELS: dict[str, str] = {
-    "home": "หน้าแรก",
     "modules": "MCP tools",
     "tasks": "งาน",
     "live": "Live",
@@ -301,6 +301,14 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
         # signal (see ``_turn_has_visible_artifact``), never from an old
         # latest task/artifact already present on the page.
         "panel_open": False,
+        # Room-bound panel state; the index route replaces it with the real
+        # tasks of the open room. Empty elsewhere so the template stays safe.
+        "panel": {
+            "tasks": [],
+            "selected": "",
+            "requested": None,
+            "requested_valid": False,
+        },
         "app_version": APP_VERSION,
         "csrf_token": getattr(request.state, "csrf_token", "")
         or request.cookies.get(CSRF_COOKIE, ""),
@@ -527,6 +535,77 @@ def _conversation_groups(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+CONTEXT_USAGE_KEYS = ("prompt_tokens", "input_tokens", "total_tokens")
+
+
+def _format_token_count(count: int) -> str:
+    """Compact token display for the topbar meter (636000 -> 636k)."""
+
+    if count >= 1000:
+        text = f"{count / 1000:.1f}".rstrip("0").rstrip(".")
+        return text + "k"
+    return str(count)
+
+
+def _context_meter(conversation: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Honest context-size badge for the current room, or None to hide it.
+
+    Real provider usage wins when a stored turn carries it (the usage dict the
+    provider client returns); otherwise the only source is the room's own text
+    and the badge is a declared estimate (characters / 4), always prefixed with
+    "≈". No provider or MCP call is made here, and with no trusted context
+    limit in config there is no ring percentage.
+    """
+
+    if not isinstance(conversation, dict):
+        return None
+    turns = conversation.get("turns")
+    if not isinstance(turns, list) or not turns:
+        return None
+
+    real: int | None = None
+    for turn in reversed(turns):
+        if not isinstance(turn, dict):
+            continue
+        usage = turn.get("usage")
+        if not isinstance(usage, dict):
+            continue
+        for key in CONTEXT_USAGE_KEYS:
+            value = usage.get(key)
+            if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+                real = value
+                break
+        if real is not None:
+            break
+
+    if real is not None:
+        return {
+            "tokens": real,
+            "exact": True,
+            "display": _format_token_count(real),
+            "tooltip": (
+                "บริบทของห้องนี้: usage จริงจาก provider "
+                "(จำนวนโทเคนของเทิร์นล่าสุดที่บันทึกไว้) · ไม่ได้เรียก provider ใหม่"
+            ),
+        }
+
+    text = "\n".join(
+        str(turn.get("text") or "") for turn in turns if isinstance(turn, dict)
+    )
+    tokens = estimate_tokens(text)
+    if tokens <= 0:
+        return None
+    return {
+        "tokens": tokens,
+        "exact": False,
+        "display": f"≈ {_format_token_count(tokens)}",
+        "tooltip": (
+            "บริบทของห้องนี้: ≈ ประมาณจากข้อความในห้อง (ตัวอักษร/4) · "
+            "ยังไม่มี usage จริงที่บันทึกไว้ · ไม่ได้เรียก provider"
+        ),
+    }
+
+
 def _error_text(error: dict[str, Any], *, prefix: str) -> str:
     code = str(error.get("code") or "ERROR")
     message = str(error.get("message") or "").strip()
@@ -654,16 +733,309 @@ def _task_stages(task: dict[str, Any]) -> list[dict[str, Any]]:
     return stages
 
 
-#: One-time redirect signal: ``/?c=<id>&panel=result`` asks the thread page
-#: to open the right panel (results tab) once for the turn that just ran.
-#: The page JS strips it from the URL after reading it, so a reload or a
-#: later visit to the same room never re-opens from an old artifact.
+#: One-time redirect signal: ``/?c=<id>&panel=result&task=<task-id>`` asks the
+#: thread page to open the right panel (results tab) once for the turn that
+#: just ran, bound to that task. The page JS strips the signal from the URL
+#: after reading it, so a reload or a later visit to the same room never
+#: re-opens from an old artifact.
 PANEL_RESULT_PARAM = "panel"
 PANEL_RESULT_VALUE = "result"
+#: The task the panel should show. Validated against the room's own turns on
+#: the server before it can open anything.
+PANEL_TASK_PARAM = "task"
+TASK_ID_PATTERN = re.compile(r"^task-[a-f0-9]{12}$")
 
 
 def _panel_open_from_request(request: Request) -> bool:
     return request.query_params.get(PANEL_RESULT_PARAM) == PANEL_RESULT_VALUE
+
+
+def _panel_requested_task(request: Request) -> str | None:
+    """Raw ``?task=`` value, or None when the parameter is absent.
+
+    Kept raw (not normalised away) so the caller can tell "no task asked for"
+    (legacy ``?panel=result`` signal) from "a task was asked for but is not
+    this room's" (must not open anything).
+    """
+
+    if PANEL_TASK_PARAM not in request.query_params:
+        return None
+    return (request.query_params.get(PANEL_TASK_PARAM) or "").strip()
+
+
+def _room_task_ids(conversation: dict[str, Any] | None) -> list[str]:
+    """Task ids linked to this room's turns, newest first (deduplicated).
+
+    The conversation is the only source of room membership: a task id that is
+    not on one of its turns is never shown in this room, even when the task
+    record exists in the global tracker.
+    """
+
+    if not isinstance(conversation, dict):
+        return []
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for turn in conversation.get("turns") or []:
+        if not isinstance(turn, dict):
+            continue
+        task_id = str(turn.get("task_id") or "")
+        if task_id and task_id not in seen and TASK_ID_PATTERN.fullmatch(task_id):
+            seen.add(task_id)
+            ordered.append(task_id)
+    return list(reversed(ordered))
+
+
+def _module_metadata(modules: list[dict[str, Any]] | None) -> dict[str, dict[str, str]]:
+    """id → {name, description} straight from the registry view."""
+
+    meta: dict[str, dict[str, str]] = {}
+    for module in modules or []:
+        if not isinstance(module, dict):
+            continue
+        module_id = str(module.get("id") or "")
+        if not module_id:
+            continue
+        meta[module_id] = {
+            "name": str(module.get("name") or module_id),
+            "description": str(module.get("description") or ""),
+        }
+    return meta
+
+
+#: The panel header is one 52px row: the department identity and a short
+#: description. Registry display names carry a subtitle after an em dash
+#: ("CTO — Architect + Engineering + QA") and descriptions can be a full
+#: sentence, so both are trimmed before they reach the header.
+PANEL_HEAD_DESC_MAX = 90
+
+
+def _module_head_name(name: Any) -> str:
+    """Department identity from a registry display name ("CTO — …" → "CTO")."""
+
+    text = str(name or "").strip()
+    if " — " in text:
+        return text.split(" — ", 1)[0].strip() or text
+    return text
+
+
+def _short_description(value: Any, limit: int = PANEL_HEAD_DESC_MAX) -> str:
+    """One-line description trimmed at a word boundary for the panel header."""
+
+    text = " ".join(str(value or "").split())
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1].rsplit(" ", 1)[0] or text[: limit - 1]
+    return cut.rstrip(" ,;:") + "…"
+
+
+STATUS_TONES = {
+    "completed": "ok",
+    "failed": "bad",
+    "running": "warn",
+    "pending": "warn",
+    "routed": "warn",
+}
+
+
+def _artifact_entries(task: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Artifacts of a task record, each with its real viewer URL when possible.
+
+    The viewer route indexes into the task's ``artifacts`` list, so a URL is
+    only emitted for entries that came from that list. Legacy ``artifact_refs``
+    (no file detail on disk) are listed by name without a link.
+    """
+
+    if not isinstance(task, dict):
+        return []
+    task_id = str(task.get("task_id") or "")
+    entries: list[dict[str, Any]] = []
+    for index, artifact in enumerate(task.get("artifacts") or []):
+        if not isinstance(artifact, dict):
+            continue
+        path = str(artifact.get("path") or "")
+        if not path:
+            continue
+        entries.append(
+            {
+                "index": index,
+                "path": path,
+                "name": Path(path).name or path,
+                "sha256": str(artifact.get("sha256") or ""),
+                "bytes": artifact.get("bytes"),
+                "url": f"/tasks/artifact/{task_id}/{index}",
+            }
+        )
+    if entries:
+        return entries
+    for ref in task.get("artifact_refs") or []:
+        path = str(ref or "")
+        if not path:
+            continue
+        entries.append(
+            {
+                "index": None,
+                "path": path,
+                "name": Path(path).name or path,
+                "sha256": "",
+                "bytes": None,
+                "url": "",
+            }
+        )
+    return entries
+
+
+def _snapshot_artifact_entries(snapshot: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Artifacts from a stored turn card when the task record is gone."""
+
+    if not isinstance(snapshot, dict):
+        return []
+    entries: list[dict[str, Any]] = []
+    for artifact in snapshot.get("artifacts") or []:
+        if not isinstance(artifact, dict):
+            continue
+        path = str(artifact.get("path") or "")
+        if not path:
+            continue
+        entries.append(
+            {
+                "index": None,
+                "path": path,
+                "name": str(artifact.get("name") or Path(path).name or path),
+                "sha256": str(artifact.get("sha256") or ""),
+                "bytes": artifact.get("bytes"),
+                "url": "",
+            }
+        )
+    return entries
+
+
+def _panel_task_view(
+    task_id: str,
+    record: dict[str, Any] | None,
+    snapshot: dict[str, Any] | None,
+    module_meta: dict[str, dict[str, str]],
+    *,
+    selected: bool,
+) -> dict[str, Any]:
+    """One task as the panel needs it: real fields only, nothing invented."""
+
+    record = record if isinstance(record, dict) else {}
+    snapshot = snapshot if isinstance(snapshot, dict) else {}
+    module = str(record.get("module") or snapshot.get("module") or "")
+    meta = module_meta.get(module) or {}
+    module_name = meta.get("name") or (module.upper() if module else "Task")
+    status = str(record.get("status") or snapshot.get("status") or "unknown")
+    when = str(
+        record.get("completed_at")
+        or record.get("created_at")
+        or snapshot.get("completed_at")
+        or ""
+    )
+    artifacts = (
+        _artifact_entries(record) if record else _snapshot_artifact_entries(snapshot)
+    )
+    if record:
+        stages = _task_stages(record)
+    else:
+        stages = [
+            {
+                "name": str(snapshot.get("task_type") or "task"),
+                "state": "done" if snapshot else "unknown",
+                "at": snapshot.get("completed_at"),
+                "detail": "record not found in tracker",
+            },
+            {
+                "name": status,
+                "state": "failed" if status == "failed" else "done",
+                "at": snapshot.get("completed_at"),
+                "detail": "",
+            },
+        ]
+    return {
+        "task_id": task_id,
+        "short_id": task_id[-6:],
+        "module": module,
+        "module_name": module_name,
+        "module_head": _module_head_name(module_name),
+        "module_description": meta.get("description") or "",
+        "module_desc_short": _short_description(meta.get("description") or ""),
+        "tool": str(snapshot.get("tool") or ""),
+        "status": status,
+        "tone": STATUS_TONES.get(status, "warn"),
+        "when": when,
+        "stages": stages,
+        "artifacts": artifacts,
+        "error_detail": str(record.get("error_detail") or ""),
+        "selected": selected,
+    }
+
+
+def _panel_context(
+    runtime: AppRuntime,
+    conversation: dict[str, Any] | None,
+    request: Request,
+) -> dict[str, Any]:
+    """The right panel bound to this room's tasks (fail-open on every source)."""
+
+    room_ids = _room_task_ids(conversation)
+    records: dict[str, dict[str, Any]] = {}
+    snapshots: dict[str, dict[str, Any]] = {}
+    modules: list[dict[str, Any]] = []
+    try:
+        for task in runtime.tasks():
+            task_id = str(task.get("task_id") or "")
+            if task_id:
+                records[task_id] = task
+    except Exception:  # noqa: BLE001 - panel must never break a page
+        pass
+    if isinstance(conversation, dict):
+        for turn in conversation.get("turns") or []:
+            if not isinstance(turn, dict):
+                continue
+            task_id = str(turn.get("task_id") or "")
+            if task_id and isinstance(turn.get("task"), dict):
+                snapshots[task_id] = turn["task"]
+    try:
+        modules = runtime.modules()
+    except Exception:  # noqa: BLE001
+        modules = []
+
+    requested = _panel_requested_task(request)
+    requested_valid = requested is not None and requested in room_ids
+    selected = requested if requested_valid else (room_ids[0] if room_ids else "")
+    meta = _module_metadata(modules)
+    views = [
+        _panel_task_view(
+            task_id,
+            records.get(task_id),
+            snapshots.get(task_id),
+            meta,
+            selected=task_id == selected,
+        )
+        for task_id in room_ids
+    ]
+    selected_view = next((view for view in views if view["selected"]), None)
+    return {
+        "tasks": views,
+        "selected": selected,
+        "requested": requested,
+        "requested_valid": requested_valid,
+        # Header of the panel: the real MCP department of the selected task.
+        # Empty when the room has no tasks; the template renders that honestly.
+        "head": {
+            "name": selected_view["module_head"] if selected_view else "",
+            "description": selected_view["module_desc_short"] if selected_view else "",
+        },
+    }
+
+
+def _panel_signal_open(request: Request, panel: dict[str, Any]) -> bool:
+    """Open only on the one-time signal, and only for a task this room owns."""
+
+    if not _panel_open_from_request(request):
+        return False
+    requested = panel.get("requested")
+    return requested is None or bool(panel.get("requested_valid"))
 
 
 def _turn_has_visible_artifact(turn: dict[str, Any]) -> bool:
@@ -858,6 +1230,10 @@ def _render(
     context = _base_context(request, active_page)
     context["notice"] = _notice(request)
     context.update(extra or {})
+    # Every page that renders a room (index, chat error, args request) gets
+    # the same honest context badge; non-chat pages have no conversation.
+    if "context_meter" not in context:
+        context["context_meter"] = _context_meter(context.get("conversation"))
     return templates.TemplateResponse(
         request=request,
         name=template,
@@ -913,9 +1289,10 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "conversation": conversation,
                 "active_conversation_id": conversation["id"] if conversation else "",
                 "panel_enabled": True,
-                "panel_open": _panel_open_from_request(request),
+                "panel": _panel_context(runtime, conversation, request),
             }
         )
+        context["panel_open"] = _panel_signal_open(request, context["panel"])
         return _render(
             request,
             "home.html",
@@ -1007,6 +1384,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     ),
                     "panel_enabled": True,
                     "panel_open": False,
+                    "panel": _panel_context(runtime, conversation, request),
                     "chat_error": "brief must be 1-2000 characters",
                 }
             )
@@ -1082,6 +1460,9 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     "active_conversation_id": conversation_id,
                     "panel_enabled": True,
                     "panel_open": False,
+                    "panel": _panel_context(
+                        runtime, store.get(conversation_id), request
+                    ),
                     "args_request": {**args_request, "brief": trimmed},
                 }
             )
@@ -1117,13 +1498,17 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             task_payload["conversation_url"] = f"/?c={conversation_id}"
             return JSONResponse(task_payload, status_code=200)
         # HTML path only: open the panel once when this very turn produced
-        # a completed task with a real artifact. Every other turn (small
-        # talk, CEO quick, failed without artifact) redirects plain and
-        # the thread loads with the panel closed.
+        # a completed task with a real artifact. The signal carries the task
+        # id so the panel binds to that exact task; the server validates it
+        # against the room before it can open anything. Every other turn
+        # (small talk, CEO quick, failed without artifact) redirects plain
+        # and the thread loads with the panel closed.
         if _turn_has_visible_artifact(turn):
-            return _redirect(
-                f"/?c={conversation_id}&{PANEL_RESULT_PARAM}={PANEL_RESULT_VALUE}"
-            )
+            task_id = str(task.get("task_id") or "") if isinstance(task, dict) else ""
+            signal = f"/?c={conversation_id}&{PANEL_RESULT_PARAM}={PANEL_RESULT_VALUE}"
+            if TASK_ID_PATTERN.fullmatch(task_id):
+                signal += f"&{PANEL_TASK_PARAM}={task_id}"
+            return _redirect(signal)
         return _redirect(f"/?c={conversation_id}")
 
     # -------------------------------------------------------------- modules

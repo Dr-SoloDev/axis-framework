@@ -1,11 +1,12 @@
-"""P2 — sidebar content: flat 4 main-nav features, settings at the bottom row,
+"""P2 — sidebar content: flat main-nav features, settings at the bottom row,
 MCP tools button, chat history.
 
 Owner interaction model: every feature is a flat sidebar link that opens its own
 full page. No nested menus, no accordions, no feature views inside the panel.
 Tools lives inside the MCP hub; the sidebar carries a single button for it.
-Settings is not a main-nav item: its one link sits in the bottom
-``.settings-row`` next to the theme toggle.
+Home is not a sidebar item: Home and New chat are the same place, and old rooms
+stay reachable from history. Settings is not a main-nav item either: its one
+link sits in the bottom ``.settings-row`` next to the theme toggle.
 """
 
 from __future__ import annotations
@@ -69,7 +70,7 @@ def _sidebar(html: str) -> str:
     return match.group(0)
 
 
-# ── flat 4 main-nav features + MCP tools button ────────────────────────────
+# ── flat main-nav features + MCP tools button ──────────────────────────────
 
 
 def test_sidebar_order_and_labels(shell) -> None:
@@ -84,14 +85,12 @@ def test_sidebar_order_and_labels(shell) -> None:
     ]
 
     assert [href for href, _body in anchors] == [
-        "/",
         "/modules#tools",
         "/tasks",
         "/live",
     ]
-    assert labels == ["หน้าแรก", "MCP tools", "งาน", "Live"]
+    assert labels == ["MCP tools", "งาน", "Live"]
     assert [item["key"] for item in SIDEBAR_ITEMS] == [
-        "home",
         "modules",
         "tasks",
         "live",
@@ -123,7 +122,6 @@ def test_every_sidebar_link_is_a_full_page(shell) -> None:
         html = _sidebar(client.get(path).text)
         hrefs = re.findall(r'class="nav-item[^"]*"[^>]*href="([^"]+)"', html)
         assert hrefs == [
-            "/",
             "/modules#tools",
             "/tasks",
             "/live",
