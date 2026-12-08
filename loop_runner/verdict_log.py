@@ -48,17 +48,25 @@ def fingerprint(reason: str) -> str:
 
 def infer_verdict(result: str) -> str:
     """v0 heuristic from result-string prefixes (loops use consistent markers).
-    Per-loop explicit verdicts follow; this is documented scaffolding, not law."""
+    Per-loop explicit verdicts follow; this is documented scaffolding, not law.
+
+    Fail-closed (P4): an error report is FAIL, never PASS. The default branch
+    only answers PASS for a positively-marked result, so error prefixes
+    (``ERROR:`` / ``Error:``, case-insensitive) win before it.
+    """
     t = (result or "").lstrip()
     if t.startswith("⏭"):
         return "SKIP"
     if t.startswith("⚠️") or "❌" in t[:50]:
         return "FAIL"
+    if t[:50].upper().startswith("ERROR"):
+        return "FAIL"
     return "PASS"
 
 
-def append_verdict(loop_id: str, verdict: str, detail: str = "",
-                   input_hash: str | None = None) -> None:
+def append_verdict(
+    loop_id: str, verdict: str, detail: str = "", input_hash: str | None = None
+) -> None:
     """Append one verdict line. Never raises (fail-safe telemetry)."""
     try:
         VDIR.mkdir(parents=True, exist_ok=True)
