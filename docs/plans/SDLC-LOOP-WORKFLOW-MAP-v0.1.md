@@ -16,12 +16,12 @@
 หลักฐานสรุป:
 
 - `intent.md`, `Axis.md`, `agent.md` และ audit trail ของลูป **ยังไม่มี instance จริงสักไฟล์** — มีแต่เทมเพลต (grep `INT-20` เจอแค่เทมเพลตและเอกสาร Product)
-- coverage gate ขัดกันเอง 2 เกณฑ์ (CI ใช้ `--threshold=9`, SOP-04 ใช้ ≥80% + QA sign-off) — บันทึกไว้แล้วใน `decisions/ADR-029-rules-sop-logic-conflicts.md` X4/X5 แต่ยังไม่มีคำตัดสิน
+- coverage gate ขัดกันเอง 2 เกณฑ์ (CI ใช้ `--threshold=9`, SOP-04 ใช้ ≥80% + QA sign-off) — บันทึกไว้แล้วใน `decisions/ADR-029-rules-sop-logic-conflicts.md` X4/X5 แต่ยังไม่มีคำตัดสิน → **✅ ตัดสินแล้ว 2026-12-08:** X4 (Owner) = ยึด 9% เป็นพื้นบังคับก่อน ยกระดับทีละโมดูลผ่าน ADR; X5 (CEO) = `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI (รอ implement)
 - deploy ของจริงคือ `git push` + restart process ในเครื่อง ไม่มี staging/production แยก ไม่มี human approval ที่บันทึกได้ และ rollback ยังไม่เคย rehearsal (ไม่มีหลักฐาน rehearsal ใน repo นอกจากข้อเสนอในเอกสาร Product)
 - monitor มีของจริง (`bus/verdicts/*.jsonl`, watchdog model-health, `axis-status` MCP) แต่ไม่มี baseline/alert threshold และไม่เชื่อม incident → intent ใหม่
 - automation ที่มีอยู่ (loop_runner 6+ loops, pipeline_executor L4, agent worker, auto-orchestrator, mirror hook) **ยังไม่ผูกกับประตู G ใด** และ pipeline_executor currently นับ task ที่ล้มเหลวเป็น PASS ใน verdict log (ดู §6 G1)
 
-ข้อสรุปต่อ Owner ในเชิงลำดับ: **ห้ามเปิดให้ลูปวิ่งเอง** จนกว่า (1) เกณฑ์ coverage/QA จะเหลือมาตรฐานเดียว (2) rollback เคยรันจริงพร้อม RTO (3) มี audit trail ต่อ intent (4) มี baseline monitoring ที่ calibrate แล้ว
+ข้อสรุปต่อ Owner ในเชิงลำดับ: **ห้ามเปิดให้ลูปวิ่งเอง** จนกว่า (1) เกณฑ์ coverage/QA จะเหลือมาตรฐานเดียว (2) rollback เคยรันจริงพร้อม RTO (3) มี audit trail ต่อ intent (4) มี baseline monitoring ที่ calibrate แล้ว → **✅ 2026-12-08:** ข้อ (1) มีคำตัดสินแล้ว (X4/X5); ข้อที่เหลือยังต้องสร้างหลักฐานต่อ
 
 ---
 
@@ -55,7 +55,7 @@
 | QA (คิวเอ) | function ใต้ CTO (`10-qa`), ทีมมี Reality Checker ฯลฯ (`profiles/10-qa/SOUL.md`) | รันเทสต์, D3 checker, ไม่มี gate ผูกใน deploy command |
 | CyberSec (ซาย) | function ใต้ CTO (`17-cybersec`) | ไม่มีหลักฐาน security review ที่ประตูใดใน pipeline จริง |
 | Engineering (ช่างฟูล) | function ใต้ CTO (`07-engineering`) | เขียนโค้ดผ่าน agent/subagent, commit, push |
-| DevOps/SRE | ไม่มี head แยก — มี `sre`, `devops-automator`, `incident-response-commander` เป็น specialist ในทีม CTO (`profiles/cto/cto.md`) | restart script, rollback runbook บางส่วน |
+| DevOps/SRE | ไม่มี head แยก — มี `sre`, `devops-automator`, `incident-response-commander` เป็น specialist ในทีม CTO (`profiles/cto/cto.md`) | restart script, rollback runbook บางส่วน → **✅ Q11 2026-12-08: CTO รับผิดชอบรวม · SRE นำ app/busd · DevOps นำ config/MCP · IC ประสานเมื่อเกิดเหตุ** |
 | Loop Runner | cron ทุก 30 นาที (`docs/ARCHITECTURE.md`) | รัน loops L1–L4, เขียน verdict |
 | Pipeline Executor | `loop_runner/loops/pipeline_executor.py` trust L4 | dequeue → ยิง hermes/claude CLI → เขียน artifact |
 | busd | `central_bus/main:app` port 8099 | audit, handoff enforcement, queue |
@@ -151,8 +151,8 @@
 - ❌ ไม่มี self-test ก่อนส่ง QA
 
 ### G5 (Test)
-- 🚩 **เกณฑ์ขัดกัน:** CI `/deploy` ใช้ `auto_qa_gate --threshold=9`; SOP-04 บังคับ QA sign-off ที่ ≥80% (CONDITIONAL 70–79%) — `ADR-029` X4 ระบุเป็น L5 รอ Owner
-- ❌ `qa_signoff_gate.py` มีจริงแต่ไม่ถูกเรียกใน `/deploy` (ADR-029 X5) และมีหลักฐานแค่ 2 record (2026-07-20)
+- 🚩 **เกณฑ์ขัดกัน:** CI `/deploy` ใช้ `auto_qa_gate --threshold=9`; SOP-04 บังคับ QA sign-off ที่ ≥80% (CONDITIONAL 70–79%) — `ADR-029` X4 ระบุเป็น L5 รอ Owner → **✅ Owner ตัดสิน 2026-12-08: ยึด 9% เป็นพื้นบังคับก่อน ยกระดับทีละโมดูลผ่าน ADR; วันนี้ยังไม่ขึ้น 80%**
+- ❌ `qa_signoff_gate.py` มีจริงแต่ไม่ถูกเรียกใน `/deploy` (ADR-029 X5) และมีหลักฐานแค่ 2 record (2026-07-20) → **✅ CEO ตัดสิน 2026-12-08: `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI ไม่ข้ามเงียบ ๆ (รอ implement)**
 - ❌ ไม่มีข้อบังคับ red→green และไม่มี locked-test policy / flaky quarantine
 - 🟡 CI test step เป็น `continue-on-error: true`; ด่านตัดสินจริงคือ auto_qa_gate ที่รัน pytest ซ้ำ (ยัง fail-closed ผ่านตัว gate)
 - ✅ CI matrix มี app-smoke 3 OS + config-lint strict
@@ -180,7 +180,7 @@
 ### ช่องว่างระดับระบบ (ไม่ใช่รายประตู)
 - ❌ ไม่มี audit trail ต่อ intent (`bus/evidence/sdlc-loop/` ไม่มีอยู่จริง)
 - ❌ ไม่มี per-intent cost ledger (มีแค่ daily cap `SOLOCORP_LLM_DAILY_*` ใน `workers/token_ledger.py`)
-- ❌ ไม่มี retention policy ของ evidence/verdicts (Q12 เปิดอยู่)
+- ❌ ไม่มี retention policy ของ evidence/verdicts (Q12 เปิดอยู่) → **✅ Q12 Owner ตัดสิน 2026-12-08: เก็บ 90 วัน + ระบบแจ้งเตือนก่อนลบ (7 วัน/1 วัน, จำนวน/ขนาด, เลือกเก็บต่อหรือลบ) — รอ implement; รายละเอียดการเข้าถึงยังเปิด ❓**
 - 🟡 automation 6+ ตัว (loop_runner, agent worker, auto-orchestrator, mirror hook, handoff confirm, CTO MCP qa/pipeline tools) ทำงานแยกกัน **ไม่มีจุดใดรู้จัก intent id**
 - ❌ ไม่มี workflow registry 4 มุมมองใน repo (เอกสารนี้เป็นเอกสารแมปใบแรก)
 
@@ -211,6 +211,8 @@
 | **4** | Manual loop + automate ทีละ transition | วิ่ง G0→G8 ด้วยมือบน 1 intent จริง พร้อม human ที่ G7; แล้ว automate เฉพาะ transition ที่มี (a) hook test (b) maker≠checker (c) audit entry (d) วิธี rollback ของ automation นั้น | ยังไม่ปล่อยทั้งลูป; ยังไม่เปิด G7/G8 อัตโนมัติ | 1 รอบ manual ครบวงปิดด้วย intent ใหม่จาก monitor (หรือปิดพร้อมเหตุผล); ต่อ transition ที่ automate: test ของ hook แดงก่อน เขียวก่อนเปิด; จำนวน transition ที่ automate = N โดย N เพิ่มทีละ 1 | G2–G6 ตาม transition | **Q9** (small change path), **Q10** (reviewer pool), **Q7** (Axis.md cadence) |
 | **5** | Production loop | เปิด baseline monitoring 7 วัน + alert threshold ต่อ service; G7 เป็นประตู human เสมอ; incident → intent ใหม่เป็นเส้นทางเดียว | ไม่มีข้อยกเว้นให้ hotfix bypass โดยไม่ postmortem | baseline 7 วันมีตัวเลข, alert ยิงจริง 1 ครั้ง, incident จริง 1 ครั้ง → intent ใหม่ผูกกับใบเก่า; Owner+CEO อนุมัติเปิด | G8 ปิดลูป | **Q1** (baseline), **Q3** (cost/intent), **Q6** (hotfix), **Q12** (retention) |
 
+> **✅ 2026-12-08:** X4, X5 และ Q1–Q12 มีคำตัดสินแล้ว (รายละเอียดต่อท้ายแถวใน §8 · ฉบับเต็ม `SDLC-LOOP-FOUNDATION-v0.1.md` §11 และ `SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §2.2/§6) · แผน 5 ระยะยังคงเดิม; ข้อที่ยังเปิด (การเข้าถึง audit trail/สำเนา git, RTO ขั้นต่ำ, target coverage ต่อโมดูล ฯลฯ) คงเป็น ❓
+
 **แผนภาพสั้น as-is → to-be:**
 
 ```
@@ -233,19 +235,19 @@ idea ──► chat/dispatch              idea ──► intent.md ──► spe
 
 ## 8. ธงที่ยกถึง Owner (ไม่ตัดสินแทน)
 
-เฉพาะคำถามจาก `SDLC-LOOP-FOUNDATION-v0.1.md` §11 ที่กระทบลำดับทำ:
+เฉพาะคำถามจาก `SDLC-LOOP-FOUNDATION-v0.1.md` §11 ที่กระทบลำดับทำ (คำตัดสิน 2026-12-08 บันทึกต่อท้ายแต่ละแถว; ข้อที่ยังเปิดคง ❓):
 
 | # | คำถาม | กระทบระยะ | ถ้าไม่ตอบทัน |
 |:-:|:--|:--|:--|
-| **Q4** | Audit trail เก็บที่ไหน (git vs Central Bus) | 1, 2 | ระยะ 1 เขียน transitions ผิดที่ แล้วต้องย้าย = หลักฐานขาดความต่อเนื่อง |
-| **Q8** | ใช้ลูปกับ repo/service ไหนก่อน | 1 | intent แรกไม่มีขอบเขต → หลักฐาน D-loop ใช้กับของอื่นไม่ได้ |
-| **Q2** | ใครสั่ง rollback ตอนฉุกเฉิน | 3 | rehearsal ไม่มีผู้อนุมัติชัด → ยืนยันไม่ได้ว่ากลับได้ |
-| **Q11** | DevOps/SRE สังกัดไหน | 3 | rollback runbook ไม่มี owner ที่รับผิดชอบจริง |
-| **Q5** | CyberSec veto หรือ advisory | 2, 4 | G5/G6 จะ block หรือไม่ block ไม่ชัด |
-| **Q9** | ทุก intent ต้อง spec เต็มไหม | 4 | automate transition ไม่ได้เพราะ path ย่อไม่มีนิยาม |
-| **Q10** | Reviewer pool ที่ G6 | 4 | G6 ยังไม่มีคนให้หมุน |
-| Q1, Q3, Q7, Q12 | baseline / cost / memory cadence / retention | 5 | เลื่อนได้ถึงระยะ 5 โดยไม่block 1–4 |
-| Q6 | Hotfix bypass | 5 | เลื่อนได้ |
+| **Q4** | Audit trail เก็บที่ไหน (git vs Central Bus) | 1, 2 | ระยะ 1 เขียน transitions ผิดที่ แล้วต้องย้าย = หลักฐานขาดความต่อเนื่อง → ✅ Owner 2026-12-08: Central Bus ก่อน (JSONL append-only, ไม่ผลัก git; retention/ย้าย git ภายหลังยังเปิด ❓) |
+| **Q8** | ใช้ลูปกับ repo/service ไหนก่อน | 1 | intent แรกไม่มีขอบเขต → หลักฐาน D-loop ใช้กับของอื่นไม่ได้ → ✅ Owner 2026-12-08: เริ่มกับ SoloCorp App ใน repo นี้ |
+| **Q2** | ใครสั่ง rollback ตอนฉุกเฉิน | 3 | rehearsal ไม่มีผู้อนุมัติชัด → ยืนยันไม่ได้ว่ากลับได้ → ✅ Owner 2026-12-08: hybrid (CEO on-call สั่งได้เฉพาะเส้นทางที่ซ้อมแล้ว+ไม่ทำลายข้อมูล; กระทบข้อมูล = Owner; บันทึกหลักฐาน+ผู้สั่ง) |
+| **Q11** | DevOps/SRE สังกัดไหน | 3 | rollback runbook ไม่มี owner ที่รับผิดชอบจริง → ✅ Owner 2026-12-08: CTO รับผิดชอบรวม · SRE นำ app/busd · DevOps นำ config/MCP · IC ประสานเมื่อเกิดเหตุ |
+| **Q5** | CyberSec veto หรือ advisory | 2, 4 | G5/G6 จะ block หรือไม่ block ไม่ชัด → ✅ Owner 2026-12-08: veto เฉพาะ High–Critical; ระดับกลางรายกรณีตามเกณฑ์ที่รับได้ |
+| **Q9** | ทุก intent ต้อง spec เต็มไหม | 4 | automate transition ไม่ได้เพราะ path ย่อไม่มีนิยาม → ✅ Owner 2026-12-08: CEO ประเมินรายใบ; งานเล็กมากข้ามได้ กระทบส่วนสำคัญใช้กระบวนการเต็ม |
+| **Q10** | Reviewer pool ที่ G6 | 4 | G6 ยังไม่มีคนให้หมุน → ✅ Owner 2026-12-08: ข้อเสนอเดิม (ไม่ใช่ผู้ทำ, หมุน CTO+QA+CyberSec, เสี่ยงสูง 2 คน); แผนกผู้ตรวจอิสระ = อนาคต |
+| Q1, Q3, Q7, Q12 | baseline / cost / memory cadence / retention | 5 | เลื่อนได้ถึงระยะ 5 โดยไม่block 1–4 → ✅ Owner 2026-12-08: Q1 = 30% ต้องแก้ไข / 50% วิกฤตเรียก Owner+CEO · Q3 = เพดานชั่วคราวก่อน เพดานจริงเมื่อใช้จริงจัง · Q7 = CTO+CEO ทบทวน `Axis.md` รายเดือน (+automation รอ implement) · Q12 = retention 90 วัน + แจ้งเตือนก่อนลบ (รอ implement; การเข้าถึงยังเปิด ❓) |
+| Q6 | Hotfix bypass | 5 | เลื่อนได้ → ✅ Owner 2026-12-08: ไม่ตั้ง bypass ล่วงหน้า; ยกมาหารือเมื่อเกิดเหตุจริง |
 
 > หมายเหตุ Q11: roster วันนี้วาง NetEng และ specialist `sre`/`devops-automator`/`incident-response-commander` ไว้ในทีม CTO แล้ว (`config/departments.json`, `profiles/cto/cto.md`) — เป็นข้อเท็จจริงประกอบการตัดสิน ไม่ใช่คำตอบแทน Owner
 
@@ -280,6 +282,7 @@ idea ──► chat/dispatch              idea ──► intent.md ──► spe
 | version | date | change | by |
 |:--|:--|:--|:--|
 | v0.1 | 2026-12-08 | ฉบับแรก — as-is map, gaps, to-be 5 ระยะ (เอกสารอย่างเดียว) | @workflow-architect |
+| v0.2 | 2026-12-08 | ซิงก์คำตัดสิน Owner/CEO 2026-12-08: X4, X5 และ Q1–Q12 (ต่อท้ายข้อความเดิมด้วย ✅ ไม่ลบของเดิม) · คงข้อที่ยังเปิดเป็น ❓ (การเข้าถึง audit trail/สำเนา git, EX-7/EX-9/EX-10, OQ1–OQ4, RTO ขั้นต่ำ, target coverage ต่อโมดูล) · อัปเดต §0, §2 (Actors), §6 (G5/ช่องว่างระดับระบบ), §7 (หมายเหตุ), §8, สรุป SPEC (เอกสารเท่านั้น) | @workflow-architect |
 
 ---
 
@@ -290,5 +293,5 @@ idea ──► chat/dispatch              idea ──► intent.md ──► spe
 - **Steps:** 9 ประตู (G0–G8) เทียบกับ 6 เส้นทางจริง (A–F)
 - **Failure classes:** ครอบจริงบางส่วน — validation/concurrent/permanent มีหลักฐาน; partial ไม่มี; timeout มีแต่ไม่ fail-closed
 - **Handoff contracts:** 5 จุดหลัก — 2 มีสัญญาชัด (MCP→busd, loop→verdict), 1 ขัดกัน (`rules/01` vs SOP-03), 1 ไม่มีสัญญา (Head→Specialist), 1 fail-open (executor→CLI)
-- **Cleanup inventory:** `bus/evidence/` (ตามวัน), `bus/verdicts/` (JSONL รายวัน), `bus/queue` archive/dead_letter, `bus/projects/*/artifacts/`, `central_bus/content/` (gitignored) — เครื่องมือมี `scripts/purge-stale-queue.py`, `scripts/cleanup-test-residue.py`; retention policy ยังไม่มี
+- **Cleanup inventory:** `bus/evidence/` (ตามวัน), `bus/verdicts/` (JSONL รายวัน), `bus/queue` archive/dead_letter, `bus/projects/*/artifacts/`, `central_bus/content/` (gitignored) — เครื่องมือมี `scripts/purge-stale-queue.py`, `scripts/cleanup-test-residue.py`; retention policy ยังไม่มี → ✅ Q12 2026-12-08: นโยบาย retention = 90 วัน + แจ้งเตือนก่อนลบ (ยังรอ implement; การเข้าถึงยังเปิด ❓)
 - **Reality Checker:** ยังไม่ผ่าน

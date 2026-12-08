@@ -96,9 +96,9 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 
 ผลคือ **การรันเดียวกันให้คำตอบต่างกัน**: ADR-029 X4 บันทึกผลรันจริง 25 ต.ค. ว่า coverage 75.3% (948 tests ผ่าน) → CI 🟢 PASS แต่ `qa_signoff_gate` ให้ได้แค่ **CONDITIONAL** (70–79%) ไม่ใช่ APPROVED
 
-- 🚩 **X4 (L5 → Owner):** ต้องเลือก 1 มาตรฐาน (ADR-029 เสนอ (ก) ปรับ `qa_signoff_gate` ใช้ config เดียวกับ CI หรือ (ข) ประกาศว่าด้าน QA ใช้เฉพาะ feature ที่ตั้ง target แล้ว) — **เอกสารนี้ไม่เลือกแทน**
-- 🚩 **X5 (L4 → CEO):** `/deploy` ข้ามขั้น QA sign-off ที่ SOP-04 บอกว่าบังคับ
-- ผลต่อระยะ 2: งานที่ **ไม่ขึ้นกับ threshold** (เช่น B1 ใน §4) เริ่มได้ แต่ **ห้ามประกาศ baseline "เขียว" อย่างเป็นทางการ** จนกว่าจะมีคำตัดสินหรือ interim ruling ที่อนุมัติแล้ว เพราะจะกลายเป็นหลักฐานของมาตรฐานที่ยังไม่ตกลง
+- 🚩 **X4 (L5 → Owner):** ต้องเลือก 1 มาตรฐาน (ADR-029 เสนอ (ก) ปรับ `qa_signoff_gate` ใช้ config เดียวกับ CI หรือ (ข) ประกาศว่าด้าน QA ใช้เฉพาะ feature ที่ตั้ง target แล้ว) — **เอกสารนี้ไม่เลือกแทน** → **✅ Owner ตัดสิน 2026-12-08: ใช้ข้อ (ก)** — ยึด 9% เป็นพื้นบังคับก่อน แล้วค่อย ๆ ยกระดับทีละโมดูลผ่าน ADR เมื่อภาพรวมแข็งแรงขึ้น; วันนี้ยังไม่ต้องขึ้น 80%
+- 🚩 **X5 (L4 → CEO):** `/deploy` ข้ามขั้น QA sign-off ที่ SOP-04 บอกว่าบังคับ → **✅ CEO ตัดสิน 2026-12-08: `/deploy` ต้องเรียก QA gate ด้วยมาตรฐานเดียวกับ CI ไม่ให้ข้ามเงียบ ๆ** (CEO จะมอบงาน implement แยก)
+- ผลต่อระยะ 2: งานที่ **ไม่ขึ้นกับ threshold** (เช่น B1 ใน §4) เริ่มได้ แต่ **ห้ามประกาศ baseline "เขียว" อย่างเป็นทางการ** จนกว่าจะมีคำตัดสินหรือ interim ruling ที่อนุมัติแล้ว เพราะจะกลายเป็นหลักฐานของมาตรฐานที่ยังไม่ตกลง → **✅ X4 ตัดสินแล้ว 2026-12-08 (9% floor) ข้อห้ามนี้จึงยกเลิกเมื่อบันทึก baseline ครบ §2.3/§2.8 (EX-6 ยังต้องทำ)**; X5 เป็นข้อกำหนดรอ implement
 
 ### 2.3 นิยาม baseline เขียว 🟡
 
@@ -184,12 +184,12 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 | หลักฐาน red→green | เฉพาะงานแก้บั๊ก | log ก่อนแก้ (fail) + หลังแก้ (pass) พร้อมเวลา |
 | Screenshot (เฉพาะ UI) | เฉพาะงาน UI | ก่อน/หลัง |
 
-> **ที่เก็บหลักฐาน (Q4 ✅ Owner ตัดสิน 2026-12-08):** หลักฐานทั้งหมดเก็บที่ Central Bus ใต้ `bus/evidence/` แบบ append-only — **ยังไม่เข้า git history ในระยะแรก** และไม่ `git add -f` evidence bundle ในช่วงนี้ · retention และการย้ายเข้า git ภายหลังยังเป็นคำถามเปิด ❓
+> **ที่เก็บหลักฐาน (Q4 ✅ Owner ตัดสิน 2026-12-08):** หลักฐานทั้งหมดเก็บที่ Central Bus ใต้ `bus/evidence/` แบบ append-only — **ยังไม่เข้า git history ในระยะแรก** และไม่ `git add -f` evidence bundle ในช่วงนี้ · retention และการย้ายเข้า git ภายหลังยังเป็นคำถามเปิด ❓ → **Q12 ✅ Owner ตัดสิน 2026-12-08: เก็บ 90 วัน** พร้อมข้อกำหนดระบบแจ้งเตือนล่วงหน้า (7 วันและ 1 วัน แจ้งจำนวน/ขนาด ให้เลือกเก็บต่อหรือลบ — ห้ามลบเงียบ ๆ; ยังไม่สร้างระบบในรอบนี้) · การเข้าถึงรายละเอียดและการย้ายเข้า git ภายหลังยังเปิด ❓
 
 ### 2.9 เกณฑ์ "พร้อมเข้าสู่การแก้บั๊ก" (test trust exit) 🟡
 
-- [ ] **X4 มีคำตัดสินหรือ interim ruling ที่ Owner/CEO อนุมัติ** → รู้ว่า "เขียว" มาตรฐานเดียวคืออะไร (❓ วันนี้ยังไม่มี)
-- [ ] **X5 มีคำตัดสิน** ว่า `/deploy` จะผูก `qa_signoff_gate` หรือประกาศเลิกใช้ (❓ ยังไม่มี)
+- [x] **X4 มีคำตัดสินหรือ interim ruling ที่ Owner/CEO อนุมัติ** → รู้ว่า "เขียว" มาตรฐานเดียวคืออะไร → **✅ ตัดสินแล้ว 2026-12-08 (Owner): ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR; วันนี้ยังไม่ขึ้น 80%**
+- [x] **X5 มีคำตัดสิน** ว่า `/deploy` จะผูก `qa_signoff_gate` หรือประกาศเลิกใช้ → **✅ ตัดสินแล้ว 2026-12-08 (CEO): `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI (งาน implement มอบแยก)**
 - [ ] baseline เขียวถูกบันทึกพร้อมหลักฐานครบ §2.8 (❓ ยังไม่มี)
 - [ ] locked-test policy (§2.4) + flaky policy (§2.6) + forbidden list (§2.7) ประกาศใช้
 - [ ] red→green (§2.5) เป็นขั้นตอนบังคับใน `plan.md` และมีตัวอย่างจริง 1 ครั้ง
@@ -206,7 +206,7 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 - **Fail-closed:** ไม่มี rollback ที่ซ้อมแล้ว = ห้าม deploy เอง (`SDLC-LOOP-FOUNDATION-v0.1.md` §7.2 ข้อ 1 · หลัก P4)
 - **ซ้อมบนงานทดลองเท่านั้น** ห้ามซ้อมบน production จริง (`SDLC-LOOP-FOUNDATION-v0.1.md` §7.2 ข้อ 4)
 - **"ซ้อมได้" =** มี runbook ที่คนอื่นรันตามได้ + หลักฐานเวลา (RTO), exit code และหลักฐานว่า state กลับได้จริง
-- **เจ้าของต่อเส้น:** ❓ ยังไม่มี (Q11)
+- **เจ้าของต่อเส้น:** ✅ Q11 ตัดสินแล้ว 2026-12-08 (Owner): CTO รับผิดชอบรวม · SRE นำเส้น app/busd · DevOps นำ config/MCP · Incident Commander ประสานเมื่อเกิดเหตุ
 
 ### 3.2 สรุป 3 เส้นทาง (as-is)
 
@@ -461,31 +461,32 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 
 | # | เกณฑ์ | หลักฐานขั้นต่ำ | สถานะ | รอใคร |
 |:-:|:------|:---------------|:-----:|:------|
-| EX-4 | **X4 มีคำตัดสิน/interim ruling** (มาตรฐาน coverage เดียว) | ADR-029 อัปเดตสถานะ | ❓ | **Owner (L5)** |
-| EX-5 | **X5 มีคำตัดสิน** (`/deploy` ผูก `qa_signoff_gate` หรือประกาศไม่ใช้) | ADR-029 + `opencode.jsonc` | ❓ | CEO (L4) |
+| EX-4 | **X4 มีคำตัดสิน/interim ruling** (มาตรฐาน coverage เดียว) | ADR-029 อัปเดตสถานะ | ✅ ตัดสินแล้ว 2026-12-08 (Owner): ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR; วันนี้ยังไม่ขึ้น 80% · 🟡 ADR-029 ยังต้องอัปเดตสถานะ | Owner (ตอบแล้ว) · CTO/CEO อัปเดต ADR |
+| EX-5 | **X5 มีคำตัดสิน** (`/deploy` ผูก `qa_signoff_gate` หรือประกาศไม่ใช้) | ADR-029 + `opencode.jsonc` | ✅ ตัดสินแล้ว 2026-12-08 (CEO): `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI · 🟡 รอ implement ใน `opencode.jsonc` | CEO (ตอบแล้ว) · Engineering (มอบแยก) |
 | EX-6 | baseline เขียวถูกบันทึกพร้อมหลักฐาน §2.8 | `bus/evidence/<date>/qa-baseline-*.json` | ❓ | CTO/QA |
-| EX-7 | locked-test + flaky + forbidden list ประกาศใช้ | เอกสาร policy/ADR | 🟡 | CTO/QA |
+| EX-7 | locked-test + flaky + forbidden list ประกาศใช้ | เอกสาร policy/ADR | 🟡 ยังเปิด · Q5 ✅ 2026-12-08 มีผลกับ security finding: CyberSec veto เฉพาะ High–Critical, ระดับกลางรายกรณี | CTO/QA |
 | EX-8 | red→green บังคับใน `plan.md` + ตัวอย่างจริง 1 ครั้ง | log แดงก่อน/เขียวก่อน + PR | ❓ | Engineering/QA |
 | EX-9 | rollback runbook 3 เส้นอยู่ใน `docs/runbooks/` ตาม §3 | 3 ไฟล์ | ❓ | CTO (+Q11) |
 | EX-10 | rehearsal ครบ 3 เส้นบนงานทดลอง พร้อม RTO + exit code + หลักฐาน state กลับได้ | `bus/evidence/` ต่อเส้น | 🟡 บางส่วน — 3/3 เส้นซ้อมใน isolated env 2026-12-08 (PASS ทั้ง 3; RTO: A rollback 654 ms · B kill→tool 1449 ms · C busd 1049 ms / app 1058 ms) หลักฐาน `bus/evidence/2026-12-08/rollback-rehearsal/` · ยังขาด: host reconnect จริง, systemd unit จริง, `git revert` บน tree จริง | CTO/QA |
-| EX-11 | เจ้าของ rollback path ต่อเส้นระบุชื่อได้ | Q11 ตอบ หรือ CEO มอบหมาย | ❓ | **Owner/CEO** |
+| EX-11 | เจ้าของ rollback path ต่อเส้นระบุชื่อได้ | Q11 ตอบ หรือ CEO มอบหมาย | ✅ Q11 ตัดสินแล้ว 2026-12-08 (Owner): CTO รับผิดชอบรวม · SRE นำ app/busd · DevOps นำ config/MCP · Incident Commander ประสานเมื่อเกิดเหตุ | Owner (ตอบแล้ว) · CTO รับต่อไป |
 | EX-12 | Q2 ตอบ (หรือ interim ruling) สำหรับส่วนฉุกเฉินของ runbook | บันทึกคำตัดสิน | ✅ ตัดสินแล้ว 2026-12-08 (Q2 = hybrid): CEO on-call สั่งได้เฉพาะเส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล + แจ้ง Owner ทันที; กระทบข้อมูล/ย้อนไม่ได้ = Owner อนุมัติ; หลักฐานก่อน/หลัง + ผู้สั่งใน audit trail | Owner (ตอบแล้ว) |
 
-**กฎ:** ห้ามข้ามข้อ EX-4/EX-5 ไปประกาศ "เขียว" มาตรฐานเดียว · ห้าม deploy เองก่อน EX-9–EX-12 (EX-12 ตอบแล้ว 2026-12-08; EX-9/EX-10/EX-11 ยังไม่ครบ) · เมื่อกลุ่ม B ครบ → จึงเริ่มทดสอบแบบครบลูปและประเมินผลด้วยหลักฐาน ไม่ใช่ความมั่นใจ
+**กฎ:** ห้ามข้ามข้อ EX-4/EX-5 ไปประกาศ "เขียว" มาตรฐานเดียว (ทั้งคู่มีคำตัดสินแล้ว 2026-12-08) · ห้าม deploy เองก่อน EX-9–EX-12 (EX-11 และ EX-12 ตอบแล้ว 2026-12-08; EX-9/EX-10 ยังไม่ครบ) · เมื่อกลุ่ม B ครบ → จึงเริ่มทดสอบแบบครบลูปและประเมินผลด้วยหลักฐาน ไม่ใช่ความมั่นใจ
 
 ---
 
 ## 6. คำถามที่ยังเป็นของ Owner (เฉพาะที่กระทบระยะ 2)
 
-อ้างจาก `SDLC-LOOP-FOUNDATION-v0.1.md` §11 · **สถานะ: Q2 และ Q4 ได้รับคำตัดสินจาก Owner แล้ว 2026-12-08 (✅); ที่เหลือ (Q3/Q5/Q11) ยังพักไว้ (parked)** เพราะ Owner สั่งว่าทำเอกสารก่อน และยังไม่พร้อมตอบ
+อ้างจาก `SDLC-LOOP-FOUNDATION-v0.1.md` §11 · **สถานะ 2026-12-08: Q2, Q3, Q4, Q5, Q11 ได้รับคำตัดสินจาก Owner แล้ว (✅)** · เพิ่ม Q12 (retention ของหลักฐาน) ที่กระทบระยะ 2 · รายละเอียดการเข้าถึง/ย้าย git ยังเปิด
 
 | # | คำถาม | กระทบอะไรในระยะ 2 | ถ้าไม่ตอบ | สถานะ |
 |:-:|:------|:-------------------|:----------|:-----:|
 | **Q2** | ใครสั่ง rollback ได้ตอนฉุกเฉิน | §3.6 · ส่วน "ฉุกเฉิน" ของ runbook ทั้ง 3 เส้น | — (ตอบแล้ว) | **✅ ตัดสินแล้ว 2026-12-08 (Owner): hybrid** — CEO on-call สั่ง rollback ได้เองเฉพาะเส้นทางที่ซ้อมแล้วใน runbook และไม่ทำลายข้อมูล (config deploy, app/busd restart, MCP reconnect) แล้วแจ้ง Owner ทันที · rollback ที่กระทบข้อมูลหรือย้อนไม่ได้ต้องรอ Owner อนุมัติเสมอ · ทุกครั้งบันทึกหลักฐานก่อน/หลัง + ผู้สั่งใน audit trail |
-| **Q3** | เพดาน cost/จำนวนรอบต่อ intent | ขอบเขตการทดสอบครบลูป (กี่รอบ กี่ token) | เพดานกว้างเกิน = ค่าใช้จ่ายเกิน; แคบเกิน = ทดสอบไม่ครบ | พัก |
-| **Q4** | Audit trail เก็บที่ไหน (git vs Central Bus) | ที่เก็บหลักฐาน test/rollback (§2.8) | — (ตอบแล้ว) | **✅ ตัดสินแล้ว 2026-12-08 (Owner): Central Bus ก่อนในช่วงแรก** — audit trail ทั้งหมดเก็บใน Central Bus (JSONL append-only) ยังไม่ผลักเข้า git ในระยะแรก · evidence bundle คงอยู่ใต้ `bus/evidence/` โดยไม่ `git add -f` ในช่วงนี้ · retention และการย้ายไป git ภายหลังยังเป็นคำถามเปิด ❓ |
-| **Q5** | CyberSec มี veto หรือ advisory | ว่า security finding เป็น blocker ของ test trust หรือไม่ | ไม่รู้ว่า High/Critical finding block ได้ไหม | พัก |
-| **Q11** | DevOps/SRE สังกัดไหน | เจ้าของ rollback runbook + การซ้อม | ไม่มีคนรับผิดชอบการซ้อมจริง | พัก |
+| **Q3** | เพดาน cost/จำนวนรอบต่อ intent | ขอบเขตการทดสอบครบลูป (กี่รอบ กี่ token) | เพดานกว้างเกิน = ค่าใช้จ่ายเกิน; แคบเกิน = ทดสอบไม่ครบ | **✅ ตัดสินแล้ว 2026-12-08 (Owner): ใช้เพดานชั่วคราวที่เสนอระหว่างช่วงเร่งพัฒนา และต้องมีเพดานจริงเมื่อเริ่มใช้งานจริงจัง** (ตัวเลขละเอียดยัง calibrate) |
+| **Q4** | Audit trail เก็บที่ไหน (git vs Central Bus) | ที่เก็บหลักฐาน test/rollback (§2.8) | — (ตอบแล้ว) | **✅ ตัดสินแล้ว 2026-12-08 (Owner): Central Bus ก่อนในช่วงแรก** — audit trail ทั้งหมดเก็บใน Central Bus (JSONL append-only) ยังไม่ผลักเข้า git ในระยะแรก · evidence bundle คงอยู่ใต้ `bus/evidence/` โดยไม่ `git add -f` ในช่วงนี้ · retention และการย้ายไป git ภายหลังยังเป็นคำถามเปิด ❓ → **อัปเดต 2026-12-08: retention ตัดสินแล้วที่ Q12 (90 วัน); การย้ายเข้า git ภายหลังยังเปิด** |
+| **Q5** | CyberSec มี veto หรือ advisory | ว่า security finding เป็น blocker ของ test trust หรือไม่ | ไม่รู้ว่า High/Critical finding block ได้ไหม | **✅ ตัดสินแล้ว 2026-12-08 (Owner): veto เฉพาะระดับ High–Critical; ระดับกลางดูเป็นรายกรณีตามเกณฑ์ที่รับได้** |
+| **Q11** | DevOps/SRE สังกัดไหน | เจ้าของ rollback runbook + การซ้อม | ไม่มีคนรับผิดชอบการซ้อมจริง | **✅ ตัดสินแล้ว 2026-12-08 (Owner): CTO รับผิดชอบรวม · SRE นำเส้น app/busd · DevOps นำ config/MCP · Incident Commander ประสานเมื่อเกิดเหตุ** |
+| **Q12** | เก็บ audit trail นานเท่าไร และใครเข้าถึงได้ | §2.3/§2.8 ที่เก็บ evidence | หลักฐานถูกลบเร็วเกินไป / ไม่มีระบบเตือนก่อนลบ | **✅ ตัดสินแล้ว 2026-12-08 (Owner): เก็บ 90 วัน + ต้องมีระบบแจ้งเตือนล่วงหน้า 7 วันและ 1 วัน (พร้อมจำนวน/ขนาด ให้เลือกเก็บต่อหรือลบ ห้ามลบเงียบ ๆ) — ระบบแจ้งเตือนเป็นข้อกำหนดรอ implement; รายละเอียดการเข้าถึงยังเปิด ❓** |
 
 > หมายเหตุ Q11: roster วันนี้มี specialist `sre`, `devops-automator`, `incident-response-commander` ในทีม CTO แล้ว (`profiles/cto/cto.md` · `config/departments.json`) — เป็นข้อเท็จจริงประกอบ ไม่ใช่คำตอบแทน Owner
 
@@ -509,8 +510,8 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | OQ1 | ใครเป็นเจ้าของ locked-test manifest และเก็บที่ไหน (`tests/` vs `bus/evidence/`) | CTO/QA | เปิด |
 | OQ2 | B1 แก้ด้วยทางใด: executor คืน marker ล้ม (⚠️/❌) หรือ raise แล้วให้ runner จัดการ FAIL | CTO | เปิด |
 | OQ3 | B3 เจตนาคือกรองทิ้งหรือ requeue | Engineering/CTO | เปิด |
-| OQ4 | RTO ขั้นต่ำที่ยอมรับได้ต่อ rollback path (ยังไม่มีตัวเลขใน repo) | CTO + Owner | เปิด |
-| OQ5 | Coverage scope ควรเป็น `central_bus` ต่อหรือทั้ง repo (กระทบ baseline) | Owner (เกี่ยว X4) | เปิด |
+| OQ4 | RTO ขั้นต่ำที่ยอมรับได้ต่อ rollback path (ยังไม่มีตัวเลขใน repo) | CTO + Owner | เปิด — เจ้าของคำตอบคือ CTO ตาม Q11 ✅; ตัวเลขยังไม่มี |
+| OQ5 | Coverage scope ควรเป็น `central_bus` ต่อหรือทั้ง repo (กระทบ baseline) | Owner (เกี่ยว X4) | เปิดบางส่วน — X4 ✅ 2026-12-08: ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR; ยังไม่มี target ต่อโมดูล |
 
 ---
 
@@ -543,11 +544,13 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 ## สรุป SPEC (ระยะ 2)
 
 - **Trigger:** เอกสารระยะ 1 เสร็จ + Owner อนุญาตให้เริ่มระยะ 2 (งานเอกสาร)
-- **Actors:** CTO (เจ้าของ) · QA · CyberSec · DevOps/SRE function · Engineering · CEO · Owner (คำถาม L5 เท่านั้น)
+- **Actors:** CTO (เจ้าของรวมตาม Q11 ✅) · QA · CyberSec · SRE (นำเส้น app/busd) · DevOps (นำ config/MCP) · Incident Commander (ประสานเมื่อเกิดเหตุ) · Engineering · CEO · Owner (คำถาม L5 เท่านั้น)
 - **Steps:** 6 ส่วน — วัตถุประสงค์ → test trust → rollback trust → ทะเบียนบั๊ก B1–B5 → เกณฑ์ออก → คำถาม Owner
 - **Failure classes ที่ครอบ:** flaky (§2.6) · แก้เทสต์กลบ (§2.7) · fail-open verdict (B1) · coverage ข้ามเงียบ (B2) · message/task หายจากคิว (B3/B4) · ops script ตรวจผิด (B5) · rollback แยกตาม 3 เส้น (§3)
-- **Handoff contracts:** red→green (§2.5) · evidence bundle (§2.8, เก็บที่ Central Bus ตาม Q4 ✅) · rollback runbook 3 เส้น (§3.3–3.5) · emergency authority (Q2 ✅ hybrid: ซ้อมแล้ว+ไม่ทำลายข้อมูล CEO on-call สั่งได้ + แจ้ง Owner; กระทบข้อมูล = Owner อนุมัติ)
-- **Cleanup inventory:** หลักฐานใน `bus/evidence/` · `.coverage.json` (gitignored) · `bus/verdicts/*.jsonl` · log ชั่วคราว `/tmp/*.json` (ควรลบหลังใช้)
+- **Handoff contracts:** red→green (§2.5) · evidence bundle (§2.8, เก็บที่ Central Bus ตาม Q4 ✅) · rollback runbook 3 เส้น (§3.3–3.5) · emergency authority (Q2 ✅ hybrid: ซ้อมแล้ว+ไม่ทำลายข้อมูล CEO on-call สั่งได้ + แจ้ง Owner; กระทบข้อมูล = Owner อนุมัติ) · QA gate ที่ `/deploy` (X5 ✅ รอ implement) · เจ้าของ rollback path (Q11 ✅)
+- **Cleanup inventory:** หลักฐานใน `bus/evidence/` (retention 90 วันตาม Q12 ✅ พร้อมระบบแจ้งเตือนก่อนลบ = รอ implement) · `.coverage.json` (gitignored) · `bus/verdicts/*.jsonl` · log ชั่วคราว `/tmp/*.json` (ควรลบหลังใช้)
+- **คำตัดสินที่บันทึกแล้ว 2026-12-08:** X4 = 9% floor ก่อน ยกทีละโมดูลผ่าน ADR (ไม่ขึ้น 80% วันนี้) · X5 = `/deploy` เรียก QA gate มาตรฐานเดียวกับ CI (รอ implement) · Q1 = 30% ต้องเข้าแก้ไข / 50% วิกฤต เรียก Owner+CEO · Q3 = เพดานชั่วคราวก่อน เพดานจริงเมื่อใช้จริงจัง · Q5 = CyberSec veto เฉพาะ High–Critical · Q6 = ไม่ตั้ง bypass ล่วงหน้า · Q7 = CTO+CEO ทบทวน `Axis.md` รายเดือน (+automation รอ implement) · Q8 = เริ่มกับ SoloCorp App · Q9 = CEO ประเมิน small change path · Q10 = reviewer pool ตามข้อเสนอเดิม · Q11 = CTO รวม / SRE app-busd / DevOps config-MCP / IC ประสาน · Q12 = retention 90 วัน (+ระบบแจ้งเตือนรอ implement)
+- **ข้อกำหนดรอ implement (รอบนี้เอกสารเท่านั้น):** ระบบแจ้งเตือนก่อนลบ evidence 90 วัน (Q12) · automation ทบทวน `Axis.md` รายเดือน (Q7) · `/deploy` ผูก QA gate (X5) · อัปเดตสถานะ ADR-029 X4/X5
 - **Reality Checker:** ยังไม่ผ่าน (เอกสารยังไม่ถูกตรวจโดยผู้ตรวจอิสระ)
 
 ## Change Log
@@ -556,3 +559,4 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 |:--------|:-----|:-------|:---|
 | v0.1 | 2026-12-08 | ฉบับแรก — ระยะ 2: test trust, rollback trust, ทะเบียนบั๊ก, เกณฑ์ออก (เอกสารเท่านั้น) | @workflow-architect |
 | v0.2 | 2026-12-08 | บันทึกคำตัดสิน Owner: **Q2 = hybrid** (rollback ฉุกเฉิน) และ **Q4 = Central Bus ก่อนในช่วงแรก** (audit trail JSONL append-only, ไม่ผลัก git, `bus/evidence/` ไม่ `git add -f`; retention/ย้าย git ภายหลังยังเปิด) — อัปเดต §2.3, §2.8, §3.6, EX-12, §6 และสรุป SPEC (เอกสารเท่านั้น) | @workflow-architect |
+| v0.3 | 2026-12-08 | บันทึกคำตัดสิน 2026-12-08 ครบชุด: **X4** (Owner: 9% floor ก่อน ยกทีละโมดูลผ่าน ADR), **X5** (CEO: `/deploy` เรียก QA gate มาตรฐานเดียวกับ CI), **Q1, Q3, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12** ตาม `SDLC-LOOP-FOUNDATION-v0.1.md` §11 · ข้อกำหนดรอ implement: ระบบแจ้งเตือนก่อนลบ evidence 90 วัน, automation ทบทวน `Axis.md` รายเดือน, `/deploy` ผูก QA gate, อัปเดต ADR-029 · ยังเปิด: รายละเอียดการเข้าถึง audit trail / สำเนา git, EX-7/EX-9/EX-10, OQ1–OQ5 บางส่วน — อัปเดต §2.2, §2.8, §2.9, §3.1, EX-4/EX-5/EX-7/EX-11, §6, §8 และสรุป SPEC (เอกสารเท่านั้น) | @workflow-architect |

@@ -89,6 +89,8 @@ Owner ต้องการเปลี่ยน SDLC จากเส้นต�
 4. **ห้ามแก้ artifact ที่อนุมัติแล้วโดยไม่ bump version และบันทึกใน Change Log** (§3)
 5. **ถ้าประตูไม่ผ่าน ให้สถานะคงอยู่ที่เดิม** และรายงาน `blocked` พร้อมหลักฐาน ไม่ใช่ "เกือบผ่าน" 🟡
 
+> **Q6 ✅ Owner ตัดสิน 2026-12-08:** ไม่ตั้งกฎข้ามลูป (hotfix bypass) ไว้ล่วงหน้า — เมื่อเกิดเหตุจริงให้ยกมาหารือร่วมกันและตัดสินเป็นกรณี ไม่มี bypass อัตโนมัติ
+
 ### 2.4 บทบาทที่เกี่ยวข้อง (RACI ย่อ)
 
 | บทบาท | ในลูปนี้ | หมายเหตุ |
@@ -100,7 +102,9 @@ Owner ต้องการเปลี่ยน SDLC จากเส้นต�
 | CTO (เวคเตอร์) | เจ้าของ technical gate; ครอบ Engineering/QA/CyberSec ตาม roster ปัจจุบัน | `profiles/INDEX.md` |
 | QA (QA-ทีม) | ตรวจความน่าเชื่อถือของเทสต์/หลักฐาน | function ใต้ CTO |
 | CyberSec (ซาย) | security review, threat model, IR | function ใต้ CTO · ทีมมี threat-analyst/vulnerability-assessor/incident-responder/red-team-operator |
-| DevOps/SRE | deploy, rollback, monitor | ❓ ไม่มี head ใน roster ปัจจุบัน — ต้องมอบหมายใต้ CTO |
+| DevOps/SRE | deploy, rollback, monitor | ❓ ไม่มี head ใน roster ปัจจุบัน — ต้องมอบหมายใต้ CTO → **✅ Q11 Owner ตัดสิน 2026-12-08: CTO รับผิดชอบรวม · SRE นำเส้น app/busd · DevOps นำ config/MCP · Incident Commander ประสานเมื่อเกิดเหตุ** |
+
+> **Q10 ✅ Owner ตัดสิน 2026-12-08:** ใช้ข้อเสนอเดิมของ reviewer pool ไว้ก่อน — ผู้ตรวจต้องไม่ใช่ผู้ทำ · หมุนเวียน CTO+QA+CyberSec · งานความเสี่ยงสูงใช้ผู้ตรวจ 2 คน · แผนกผู้ตรวจอิสระเป็นอนาคต
 
 ---
 
@@ -114,6 +118,8 @@ Owner ต้องการเปลี่ยน SDLC จากเส้นต�
 | `spec.md` | (1) เป้าหมาย/ไม่ใช่เป้าหมาย (2) acceptance criteria ทุกข้อทดสอบได้ (3) threat model + data classification (4) brand/UX ที่กระทบ (5) dependency/ข้อจำกัด (6) ธงทุกข้อมีสถานะ + ผู้อนุมัติ (7) version + Change Log | Product | CTO + CyberSec (+CEO) | `docs/templates/loop/spec.md` |
 | `plan.md` | (1) อ้าง spec version (2) ไฟล์ที่แตะเป็นตาราง (3) test plan: เทสต์ที่จะเขียน **ก่อน** fix + เทสต์ที่จะ lock (4) security impact (5) rollback/migration (6) ลำดับงาน (7) Deviation Log | Engineering | Product + CTO | `docs/templates/loop/plan.md` |
 | `Axis.md` / `agent.md` | entry มี: id, วันที่, ผู้บันทึก, หลักฐาน, กฎที่เสนอ, ขอบเขต, สถานะ, วันทบทวน | หัวหน้าแผนก | หัวหน้าแผนก (ทบทวน) | `docs/templates/loop/axis-memory.md` |
+
+> **Q9 ✅ Owner ตัดสิน 2026-12-08:** CEO ประเมินและกำหนดเป็นรายงานเป็นรายใบ — งานเล็กมากที่เปลี่ยนนิดหน่อยข้าม spec เต็มได้ แต่ถ้ากระทบส่วนสำคัญต้องใช้กระบวนการเต็ม (ผู้ทำประเมินเองไม่ได้)
 
 ### 3.2 กฎการแก้ไขแบบมีเวอร์ชัน
 
@@ -156,7 +162,7 @@ Owner ต้องการเปลี่ยน SDLC จากเส้นต�
 ### 4.3 กฎหยุดของชั้น security
 
 - SAST/secret scan/dependency check ระดับ High/Critical ที่ยังไม่แก้ = **hard block** ที่ G5/G6 🟡
-- CyberSec ให้ความเห็นได้ทุกประตู; ❓ ต้องตัดสินว่า CyberSec มี veto หรือเป็น advisory (แนวเทียบ: CFO veto ใน repo เป็น advisory)
+- CyberSec ให้ความเห็นได้ทุกประตู; ❓ ต้องตัดสินว่า CyberSec มี veto หรือเป็น advisory (แนวเทียบ: CFO veto ใน repo เป็น advisory) → **✅ Q5 Owner ตัดสิน 2026-12-08: veto เฉพาะระดับ High–Critical; ระดับกลางดูเป็นรายกรณีตามเกณฑ์ที่รับได้**
 - Waiver ด้าน security ต้องอนุมัติโดย Owner เท่านั้น 🟡
 
 ---
@@ -180,7 +186,7 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 1. **Append-only** — ห้ามแก้หรือลบ entry เดิม; ถ้าตกยุคให้เพิ่ม entry ใหม่สถานะ `retired` อ้าง id เดิม 🟡
 2. **ทุก entry ต้องมีหลักฐาน** (path/log/PR/ตัวเลข) + วันที่ + ผู้บันทึก 🟡
 3. **กติกา "ผิดซ้ำ 2–3 ครั้ง"** — นับ occurrence ใน entry เดิม: ครั้งที่ 2 = บันทึกได้, ครั้งที่ 3 = **บังคับบันทึก** + แจ้งหัวหน้าแผนก 🟡
-4. **ทบทวนรายเดือน/ก่อน milestone** — retire กฎที่ไม่จริงแล้วพร้อมเหตุผล; ห้ามเก็บกฎตายไว้ให้รก 🟡
+4. **ทบทวนรายเดือน/ก่อน milestone** — retire กฎที่ไม่จริงแล้วพร้อมเหตุผล; ห้ามเก็บกฎตายไว้ให้รก 🟡 → **✅ Q7 Owner ตัดสิน 2026-12-08: CTO+CEO ทบทวน `Axis.md` ร่วมกัน ทำได้เองไม่ต้องรอ Owner และอนุมัติให้ตั้งเป็น automation วนซ้ำรายเดือนได้** (บันทึกเป็นข้อกำหนด automation รอ implement — ยังไม่สร้างจริงในรอบนี้)
 5. **ห้ามบันทึก** secret, ข้อมูลส่วนบุคคล, credential, หรือคำสั่ง one-off ที่ไม่มีคุณค่าเรียนรู้ 🟡
 6. ความรู้ระดับ CEO (`brain/learnt.md`) ✅ ยังอยู่แยกจาก `Axis.md` (ทีม) — ไม่ทับกัน
 
@@ -211,6 +217,9 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 - เทสต์ใหม่ต้องถูกนับใน suite (ไม่มี skip ใหม่), coverage ไม่ลดต่ำกว่า baseline 9 ✅ (baseline ตั้งใจต่ำ — ห้าม "แก้" โดยเพิ่มเลขเงียบ ๆ)
 - หลักฐานที่แนบได้: pytest log + exit code, `.coverage.json`, CI run id/link, screenshot สำหรับ UI 🟡
 
+> **X4 ✅ Owner ตัดสิน 2026-12-08:** ใช้ข้อ (ก) ของ ADR-029 — ยึด **9% เป็นพื้นบังคับก่อน** แล้วค่อย ๆ ยกระดับทีละโมดูลผ่าน ADR เมื่อภาพรวมแข็งแรงขึ้น; วันนี้ยังไม่ต้องขึ้น 80%
+> **X5 ✅ CEO ตัดสิน 2026-12-08:** `/deploy` ต้องเรียก QA gate ด้วยมาตรฐานเดียวกับ CI ไม่ให้ข้ามเงียบ ๆ (CEO จะมอบงาน implement แยก)
+
 ---
 
 ## 7. ความเชื่อถือของ rollback
@@ -226,6 +235,8 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 | **เคยรันจริง** | runbook ต้องถูก rehearsal บนงานทดลอง ≥1 ครั้ง พร้อม output + exit code + เวลาที่ใช้ | 🟡 |
 | ผู้อนุมัติ | production rollback: Owner+CEO; กรณีฉุกเฉิน **✅ Q2 ตัดสินแล้ว 2026-12-08 = hybrid**: CEO on-call สั่ง rollback ได้เองเฉพาะเส้นทางที่ซ้อมแล้วใน runbook และไม่ทำลายข้อมูล (config deploy, app/busd restart, MCP reconnect) แล้วแจ้ง Owner ทันที · rollback ที่กระทบข้อมูลหรือย้อนไม่ได้ = รอ Owner อนุมัติเสมอ · ทุกครั้งบันทึกหลักฐานก่อน/หลัง + ผู้สั่งใน audit trail | ✅ (Q2, §11) |
 | หลักฐานก่อน autonomy | บันทึก rehearsal + RTO ที่วัดได้ + แผนจัดการข้อมูลที่อาจไม่ reversible (migration) | 🟡 |
+
+> **Q11 ✅ Owner ตัดสิน 2026-12-08 (เจ้าของ rollback path):** CTO รับผิดชอบรวม · SRE นำเส้น app/busd · DevOps นำ config/MCP · Incident Commander ประสานเมื่อเกิดเหตุ
 
 ### 7.2 กฎ
 
@@ -250,7 +261,7 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 | Security | auth failure, secret-scan alert, anomaly | แจ้ง CyberSec ทันที |
 
 - **Baseline** = ค่ากลางจากการทำงานปกติ (ขั้นต่ำ rolling 7 วัน หรือ baseline ของ release ก่อน) 🟡
-- ตัวเลขทั้งหมดเป็นข้อเสนอ ต้อง calibrate ต่อ service ก่อนใช้จริง ❓
+- ตัวเลขทั้งหมดเป็นข้อเสนอ ต้อง calibrate ต่อ service ก่อนใช้จริง ❓ → **✅ Q1 Owner ตัดสิน 2026-12-08: เกณฑ์ตัวเลขใช้ได้ แต่ 30% = "ต้องเข้าแก้ไข" และ 50% = วิกฤต "ช้าเกินไป" ต้องเรียก Owner+CEO ทันที**
 
 ### 8.2 ระดับความผิดปกติและสิ่งที่ทำ
 
@@ -281,6 +292,8 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 | ไฟล์ที่แตะ | แจ้งเมื่อเกินขอบเขต plan | ต้องอนุมัติ plan amendment |
 | จำนวน waiver | ต่อประตู ≤ 1 | เกินแล้วต้อง CEO/Owner |
 
+> **Q3 ✅ Owner ตัดสิน 2026-12-08:** ใช้เพดานชั่วคราวตามตารางนี้ระหว่างช่วงเร่งพัฒนา และต้องมีเพดานจริงเมื่อเริ่มใช้งานจริงจัง (ตัวเลขสุดท้ายยัง calibrate ได้)
+
 ### 9.2 การหยุดลูป (fail-closed conditions)
 
 หยุดทันที + สถานะ `blocked` + แนบหลักฐาน เมื่อ:
@@ -303,7 +316,7 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 
 - ที่เก็บ (**✅ Owner ตัดสิน 2026-12-08, Q4 = Central Bus ก่อนในช่วงแรก**): audit trail ทั้งหมดเก็บใน Central Bus แบบ JSONL append-only ตามแนวทาง `bus/evidence/` ของ SOP-06 — path ที่เสนอ `bus/evidence/sdlc-loop/<intent-id>/transitions.jsonl` · ยังไม่ผลักเข้า git ในระยะแรก และไม่ `git add -f` evidence bundle ในช่วงนี้ · หลักฐานจึงยังอยู่ที่ Central Bus และยังไม่เข้า git history
 - ห้ามแก้/ลบ entry; แก้ด้วย entry ใหม่ 🟡
-- ระยะเวลาเก็บ (retention): ข้อเสนอ = ตลอดอายุของ intent + 1 ปี ❓ **ยังเปิด** — Q4 ตัดสินเฉพาะที่เก็บ ยังไม่ตัดสิน retention และการย้ายไป git ภายหลัง
+- ระยะเวลาเก็บ (retention): ข้อเสนอเดิม = ตลอดอายุของ intent + 1 ปี → **✅ Q12 Owner ตัดสิน 2026-12-08: เก็บ 90 วัน** และ **ต้องมีระบบแจ้งเตือนล่วงหน้าก่อนถึงกำหนด** (แจ้ง 7 วันและ 1 วัน พร้อมจำนวน/ขนาด และให้เลือกเก็บต่อหรือลบ — ห้ามลบเงียบ ๆ) · **ระบบแจ้งเตือนยังไม่สร้างในรอบนี้ = ข้อกำหนดรอ implement** · รายละเอียดการเข้าถึงและ Q4 สำเนา git ภายหลังยังเป็นคำถามเปิด ❓
 
 ---
 
@@ -319,26 +332,28 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 
 หลักการของแผน: **ห้ามข้ามระยะ**; ระยะ 4 ต้องอัตโนมัติทีละ transition ไม่ใช่เปิดทั้งลูป; ทุกระยะต้องมีหลักฐานก่อนไปต่อ ✅ (แนวเดียวกับ `rules/06-certification.md`)
 
+> **Q8 ✅ Owner ตัดสิน 2026-12-08:** เริ่มใช้ลูปกับ SoloCorp App ใน repo นี้
+
 ---
 
 ## 11. คำถามเปิดที่ยังต้องให้ Owner/CEO ตัดสิน
 
-> Q2 และ Q4 ได้รับคำตัดสินจาก Owner แล้ว 2026-12-08 (แถว ✅) · Q12 (retention/การเข้าถึง) ยังเปิด
+> Q1–Q12 ได้รับคำตัดสินครบแล้ว 2026-12-08 (แถว ✅) · X4/X5 ของ ADR-029 มีคำตัดสินแล้วเช่นกัน (บันทึกใน `SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §2.2) · รายละเอียดที่ยังเปิด (การเข้าถึง audit trail / สำเนา git) ระบุไว้ในแถว Q4 และ Q12
 
 | # | คำถาม | ตัวเลือกที่เห็น | ข้อเสนอของ Product |
 |:-:|:------|:----------------|:-------------------|
-| Q1 | เกณฑ์ "เพี้ยนนิด/เพี้ยนมาก" ของแต่ละ service | ตั้งตัวเลขตายตัว vs calibrate หลัง baseline | calibrate ก่อน Phase 5 |
+| Q1 | เกณฑ์ "เพี้ยนนิด/เพี้ยนมาก" ของแต่ละ service | ตั้งตัวเลขตายตัว vs calibrate หลัง baseline | calibrate ก่อน Phase 5 · **✅ Owner ตัดสิน 2026-12-08: เกณฑ์ตัวเลขใช้ได้ แต่ 30% = "ต้องเข้าแก้ไข" และ 50% = วิกฤต "ช้าเกินไป" ต้องเรียก Owner+CEO ทันที** |
 | Q2 ✅ | ใครสั่ง rollback ได้ตอนฉุกเฉิน (กลางคืน/ไม่มี Owner) | CEO on-call สั่งได้แล้วรายงาน vs รอ Owner เท่านั้น | **✅ Owner ตัดสิน 2026-12-08: hybrid** — CEO on-call สั่ง rollback ได้เองเฉพาะเส้นทางที่ซ้อมแล้วใน runbook และไม่ทำลายข้อมูล (config deploy, app/busd restart, MCP reconnect) แล้วแจ้ง Owner ทันที · rollback ที่กระทบข้อมูลหรือย้อนไม่ได้ต้องรอ Owner อนุมัติเสมอ · ทุกครั้งต้องมีหลักฐานก่อน/หลังและผู้สั่งใน audit trail (ข้อเสนอเดิมของ Product: CEO สั่งได้เฉพาะ runbook ที่ rehearsal แล้ว)
-| Q3 | เพดาน cost/รอบต่อ intent | ตาม provider limit vs แยกงบต่อ intent | แยก ledger ต่อ intent |
-| Q4 ✅ | Audit trail เก็บที่ไหน | git vs Central Bus (`bus/evidence`) | **✅ Owner ตัดสิน 2026-12-08: Central Bus ก่อนในช่วงแรก** — audit trail ทั้งหมดเก็บใน Central Bus (JSONL append-only) ยังไม่ผลักเข้า git ในระยะแรก · evidence bundle คงอยู่ใต้ `bus/evidence/` ตามเดิมโดยไม่ `git add -f` ในช่วงนี้ · retention และการย้ายไป git ภายหลังยังเป็นคำถามเปิด ❓ (ข้อเสนอเดิมของ Product: Central Bus + สำเนา git เมื่อปิด intent — ส่วนสำเนา git ยังไม่ตัดสิน) |
-| Q5 | CyberSec มี veto หรือ advisory | veto vs advisory | High/Critical = veto |
-| Q6 | Hotfix path (แก้ production ด่วน) bypass ลูปได้ไหม | bypass + postmortem vs ต้องวิ่งลูปย่อ | ลูปย่อ 3 ประตู (G4/G6/G7) + postmortem |
-| Q7 | `Axis.md` ทบทวนบ่อยแค่ไหน ใครยกระดับเป็น `rules/` | รายเดือน vs per milestone | รายเดือน + ต้องมี CEO |
-| Q8 | ลูปนี้ใช้กับ repo/service ไหนก่อน | AXIS app อย่างเดียว vs ทั้ง org | เริ่มที่ AXIS app (repo นี้) |
-| Q9 | ทุก intent ต้องมี spec เต็มหรือมี "small change path" | เต็มทุกใบ vs path ย่อ | path ย่อสำหรับงาน < 1 วัน แต่คง security check |
-| Q10 | ใครคือ reviewer pool ที่ G6 และหมุนเวียนอย่างไร | ทีม CTO ทั้งหมด vs rotate รายสัปดาห์ | rotate + ต้องมี 1 คนที่ไม่ใช่ author |
-| Q11 | DevOps/SRE จะสังกัดไหน | function ใต้ CTO vs ตั้ง head ใหม่ | ใต้ CTO ก่อน (ยังไม่มี head ใน roster) |
-| Q12 | เก็บ audit trail นานเท่าไร และใครเข้าถึงได้ | 1 ปี vs ตลอด | 1 ปีหลังปิด intent |
+| Q3 | เพดาน cost/รอบต่อ intent | ตาม provider limit vs แยกงบต่อ intent | แยก ledger ต่อ intent · **✅ Owner ตัดสิน 2026-12-08: ใช้เพดานชั่วคราวที่เสนอไว้ระหว่างช่วงเร่งพัฒนา และต้องมีเพดานจริงเมื่อเริ่มใช้งานจริงจัง** |
+| Q4 ✅ | Audit trail เก็บที่ไหน | git vs Central Bus (`bus/evidence`) | **✅ Owner ตัดสิน 2026-12-08: Central Bus ก่อนในช่วงแรก** — audit trail ทั้งหมดเก็บใน Central Bus (JSONL append-only) ยังไม่ผลักเข้า git ในระยะแรก · evidence bundle คงอยู่ใต้ `bus/evidence/` ตามเดิมโดยไม่ `git add -f` ในช่วงนี้ · retention และการย้ายไป git ภายหลังยังเป็นคำถามเปิด ❓ → **อัปเดต 2026-12-08: retention ตัดสินแล้วที่ Q12 (90 วัน); การย้ายเข้า git ภายหลังยังเปิด** (ข้อเสนอเดิมของ Product: Central Bus + สำเนา git เมื่อปิด intent — ส่วนสำเนา git ยังไม่ตัดสิน) |
+| Q5 | CyberSec มี veto หรือ advisory | veto vs advisory | High/Critical = veto · **✅ Owner ตัดสิน 2026-12-08: CyberSec มี veto เฉพาะระดับ High–Critical; ระดับกลางดูเป็นรายกรณีตามเกณฑ์ที่รับได้** |
+| Q6 | Hotfix path (แก้ production ด่วน) bypass ลูปได้ไหม | bypass + postmortem vs ต้องวิ่งลูปย่อ | ลูปย่อ 3 ประตู (G4/G6/G7) + postmortem · **✅ Owner ตัดสิน 2026-12-08: ไม่ตั้งกฎข้ามลูปไว้ล่วงหน้า ให้ยกมาหารือร่วมกันเมื่อเกิดเหตุจริง** |
+| Q7 | `Axis.md` ทบทวนบ่อยแค่ไหน ใครยกระดับเป็น `rules/` | รายเดือน vs per milestone | รายเดือน + ต้องมี CEO · **✅ Owner ตัดสิน 2026-12-08: CTO+CEO ทบทวนร่วมกัน ทำได้เองไม่ต้องรอ Owner และอนุมัติให้ตั้งเป็น automation วนซ้ำรายเดือนได้** (ข้อกำหนด automation รอ implement) |
+| Q8 | ลูปนี้ใช้กับ repo/service ไหนก่อน | AXIS app อย่างเดียว vs ทั้ง org | เริ่มที่ AXIS app (repo นี้) · **✅ Owner ตัดสิน 2026-12-08: เริ่มใช้ลูปกับ SoloCorp App ใน repo นี้** |
+| Q9 | ทุก intent ต้องมี spec เต็มหรือมี "small change path" | เต็มทุกใบ vs path ย่อ | path ย่อสำหรับงาน < 1 วัน แต่คง security check · **✅ Owner ตัดสิน 2026-12-08: CEO ประเมินและกำหนดเป็นรายงาน — งานเล็กมากที่เปลี่ยนนิดหน่อยข้ามได้ แต่ถ้ากระทบส่วนสำคัญต้องใช้กระบวนการเต็ม** |
+| Q10 | ใครคือ reviewer pool ที่ G6 และหมุนเวียนอย่างไร | ทีม CTO ทั้งหมด vs rotate รายสัปดาห์ | rotate + ต้องมี 1 คนที่ไม่ใช่ author · **✅ Owner ตัดสิน 2026-12-08: ใช้ข้อเสนอเดิม (ไม่ใช่ผู้ทำ, หมุนเวียน CTO+QA+CyberSec, ความเสี่ยงสูงมี 2 คน) ไว้ก่อน; แผนกผู้ตรวจอิสระเป็นอนาคต** |
+| Q11 | DevOps/SRE จะสังกัดไหน | function ใต้ CTO vs ตั้ง head ใหม่ | ใต้ CTO ก่อน (ยังไม่มี head ใน roster) · **✅ Owner ตัดสิน 2026-12-08: CTO รับผิดชอบรวม โดย SRE นำเส้น app/busd, DevOps นำ config/MCP และ Incident Commander ประสานเมื่อเกิดเหตุ** |
+| Q12 | เก็บ audit trail นานเท่าไร และใครเข้าถึงได้ | 1 ปี vs ตลอด | 1 ปีหลังปิด intent · **✅ Owner ตัดสิน 2026-12-08: เก็บ 90 วัน และต้องมีระบบแจ้งเตือนล่วงหน้าก่อนถึงกำหนด (แจ้ง 7 วันและ 1 วัน พร้อมจำนวน/ขนาด ให้เลือกเก็บต่อหรือลบ ไม่ลบเงียบ ๆ)** — ระบบแจ้งเตือนเป็นข้อกำหนดรอ implement; รายละเอียดการเข้าถึงยังเปิด ❓ |
 
 ---
 
@@ -380,3 +395,4 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 |:--------|:-----|:-------|:---|
 | v0.1 | 2026-12-08 | ฉบับแรก — รากฐานของลูป SDLC ตาม Owner brief | @product-manager |
 | v0.2 | 2026-12-08 | บันทึกคำตัดสิน Owner: **Q2 = hybrid** (CEO on-call rollback เฉพาะเส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล + แจ้ง Owner; กระทบข้อมูล = รอ Owner; หลักฐานก่อน/หลัง + ผู้สั่งใน audit trail) และ **Q4 = Central Bus ก่อนในช่วงแรก** (JSONL append-only, ไม่ผลัก git, `bus/evidence/` ไม่ `git add -f`; retention/ย้าย git ภายหลังยังเปิด) — อัปเดต §2.3, §7.1, §8.2, §9.3, §11 (เอกสารเท่านั้น) | @workflow-architect |
+| v0.3 | 2026-12-08 | บันทึกคำตัดสินครบชุด 2026-12-08: **X4** (Owner: ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR), **X5** (CEO: `/deploy` เรียก QA gate มาตรฐานเดียวกับ CI), **Q1** (30% = ต้องเข้าแก้ไข / 50% = วิกฤต เรียก Owner+CEO), **Q3** (เพดานชั่วคราวก่อน เพดานจริงเมื่อใช้จริงจัง), **Q5** (CyberSec veto เฉพาะ High–Critical), **Q6** (ไม่ตั้ง bypass ล่วงหน้า), **Q7** (CTO+CEO ทบทวน `Axis.md` รายเดือน + automation รอ implement), **Q8** (เริ่มกับ SoloCorp App), **Q9** (CEO ประเมิน small change path), **Q10** (reviewer pool ตามข้อเสนอเดิม), **Q11** (CTO รวม · SRE app/busd · DevOps config/MCP · IC ประสาน), **Q12** (retention 90 วัน + ระบบแจ้งเตือนรอ implement) — อัปเดต §2.3, §2.4, §3.1, §4.3, §5.2, §6.3, §7.1, §8.1, §9.1, §9.3, §10, §11 (เอกสารเท่านั้น) | @workflow-architect |
