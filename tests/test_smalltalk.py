@@ -417,6 +417,61 @@ def test_chat_post_no_route_json_returns_ceo_reply(tmp_path: Path, monkeypatch) 
         assert recording.calls == []
 
 
+def _fake_completion(text: str | None) -> dict:
+    return {
+        "state": "completed" if text else "failed",
+        "provider": "fake",
+        "model": "fake-1",
+        "text": text,
+        "error": None if text else {"code": "PROVIDER_ERROR", "message": "down"},
+        "usage": None,
+        "estimate": None,
+        "duration_ms": 1.0,
+    }
+
+
+def test_no_route_with_provider_answers_conversationally(
+    tmp_path: Path, monkeypatch
+) -> None:
+    runtime, _registry, _host, _artifact_dir = _runtime(tmp_path, monkeypatch)
+    monkeypatch.setattr(runtime, "_intent_helpers", lambda: (None, None))
+    monkeypatch.setattr(runtime.provider, "status", lambda: {"state": "configured"})
+    monkeypatch.setattr(
+        runtime,
+        "_provider_turn",
+        lambda brief, *, remaining, system_context=None: _fake_completion(
+            "ตอบจริงจากโมเดล"
+        ),
+    )
+
+    turn = runtime.run_ceo_turn(GENERIC_BRIEF)
+
+    assert turn["task"] is None
+    assert turn["artifacts"] == []
+    assert turn["route_reason"] == "ceo_conversation"
+    assert turn["provider"]["text"] == "ตอบจริงจากโมเดล"
+    assert runtime.tasks() == []
+
+
+def test_no_route_provider_failure_keeps_canned_reply(
+    tmp_path: Path, monkeypatch
+) -> None:
+    runtime, _registry, _host, _artifact_dir = _runtime(tmp_path, monkeypatch)
+    monkeypatch.setattr(runtime, "_intent_helpers", lambda: (None, None))
+    monkeypatch.setattr(runtime.provider, "status", lambda: {"state": "configured"})
+    monkeypatch.setattr(
+        runtime,
+        "_provider_turn",
+        lambda brief, *, remaining, system_context=None: _fake_completion(None),
+    )
+
+    turn = runtime.run_ceo_turn(GENERIC_BRIEF)
+
+    assert turn["route_reason"] == "ceo_no_route"
+    assert "ไม่มีแผนกที่รับงานนี้" in turn["provider"]["text"]
+    assert runtime.tasks() == []
+
+
 def test_draft_args_from_cli_still_create_content_draft(
     tmp_path: Path, monkeypatch
 ) -> None:
