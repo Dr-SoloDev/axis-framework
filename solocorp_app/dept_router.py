@@ -65,6 +65,10 @@ DEPT_ALLOWLIST: dict[str, tuple[str, ...]] = {
         "web3_contract_checklist",
         "web3_department_info",
     ),
+    "cto": (
+        "unified_technical_health",
+        "unified_list_tools_tool",
+    ),
 }
 
 #: Keyword → department. Order is the tie-breaker when a brief matches more
@@ -122,9 +126,24 @@ DEPT_KEYWORDS: dict[str, tuple[str, ...]] = {
         "solana",
         "defi",
     ),
+    "cto": (
+        "cto",
+        "architect",
+        "สถาปัตยกรรม",
+        "engineering",
+        "วิศวกรรม",
+        "backend",
+        "frontend",
+        "devops",
+        "code review",
+        "system design",
+        "ออกแบบระบบ",
+        "เขียนโค้ด",
+        "technical health",
+    ),
 }
 
-_DEPARTMENT_ORDER = ("cfo", "cmo", "sales", "legal", "web3")
+_DEPARTMENT_ORDER = ("cfo", "cto", "cmo", "sales", "legal", "web3")
 _CACHE: dict[tuple[int, str], tuple[float, "DiscoveryResult"]] = {}
 
 

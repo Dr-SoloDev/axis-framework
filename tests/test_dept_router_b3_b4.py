@@ -115,7 +115,7 @@ def test_classifier_resolves_ambiguous_brief() -> None:
         return "cfo"
 
     assert detect_department("ช่วยเรื่องรายงานประจำเดือน", classifier) == "cfo"
-    assert calls and calls[0][1] == ("cfo", "cmo", "sales", "legal", "web3")
+    assert calls and calls[0][1] == ("cfo", "cto", "cmo", "sales", "legal", "web3")
 
 
 def test_keyword_fast_path_skips_the_classifier() -> None:
