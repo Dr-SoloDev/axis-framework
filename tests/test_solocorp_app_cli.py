@@ -21,6 +21,38 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _enable_content_creator() -> None:
+    """Opt into Content for success-path tests.
+
+    ``content-creator`` is disabled in the Default module set, so a test that
+    expects a real draft must enable it exactly like an operator would at the
+    MCP hub. The default itself is asserted separately below.
+    """
+
+    from axis_mcp.module_registry import ModuleRegistry
+
+    ModuleRegistry().update("content-creator", "enabled")
+
+
+def test_draft_on_a_fresh_install_reports_content_disabled(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:
+    """The Default set has no Content module: say so, point at the MCP hub."""
+
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.delenv("SOLOCORP_BUS_ROOT", raising=False)
+    monkeypatch.delenv("SOLOCORP_TASKS_ROOT", raising=False)
+
+    exit_code = draft_command(["--title", "T", "--topic", "X", "--audience", "Y"])
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "solocorp draft failed" in captured.err
+    assert "content-creator is disabled" in captured.err
+    assert "MCP hub" in captured.err
+    assert "Traceback" not in captured.err
+
+
 def test_draft_command_writes_a_real_artifact(
     monkeypatch, tmp_path: Path, capsys
 ) -> None:
@@ -28,6 +60,7 @@ def test_draft_command_writes_a_real_artifact(
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data_root))
     monkeypatch.delenv("SOLOCORP_BUS_ROOT", raising=False)
     monkeypatch.delenv("SOLOCORP_TASKS_ROOT", raising=False)
+    _enable_content_creator()
 
     exit_code = draft_command(
         [
@@ -64,6 +97,7 @@ def test_draft_command_supports_content_types(
 ) -> None:
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.delenv("SOLOCORP_TASKS_ROOT", raising=False)
+    _enable_content_creator()
 
     assert (
         draft_command(
@@ -124,6 +158,7 @@ def test_draft_command_writes_a_task_record(monkeypatch, tmp_path: Path, capsys)
     data_root = tmp_path / "data"
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data_root))
     monkeypatch.delenv("SOLOCORP_TASKS_ROOT", raising=False)
+    _enable_content_creator()
 
     assert draft_command(
         ["--title", "Tracked", "--topic", "task record", "--audience", "operators"]

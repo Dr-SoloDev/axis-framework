@@ -176,6 +176,9 @@ def _shell(tmp_path: Path, monkeypatch, *, key: str | None):
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
     )
+    # Operator step from the MCP hub: Content Creator ships disabled in the
+    # Default module set, so a real turn needs it enabled first.
+    registry.update("content-creator", "enabled")
     host = ModuleHost(
         registry, client_factory=lambda command, **kwargs: _FakeClient(artifact_dir)
     )
@@ -336,10 +339,16 @@ def test_cli_estimate_dry_run_does_not_run(monkeypatch, tmp_path: Path, capsys) 
 def test_cli_prints_estimate_line_before_running(
     monkeypatch, tmp_path: Path, capsys
 ) -> None:
+    from axis_mcp.module_registry import ModuleRegistry
     from solocorp_app.cli import draft_command
 
     data_root = tmp_path / "data"
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data_root))
+    monkeypatch.delenv("SOLOCORP_BUS_ROOT", raising=False)
+    monkeypatch.delenv("SOLOCORP_TASKS_ROOT", raising=False)
+    # Enable Content Creator exactly like an operator does at the MCP hub
+    # before running a real draft (it starts disabled in the Default set).
+    ModuleRegistry().update("content-creator", "enabled")
 
     code = draft_command(["--title", "T", "--topic", "X", "--audience", "Y"])
 

@@ -15,7 +15,7 @@
 | **wheel** (`.whl`) | ไฟล์ซิปที่บรรจุโค้ด Python ที่ build แล้ว — **ไฟล์เดียวจบ** ไม่ต้องมี repo | นี่คือสิ่งที่ส่งให้คนนอก |
 | **pipx** | ติดตั้งแอป Python ลง venv แยก + สร้างคำสั่ง `solocorp` ใน PATH | ทำให้ถอนสะอาด ไม่ปน Python ของระบบ |
 | **app** | เซิร์ฟเวอร์ FastAPI ที่ bind `127.0.0.1` เท่านั้น | ไม่มี cloud ไม่มี account — เปิดในเบราว์เซอร์ |
-| **module** | MCP server (stdio) ที่แอป spawn เป็น **process ลูก** | "แผนก" ทั้ง 12 คือ process ที่แอปสร้าง ไม่ใช่ของ OpenCode |
+| **module** | MCP server (stdio) ที่แอป spawn เป็น **process ลูก** | "แผนก" (โมดูล) แต่ละตัวคือ process ที่แอปสร้าง ไม่ใช่ของ OpenCode |
 | **data dir** | `~/.local/share/solocorp/` — ไฟล์งาน task และ config runtime | ข้อมูลอยู่ที่นี่ ไม่ใช่ใน repo/ที่ติดตั้ง |
 | **provider vs credential** | `provider.json` = เลือกอะไร (track ได้) · `provider.credentials.json` = key (0600, ไม่ track) | แยก "การตั้งค่า" ออกจาก "ความลับ" |
 
@@ -29,7 +29,7 @@
                     [solocorp app]  ← ติดตั้งจาก wheel, รันใน pipx venv
                           │ spawn ด้วย sys.executable ของ venv นั้น
         ┌─────────────────┼─────────────────┐
-   content_mcp       cfo_mcp           legal_mcp …  (12 modules)
+   content_mcp       cfo_mcp           legal_mcp …  (โมดูลของแต่ละแผนก)
         │
         └─ เขียนไฟล์ → ~/.local/share/solocorp/central_bus/content/
                           │
@@ -97,12 +97,14 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8766/      # 200
 
 ---
 
-### C5 — เห็น 12 โมดูล + ดูว่าเป็น process ลูกของแอป
+### C5 — เห็นโมดูลหลัก 3 ตัว enabled + ดูว่าเป็น process ลูกของแอป
 ```
 http://127.0.0.1:8766/modules
 ```
-✅ เห็น 12 โมดูล พร้อมสถานะ
+✅ เห็นโมดูลหลัก 3 ตัว (`solocorp`, `central-bus`, `cto`) สถานะ **enabled** + ป้าย **ล็อก** · โมดูลอื่นขึ้น `disabled`
 **พิสูจน์:** module host ทำงาน — spawn process ลูกได้ (แบบ lazy: ต่อเมื่อมีการเรียกใช้)
+
+> จำนวนรวมของโมดูลอาจต่างกันตามเวอร์ชันที่ติดตั้ง — ให้ยึด **สถานะ** ไม่ใช่จำนวน
 
 > ⚠️ **ถ้าเครื่องนี้ติดตั้ง OpenCode อยู่** — `opencode.jsonc` ก็สั่งรัน `axis_mcp` modules
 > อยู่แล้ว `ps | grep axis_mcp` จะเห็น process ที่ parent เป็น `opencode-cli`
@@ -134,6 +136,18 @@ ps --ppid "$APP" -o pid,args
 ---
 
 ### C6 — ไฟล์งานแรก (ไม่ต้องใช้ key)
+
+**C6.0 — เปิด Content Creator ก่อน (1 คลิก)**
+
+1. เปิด `http://127.0.0.1:8766/modules` (หน้า **MCP hub**)
+2. การ์ด **Content Creator** (`content-creator`) ขึ้นสถานะ `disabled` → กดสวิตช์เปิด
+3. ✅ ต้องเห็นสถานะเปลี่ยนเป็น `enabled` (แล้วเป็น `connected` เมื่อเชื่อมต่อได้)
+
+> ⚠️ ยังไม่เปิดแล้วสั่ง `solocorp draft` → จบด้วย **exit 1** + hint ให้ไปเปิดที่ MCP hub
+> — **นี่คือพฤติกรรมที่ถูกต้อง ไม่ใช่บั๊ก**
+
+**C6.1 — สั่งงาน**
+
 ```bash
 solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็กต้องมีระบบ" --audience "เจ้าของธุรกิจ"
 ```

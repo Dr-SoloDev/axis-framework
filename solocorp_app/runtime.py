@@ -26,7 +26,7 @@ from typing import Any
 
 from axis_mcp import paths
 from axis_mcp.module_host import ModuleHost, ModuleHostError
-from axis_mcp.module_registry import ModuleRegistry
+from axis_mcp.module_registry import CORE_MODULE_IDS, ModuleRegistry, is_core_module
 from axis_mcp.module_registry_schema import RUNTIME_STATUSES
 from axis_mcp.task_tracking import TaskTracker
 
@@ -34,12 +34,16 @@ from . import APP_VERSION
 from .ceo_loop import (
     CEO_TURN_BUDGET_S,
     artifact_candidates,
+    is_content_request,
     map_error,
     no_artifact_error,
+    no_route_reply,
     payload_error,
     redact_brief_for_api,
     route_brief,
     SMALL_TALK_REPLY,
+    ceo_quick_intent,
+    ceo_quick_reply,
     timeout_for_tool,
     is_small_talk,
     validate_brief,
@@ -47,6 +51,7 @@ from .ceo_loop import (
 
 from .dept_router import (
     DEPT_TOOL_TIMEOUT_S,
+    DepartmentDecision,
     available_route_summary,
     route_department,
     tool_output_text,
@@ -113,6 +118,7 @@ class AppRuntime:
                     "permissions": config.get("permissions") or [],
                     "entry_repo": config.get("entry_repo"),
                     "enabled": enabled,
+                    "core": is_core_module(module_id),
                     "intent": config.get("status") or "unknown",
                     "observation": observation,
                     "status_text": _status_text(enabled, observation),
@@ -227,6 +233,11 @@ class AppRuntime:
         config = self.registry.module_config(module_id)
         if config is None:
             raise UnknownModuleError(module_id)
+        if not enabled and is_core_module(module_id):
+            # Defence in depth: the HTTP route refuses first with a "locked"
+            # notice; this guard keeps any other caller from turning a locked
+            # default off as well.
+            raise ValueError(f"module {module_id} is locked and always enabled")
 
         target_status = "enabled" if enabled else "disabled"
         self.registry.update(module_id, target_status)
@@ -315,6 +326,29 @@ class AppRuntime:
         """
 
         trimmed = validate_brief(brief)
+        # CEO quick intents first: the home shortcuts are AXIS CEO level
+        # commands answered from local app state only. This check must run
+        # before small_talk ("ดูงานค้าง" is short) and before any department
+        # routing/tool/provider call, and it never creates a task.
+        quick_intent = ceo_quick_intent(trimmed)
+        if quick_intent is not None:
+            return {
+                "task": None,
+                "route_reason": f"ceo_quick_status:{quick_intent}",
+                "result": None,
+                "error": None,
+                "artifacts": [],
+                "provider": {
+                    "state": "ceo_quick",
+                    "provider": None,
+                    "model": None,
+                    "text": ceo_quick_reply(quick_intent, self._ceo_quick_stats()),
+                    "error": None,
+                    "usage": None,
+                    "estimate": None,
+                    "duration_ms": 0.0,
+                },
+            }
         if is_small_talk(trimmed):
             return {
                 "task": None,
@@ -346,27 +380,51 @@ class AppRuntime:
         )
         tracker = self.tracker or TaskTracker()
 
+        auto_enabled: list[str] = []
+        if (
+            dept is not None
+            and dept.error is not None
+            and dept.error.get("code") == "DEPARTMENT_DISABLED"
+        ):
+            # Owner intent (2026-12-08): a brief that names a real but
+            # disabled department enables exactly that department once, then
+            # routes normally. Only the matched module is touched.
+            outcome = self._enable_matched_department(dept.module_id)
+            if outcome.get("enabled"):
+                auto_enabled.append(dept.module_id)
+                modules_view = self.modules()
+                dept = route_department(
+                    trimmed,
+                    modules_view,
+                    self.host,
+                    classifier=classifier,
+                    extractor=extractor,
+                    submitted_args=submitted_args,
+                    requested_tool=submitted_tool,
+                    module_id=dept.module_id,
+                )
+            else:
+                detail = str(outcome.get("error") or "unknown error")[:200]
+                error = {
+                    "code": "DEPARTMENT_UNAVAILABLE",
+                    "message": (f"เปิดแผนก {dept.module_id} ไม่สำเร็จ: {detail}")[:300],
+                    "hint": (
+                        f"เปิดเองได้ที่หน้า MCP (/modules) ที่ {dept.module_id} แล้วลองใหม่"
+                    )[:300],
+                }
+                turn = self._failed_department_turn(tracker, dept, trimmed, error)
+                turn["notice"] = f"ลองเปิดแผนก {dept.module_id} ให้แล้วแต่ไม่สำเร็จ"
+                return turn
+
+        extra: dict[str, Any] = {}
+        if auto_enabled:
+            extra["auto_enabled"] = list(auto_enabled)
+            extra["notice"] = f"เปิดแผนก {', '.join(auto_enabled)} ให้แล้ว"
+
         if dept is not None and dept.error is not None:
-            record = tracker.create(
-                dept=dept.module_id,
-                module=dept.module_id,
-                brief=trimmed,
-                task_type="department",
-                route_reason=dept.reason,
-                app_version=APP_VERSION,
-            )
-            task_id = record["task_id"]
-            tracker.update_status(task_id, "running")
-            final = tracker.update_status(task_id, "failed", error=dept.error)
             return {
-                "task": _redacted_task_for_api(final),
-                "route_reason": dept.reason,
-                "result": None,
-                "error": dept.error,
-                "artifacts": [],
-                "provider": None,
-                "module": dept.module_id,
-                "tool": None,
+                **self._failed_department_turn(tracker, dept, trimmed, dept.error),
+                **extra,
             }
 
         if dept is not None and dept.args_request is not None:
@@ -382,21 +440,34 @@ class AppRuntime:
                 "module": dept.module_id,
                 "tool": dept.tool_name,
                 "args_request": dept.args_request,
+                **extra,
             }
 
         if dept is not None and dept.tool_name:
             module_id = dept.module_id
             tool_name = dept.tool_name
             args: dict[str, Any] = dict(dept.args)
-            route_reason = dept.reason
+            route_reason = _with_auto_enabled(dept.reason, auto_enabled)
             task_type = "department"
             dept_name = module_id
-        else:
+        elif dept is not None:
+            # The department exists but has no usable tool right now. Report
+            # it as a failed department task; never hop to Content.
+            error = {
+                "code": "DEPARTMENT_UNAVAILABLE",
+                "message": f"{dept.module_id} ยังรันงานนี้ไม่ได้: {dept.reason}"[:300],
+                "hint": (f"ตรวจ MCP ที่หน้า MCP (/modules) ที่ {dept.module_id} แล้วลองใหม่")[
+                    :300
+                ],
+            }
+            return {
+                **self._failed_department_turn(tracker, dept, trimmed, error),
+                **extra,
+            }
+        elif draft_args is not None or is_content_request(trimmed):
             module_id, tool_name, args, route_reason = route_brief(
                 trimmed, modules_view
             )
-            if dept is not None:
-                route_reason = f"{route_reason} (fallback: {dept.reason})"
             if draft_args:
                 args = {
                     **args,
@@ -404,6 +475,10 @@ class AppRuntime:
                 }
             task_type = "content"
             dept_name = "content"
+        else:
+            # Nothing matched and this is not an explicit Content request:
+            # the CEO answers from app state instead of creating a task.
+            return self._no_route_turn(modules_view)
 
         observation: str | None = None
         for module in modules_view:
@@ -455,6 +530,7 @@ class AppRuntime:
                 "provider": provider_turn,
                 "module": module_id,
                 "tool": tool_name,
+                **extra,
             }
 
         try:
@@ -544,7 +620,161 @@ class AppRuntime:
             "provider": provider_turn,
             "module": module_id,
             "tool": tool_name,
+            **extra,
         }
+
+    def _failed_department_turn(
+        self,
+        tracker: TaskTracker,
+        dept: DepartmentDecision,
+        brief: str,
+        error: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Record a failed department task: no Content hop, no provider call."""
+
+        route_reason = str(dept.reason or error.get("code") or "")[:500]
+        record = tracker.create(
+            dept=dept.module_id,
+            module=dept.module_id,
+            brief=brief,
+            task_type="department",
+            route_reason=route_reason,
+            app_version=APP_VERSION,
+        )
+        task_id = record["task_id"]
+        tracker.update_status(task_id, "running")
+        final = tracker.update_status(task_id, "failed", error=error)
+        return {
+            "task": _redacted_task_for_api(final),
+            "route_reason": route_reason,
+            "result": None,
+            "error": error,
+            "artifacts": [],
+            "provider": None,
+            "module": dept.module_id,
+            "tool": None,
+        }
+
+    def _enable_matched_department(self, module_id: str) -> dict[str, Any]:
+        """Enable exactly the department the brief matched; report the outcome.
+
+        Guard: the caller passes the single module ``route_department``
+        matched, so this never loops over the registry or enables unrelated
+        departments. An already-enabled module is left alone. The normal
+        lazy-connect path still starts the module on its first tool call.
+        """
+
+        outcome: dict[str, Any] = {
+            "module": module_id,
+            "enabled": False,
+            "already_enabled": False,
+            "error": None,
+        }
+        try:
+            config = self.registry.module_config(module_id)
+        except Exception as exc:  # noqa: BLE001 - report, never crash the turn
+            outcome["error"] = f"{type(exc).__name__}: {exc}"[:200]
+            return outcome
+        if config is None:
+            outcome["error"] = f"module {module_id} not found in registry"
+            return outcome
+        if config.get("status") == "enabled":
+            outcome["enabled"] = True
+            outcome["already_enabled"] = True
+            return outcome
+        try:
+            self.set_enabled(module_id, True)
+        except Exception as exc:  # noqa: BLE001 - the turn reports the real limit
+            outcome["error"] = f"{type(exc).__name__}: {exc}"[:200]
+            return outcome
+        try:
+            saved = self.registry.module_config(module_id) or {}
+        except Exception:  # noqa: BLE001 - read-back is best effort
+            saved = {}
+        outcome["enabled"] = saved.get("status") == "enabled"
+        if not outcome["enabled"]:
+            outcome["error"] = "registry did not persist the enabled state"
+        return outcome
+
+    def _no_route_turn(self, modules_view: list[dict[str, Any]]) -> dict[str, Any]:
+        """CEO answer when nothing matched: no task, no artifact, no provider.
+
+        Enabled departments come fail-soft from the registry view as context.
+        """
+
+        enabled: list[str] = []
+        try:
+            for module in modules_view or []:
+                if not isinstance(module, dict) or not module.get("enabled"):
+                    continue
+                if module.get("core"):
+                    continue
+                name = str(module.get("name") or module.get("id") or "").strip()
+                if name:
+                    enabled.append(name)
+        except Exception:  # noqa: BLE001 - context is optional
+            enabled = []
+        return {
+            "task": None,
+            "route_reason": "ceo_no_route",
+            "result": None,
+            "error": None,
+            "artifacts": [],
+            "provider": {
+                "state": "ceo_no_route",
+                "provider": None,
+                "model": None,
+                "text": no_route_reply(enabled),
+                "error": None,
+                "usage": None,
+                "estimate": None,
+                "duration_ms": 0.0,
+            },
+        }
+
+    def _ceo_quick_stats(self) -> dict[str, Any]:
+        """Local-only stats for CEO quick replies; every source fails to None.
+
+        Never calls a department tool or provider: counts come from the
+        registry view, tasks from the tracker and queue depth from the
+        fail-open bus queue reader. Unreadable sources stay ``None`` so the
+        reply renders ``—`` instead of inventing a number.
+        """
+
+        stats: dict[str, Any] = {
+            "modules_enabled": None,
+            "modules_connected": None,
+            "modules_total": None,
+            "tasks_total": None,
+            "tasks_pending": None,
+            "queue_depth": None,
+        }
+        try:
+            counts = self.counts()
+            stats["modules_enabled"] = counts.get("enabled")
+            stats["modules_connected"] = counts.get("connected")
+            stats["modules_total"] = counts.get("total")
+        except Exception:  # noqa: BLE001 - a status reply must never crash
+            pass
+        try:
+            tasks = self.tasks()
+            stats["tasks_total"] = len(tasks)
+            stats["tasks_pending"] = sum(
+                1
+                for task in tasks
+                if str(task.get("status") or "") in {"pending", "running", "routed"}
+            )
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from .live import queue_depths
+
+            queue = queue_depths()
+            if str(queue.get("queue_source") or "") != "unavailable":
+                stats["queue_depth"] = queue.get("total")
+        except Exception:  # noqa: BLE001
+            pass
+        return stats
 
     def _intent_helpers(self) -> tuple[Any, Any]:
         """B3/B4: return (classifier, extractor) or (None, None).
@@ -764,7 +994,7 @@ class AppRuntime:
     # -------------------------------------------------------------- lifecycle
 
     def start(self) -> None:
-        """Reset stale observations, then start the health poller.
+        """Re-assert the locked defaults, reset stale observations, poll.
 
         A ``connected`` entry in the state file means *this host process* had a
         live module process. After a restart nothing is connected, so any
@@ -772,8 +1002,13 @@ class AppRuntime:
         the poller only re-probes modules this host owns, a stale ``connected``
         would otherwise be displayed forever (a failure reported as success,
         PRD §9). Clearing at startup makes the first render true.
+
+        The locked AXIS default modules are forced back to ``enabled`` first,
+        so the first page already tells the truth even when someone edited the
+        config to disable one of them.
         """
 
+        self._ensure_core_modules_enabled()
         self._reset_stale_observations()
 
         if self.health_interval <= 0 or self._poll_thread is not None:
@@ -784,6 +1019,30 @@ class AppRuntime:
         )
         self._poll_thread = thread
         thread.start()
+
+    def _ensure_core_modules_enabled(self) -> list[str]:
+        """Force the locked AXIS default modules back to ``enabled``.
+
+        Owner policy: the default trio is always on, so every app start
+        repairs a config that was edited (or corrupted) to disable one of
+        them. Writes only when the stored status differs, touches only the
+        core modules and never spawns a process — the module still connects
+        lazily through the normal path. Fail-soft per module: an unreadable or
+        unwritable registry must never stop the app from starting; the normal
+        registry error still surfaces on the MCP hub.
+        """
+
+        repaired: list[str] = []
+        for module_id in CORE_MODULE_IDS:
+            try:
+                config = self.registry.module_config(module_id)
+                if config is None or config.get("status") == "enabled":
+                    continue
+                self.registry.update(module_id, "enabled")
+            except Exception:  # noqa: BLE001 - startup must never fail here
+                continue
+            repaired.append(module_id)
+        return repaired
 
     def _reset_stale_observations(self) -> int:
         """Drop observations for modules this host is not connected to."""
@@ -836,6 +1095,15 @@ def _provider_summary(turn: dict[str, Any] | None) -> dict[str, Any] | None:
         "estimate": turn.get("estimate"),
         "error": turn.get("error"),
     }
+
+
+def _with_auto_enabled(reason: str, auto_enabled: list[str]) -> str:
+    """Prefix a route reason with the departments this turn enabled."""
+
+    text = str(reason or "")
+    if not auto_enabled:
+        return text[:500]
+    return (f"auto-enabled {', '.join(auto_enabled)}; {text}")[:500]
 
 
 def _is_within(path: Path, root: Path) -> bool:

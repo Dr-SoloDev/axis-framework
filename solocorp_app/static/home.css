@@ -8,43 +8,50 @@
     --bad: #ef4444;
     --shadow: 0 12px 40px rgba(0,0,0,.38);
   }
+  /* Grok-inspired surface system (AXIS identity kept): near-black near-white
+     surfaces, hairline borders, very low shadows; the violet accent is used
+     selectively for links/send/focus, never as a wash over every surface. */
   html[data-theme="dark"] {
-    --bg: #08090b;
-    --sidebar: #0b0c0f;
-    --panel: #0f1014;
-    --panel-2: #15171c;
-    --line: #22252c;
-    --line-soft: #1a1d22;
-    --text: #f3f5f8;
-    --muted: #9aa1ad;
-    --faint: #686f7b;
-    --hover: #15181e;
-    --accent: #7dd3fc;
-    --accent-2: #86efac;
-    --accent-ink: #062c3a;
+    --bg: #000000;
+    --sidebar: #0a0a0b;
+    --panel: #111113;
+    --panel-2: #1c1c1f;
+    --line: #26262b;
+    --line-soft: #1e1e22;
+    --text: #fcfcfc;
+    --muted: #9e9e9e;
+    --faint: #767676;
+    --hover: #1e1e21;
+    --accent: #a78bfa;
+    --accent-2: #7c6cf0;
+    --accent-ink: #1d1145;
     --ok: #4ade80;
-    --panel-shadow: 0 12px 40px rgba(0,0,0,.38);
+    --panel-shadow: 0 8px 30px rgba(0,0,0,.45);
   }
   html[data-theme="light"] {
     --bg: #ffffff;
-    --sidebar: #f7f8fa;
-    --panel: #fbfcfd;
-    --panel-2: #f1f4f8;
-    --line: #e3e7ee;
-    --line-soft: #edf0f4;
-    --text: #111318;
-    --muted: #5e6673;
-    --faint: #8b929e;
-    --hover: #eef4f8;
-    --accent: #7dd3fc;
-    --accent-2: #86efac;
-    --accent-ink: #073344;
+    --sidebar: #f7f7f7;
+    --panel: #ffffff;
+    --panel-2: #f0f0f1;
+    --line: #e5e5e7;
+    --line-soft: #ececee;
+    --text: #101012;
+    --muted: #5f5f63;
+    --faint: #8e8e93;
+    --hover: #f0f0f1;
+    --accent: #6a55d6;
+    --accent-2: #7c6cf0;
+    --accent-ink: #ffffff;
     --ok: #16a34a;
-    --panel-shadow: 0 12px 40px rgba(16,24,40,.08);
+    --panel-shadow: 0 2px 14px rgba(16,16,20,.07);
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
+    /* The shell (.app) owns the viewport height; the document itself must
+       never grow/scroll with chat or page content — inner regions
+       (.sidebar, .main > .page, #threadTurns) scroll instead. */
+    overflow: hidden;
     margin: 0;
     background: var(--bg);
     color: var(--text);
@@ -78,19 +85,47 @@
     --sidebar-w: var(--sidebar-expanded-w);
     --panel-w: var(--panel-expanded-w);
     height: 100vh;
+    height: 100dvh;
     display: grid;
     grid-template-columns: var(--sidebar-w) 4px minmax(0, 1fr) 4px var(--panel-w);
+    /* One locked row: without an explicit row the implicit `auto` row sizes
+       to the tallest item's max-content (a long chat), so the row — and the
+       stretched sidebar with it — grows past the viewport. minmax(0, 1fr)
+       caps the row at the shell height; items opt into scrolling with
+       min-height: 0 + overflow instead of expanding the row. */
+    grid-template-rows: minmax(0, 1fr);
     transition: grid-template-columns .22s ease;
   }
-  .app.sb-collapsed { --sidebar-w: 72px; }
   .app.rp-closed { --panel-w: 0px; grid-template-columns: var(--sidebar-w) 4px minmax(0, 1fr) 0 0; }
   .app.rp-closed .rightpanel { display: none; }
   .app.rp-closed .resizer-right { display: none; }
+  /* Desktop sidebar hidden: the topbar toggle removes the sidebar and its
+     resizer from the layout entirely (no rail); the main column takes the
+     freed width and the right panel keeps its own open/closed behaviour.
+     Scoped to >=721px so the mobile drawer (sb-open) is never affected;
+     display:none also keeps the hidden sidebar out of the tab order. */
+  @media (min-width: 721px) {
+    .app.sb-hidden { --sidebar-w: 0px; grid-template-columns: minmax(0, 1fr) 4px var(--panel-w); }
+    .app.sb-hidden .sidebar { display: none; }
+    .app.sb-hidden .resizer-left { display: none; }
+    /* display:none siblings generate no grid items, so auto-placement drops
+       .main into the first track: the hidden template must start at the
+       fluid track (no ghost 0 tracks for the removed items), and every
+       remaining item is pinned to its sb-hidden column so none of them can
+       fall into a 0-width or implicit track in any panel state. At
+       721-900px the single-column template below keeps column 1 the fluid
+       track, so the same pin stays valid there. */
+    .app.sb-hidden .main { grid-column: 1; }
+    .app.sb-hidden .resizer-right { grid-column: 2; }
+    .app.sb-hidden .rightpanel { grid-column: 3; }
+    .app.sb-hidden.rp-closed { grid-template-columns: minmax(0, 1fr) 0 0; }
+  }
   .sprite { position: absolute; }
   .sb-backdrop { display: none; }
   .term-muted { color: var(--faint); }
   .browser-sub { font-size: 10px; }
   .resizer {
+    min-height: 0;
     position: relative;
     z-index: 7;
     cursor: col-resize;
@@ -132,114 +167,78 @@
   .app.resizing { cursor: col-resize; user-select: none; }
 
   /* ---------------- sidebar ---------------- */
+  /* The whole sidebar bar is the single sidebar scroller: it keeps the
+     locked grid-row height (min-height: 0 as a grid item) and scrolls its
+     entire content flow — search, nav, tools link, history, settings —
+     instead of any nested region scrolling on its own. */
   .sidebar {
     width: var(--sidebar-w);
     background: var(--sidebar);
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--line-soft);
     display: flex;
     flex-direction: column;
     min-width: 0;
-    overflow: hidden;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
     transition: width .22s ease;
   }
+  /* Thin auto-hide scrollbar for the sidebar bar only. The in-app browser is
+     Chromium, so ::-webkit-scrollbar is the primary path: a 6px rounded thumb
+     that is invisible at rest and appears while the pointer is over the
+     sidebar (stronger again over the thumb itself to signal it is draggable).
+     Track stays transparent. Only the thumb colour changes on hover and the
+     6px gutter is reserved at all times (scrollbar-gutter: stable), so the
+     thumb appearing never reflows the sidebar content. The standard
+     scrollbar-width/scrollbar-color fallback is gated to browsers without the
+     webkit pseudo-elements: Chromium ignores the ::-webkit-scrollbar rules as
+     soon as the standard properties are set (measured: 10px vs 6px gutter),
+     so an ungated fallback would silently lose the thin width. */
+  .sidebar {
+    scrollbar-gutter: stable;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+  }
+  .sidebar:hover::-webkit-scrollbar-thumb { background: var(--faint); }
+  .sidebar::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) {
+    .sidebar { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    .sidebar:hover { scrollbar-color: var(--faint) transparent; }
+  }
   .sb-top {
-    flex: 1 1 50%;
-    min-height: 0;
+    flex: 0 0 auto;
+    overflow: visible;
     display: flex;
     flex-direction: column;
   }
-  .sb-head {
-    height: 62px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 12px;
-    flex: 0 0 auto;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .brand-mark, .hero-mark {
+  .hero-mark {
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: var(--accent-ink);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
     font-weight: 800;
   }
-  .brand-mark {
-    width: 30px; height: 30px; border-radius: 9px;
-    font-size: 14px;
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-  .brand-text { min-width: 0; line-height: 1.1; }
-  .brand-text b { display: block; font-size: 14px; letter-spacing: .02em; }
-  .brand-text small { display: block; color: var(--faint); font-size: 10.5px; margin-top: 3px; }
-  .sb-collapse {
-    margin-left: auto;
-    width: 30px; height: 30px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--muted);
-    display: grid; place-items: center;
-  }
-  .sb-collapse:hover { background: var(--panel-2); color: var(--text); }
-  .sb-search {
-    margin: 0 10px 8px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    padding: 7px 9px;
-    color: var(--faint);
-  }
-  .sb-search input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--text);
-    font-size: 12px;
-  }
-  .sb-search input::placeholder { color: var(--faint); }
-  .sb-search kbd {
-    font-size: 9px;
-    color: var(--faint);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 1px 4px;
-  }
-  .sb-tools-link {
-    display: block;
-    margin: 8px 10px 10px;
-    padding: 8px 10px;
-    border: 1px solid var(--line);
-    background: var(--panel-2);
-    color: var(--muted);
-    border-radius: 8px;
-    font-size: 12px;
-    text-align: center;
-    text-decoration: none;
-    flex: 0 0 auto;
-  }
-  .sb-tools-link:hover { background: var(--hover); color: var(--text); }
   .nav {
-    padding: 4px 8px 10px;
+    flex: 0 0 auto;
+    padding: 12px 8px 10px;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    overflow: auto;
-    min-height: 0;
+    overflow: visible;
   }
   .nav-item {
     width: 100%;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 9px 10px;
+    padding: 9px 12px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 999px;
     background: transparent;
     color: var(--muted);
     text-align: left;
@@ -249,10 +248,10 @@
     text-decoration: none;
   }
   .nav-item:hover { background: var(--hover); color: var(--text); }
+  /* Grok-style active state: a quiet gray pill, no accent bar/shadow. */
   .nav-item.active {
-    background: var(--hover);
+    background: var(--panel-2);
     color: var(--text);
-    box-shadow: inset 2px 0 0 var(--accent);
   }
   .nav-item .label { overflow: hidden; text-overflow: ellipsis; }
   .nav-sub { margin-left: auto; font-size: 10.5px; color: var(--faint); }
@@ -266,17 +265,20 @@
     font-size: 10.5px;
     text-align: center;
   }
+  /* .sb-bottom grows to fill the bar when the flow is shorter than the
+     viewport (so the settings group's auto margin below can pin it to the
+     bottom); shrink is 0, so when the flow is taller than the bar the bar
+     itself scrolls and the bottom group stays reachable by scrolling. */
   .sb-bottom {
-    flex: 1 1 50%;
-    min-height: 0;
+    flex: 1 0 auto;
+    overflow: visible;
     display: flex;
     flex-direction: column;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line-soft);
   }
   .history {
-    flex: 4 1 0;
-    min-height: 0;
-    overflow: auto;
+    flex: 0 0 auto;
+    overflow: visible;
     padding: 8px 8px 10px;
   }
   .history-head {
@@ -284,11 +286,6 @@
     padding: 3px 7px 7px;
   }
   .history-head span { font-size: 10px; letter-spacing: .11em; text-transform: uppercase; color: var(--faint); }
-  .history-head button {
-    width: 24px; height: 24px; border: 0; border-radius: 6px;
-    background: transparent; color: var(--faint); display: grid; place-items: center;
-  }
-  .history-head button:hover { background: var(--panel-2); color: var(--text); }
   .group-label { padding: 8px 8px 4px; font-size: 10.5px; color: var(--faint); }
   .history-item {
     display: block;
@@ -297,8 +294,8 @@
     background: transparent;
     color: var(--muted);
     text-align: left;
-    padding: 7px 9px;
-    border-radius: 7px;
+    padding: 7px 11px;
+    border-radius: 999px;
     font-size: 12.5px;
     text-decoration: none;
     white-space: nowrap;
@@ -306,7 +303,7 @@
     text-overflow: ellipsis;
   }
   .history-item:hover { background: var(--hover); color: var(--text); }
-  .history-item.active { background: var(--hover); color: var(--text); }
+  .history-item.active { background: var(--panel-2); color: var(--text); }
   .history-item[hidden] { display: none; }
   .history-search {
     width: calc(100% - 12px);
@@ -328,10 +325,26 @@
     line-height: 1.55;
   }
   .history-empty a { color: var(--accent); text-decoration: none; }
+  /* New chat lives at the top of the history section: a quiet pill row
+     (same family as .history-item) that starts a fresh conversation at
+     "/" and disappears with the sidebar when the bar is hidden. */
+  .sb-new-chat {
+    display: flex; align-items: center; gap: 9px;
+    margin: 2px 0 8px;
+    padding: 8px 11px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 12.5px; font-weight: 550;
+    text-decoration: none;
+  }
+  .sb-new-chat:hover { background: var(--panel-2); }
   .settings {
-    flex: 1 1 0;
-    min-height: 0;
-    border-top: 1px solid var(--line);
+    flex: 0 0 auto;
+    margin-top: auto;
+    overflow: visible;
+    border-top: 1px solid var(--line-soft);
     padding: 7px 8px 8px;
     display: flex;
     flex-direction: column;
@@ -343,10 +356,11 @@
     flex: 1;
     display: flex; align-items: center; gap: 9px;
     border: 0; background: transparent; color: var(--muted);
-    padding: 7px 9px; border-radius: 7px; text-align: left; font-size: 12.5px;
+    padding: 7px 10px; border-radius: 999px; text-align: left; font-size: 12.5px;
     white-space: nowrap;
   }
   .settings-item:hover { background: var(--hover); color: var(--text); }
+  .settings-item.active { background: var(--panel-2); color: var(--text); }
   .settings-item.icon-only { flex: 0 0 32px; justify-content: center; padding: 7px 0; }
   .profile {
     display: flex; align-items: center; gap: 9px;
@@ -355,8 +369,9 @@
   }
   .avatar {
     width: 26px; height: 26px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: var(--accent-ink);
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    color: var(--muted);
     display: grid; place-items: center;
     font-size: 11px; font-weight: 800;
     flex: 0 0 26px;
@@ -365,42 +380,21 @@
   .profile-text b { display: block; font-size: 12px; }
   .profile-text small { display: block; color: var(--faint); font-size: 10px; margin-top: 2px; }
 
-  .app.sb-collapsed .brand-text,
-  .app.sb-collapsed .nav-item .label,
-  .app.sb-collapsed .nav-sub,
-  .app.sb-collapsed .badge,
-  .app.sb-collapsed .history,
-  .app.sb-collapsed .sb-search,
-  .app.sb-collapsed .sb-tools-link,
-  .app.sb-collapsed .settings-item .label,
-  .app.sb-collapsed .profile-text { display: none; }
-  .app.sb-collapsed .sb-collapse .ico { transform: rotate(180deg); }
-  .app.sb-collapsed .sb-top { flex: 1 1 auto; }
-  .app.sb-collapsed .sb-bottom { flex: 0 0 auto; border-top: 0; }
-  .app.sb-collapsed .sb-head { justify-content: center; padding: 0; }
-  .app.sb-collapsed .brand { display: none; }
-  .app.sb-collapsed .sb-collapse { margin: 0; }
-  .app.sb-collapsed .nav { padding: 4px 8px; }
-  .app.sb-collapsed .nav-item { justify-content: center; padding: 10px 0; }
-  .app.sb-collapsed .settings { border-top: 0; }
-  .app.sb-collapsed .settings-row { flex-direction: column; }
-  .app.sb-collapsed .settings-item { justify-content: center; padding: 8px 0; }
-  .app.sb-collapsed .settings-item.icon-only { flex: 0 0 auto; }
-  .app.sb-collapsed .profile { justify-content: center; padding: 8px 0; border-top: 0; }
-
-  /* Short desktop viewports (≤900px tall): the top block takes the height its
-     content needs so all 7 nav items stay visible instead of being clipped by
-     the 50/50 split. History keeps scrolling; settings keeps its own content
-     height so it cannot overlap/compress history. >900px is unchanged. */
+  /* Short desktop viewports (≤900px tall): same whole-bar flow as the base
+     rules — nothing shrinks or clips, and no nested scroller returns; the
+     sidebar bar itself scrolls when its content exceeds the height. */
   @media (min-width: 721px) and (max-height: 900px) {
     .sb-top { flex: 0 0 auto; overflow: visible; }
-    .sb-bottom { flex: 1 1 auto; min-height: 0; }
-    .history { flex: 1 1 auto; min-height: 0; }
-    .settings { flex: 0 0 auto; }
+    .sb-bottom { flex: 1 0 auto; overflow: visible; }
+    .history { flex: 0 0 auto; overflow: visible; }
+    .settings { flex: 0 0 auto; margin-top: auto; overflow: visible; }
   }
 
   /* ---------------- main ---------------- */
-  .main { min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+  /* .main never scrolls itself and never grows with its content: the
+     topbar stays put and the single scrolling owner inside is
+     .main > .page (non-chat pages) or #threadTurns (chat thread). */
+  .main { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); }
   .topbar {
     height: 56px;
     flex: 0 0 auto;
@@ -408,7 +402,7 @@
     align-items: center;
     gap: 10px;
     padding: 0 18px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-soft);
     background: var(--bg);
     position: sticky;
     top: 0;
@@ -423,7 +417,11 @@
     display: grid; place-items: center;
   }
   .icon-btn:hover { background: var(--panel-2); color: var(--text); }
-  .icon-btn.panel-toggle { border-color: var(--line); background: var(--panel); }
+  /* Right-panel toggle: one small ghost icon that both opens and closes the
+     panel (no separate X inside it). Desktop-only topbar; the mobile header
+     keeps its own 40px button. */
+  .icon-btn.panel-toggle { width: 28px; height: 28px; border-color: transparent; background: transparent; }
+  .icon-btn.panel-toggle .ico { width: 16px; height: 16px; flex: 0 0 16px; }
   #mobileSidebar { display: grid; }
   .crumb { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--faint); }
   .crumb b { color: var(--text); font-weight: 550; }
@@ -432,19 +430,46 @@
   .spacer { flex: 1; }
   .status-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid var(--line);
-    background: var(--panel);
+    border: 1px solid var(--line-soft);
+    background: transparent;
     color: var(--muted);
     padding: 5px 9px;
     border-radius: 999px;
     font-size: 11.5px;
     white-space: nowrap;
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
   }
-  .status-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px color-mix(in srgb, var(--ok) 70%, transparent); }
-  .status-pill--warn i { background: var(--warn); box-shadow: 0 0 8px color-mix(in srgb, var(--warn) 65%, transparent); }
-  .status-pill--bad i { background: var(--bad); box-shadow: 0 0 8px color-mix(in srgb, var(--bad) 65%, transparent); }
+  /* The status dot doubles as the MCP hub shortcut: a quiet pill that
+     answers hover/focus like a button without gaining a loud style. */
+  a.status-pill:hover {
+    background: var(--hover);
+    border-color: var(--line);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .status-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .status-pill--warn i { background: var(--warn); }
+  .status-pill--bad i { background: var(--bad); }
   .dot-warn { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex: 0 0 7px; }
   .dot-bad { width: 7px; height: 7px; border-radius: 50%; background: var(--bad); flex: 0 0 7px; }
+  /* Context-size badge next to the panel toggle: a quiet number, never a
+     fake ring. "≈" marks the characters/4 estimate; a bare number means the
+     value came from recorded provider usage. */
+  .context-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    color: var(--faint);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: default;
+  }
+  .context-meter:hover { background: var(--hover); color: var(--muted); }
+  .context-meter .ico { width: 14px; height: 14px; flex: 0 0 14px; }
 
   .chat-home {
     flex: 1;
@@ -462,70 +487,125 @@
     overflow: hidden;
     padding-bottom: 0;
   }
+  /* Grok-style reading column: narrower centred column (~768px guide) with
+     quieter air around it; the room head floats over it (see below). */
   .thread {
+    position: relative;
     flex: 1 1 auto;
     min-height: 0;
-    width: min(820px, 100%);
+    width: min(768px, 100%);
     margin: 0 auto;
     display: flex;
     flex-direction: column;
   }
+  /* Floating room head: centred over the top of the thread column and
+     out of the layout flow, so #threadTurns owns every pixel between the
+     topbar and the composer. The background fades into the chat surface
+     so messages scroll naturally underneath it, and pointer events pass
+     through the text so wheel/drag still reach the list below. */
   .thread-head {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 2px 2px 12px;
-    border-bottom: 1px solid var(--line);
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(640px, 100%);
+    z-index: 4;
+    text-align: center;
+    pointer-events: none;
+    padding: 10px 18px 20px;
+    background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 58%, transparent 100%);
   }
-  .thread-head h1 { margin: 0 0 3px; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+  .thread-head a,
+  .thread-head button { pointer-events: auto; }
+  .thread-head h1 {
+    margin: 0 0 3px; font-size: 20px; font-weight: 650; letter-spacing: -.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .thread-head p { margin: 0; }
+  .thread-participant {
+    color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .thread-participant strong { color: var(--text); }
   .thread-turns {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
+    /* Wheel/trackpad scrolling stops at the thread's own edges instead
+       of chaining out to the page or shell around it. */
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 18px 2px 20px;
+    /* Top padding compensates for the floating head (its height plus a
+       breath of air), so the first message clears it at scroll-top=0
+       while the list itself spans the full remaining thread height. */
+    padding: 112px 2px 20px;
+  }
+  /* Turns keep their natural height: as flex items they must not shrink to
+     fit the scrollport, otherwise tall content compresses instead of
+     creating scrollable overflow in #threadTurns. */
+  .thread-turns > * { flex-shrink: 0; }
+  /* Chat board (#threadTurns) gets the sidebar's thin auto-hide scrollbar:
+     6px transparent track, rounded thumb invisible at rest, shown while the
+     pointer is over the thread and stronger over the thumb itself. No
+     scrollbar-gutter here: the reading column is centred, so a reserved 6px
+     gutter would offset it 3px at all times; overflow only appears as a
+     conversation grows, so the one-time 6px reflow is the cheaper trade. */
+  #threadTurns::-webkit-scrollbar { width: 6px; }
+  #threadTurns::-webkit-scrollbar-track { background: transparent; }
+  #threadTurns::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+  }
+  #threadTurns:hover::-webkit-scrollbar-thumb { background: var(--faint); }
+  #threadTurns::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) {
+    #threadTurns { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    #threadTurns:hover { scrollbar-color: var(--faint) transparent; }
   }
   .turn { display: flex; align-items: flex-end; gap: 10px; }
   .turn--user { justify-content: flex-end; }
-  .turn-avatar {
-    width: 26px; height: 26px; border-radius: 9px;
-    display: grid; place-items: center;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: var(--accent-ink); font-size: 12px; font-weight: 800;
-    flex: 0 0 26px;
-  }
+  .turn--assistant { align-items: flex-start; }
   .turn-body { max-width: min(620px, 82%); min-width: 0; }
+  /* Assistant answers read as plain flowing text (no bubble, no avatar box);
+     the small gray sender line keeps the AXIS CEO identity. */
+  .turn--assistant .turn-body { max-width: 100%; flex: 1 1 auto; }
+  .turn-sender {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--muted);
+  }
   .bubble {
     white-space: pre-wrap;
     word-break: break-word;
-    padding: 10px 13px;
-    border-radius: 15px;
-    font-size: 14px;
-    line-height: 1.55;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 14.5px;
+    line-height: 1.65;
   }
   .turn--assistant .bubble {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-bottom-left-radius: 4px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    color: var(--text);
   }
+  /* User bubble: quiet gray pill on the right (no colour gradient). */
   .turn--user .bubble {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: var(--accent-ink);
-    border-bottom-right-radius: 4px;
+    background: var(--panel-2);
+    color: var(--text);
   }
   .turn-meta { margin-top: 4px; font-size: 10.5px; color: var(--faint); }
   .turn--user .turn-meta { text-align: right; }
   .turn-meta a { color: inherit; }
   .chat-task-card {
-    margin-top: 8px;
-    border: 1px solid var(--line);
+    margin-top: 10px;
+    border: 1px solid var(--line-soft);
     border-radius: 14px;
-    background: var(--panel-2);
+    background: var(--panel);
     padding: 10px 12px;
     max-width: 100%;
     overflow: hidden;
@@ -552,14 +632,42 @@
     overflow-wrap: anywhere;
   }
   .chat-task-artifact a { color: var(--accent); text-decoration: none; font-size: 11px; }
-  .chat-thread .composer { flex: 0 0 auto; margin: 0 auto 16px; }
+  .chat-thread .composer { flex: 0 0 auto; margin: 0 auto; }
+  /* Composer zone: anchors the floating scroll-to-latest button just above
+     the pill without taking layout space when the button is hidden. */
+  .thread-bottom {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 16px;
+  }
+  .scroll-latest {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%);
+    z-index: 3;
+    width: 34px; height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--muted);
+    display: grid; place-items: center;
+    box-shadow: var(--panel-shadow);
+  }
+  .scroll-latest:hover { color: var(--text); background: var(--panel-2); }
+  .scroll-latest[hidden] { display: none; }
+  /* The optional args form shares the thread column with head/turns/composer;
+     it must shrink internally (own scroll) instead of pushing the composer
+     out of the locked shell height. */
+  .chat-thread .args-form { flex: 0 1 auto; min-height: 0; overflow: auto; }
 
   .hero { text-align: center; margin-bottom: 26px; }
   .hero-mark {
     width: 54px; height: 54px; border-radius: 16px;
     margin: 0 auto 16px;
     font-size: 22px;
-    box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 20%, transparent);
   }
   .hero h1 {
     margin: 0 0 7px;
@@ -569,72 +677,104 @@
     font-weight: 650;
   }
   .hero p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  /* Composer: the form is a transparent column; the visible surface is the
+     pill (28px radius on .composer-pill). IDs/names/handlers are unchanged.
+     One compact row like the Grok composer: attach on the left, the brief in
+     the middle, and the model chip / mic / send group on the right; the
+     estimate is a tiny single line under the pill. The textarea starts at one
+     line and autosizes up to 140px (home.js), then scrolls inside itself
+     instead of pushing the page or the composer off screen. */
   .composer {
-    width: min(740px, 100%);
+    width: min(768px, 100%);
     margin: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .composer-pill {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
     background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    box-shadow: var(--panel-shadow);
-    padding: 13px 14px 10px;
+    border: 1px solid var(--line-soft);
+    border-radius: 28px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .10);
+    padding: 6px 8px;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
-  .composer:focus-within {
-    border-color: color-mix(in srgb, var(--accent) 62%, var(--line));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), var(--panel-shadow);
+  .composer-pill:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent), 0 1px 3px rgba(0, 0, 0, .10);
   }
+  .composer .icon-btn { width: 30px; height: 30px; flex: 0 0 30px; }
+  .composer .icon-btn .ico { width: 16px; height: 16px; }
   .composer textarea {
-    width: 100%;
-    min-height: 56px;
-    max-height: 180px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    max-height: 140px;
     border: 0;
     outline: 0;
     resize: none;
+    overflow-y: auto;
     background: transparent;
     color: var(--text);
-    font-size: 14.5px;
-    line-height: 1.55;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 6px 2px;
   }
   .composer textarea::placeholder { color: var(--faint); }
-  .composer-estimate { margin: 0 0 4px; font-size: 10.5px; }
-  .composer-bar { display: flex; align-items: center; gap: 5px; padding-top: 5px; }
+  .composer-estimate {
+    margin: 4px 14px 0;
+    font-size: 10px;
+    line-height: 1.3;
+    color: var(--faint);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .composer-bar { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .composer-bar .icon-btn { border-radius: 50%; }
   .model-chip {
-    border: 1px solid var(--line);
-    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    background: transparent;
     color: var(--muted);
     border-radius: 999px;
     padding: 4px 9px;
-    font-size: 11.5px;
+    font-size: 11px;
+    white-space: nowrap;
   }
-  .model-chip b { color: var(--text); font-weight: 550; }
+  .model-chip b { color: var(--muted); font-weight: 600; }
   .send-btn {
-    margin-left: auto;
-    width: 36px; height: 36px;
-    border: 0; border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    flex: 0 0 auto;
+    width: 32px; height: 32px;
+    border: 0; border-radius: 50%;
+    background: var(--accent);
     color: var(--accent-ink);
     display: grid; place-items: center;
-    box-shadow: 0 5px 16px color-mix(in srgb, var(--accent) 22%, transparent);
   }
-  .send-btn:hover { filter: brightness(1.03); transform: translateY(-1px); }
+  .send-btn:hover { filter: brightness(1.05); }
   .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 15px; }
   .suggestion {
     border: 1px solid var(--line);
-    background: var(--panel);
+    background: transparent;
     color: var(--muted);
     border-radius: 999px;
     padding: 7px 11px;
     font-size: 12px;
   }
-  .suggestion:hover { background: var(--hover); color: var(--text); border-color: var(--line); }
+  .suggestion:hover { background: var(--panel-2); color: var(--text); border-color: var(--line); }
   .hint { margin-top: 17px; color: var(--faint); font-size: 10.5px; text-align: center; }
 
   /* ---------------- right panel ---------------- */
   .rightpanel {
     width: var(--panel-w);
     min-width: 0;
+    min-height: 0;
     background: var(--panel);
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--line-soft);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -642,33 +782,62 @@
   .rp-head {
     height: 52px;
     flex: 0 0 auto;
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; gap: 8px;
     padding: 0 12px 0 14px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-soft);
+    min-width: 0;
   }
-  .rp-head b { font-size: 12.5px; font-weight: 600; }
+  /* Name + short description of the selected task's MCP department. Both
+     ellipsize instead of growing, so the close button keeps its corner at
+     every width. */
+  .rp-head b { flex: 0 1 auto; min-width: 0; max-width: 62%; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp-head-desc { flex: 1 1 auto; min-width: 0; color: var(--faint); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Secondary close button (Owner request): always visible at the top-right
+     of the panel header, including the <=900px overlay where the panel covers
+     the topbar toggle. 28px matches the original pattern; touch widths get
+     a bigger target in the <=720px block. */
   .rp-head button {
+    flex: 0 0 auto;
+    margin-left: auto;
     width: 28px; height: 28px; border: 0; border-radius: 7px;
     background: transparent; color: var(--muted); display: grid; place-items: center;
+    cursor: pointer;
   }
   .rp-head button:hover { background: var(--panel-2); color: var(--text); }
   .rp-tabs {
     display: flex; gap: 2px;
     padding: 7px 8px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-soft);
     overflow-x: auto;
     flex: 0 0 auto;
   }
   .rp-tab {
     border: 0; background: transparent; color: var(--muted);
-    font-size: 11.5px; padding: 6px 8px; border-radius: 7px; white-space: nowrap;
+    font-size: 11.5px; padding: 6px 10px; border-radius: 999px; white-space: nowrap;
   }
   .rp-tab:hover { background: var(--hover); color: var(--text); }
-  .rp-tab.active { background: var(--hover); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+  .rp-tab.active { background: var(--panel-2); color: var(--text); }
   .rp-body { flex: 1; min-height: 0; overflow: auto; padding: 14px; }
+  /* Same thin auto-hide scrollbar for the tool panel's real scroller.
+     .rightpanel itself is overflow: hidden, so .rp-body is where the
+     scrolling happens. No scrollbar-gutter: the panel is user-resizable
+     and its content is left-aligned, so permanently reserving 6px would
+     only shrink every view for a rare one-time reflow. */
+  .rp-body::-webkit-scrollbar { width: 6px; }
+  .rp-body::-webkit-scrollbar-track { background: transparent; }
+  .rp-body::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+  }
+  .rp-body:hover::-webkit-scrollbar-thumb { background: var(--faint); }
+  .rp-body::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) {
+    .rp-body { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    .rp-body:hover { scrollbar-color: var(--faint) transparent; }
+  }
   .rp-foot {
     flex: 0 0 auto;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line-soft);
     padding: 9px 14px;
     color: var(--faint);
     font-size: 10px;
@@ -689,7 +858,7 @@
     background: var(--panel-2);
     display: grid; place-items: center;
     margin: 0 auto 12px;
-    color: var(--accent);
+    color: var(--muted);
   }
   .rp-empty b { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
   .rp-empty p { margin: 0; font-size: 12px; line-height: 1.55; }
@@ -722,6 +891,35 @@
   }
   .rp-task-error { margin-top: 7px; color: var(--bad); font-size: 11px; line-height: 1.45; }
   .rp-link { display: inline-block; margin-top: 10px; color: var(--accent); font-size: 11.5px; text-decoration: none; }
+  /* Room task list: one chip per task linked to this room's turns. It sits
+     under the tool tabs so the same task stays selected in every tab. */
+  .rp-task-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); flex: 0 0 auto; max-height: 96px; overflow-y: auto; }
+  .rp-task-chip {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+    border-radius: 999px; padding: 5px 9px; font-size: 10.5px; cursor: pointer;
+  }
+  .rp-task-chip:hover { color: var(--text); }
+  .rp-task-chip.active { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--text); background: var(--hover); }
+  .rp-task-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp-task-chip-id { color: var(--faint); font-size: 9.5px; }
+  .rp-task-desc { margin: 4px 0 6px; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+  .rp-stages { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .rp-stage { display: flex; align-items: baseline; gap: 6px; font-size: 10.5px; color: var(--muted); }
+  .rp-stage .stage-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: 0 0 6px; }
+  .rp-stage--failed .stage-dot { background: var(--bad); }
+  .rp-stage--pending .stage-dot, .rp-stage--unknown .stage-dot { background: var(--warn); }
+  .rp-stage-name { color: var(--text); }
+  .rp-stage-detail { color: var(--faint); overflow-wrap: anywhere; }
+  .rp-stage-at { margin-left: auto; color: var(--faint); white-space: nowrap; }
+  .rp-artifacts { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .rp-artifact { display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 11px; text-decoration: none; overflow-wrap: anywhere; }
+  .rp-artifact--plain { color: var(--muted); }
+  .rp-subhead { display: flex; align-items: baseline; gap: 8px; padding: 4px 2px 8px; }
+  .rp-subhead b { font-size: 12px; }
+  .rp-files .file-row b a { color: var(--text); text-decoration: none; }
+  .rp-files .file-row b a:hover { color: var(--accent); }
+  .term-note { margin: 8px 0 0; color: var(--faint); font-size: 10px; line-height: 1.5; }
   .file-row, .inspect-row {
     display: flex; align-items: center; gap: 9px;
     padding: 9px 6px;
@@ -811,7 +1009,12 @@
     .hero h1 { font-size: 28px; }
   }
   @media (max-width: 900px) {
-    .app, .app.rp-closed { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+    /* Sidebar / resizer / main are the only in-flow items here (the right
+       panel is fixed below), so the template needs their three tracks:
+       with two tracks auto-placement would drop .main into an implicit
+       second row, outside the locked minmax(0, 1fr) row above. */
+    .app, .app.rp-closed { grid-template-columns: var(--sidebar-w) 4px minmax(0, 1fr); }
+    .app.sb-hidden, .app.sb-hidden.rp-closed { grid-template-columns: minmax(0, 1fr); }
     .resizer-right { display: none; }
     .rightpanel {
       position: fixed; right: 0; top: 0; bottom: 0;
@@ -841,27 +1044,46 @@
       background: rgba(0, 0, 0, .42);
     }
     .app.sb-open .sidebar .history { display: block; }
-    .app.sb-open .sidebar .brand-text,
     .app.sb-open .sidebar .nav-item .label,
     .app.sb-open .sidebar .nav-sub,
     .app.sb-open .sidebar .badge,
     .app.sb-open .sidebar .settings-item .label,
     .app.sb-open .sidebar .profile-text { display: block; }
-    .app.sb-open .sidebar .brand { display: flex; }
     .app.sb-open .sidebar .nav-item { justify-content: flex-start; padding: 9px 10px; }
     .chat-home { padding: 20px 16px 7vh; }
     .hero h1 { font-size: 26px; }
     .status-pill { display: none; }
+    /* Touch target for the panel's X: the only always-reachable close
+       control while the overlay panel is open on a phone. */
+    .rp-head button { width: 36px; height: 36px; }
+    /* Floating head goes compact on narrow screens: secondary meta line
+       folds away and title/participant ellipsise instead of wrapping
+       over the first message; list top padding shrinks to match. */
+    .thread-head { padding: 6px 12px 16px; }
+    .thread-head h1 { font-size: 17px; }
+    .thread-head .thread-participant { font-size: 12.5px; }
+    .thread-head .thread-meta { display: none; }
+    .thread-turns { padding-top: 80px; }
   }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
 
-/* Unified shell (P1b-1): page content scrolls inside the main column. */
+/* Unified shell (P1b-1): page content scrolls inside the main column.
+   Scroll ownership is per page kind, exactly one owner each:
+   - non-chat pages (and the no-conversation home): .main > .page scrolls;
+   - chat thread: #threadTurns scrolls and the page itself must not, so
+     .chat-home.chat-thread's overflow:hidden needs the higher specificity
+     below to beat the overflow:auto here (same 2-class weight, later file
+     position would otherwise win and nest two scrollers / push the
+     composer out when the thread grows tall). */
 .main > .page {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   overflow: auto;
+}
+.main > .page.chat-home.chat-thread {
+  overflow: hidden;
 }

@@ -86,6 +86,8 @@ def test_post_creates_conversation_and_redirects(shell) -> None:
 
     assert response.status_code == 303
     location = response.headers["location"]
+    # A brief that matches no department and asks for no Content is answered
+    # by the CEO: no task, no artifact, no panel signal.
     match = re.fullmatch(r"/\?c=(c-[a-f0-9]{12})", location)
     assert match, location
 
@@ -96,8 +98,10 @@ def test_post_creates_conversation_and_redirects(shell) -> None:
     assert record["id"] == conversation_id
     assert record["title"] == "hello conversation"
     assert [turn["role"] for turn in record["turns"]] == ["user", "assistant"]
-    assert record["turns"][0]["task_id"].startswith("task-")
-    assert record["turns"][1]["task_id"] == record["turns"][0]["task_id"]
+    # No department matched: the CEO answers and no task is created.
+    assert record["turns"][0]["task_id"] is None
+    assert record["turns"][1]["task_id"] is None
+    assert runtime.tasks() == []
 
     index = json.loads(
         (runtime.conversations.root / "index.json").read_text(encoding="utf-8")
@@ -108,6 +112,7 @@ def test_post_creates_conversation_and_redirects(shell) -> None:
     thread = client.get(location).text
     assert thread.count('class="bubble"') == 2
     assert "hello conversation" in thread
+    assert "ไม่มีแผนกที่รับงานนี้" in thread
 
 
 def test_reload_thread_reads_the_conversation_file(shell) -> None:
@@ -145,7 +150,12 @@ def test_second_message_appends_to_the_same_conversation(shell) -> None:
         follow_redirects=False,
     )
     assert second.status_code == 303
-    assert second.headers["location"] == f"/?c={conversation_id}"
+    # Same conversation; the one-time panel signal (with the task id) may be
+    # appended when the turn produced a completed artifact (test_smalltalk).
+    assert re.fullmatch(
+        rf"/\?c={conversation_id}(&panel=result(&task=task-[a-f0-9]{{12}})?)?",
+        second.headers["location"],
+    ), second.headers["location"]
 
     record = runtime.conversations.get(conversation_id)
     assert [turn["text"] for turn in record["turns"]][::2] == [
@@ -179,6 +189,35 @@ def test_invalid_conversation_id_falls_back_to_start(shell) -> None:
 
     assert 'class="hero"' in html
     assert 'class="thread"' not in html
+
+
+def test_status_pill_shows_no_mcp_and_links_to_the_hub(shell) -> None:
+    """Configured provider + zero connected MCPs: the topbar pill still says
+    "ยังไม่มี MCP เชื่อมต่อ" and is now the shortcut into the MCP hub; the
+    mobile header pill follows the same destination and the tab bar is
+    untouched."""
+
+    client, runtime = shell
+    runtime.provider.save(
+        provider="deepseek", model="deepseek-v4.1-flash", api_key="test-key"
+    )
+
+    html = client.get("/").text
+    pill = re.search(r'<a\b[^>]*id="homeStatusPill"[^>]*>.*?</a>', html, re.S)
+    assert pill, "topbar status pill missing"
+    assert "ยังไม่มี MCP เชื่อมต่อ" in pill.group(0)
+    assert 'href="/modules"' in pill.group(0)
+
+    mobile = re.search(r'<a\b[^>]*class="mh-status[^"]*"[^>]*>.*?</a>', html, re.S)
+    assert mobile, "mobile status pill missing"
+    assert 'href="/modules"' in mobile.group(0)
+    # the mobile tab bar keeps its own labels
+    assert re.findall(r'<span class="mobile-tab__label">([^<]+)</span>', html) == [
+        "Home",
+        "MCP",
+        "งาน",
+        "ตั้งค่า",
+    ]
 
 
 def test_store_title_is_capped_at_40_chars(tmp_path: Path) -> None:

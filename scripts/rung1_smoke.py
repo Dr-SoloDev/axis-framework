@@ -10,7 +10,8 @@ machine with nothing but Python 3.12:
    (the modules the shipped registry declares) and ``/settings``
 3. the installed price table is present; ``solocorp draft --estimate`` returns a
    price for a known model, ``unknown`` for an unlisted one, and runs nothing
-4. ``solocorp draft`` produces a real artifact + sha256 + task record
+4. enable content-creator (one click, per Rung 1) then ``solocorp draft``
+   produces a real artifact + sha256 + task record
 5. ``solocorp evidence`` builds a bundle and ``verify.sh`` exits 0
 6. flip one byte → ``verify.sh`` exits 1
 7. stop the server cleanly
@@ -101,9 +102,7 @@ def validate_modules_payload(payload: Any) -> list[str]:
         )
     total = counts.get("total") if isinstance(counts, dict) else None
     if total != EXPECTED_MODULE_COUNT:
-        errors.append(
-            f"'counts.total' is {total!r}, expected {EXPECTED_MODULE_COUNT}"
-        )
+        errors.append(f"'counts.total' is {total!r}, expected {EXPECTED_MODULE_COUNT}")
     ids = {
         entry.get("id")
         for entry in listed
@@ -122,7 +121,9 @@ def validate_price_table(info: Any) -> list[str]:
         return ["price-table probe returned no object"]
     errors: list[str] = []
     if not info.get("exists"):
-        errors.append(f"price table missing from the installed package: {info.get('path')}")
+        errors.append(
+            f"price table missing from the installed package: {info.get('path')}"
+        )
     if not info.get("has_model"):
         errors.append(f"price table has no entry for {KNOWN_MODEL}")
     models = info.get("models")
@@ -402,7 +403,9 @@ def main() -> int:
             catalog = json.loads(body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             fail("2/8", f"/api/tools is not JSON: {exc}")
-        if not isinstance(catalog, dict) or not isinstance(catalog.get("modules"), list):
+        if not isinstance(catalog, dict) or not isinstance(
+            catalog.get("modules"), list
+        ):
             fail("2/8", "/api/tools has no 'modules' list")
         log(
             "2/8",
@@ -423,9 +426,7 @@ def main() -> int:
             "d = json.loads(p.read_text(encoding='utf-8')) if p.is_file() else {}\n"
             "models = d.get('models') or {}\n"
             "print(json.dumps({'path': str(p), 'exists': p.is_file(), "
-            "'models': len(models), 'has_model': '"
-            + KNOWN_MODEL
-            + "' in models}))\n"
+            "'models': len(models), 'has_model': '" + KNOWN_MODEL + "' in models}))\n"
         )
         probe = run(
             [str(python), "-c", probe_code],
@@ -437,11 +438,15 @@ def main() -> int:
         try:
             table_info = json.loads(probe.stdout.strip().splitlines()[-1])
         except (IndexError, json.JSONDecodeError) as exc:
-            fail("3/8", f"price-table probe returned no JSON: {exc}", detail=probe.stdout)
+            fail(
+                "3/8", f"price-table probe returned no JSON: {exc}", detail=probe.stdout
+            )
         table_errors = validate_price_table(table_info)
         if table_errors:
             fail("3/8", "; ".join(table_errors))
-        log("3/8", f"price table OK · {table_info.get('models')} models · {KNOWN_MODEL}")
+        log(
+            "3/8", f"price table OK · {table_info.get('models')} models · {KNOWN_MODEL}"
+        )
 
         config = data_dir / "config"
         write_provider(config, model="gpt-4o-mini")
@@ -500,19 +505,70 @@ def main() -> int:
         write_provider(config, model="gpt-4o-mini")
         credentials.unlink()
 
-        # ── 4. first real task ─────────────────────────────────────────────
-        log("4/8", "solocorp draft (real artifact)")
+        draft_args = [
+            "draft",
+            "--title",
+            "Smoke first task",
+            "--topic",
+            "install → task → artifact on this OS",
+            "--audience",
+            "a new operator",
+        ]
+
+        # ── 4a. honest disabled check ──────────────────────────────────────
+        # On a fresh install content-creator ships disabled. `solocorp draft`
+        # BEFORE the operator's one-click enable must fail honestly: exit 1 +
+        # actionable hint, and must not create a task or pretend success.
+        log("4a", "solocorp draft before enabling Content Creator (must fail honestly)")
+        disabled = run(
+            [str(solocorp), *draft_args],
+            env=env,
+            timeout=DRAFT_TIMEOUT_S,
+            check=False,
+            step="draft-disabled",
+        )
+        if disabled.returncode == 0:
+            fail(
+                "4a",
+                "draft succeeded while content-creator was disabled",
+                detail=(disabled.stdout or "")[:1000],
+            )
+        disabled_err = disabled.stderr or ""
+        if "content-creator is disabled" not in disabled_err:
+            fail(
+                "4a",
+                "disabled-path error message missing 'content-creator is disabled'",
+                detail=((disabled.stdout or "") + "\n" + disabled_err)[:1000],
+            )
+        if "MCP hub" not in disabled_err:
+            fail(
+                "4a",
+                "disabled-path hint does not point at MCP hub",
+                detail=((disabled.stdout or "") + "\n" + disabled_err)[:1000],
+            )
+        if tasks_dir.exists() and any(tasks_dir.glob("task-*.json")):
+            fail("4a", "disabled draft created a task record")
+        log("4a", "exit 1 + hint, no task created (correct)")
+
+        # Rung 1 contract: content-creator ships disabled; the operator enables
+        # it once (Modules → content-creator) before the first task. Simulate
+        # that one-click enable so the smoke follows the real outsider path.
+        registry_path = config / "module-registry.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        cc = registry.get("content-creator")
+        if not isinstance(cc, dict) or cc.get("status") != "disabled":
+            fail("4/8", f"expected content-creator to start disabled, got: {cc!r}")
+        cc["status"] = "enabled"
+        registry_path.write_text(
+            json.dumps(registry, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        log("4/8", "enabled content-creator (simulates Modules one-click enable)")
+
+        # ── 4b. first real task ────────────────────────────────────────────
+        log("4b", "solocorp draft after enabling Content Creator (real artifact)")
         draft = run(
-            [
-                str(solocorp),
-                "draft",
-                "--title",
-                "Smoke first task",
-                "--topic",
-                "install → task → artifact on this OS",
-                "--audience",
-                "a new operator",
-            ],
+            [str(solocorp), *draft_args],
             env=env,
             timeout=DRAFT_TIMEOUT_S,
             step="draft",

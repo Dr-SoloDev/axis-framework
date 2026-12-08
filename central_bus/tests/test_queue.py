@@ -228,3 +228,75 @@ class TestJsonlBackwardCompat:
         assert result is not None
         assert result.trace_id == "jsonl-test"
         assert result.from_dept == "engineering"
+
+
+class TestJsonlFailureHandling:
+    """B3/B4 primitives: peek without consuming, park instead of drop, fail to dead."""
+
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch, tmp_path):
+        import central_bus.queue as cq
+
+        monkeypatch.setattr(cq, "QUEUE_DIR", tmp_path / "queue")
+        monkeypatch.setattr(cq, "DEAD_LETTER_DIR", tmp_path / "queue" / "dead_letter")
+
+    def _msg(self, trace: str = "t") -> BusMessage:
+        return BusMessage(
+            from_dept="ceo",
+            to_dept="engineering",
+            type="task",
+            project_id="p",
+            phase="dev",
+            payload={"description": "x"},
+            trace_id=trace,
+        )
+
+    def test_peek_all_does_not_consume(self) -> None:
+        from central_bus.queue import enqueue, dequeue, peek_all
+
+        enqueue(self._msg("t1"))
+        enqueue(self._msg("t2"))
+        assert [m.trace_id for m in peek_all("normal")] == ["t1", "t2"]
+        assert [m.trace_id for m in peek_all("normal")] == ["t1", "t2"]
+        assert dequeue("normal").trace_id == "t1"
+
+    def test_record_failure_requeues_once_then_dead_letters(self) -> None:
+        from central_bus.queue import (
+            enqueue,
+            dequeue,
+            peek_all,
+            record_failure,
+            list_dead_letters,
+        )
+
+        enqueue(self._msg("t1"))
+        first = dequeue("normal")
+        assert record_failure(first, "TimeoutExpired: boom", max_attempts=1) is True
+
+        retried = peek_all("normal")
+        assert [m.trace_id for m in retried] == ["t1"]
+        assert retried[0].retry_count == 1
+        assert "TimeoutExpired" in retried[0].last_error
+        assert retried[0].last_error_at
+
+        second = dequeue("normal")
+        assert record_failure(second, "TimeoutExpired: again", max_attempts=1) is False
+        assert peek_all("normal") == []
+        dead = list_dead_letters("normal")
+        assert len(dead) == 1
+        assert dead[0]["reason"] == "TimeoutExpired: again"
+        assert dead[0]["message"]["trace_id"] == "t1"
+
+    def test_park_keeps_full_message(self) -> None:
+        from central_bus.queue import enqueue, dequeue, park, QUEUE_DIR
+
+        enqueue(self._msg("t-park"))
+        msg = dequeue("normal")
+        path = park(msg, reason="non-task blocker", parked_by="pipeline_executor")
+        assert path == QUEUE_DIR / "parked.jsonl"
+        record = json.loads(path.read_text().splitlines()[0])
+        assert record["message"]["trace_id"] == "t-park"
+        assert record["message"]["payload"] == {"description": "x"}
+        assert record["reason"] == "non-task blocker"
+        assert record["parked_by"] == "pipeline_executor"
+        assert record["parked_at"]

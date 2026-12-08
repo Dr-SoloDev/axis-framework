@@ -145,7 +145,7 @@ def test_status_never_raises_on_corrupt_state(registry: ModuleRegistry) -> None:
 
     status = registry.status()
 
-    assert status["modules"]["product"]["status"] == "enabled"
+    assert status["modules"]["product"]["status"] == "disabled"
     assert status["state_error"] is not None
     assert "not valid JSON" in status["state_error"]
     assert status["stale_state"] == []
@@ -269,7 +269,7 @@ def test_json_dump_failure_leaves_old_files_parseable(
 
     assert Path(registry.path).read_text(encoding="utf-8") == config_before
     assert Path(registry.state_path).read_text(encoding="utf-8") == state_before
-    assert _read(Path(registry.path))["product"]["status"] == "enabled"
+    assert _read(Path(registry.path))["product"]["status"] == "disabled"
     assert _read(Path(registry.state_path))["product"]["status"] == "connected"
     assert not list(Path(registry.path).parent.glob("*.tmp"))
     assert not list(Path(registry.state_path).parent.glob("*.tmp"))
@@ -365,7 +365,7 @@ def test_state_not_utf8_is_warning_and_status_keeps_full_view(
     assert status["errors"] == []
     assert status["count"] == len(module_registry.DEFAULT_MODULES)
     assert set(status["modules"]) == set(module_registry.DEFAULT_MODULES)
-    assert status["modules"]["product"]["status"] == "enabled"
+    assert status["modules"]["product"]["status"] == "disabled"
     assert status["state_error"] is not None
     assert "UTF-8" in status["state_error"]
     assert status["stale_state"] == []

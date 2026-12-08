@@ -175,7 +175,9 @@ def test_401_is_readable_and_not_an_exception(
     base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
 
     key = "sk-user-key-123456"
-    result = ProviderClient(_configured_store(tmp_path, base_url, key=key)).complete("brief")
+    result = ProviderClient(_configured_store(tmp_path, base_url, key=key)).complete(
+        "brief"
+    )
 
     assert result["state"] == "failed"
     assert result["error"]["code"] == "PROVIDER_UNAUTHORIZED"
@@ -244,7 +246,15 @@ class _FakeClient:
         self.artifact_dir = artifact_dir
 
     def request(self, method, params, *, timeout):
-        return {"tools": [{"name": "create_content_draft"}]}
+        return {
+            "tools": [
+                {"name": "create_content_draft"},
+                {
+                    "name": "cfo_budget_status",
+                    "inputSchema": {"type": "object", "properties": {}},
+                },
+            ]
+        }
 
     def call_tool(self, name, arguments, *, timeout):
         artifact = self.artifact_dir / "provider-turn.md"
@@ -277,6 +287,9 @@ def app_shell(tmp_path: Path, monkeypatch, stub):
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
     )
+    # content-creator starts disabled in the Default set; these tests exercise
+    # the CEO/provider turn on the content route, so opt in explicitly.
+    registry.update("content-creator", "enabled")
     host = ModuleHost(
         registry, client_factory=lambda command, **kwargs: _FakeClient(artifact_dir)
     )
@@ -374,9 +387,9 @@ def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> No
 
 
 def test_persona_source_has_no_content_writer_prompt() -> None:
-    source = (Path(__file__).resolve().parents[1] / "solocorp_app" / "llm.py").read_text(
-        encoding="utf-8"
-    )
+    source = (
+        Path(__file__).resolve().parents[1] / "solocorp_app" / "llm.py"
+    ).read_text(encoding="utf-8")
     assert "content writer" not in source.lower()
     assert "AXIS CEO" in source
 
@@ -390,7 +403,9 @@ def test_prompt_falls_back_to_dashes_without_runtime_values() -> None:
     assert "provider: — / —" in prompt
 
 
-def test_disabled_department_fails_without_provider_call(app_shell) -> None:
+def test_disabled_department_is_enabled_and_routed(app_shell) -> None:
+    """A brief matching a disabled department enables it, then routes there."""
+
     app_shell.runtime.registry.update("cfo", "disabled")
 
     response = app_shell.client.post(
@@ -403,15 +418,12 @@ def test_disabled_department_fails_without_provider_call(app_shell) -> None:
     )
     assert response.status_code == 303
     thread = app_shell.client.get(response.headers["location"]).text
-    assert "DEPARTMENT_DISABLED" in thread
-    assert "MCP (/modules)" in thread
-    assert "CFO ยังไม่เปิดใช้งาน" in thread
-    assert "MCP" in thread
+    assert "เปิดแผนก cfo ให้แล้ว" in thread
+    assert app_shell.runtime.registry.module_config("cfo")["status"] == "enabled"
+    tasks = app_shell.runtime.tasks()
+    assert tasks and tasks[0]["module"] == "cfo"
+    assert all(task["module"] != "content-creator" for task in tasks)
     assert "content writer" not in thread.lower()
-    assert app_shell.stub.requests == []
-    system = app_shell.runtime._system_prompt()
-    assert "CFO — finance" not in system
-    assert "content writer" not in system.lower()
 
 
 def test_disabled_department_reply_does_not_promise_routing(app_shell) -> None:
@@ -428,14 +440,11 @@ def test_disabled_department_reply_does_not_promise_routing(app_shell) -> None:
     )
     assert response.status_code == 303
     thread = app_shell.client.get(response.headers["location"]).text
-    assert "ยังไม่รองรับ" in thread
-    assert "DEPARTMENT_DISABLED" in thread
+    assert "เปิดแผนก cfo ให้แล้ว" in thread
     assert "จะ route ให้" not in thread
     assert "จะส่งงานให้ CFO" not in thread
-    assert "MCP (/modules)" in thread
-    assert app_shell.stub.requests == []
     system = app_shell.runtime._system_prompt()
-    assert "route ที่ระบบรองรับจริงตอนนี้: content-creator → create_content_draft" in system
+    assert "content-creator → create_content_draft" in system
     assert "ห้ามสัญญาว่าจะส่งงานไปแผนกที่ไม่อยู่ใน route ที่รองรับ" in system
 
 
@@ -477,7 +486,9 @@ class _NoArtifactClient(_FakeClient):
         return {"result": json.dumps({"status": "created", "ok": True})}
 
 
-def test_no_provider_call_when_task_has_no_artifact(tmp_path: Path, monkeypatch, stub) -> None:
+def test_no_provider_call_when_task_has_no_artifact(
+    tmp_path: Path, monkeypatch, stub
+) -> None:
     """A failed/empty turn must not spend the operator's provider budget."""
 
     data_root = tmp_path / "data"
@@ -489,6 +500,9 @@ def test_no_provider_call_when_task_has_no_artifact(tmp_path: Path, monkeypatch,
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
     )
+    # content-creator starts disabled in the Default set; opt in so this test
+    # reaches the artifact check instead of stopping at MODULE_DISABLED.
+    registry.update("content-creator", "enabled")
     host = ModuleHost(
         registry, client_factory=lambda command, **kwargs: _NoArtifactClient(tmp_path)
     )
@@ -533,7 +547,9 @@ def test_gateway_error_names_the_url_and_status_without_the_key(
     base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
     key = "sk-user-key-123456"
 
-    result = ProviderClient(_configured_store(tmp_path, base_url, key=key)).complete("brief")
+    result = ProviderClient(_configured_store(tmp_path, base_url, key=key)).complete(
+        "brief"
+    )
 
     assert result["state"] == "failed"
     message = result["error"]["message"]

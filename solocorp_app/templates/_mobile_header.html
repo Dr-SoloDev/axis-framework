@@ -7,16 +7,17 @@
       <small>Local workspace</small>
     </span>
   </div>
-  <span class="mh-status mh-status--{{ mobile_status.tone }}" role="status" aria-live="polite">
-    <i aria-hidden="true"></i><span>{{ mobile_status.label }}</span>
-  </span>
+  <a class="mh-status mh-status--{{ mobile_status.tone }}" href="/modules" title="ไปหน้า MCP hub" aria-live="polite">
+    <i aria-hidden="true"></i><span>{{ mobile_status.label }}</span><span class="sr-only"> · ไปหน้า MCP hub</span>
+  </a>
+  {% if context_meter %}{% include "_context_meter.html" %}{% endif %}
   {% if mobile_header_panel %}
   <button
     class="icon-btn mh-panel"
     id="panelBtnMobile"
     title="เปิด/ปิดแผงเครื่องมือ"
     aria-label="เปิด/ปิดแผงเครื่องมือ"
-    aria-expanded="true"
+    aria-expanded="{{ 'true' if panel_open else 'false' }}"
   >
     <svg class="ico" aria-hidden="true"><use href="#i-panel"/></svg>
   </button>

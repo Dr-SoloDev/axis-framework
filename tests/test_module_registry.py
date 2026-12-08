@@ -41,6 +41,43 @@ def test_sound_capability_is_not_registered_as_a_separate_department() -> None:
     assert "content-creator" in module_registry.DEFAULT_MODULES
 
 
+def test_default_module_set_is_ceo_bus_and_cto_only() -> None:
+    """Owner product policy (2026-12-08): Default = CEO + Central Bus + CTO.
+
+    A fresh install must be usable immediately with exactly these three
+    modules enabled; every other module keeps its entry but starts disabled so
+    it can be enabled later from the MCP hub.
+    """
+
+    defaults = module_registry.DEFAULT_MODULES
+    enabled = {
+        module_id
+        for module_id, entry in defaults.items()
+        if entry["status"] == "enabled"
+    }
+    assert enabled == set(module_registry.CORE_MODULE_IDS)
+    assert len(defaults) == 13
+    assert {
+        module_id
+        for module_id, entry in defaults.items()
+        if entry["status"] == "disabled"
+    } == set(defaults) - enabled
+
+
+def test_core_module_ids_are_the_single_source_of_truth() -> None:
+    """The locked trio is declared once and every consumer reads it."""
+
+    assert module_registry.CORE_MODULE_IDS == ("solocorp", "central-bus", "cto")
+    assert module_registry.CORE_MODULE_ID_SET == frozenset(
+        module_registry.CORE_MODULE_IDS
+    )
+    for module_id in module_registry.CORE_MODULE_IDS:
+        assert module_registry.is_core_module(module_id), module_id
+        assert module_id in module_registry.DEFAULT_MODULES, module_id
+    assert not module_registry.is_core_module("content-creator")
+    assert not module_registry.is_core_module("")
+
+
 def test_initial_config_is_persistent_only(registry: ModuleRegistry) -> None:
     saved = json.loads(Path(registry.path).read_text(encoding="utf-8"))
     for module_id, entry in saved.items():
@@ -103,13 +140,13 @@ def test_status_merges_config_and_state(registry: ModuleRegistry) -> None:
 
 def test_update_enabled_disable_goes_to_config(registry: ModuleRegistry) -> None:
     before = json.loads(Path(registry.path).read_text(encoding="utf-8"))
-    assert before["product"]["status"] == "enabled"
+    assert before["product"]["status"] == "disabled"
 
-    registry.update("product", "disabled", description="paused for maintenance")
+    registry.update("product", "enabled", description="opened from the MCP hub")
 
     after = json.loads(Path(registry.path).read_text(encoding="utf-8"))
-    assert after["product"]["status"] == "disabled"
-    assert after["product"]["description"] == "paused for maintenance"
+    assert after["product"]["status"] == "enabled"
+    assert after["product"]["description"] == "opened from the MCP hub"
     assert not Path(registry.state_path).exists()
 
 

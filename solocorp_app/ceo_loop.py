@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from typing import Any
 
 BRIEF_MAX_CHARS = 2000
@@ -217,6 +218,62 @@ def no_artifact_error(module_id: str, tool_name: str) -> dict[str, str]:
 
 SMALL_TALK_REPLY = "สวัสดีครับ Owner — ผม AXIS CEO พร้อมช่วยงานครับ"
 
+#: CEO reply when nothing in the brief matches a department and no explicit
+#: Content request was made. Deterministic (no model, no task, no artifact).
+CEO_NO_ROUTE_LEAD = "ผม AXIS CEO ครับ — ไม่มีแผนกที่รับงานนี้"
+CEO_NO_ROUTE_HINT = "ลองระบุแผนกหรือรายละเอียดงานเพิ่มเติมครับ"
+
+
+def no_route_reply(enabled_departments: list[str] | None = None) -> str:
+    """CEO no-route reply; enabled department names are best-effort context."""
+
+    names = [
+        str(name).strip()
+        for name in (enabled_departments or [])
+        if str(name or "").strip()
+    ]
+    reply = CEO_NO_ROUTE_LEAD
+    if names:
+        reply += f" · แผนกที่เปิดใช้งานอยู่: {', '.join(names[:8])}"
+    return f"{reply} · {CEO_NO_ROUTE_HINT}"
+
+
+#: Thai words that mark an explicit Content request. Without one of these (or
+#: CLI ``draft_args``) a brief with no matching department is answered by the
+#: CEO instead of silently becoming a content task.
+CONTENT_REQUEST_MARKERS_TH: tuple[str, ...] = (
+    "คอนเทนต์",
+    "โพสต์",
+    "แคปชัน",
+    "บทความ",
+    "สคริปต์",
+    "วิดีโอ",
+    "จดหมายข่าว",
+    "ทวีต",
+)
+
+#: English Content markers, matched on word boundaries so "javascript" is not
+#: read as "script" and "postgres" is not read as "post".
+_CONTENT_REQUEST_RE = re.compile(
+    r"(?<![a-z])("
+    r"content|post|caption|article|script|video|newsletter|blog|"
+    r"linkedin|facebook|instagram|tiktok|youtube|twitter|tweet|reel|podcast"
+    r")(?![a-z])",
+    re.IGNORECASE,
+)
+
+
+def is_content_request(brief: str) -> bool:
+    """True only when the brief explicitly asks for Content work."""
+
+    text = str(brief or "").lower()
+    if not text:
+        return False
+    if any(marker in text for marker in CONTENT_REQUEST_MARKERS_TH):
+        return True
+    return _CONTENT_REQUEST_RE.search(text) is not None
+
+
 _GREETINGS = {
     "สวัสดี",
     "สวัสดีครับ",
@@ -318,6 +375,135 @@ def is_small_talk(brief: str) -> bool:
         if all(word in {"there", "axis", "ceo", "owner", "team"} for word in rest):
             return True
     return len(normalized) < 12
+
+
+#: CEO-level quick intents for the home-page shortcut buttons. These are
+#: answered by the AXIS CEO inside the app from local state only — they must
+#: never create a task/artifact or call a department tool/provider. Matching
+#: is exact after stripping a small set of polite prefixes/suffixes, so a
+#: work brief with trailing content ("สรุปสถานะวันนี้เป็นโพสต์ LinkedIn")
+#: still flows to the normal department routing.
+CEO_QUICK_INTENT_TODAY_STATUS = "today_status"
+CEO_QUICK_INTENT_PENDING_TASKS = "pending_tasks"
+CEO_QUICK_INTENT_MCP_CATALOG = "mcp_catalog"
+
+_CEO_QUICK_KEYS: dict[str, str] = {
+    "สรุปสถานะวันนี้": CEO_QUICK_INTENT_TODAY_STATUS,
+    "ดูงานค้าง": CEO_QUICK_INTENT_PENDING_TASKS,
+    "เปิดแคตตาล็อกmcp": CEO_QUICK_INTENT_MCP_CATALOG,
+    "เปิดแคตตาล็อก": CEO_QUICK_INTENT_MCP_CATALOG,
+    "ดูแคตตาล็อกmcp": CEO_QUICK_INTENT_MCP_CATALOG,
+    "openmcpcatalog": CEO_QUICK_INTENT_MCP_CATALOG,
+    "showmcpcatalog": CEO_QUICK_INTENT_MCP_CATALOG,
+    "mcpcatalog": CEO_QUICK_INTENT_MCP_CATALOG,
+}
+
+_CEO_QUICK_PREFIXES = ("กรุณา", "โปรด", "ช่วย", "ขอ")
+_CEO_QUICK_SUFFIXES = (
+    "ให้หน่อยครับ",
+    "ให้หน่อยค่ะ",
+    "หน่อยครับ",
+    "หน่อยค่ะ",
+    "นะครับ",
+    "ให้หน่อย",
+    "ครับ",
+    "ค่ะ",
+    "คะ",
+    "หน่อย",
+    "นะ",
+)
+
+
+def _normalize_quick_text(value: str) -> str:
+    """Lowercase + drop whitespace/punctuation, keep Thai combining marks.
+
+    ``_normalize_text`` strips Thai vowel/tone marks (they are not ``\\w``),
+    which would mangle every Thai shortcut phrase, so quick intents use
+    this category-based normalization instead.
+    """
+
+    lowered = value.lower()
+    return "".join(
+        char
+        for char in lowered
+        if not char.isspace() and not unicodedata.category(char).startswith("P")
+    )
+
+
+def ceo_quick_intent(brief: str) -> str | None:
+    """Return the CEO quick intent for an exact shortcut phrase, else None.
+
+    Only the three home-page shortcut phrases (plus polite variants such as
+    "ช่วยสรุปสถานะวันนี้ให้หน่อยครับ") match. Anything with extra work
+    content after the phrase returns ``None`` and keeps the normal routing.
+    """
+
+    raw = str(brief or "").strip()
+    if not raw:
+        return None
+    key = _normalize_quick_text(raw)
+    for prefix in _CEO_QUICK_PREFIXES:
+        if key.startswith(prefix) and len(key) > len(prefix):
+            key = key[len(prefix) :]
+            break
+    changed = True
+    while changed:
+        changed = False
+        for suffix in _CEO_QUICK_SUFFIXES:
+            if key.endswith(suffix) and len(key) > len(suffix):
+                key = key[: -len(suffix)]
+                changed = True
+                break
+    return _CEO_QUICK_KEYS.get(key)
+
+
+def is_ceo_quick_intent(brief: str) -> bool:
+    return ceo_quick_intent(brief) is not None
+
+
+def _ceo_quick_num(value: Any) -> str:
+    if value is None or isinstance(value, bool):
+        return "—"
+    try:
+        return str(int(value))
+    except (TypeError, ValueError):
+        return "—"
+
+
+def ceo_quick_reply(intent: str, stats: dict[str, Any] | None = None) -> str:
+    """Thai AXIS CEO reply for a quick intent from local stats (fail-soft).
+
+    ``stats`` keys (all optional, missing → ``—``, never invented):
+    ``modules_enabled``, ``modules_connected``, ``modules_total``,
+    ``tasks_total``, ``tasks_pending``, ``queue_depth``.
+    """
+
+    values = stats or {}
+    connected = _ceo_quick_num(values.get("modules_connected"))
+    enabled = _ceo_quick_num(values.get("modules_enabled"))
+    total_modules = _ceo_quick_num(values.get("modules_total"))
+    tasks_total = _ceo_quick_num(values.get("tasks_total"))
+    tasks_pending = _ceo_quick_num(values.get("tasks_pending"))
+    queue_depth = _ceo_quick_num(values.get("queue_depth"))
+    mcp_line = f"โมดูลเปิดใช้งาน {enabled} (เชื่อมต่อ {connected}/{total_modules})"
+    tasks_line = f"งานทั้งหมด {tasks_total} · รอดำเนินการ {tasks_pending}"
+    if intent == CEO_QUICK_INTENT_PENDING_TASKS:
+        return (
+            "ผม AXIS CEO ครับ — งานค้างตอนนี้: "
+            f"{tasks_line} · {mcp_line} · งานค้างในคิว {queue_depth} ครับ "
+            "ดูรายการงานได้ที่หน้า งาน (/tasks) ครับ"
+        )
+    if intent == CEO_QUICK_INTENT_MCP_CATALOG:
+        return (
+            "ผม AXIS CEO ครับ — แคตตาล็อก MCP: "
+            f"{mcp_line} · {tasks_line} · งานค้างในคิว {queue_depth} ครับ "
+            "เปิดดูโมดูลและเครื่องมือทั้งหมดได้ที่หน้า MCP (/modules) ครับ"
+        )
+    return (
+        "ผม AXIS CEO ครับ — สรุปสถานะวันนี้: "
+        f"{mcp_line} · {tasks_line} · งานค้างในคิว {queue_depth} ครับ "
+        "ดูรายละเอียดได้ที่หน้า MCP (/modules) และ งาน (/tasks) ครับ"
+    )
 
 
 def route_brief(
@@ -576,8 +762,11 @@ __all__ = [
     "BRIEF_MAX_CHARS",
     "BRIEF_PREVIEW_CHARS",
     "BRIEF_SECRET_HINT",
+    "CEO_NO_ROUTE_HINT",
+    "CEO_NO_ROUTE_LEAD",
     "CEO_TURN_BUDGET_S",
     "CONTENT_MODULE",
+    "CONTENT_REQUEST_MARKERS_TH",
     "DEFAULT_AUDIENCE",
     "DRAFT_TOOL",
     "TOOL_TIMEOUTS",
@@ -585,12 +774,20 @@ __all__ = [
     "artifact_refs_from_result",
     "contains_possible_secret",
     "derive_draft_args",
+    "is_content_request",
     "map_error",
+    "no_route_reply",
     "no_artifact_error",
     "payload_error",
     "redact_brief_for_api",
     "route_brief",
     "is_small_talk",
+    "is_ceo_quick_intent",
+    "ceo_quick_intent",
+    "ceo_quick_reply",
+    "CEO_QUICK_INTENT_MCP_CATALOG",
+    "CEO_QUICK_INTENT_PENDING_TASKS",
+    "CEO_QUICK_INTENT_TODAY_STATUS",
     "SMALL_TALK_REPLY",
     "SUPPORTED_ROUTES",
     "timeout_for_tool",

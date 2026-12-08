@@ -341,50 +341,81 @@
     return window.matchMedia("(max-width: 720px)").matches;
   };
 
-  // ---- sidebar collapse (280 ↔ 72) with persistence ---------------------
-  var collapseBtn = document.getElementById("collapseBtn");
+  // ---- sidebar show/hide with persistence -------------------------------
+  // The topbar toggle (#mobileSidebar) is the single toggle on every
+  // viewport: on desktop it hides the sidebar entirely (sb-hidden; no
+  // rail — home.css scopes it to >=721px, so the mobile drawer below is
+  // untouched); on mobile it toggles the drawer (sb-open).
+  // Persistence key is unchanged: "hidden" is the new closed value,
+  // "expanded" is open, and the legacy rail value "collapsed" is read as
+  // closed and migrated to "hidden" on load.
   var SIDEBAR_KEY = "axis-sidebar";
-  try {
-    if (localStorage.getItem(SIDEBAR_KEY) === "collapsed") {
-      app.classList.add("sb-collapsed");
-      if (collapseBtn) collapseBtn.setAttribute("aria-expanded", "false");
+  var mobileSidebar = document.getElementById("mobileSidebar");
+
+  function syncSidebarToggleAria(open) {
+    if (mobileSidebar) {
+      mobileSidebar.setAttribute("aria-expanded", String(open));
     }
-  } catch (error) {
-    /* storage disabled */
   }
 
-  function setSidebarCollapsed(collapsed) {
-    app.classList.toggle("sb-collapsed", collapsed);
-    if (collapseBtn) collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+  function setSidebarHidden(hidden) {
+    app.classList.toggle("sb-hidden", hidden);
+    syncSidebarToggleAria(!hidden);
     try {
-      localStorage.setItem(SIDEBAR_KEY, collapsed ? "collapsed" : "expanded");
+      localStorage.setItem(SIDEBAR_KEY, hidden ? "hidden" : "expanded");
     } catch (error) {
       /* storage disabled */
     }
   }
 
-  collapseBtn?.addEventListener("click", function () {
-    if (isMobile()) {
-      app.classList.remove("sb-open");
-      return;
+  try {
+    var storedSidebar = localStorage.getItem(SIDEBAR_KEY);
+    var startHidden =
+      storedSidebar === "hidden" || storedSidebar === "collapsed";
+    app.classList.toggle("sb-hidden", startHidden);
+    if (storedSidebar === "collapsed") {
+      localStorage.setItem(SIDEBAR_KEY, "hidden");
     }
-    setSidebarCollapsed(!app.classList.contains("sb-collapsed"));
-  });
+    syncSidebarToggleAria(
+      isMobile() ? app.classList.contains("sb-open") : !startHidden
+    );
+  } catch (error) {
+    /* storage disabled: fall back to the server-rendered open state */
+    syncSidebarToggleAria(
+      isMobile()
+        ? app.classList.contains("sb-open")
+        : !app.classList.contains("sb-hidden")
+    );
+  }
 
-  var mobileSidebar = document.getElementById("mobileSidebar");
   mobileSidebar?.addEventListener("click", function () {
     if (isMobile()) {
       var open = app.classList.toggle("sb-open");
-      if (open) app.classList.remove("sb-collapsed");
+      // sb-hidden only takes effect at >=721px (home.css), so keeping the
+      // desktop preference class on cannot hide the mobile drawer.
+      syncSidebarToggleAria(open);
     } else {
-      setSidebarCollapsed(!app.classList.contains("sb-collapsed"));
+      setSidebarHidden(!app.classList.contains("sb-hidden"));
     }
   });
 
   var backdrop = document.getElementById("sbBackdrop");
   backdrop?.addEventListener("click", function () {
     app.classList.remove("sb-open");
+    syncSidebarToggleAria(false);
   });
+
+  // Crossing the 720px boundary swaps which state the toggle describes:
+  // the drawer on mobile, the desktop sidebar otherwise.
+  window
+    .matchMedia("(max-width: 720px)")
+    .addEventListener?.("change", function (event) {
+      syncSidebarToggleAria(
+        event.matches
+          ? app.classList.contains("sb-open")
+          : !app.classList.contains("sb-hidden")
+      );
+    });
 
   // ---- history search (sidebar exists on every page) --------------------
   var historySearch = document.getElementById("historySearch");
@@ -396,36 +427,125 @@
   });
 
   // ---- right panel toggle (only pages that render a panel) --------------
+  // One toggle per window: the topbar (or mobile header) button both opens
+  // and closes the panel. The X in the panel header is only a secondary
+  // close affordance (Owner request: in overlay mode the panel covers the
+  // topbar toggle, so there must always be a way to close it). bindToggle is
+  // the reusable pattern for every future feature window.
+  // Default closed on every load. Open on load only for (a) the one-time
+  // ?panel=result signal the server sends right after a turn that produced
+  // a completed task with a real artifact, or (b) the user's own toggle
+  // choice kept in sessionStorage for this tab (never localStorage, so a
+  // fresh tab always starts closed). On mobile (<= 720px) every load
+  // starts closed, signal or not; the user can still open it by hand.
+  function bindToggle(button, isOpen, setOpen) {
+    button.addEventListener("click", function () {
+      setOpen(!isOpen());
+    });
+  }
+
   var panelButtons = [
     document.getElementById("panelBtn"),
     document.getElementById("panelBtnMobile"),
   ].filter(Boolean);
+  var PANEL_PREF_KEY = "axis-panel";
   function setPanelExpanded(open) {
     panelButtons.forEach(function (btn) {
       btn.setAttribute("aria-expanded", String(open));
     });
   }
+  function readPanelPref() {
+    try {
+      return sessionStorage.getItem(PANEL_PREF_KEY);
+    } catch (error) {
+      /* storage disabled */
+      return null;
+    }
+  }
+  function writePanelPref(open) {
+    try {
+      sessionStorage.setItem(PANEL_PREF_KEY, open ? "open" : "closed");
+    } catch (error) {
+      /* storage disabled */
+    }
+  }
+  function applyPanel(open, persist) {
+    app.classList.toggle("rp-closed", !open);
+    setPanelExpanded(open);
+    if (persist) writePanelPref(open);
+  }
+  if (panelButtons.length) {
+    var panelSignalOpen = false;
+    var panelTaskSignal = "";
+    try {
+      var panelParams = new URLSearchParams(window.location.search);
+      panelSignalOpen = panelParams.get("panel") === "result";
+      panelTaskSignal = panelParams.get("task") || "";
+      // Shared with home.js before the signal is stripped: home.js binds the
+      // panel to this task (after checking it is rendered in this room).
+      window.AXIS_PANEL_SIGNAL = { open: panelSignalOpen, task: panelTaskSignal };
+      if (panelSignalOpen || panelTaskSignal) {
+        // One-time: strip the signal so a reload or a later visit to this
+        // room does not re-open from the old artifact. Keep ?c=... etc.
+        panelParams.delete("panel");
+        panelParams.delete("task");
+        var cleanSearch = panelParams.toString();
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname +
+            (cleanSearch ? "?" + cleanSearch : "") +
+            window.location.hash
+        );
+      }
+    } catch (error) {
+      /* URL APIs unavailable: fall back to the server-rendered state */
+    }
+    if (isMobile()) {
+      applyPanel(false, false);
+    } else if (panelSignalOpen) {
+      applyPanel(true, false);
+    } else if (readPanelPref() === "open") {
+      applyPanel(true, false);
+    } else if (readPanelPref() === "closed") {
+      applyPanel(false, false);
+    }
+    // No signal and no stored preference: keep the server-rendered
+    // closed state (aria-expanded="false" + rp-closed).
+  }
   panelButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      app.classList.toggle("rp-closed");
-      setPanelExpanded(!app.classList.contains("rp-closed"));
-    });
+    bindToggle(
+      btn,
+      function () {
+        return !app.classList.contains("rp-closed");
+      },
+      function (open) {
+        applyPanel(open, true);
+      }
+    );
   });
+
+  // Secondary close button in the panel header. Same path as the toggle so
+  // rp-closed, every toggle's aria-expanded and the stored preference stay
+  // in sync; it exists because the overlay panel covers the topbar toggle.
+  var rpCloseBtn = document.getElementById("rpClose");
+  if (rpCloseBtn) {
+    rpCloseBtn.addEventListener("click", function () {
+      applyPanel(false, true);
+    });
+  }
 
   var mobileMq = window.matchMedia("(max-width: 720px)");
   function closePanelOnMobile(matches) {
-    if (!matches || !panelButtons.length) return;
-    app.classList.add("rp-closed");
-    setPanelExpanded(false);
+    if (!panelButtons.length) return;
+    if (matches) {
+      applyPanel(false, false);
+    } else if (readPanelPref() === "open") {
+      applyPanel(true, false);
+    }
   }
-  closePanelOnMobile(mobileMq.matches);
   mobileMq.addEventListener?.("change", function (event) {
     closePanelOnMobile(event.matches);
-  });
-
-  document.getElementById("rpClose")?.addEventListener("click", function () {
-    app.classList.add("rp-closed");
-    setPanelExpanded(false);
   });
 
   // ---- resizable panes (drag like OpenCode) -----------------------------
@@ -451,10 +571,11 @@
       : document.querySelector(".rightpanel");
     if (!pane) return;
     var startW = pane.getBoundingClientRect().width;
-    if (kind === "sidebar" && app.classList.contains("sb-collapsed")) {
-      app.classList.remove("sb-collapsed");
-      app.style.setProperty("--sidebar-expanded-w", "72px");
-      startW = 72;
+    if (kind === "sidebar" && app.classList.contains("sb-hidden")) {
+      app.classList.remove("sb-hidden");
+      syncSidebarToggleAria(true);
+      app.style.setProperty("--sidebar-expanded-w", "280px");
+      startW = 280;
     }
     var startX = event.clientX;
     app.classList.add("resizing");
@@ -495,7 +616,8 @@
     var current = pane.getBoundingClientRect().width;
     if (kind === "sidebar") {
       var w = clamp(current + delta, 220, 420);
-      app.classList.remove("sb-collapsed");
+      app.classList.remove("sb-hidden");
+      syncSidebarToggleAria(true);
       app.style.setProperty("--sidebar-expanded-w", w + "px");
       try { localStorage.setItem("axis.home.sidebarW", String(w)); } catch (err) {}
     } else {
@@ -514,15 +636,15 @@
   });
 
   leftHandle?.addEventListener("dblclick", function () {
-    app.classList.remove("sb-collapsed");
+    app.classList.remove("sb-hidden");
+    syncSidebarToggleAria(true);
     app.style.setProperty("--sidebar-expanded-w", "280px");
     try { localStorage.removeItem("axis.home.sidebarW"); } catch (err) {}
   });
   rightHandle?.addEventListener("dblclick", function () {
-    app.classList.remove("rp-closed");
+    applyPanel(true, true);
     app.style.setProperty("--panel-expanded-w", "380px");
     try { localStorage.removeItem("axis.home.panelW"); } catch (err) {}
-    setPanelExpanded(true);
   });
 
   // ---- theme toggle (every page with a sidebar) -------------------------
@@ -548,4 +670,83 @@
       applyThemeUi();
     });
   }
+})();
+
+// MCP status pill: a two-way shortcut. Everywhere except the hub it opens the
+// hub; on the hub it goes back to the last chat room this tab was in, or Home
+// when the tab never opened one. The remembered value is path+search only
+// (never a full URL), kept in sessionStorage so it dies with the tab and never
+// leaks across tabs, and re-validated on every read so a hand-edited value
+// cannot turn the pill into an open redirect or a broken link.
+(function () {
+  "use strict";
+
+  var LAST_CHAT_KEY = "axis-last-chat";
+  var CONVERSATION_ID_RE = /^c-[a-f0-9]{12}$/;
+  var LAST_CHAT_RE = /^\/\?c=(c-[a-f0-9]{12})$/;
+
+  function readLastChat() {
+    try {
+      var value = sessionStorage.getItem(LAST_CHAT_KEY);
+      return typeof value === "string" && LAST_CHAT_RE.test(value) ? value : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeLastChat(value) {
+    try {
+      sessionStorage.setItem(LAST_CHAT_KEY, value);
+    } catch (error) {
+      /* storage disabled */
+    }
+  }
+
+  // Remember the room only from the chat page itself, and only the app's own
+  // URL shape: pathname "/" plus a conversation id the server would accept.
+  // Other query params (e.g. the one-time panel=result signal) are dropped.
+  if (window.location.pathname === "/") {
+    try {
+      var chatId = new URLSearchParams(window.location.search).get("c") || "";
+      if (CONVERSATION_ID_RE.test(chatId)) {
+        writeLastChat("/?c=" + chatId);
+      }
+    } catch (error) {
+      /* URL API unavailable */
+    }
+  }
+
+  var pills = [
+    document.getElementById("homeStatusPill"),
+    document.querySelector(".mh-status"),
+  ].filter(Boolean);
+  if (!pills.length) {
+    return;
+  }
+
+  function setDestination(pill, href, label) {
+    pill.setAttribute("href", href);
+    pill.setAttribute("title", label);
+    var hint = pill.querySelector(".sr-only");
+    if (hint) {
+      hint.textContent = " · " + label;
+    }
+  }
+
+  // pathname only, so /modules#tools is the hub too.
+  if (window.location.pathname === "/modules") {
+    var lastChat = readLastChat();
+    pills.forEach(function (pill) {
+      setDestination(
+        pill,
+        lastChat || "/",
+        lastChat ? "กลับไปแชทล่าสุด" : "กลับไปหน้าแรก"
+      );
+    });
+    return;
+  }
+
+  pills.forEach(function (pill) {
+    setDestination(pill, "/modules", "ไปหน้า MCP hub");
+  });
 })();

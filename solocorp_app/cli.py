@@ -9,6 +9,10 @@ subprocess → Content MCP tool → verified artifact — and writes a task reco
 (dept/module/brief/route_reason/artifact path/sha256) exactly like ``POST
 /chat``. A CLI success is therefore the same evidence as an app success.
 
+The default module set enables only ``solocorp``, ``central-bus`` and ``cto``;
+``content-creator`` starts disabled. ``draft`` therefore reports that clearly
+and points at the MCP hub instead of pretending the task ran.
+
 It never publishes and never calls a model unless a provider is configured
 (and even then the reply is only displayed/logged, never published).
 """
@@ -94,6 +98,27 @@ def draft_command(argv: Sequence[str] | None = None) -> int:
         return 0
 
     registry = ModuleRegistry()
+    try:
+        content = registry.module_config(CONTENT_MODULE)
+    except Exception as exc:  # noqa: BLE001 - one clear message, not a traceback
+        print(
+            f"solocorp draft failed: cannot read module registry: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+    status = (content or {}).get("status")
+    if status != "enabled":
+        print(
+            f"solocorp draft failed: {CONTENT_MODULE} is {status or 'missing'} "
+            "(it starts disabled in the default module set).",
+            file=sys.stderr,
+        )
+        print(
+            "hint: run `solocorp`, open Modules (MCP hub), enable "
+            f"{CONTENT_MODULE}, then run `solocorp draft` again.",
+            file=sys.stderr,
+        )
+        return 1
     runtime = AppRuntime(
         registry=registry,
         host=ModuleHost(registry),
@@ -122,8 +147,9 @@ def draft_command(argv: Sequence[str] | None = None) -> int:
         detail = f"{type(exc).__name__}: {exc}"[:800]
         print(f"solocorp draft failed: {detail}", file=sys.stderr)
         print(
-            "hint: run `solocorp` and check Modules → content-creator, or set "
-            "SOLOCORP_DATA_DIR to a writable directory.",
+            "hint: run `solocorp` and check Modules → content-creator (it starts "
+            "disabled in the default module set), or set SOLOCORP_DATA_DIR to a "
+            "writable directory.",
             file=sys.stderr,
         )
         return 1

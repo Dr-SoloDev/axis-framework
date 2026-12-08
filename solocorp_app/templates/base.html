@@ -14,7 +14,7 @@
     {% include "_icons.html" %}
     <a class="skip-link" href="#mainContent">ข้ามไปที่เนื้อหา</a>
 
-    <div class="app{% if not panel_enabled %} rp-closed{% endif %}" id="app">
+    <div class="app{% if not panel_open %} rp-closed{% endif %}" id="app">
       {% include "_sidebar.html" %}
 
       <div class="resizer resizer-left" id="resizeSidebar" role="separator" aria-orientation="vertical" tabindex="0" title="ลากเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อรีเซ็ต"></div>
@@ -23,7 +23,7 @@
         {% set mobile_header_panel = panel_enabled %}
         {% include "_mobile_header.html" %}
         <header class="topbar">
-          <button class="icon-btn" id="mobileSidebar" title="ย่อ/ขยายแถบด้านข้าง" aria-label="ย่อ/ขยายแถบด้านข้าง">
+          <button class="icon-btn" id="mobileSidebar" title="ย่อ/ขยายแถบด้านข้าง" aria-label="ย่อ/ขยายแถบด้านข้าง" aria-expanded="true">
             <svg class="ico"><use href="#i-sidebar"/></svg>
           </button>
           <div class="crumb">
@@ -34,9 +34,10 @@
             {% endif %}
           </div>
           <span class="spacer"></span>
-          <span class="status-pill status-pill--{{ shell.status_tone }}" id="homeStatusPill" role="status" aria-live="polite"><i></i><span id="homeStatusLabel">{{ shell.status_label }}</span></span>
+          <a class="status-pill status-pill--{{ shell.status_tone }}" id="homeStatusPill" href="/modules" title="ไปหน้า MCP hub" aria-live="polite"><i aria-hidden="true"></i><span id="homeStatusLabel">{{ shell.status_label }}</span><span class="sr-only"> · ไปหน้า MCP hub</span></a>
+          {% if context_meter %}{% include "_context_meter.html" %}{% endif %}
           {% if panel_enabled %}
-          <button class="icon-btn panel-toggle" id="panelBtn" title="เปิด/ปิดแผงเครื่องมือ" aria-label="เปิด/ปิดแผงเครื่องมือ" aria-expanded="true">
+          <button class="icon-btn panel-toggle" id="panelBtn" title="เปิด/ปิดแผงเครื่องมือ" aria-label="เปิด/ปิดแผงเครื่องมือ" aria-expanded="{{ 'true' if panel_open else 'false' }}">
             <svg class="ico"><use href="#i-panel"/></svg>
           </button>
           {% endif %}

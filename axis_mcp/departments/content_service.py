@@ -11,6 +11,7 @@ import tempfile
 import time
 import hashlib
 import json
+import logging
 import math
 import re
 import subprocess
@@ -48,6 +49,7 @@ from axis_mcp import paths
 from solocorp_skills.redact import gate_report_md, publish_gate, redact
 
 ROOT = Path(__file__).resolve().parents[2]
+logger = logging.getLogger(__name__)
 # Read-only repo material. A checkout reads the live file; an installed package
 # reads the copy shipped in the wheel (axis_mcp/assets) — see axis_mcp.paths.
 PROFILE_PATH = paths.asset_path("profiles/15-content-creator/SOUL.md")
@@ -4663,26 +4665,150 @@ def _nvidia_request(payload: dict[str, Any], api_key: str) -> dict[str, Any]:
     return parsed
 
 
+# --- NVIDIA NIM extract observability (safe structure-only logging) ---
+# On extract failure we log ONLY response structure: field names (capped and
+# sanitized), artifacts type/length, a sanitized finishReason, and the base64
+# status word (missing/null/non-string/empty/present:length). Values of image
+# fields, the base64 payload itself, prompts and credentials are never logged.
+_NVIDIA_OBS_MAX_FIELDS = 20
+_NVIDIA_OBS_FIELD_MAX_LEN = 64
+_NVIDIA_OBS_FINISH_MAX_LEN = 64
+_NVIDIA_OBS_UNSAFE_FIELD_CHARS = re.compile(r"[^A-Za-z0-9_.\-]")
+
+
+def _sanitize_nvidia_field_name(name: object) -> str:
+    if not isinstance(name, str):
+        return f"<{type(name).__name__}>"
+    cleaned = _NVIDIA_OBS_UNSAFE_FIELD_CHARS.sub("_", name)[:_NVIDIA_OBS_FIELD_MAX_LEN]
+    return cleaned or "<empty>"
+
+
+def _safe_nvidia_field_names(mapping: Any) -> tuple[list[str], int]:
+    if not isinstance(mapping, dict):
+        return [], 0
+    names: list[str] = []
+    truncated = 0
+    for key in mapping.keys():
+        if len(names) < _NVIDIA_OBS_MAX_FIELDS:
+            names.append(_sanitize_nvidia_field_name(key))
+        else:
+            truncated += 1
+    return names, truncated
+
+
+def _safe_nvidia_finish_reason(value: Any) -> str:
+    if not isinstance(value, str):
+        return f"<{type(value).__name__}>"
+    cleaned = "".join(
+        ch if (ch.isprintable() and ch not in "\n\r\t") else "_" for ch in value
+    )[:_NVIDIA_OBS_FINISH_MAX_LEN]
+    return cleaned or "<empty>"
+
+
+def _nvidia_base64_status(first_artifact: Any) -> str:
+    if not isinstance(first_artifact, dict):
+        return "no-artifact-dict"
+    if "base64" not in first_artifact:
+        return "missing"
+    value = first_artifact.get("base64")
+    if value is None:
+        return "null"
+    if not isinstance(value, str):
+        return f"non-string:{type(value).__name__}"
+    if not value.strip():
+        return "empty"
+    return f"present:length={len(value.strip())}"
+
+
+def _log_nvidia_extract_failure(data: Any, reason: str) -> None:
+    """Log a structure-only summary of a failed NIM extract. Never raises."""
+    try:
+        if isinstance(data, dict):
+            top_fields, top_truncated = _safe_nvidia_field_names(data)
+            artifacts_present = "artifacts" in data
+            artifacts = data.get("artifacts")
+        else:
+            top_fields, top_truncated = [], 0
+            artifacts_present = False
+            artifacts = None
+
+        if artifacts_present and isinstance(artifacts, list):
+            artifacts_desc = f"list:length={len(artifacts)}"
+        elif artifacts_present:
+            artifacts_desc = type(artifacts).__name__
+        else:
+            artifacts_desc = "missing"
+
+        first_artifact = (
+            artifacts[0] if isinstance(artifacts, list) and artifacts else None
+        )
+        if isinstance(artifacts, list) and artifacts:
+            artifact0_type = type(first_artifact).__name__
+        elif isinstance(artifacts, list):
+            artifact0_type = "<empty-list>"
+        elif artifacts_present:
+            artifact0_type = type(artifacts).__name__
+        else:
+            artifact0_type = "<missing>"
+
+        artifact0_fields: list[str] = []
+        artifact0_truncated = 0
+        if isinstance(first_artifact, dict):
+            artifact0_fields, artifact0_truncated = _safe_nvidia_field_names(
+                first_artifact
+            )
+
+        if isinstance(first_artifact, dict) and "finishReason" in first_artifact:
+            finish_reason = _safe_nvidia_finish_reason(
+                first_artifact.get("finishReason")
+            )
+        else:
+            finish_reason = "<missing>"
+
+        logger.warning(
+            "nvidia_extract_failed reason=%s top_fields=%s top_truncated=%s "
+            "artifacts=%s artifact0_type=%s artifact0_fields=%s "
+            "artifact0_truncated=%s finishReason=%s base64_status=%s",
+            reason,
+            top_fields,
+            top_truncated,
+            artifacts_desc,
+            artifact0_type,
+            artifact0_fields,
+            artifact0_truncated,
+            finish_reason,
+            _nvidia_base64_status(first_artifact),
+        )
+    except Exception:
+        # Observability must never change the extract failure behaviour.
+        pass
+
+
 def _extract_nvidia_image(data: dict[str, Any]) -> bytes:
     artifacts = data.get("artifacts")
     if not (
         isinstance(artifacts, list) and artifacts and isinstance(artifacts[0], dict)
     ):
+        _log_nvidia_extract_failure(data, "missing_artifacts0")
         raise ContentServiceError(
             "NVIDIA NIM response contained no image (missing artifacts[0])"
         )
     encoded = artifacts[0].get("base64")
     if not isinstance(encoded, str) or not encoded.strip():
+        _log_nvidia_extract_failure(data, "missing_base64")
         raise ContentServiceError(
             "NVIDIA NIM response contained no image (missing artifacts[0].base64)"
         )
     try:
         image_bytes = base64.b64decode(encoded.strip(), validate=True)
     except (binascii.Error, ValueError) as exc:
+        _log_nvidia_extract_failure(data, "invalid_image_data")
         raise ContentServiceError("NVIDIA NIM returned invalid image data") from exc
     if not image_bytes:
+        _log_nvidia_extract_failure(data, "empty_image")
         raise ContentServiceError("NVIDIA NIM returned an empty image")
     if not image_bytes.startswith(b"\xff\xd8\xff"):
+        _log_nvidia_extract_failure(data, "non_jpeg_image")
         raise ContentServiceError("NVIDIA NIM returned image data that is not a JPEG")
     return image_bytes
 

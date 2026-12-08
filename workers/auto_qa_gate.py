@@ -140,9 +140,17 @@ def record_evidence(
 
 def main():
     parser = argparse.ArgumentParser(description="Auto-QA Coverage Gate")
-    parser.add_argument("--threshold", type=int, default=DEFAULT_THRESHOLD, help="Coverage threshold %%")
-    parser.add_argument("--project-id", default="auto-qa-pipeline", help="Project identifier")
-    parser.add_argument("--test-path", default=None, help="Specific test paths (space-separated, e.g. 'tests/test_config.py tests/test_adr.py')")
+    parser.add_argument(
+        "--threshold", type=int, default=DEFAULT_THRESHOLD, help="Coverage threshold %%"
+    )
+    parser.add_argument(
+        "--project-id", default="auto-qa-pipeline", help="Project identifier"
+    )
+    parser.add_argument(
+        "--test-path",
+        default=None,
+        help="Specific test paths (space-separated, e.g. 'tests/test_config.py tests/test_adr.py')",
+    )
     args = parser.parse_args()
 
     trace_id = uuid.uuid4().hex[:12]
@@ -166,16 +174,26 @@ def main():
         status = "🟢 PASS" if passed else "🔴 FAIL"
         print(f"\n{status}")
         print(f"   Coverage : {coverage_pct:.1f}% (threshold: {threshold}%)")
-        print(f"   Tests    : {'✅ Passed' if result['returncode'] == 0 else '❌ Failed'}")
+        print(
+            f"   Tests    : {'✅ Passed' if result['returncode'] == 0 else '❌ Failed'}"
+        )
     else:
-        passed = result["returncode"] == 0
-        status = "🟢 PASS" if passed else "🔴 FAIL"
-        print(f"\n{status}")
-        print(f"   Coverage : N/A (could not extract)")
-        print(f"   Tests    : {'✅ Passed' if result['returncode'] == 0 else '❌ Failed'}")
+        # Fail-closed (P4): the coverage threshold is always in use, so an
+        # unreadable coverage number can never satisfy it. Never guess PASS.
+        passed = False
+        print(f"\n🔴 FAIL")
+        print(
+            f"   Coverage : N/A (could not extract) — fail-closed: "
+            f"threshold {threshold}% cannot be verified"
+        )
+        print(
+            f"   Tests    : {'✅ Passed' if result['returncode'] == 0 else '❌ Failed'}"
+        )
 
     # Step 4: Record evidence
-    ev_file = record_evidence(project_id, result, coverage_pct, threshold, passed, trace_id)
+    ev_file = record_evidence(
+        project_id, result, coverage_pct, threshold, passed, trace_id
+    )
     print(f"   Evidence : {ev_file}")
 
     # Step 5: Print summary

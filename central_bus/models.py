@@ -47,3 +47,5 @@ class BusMessage:
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     ts: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     retry_count: int = 0
+    last_error: str = ""
+    last_error_at: str = ""

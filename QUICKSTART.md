@@ -95,6 +95,20 @@ curl -s http://127.0.0.1:8766/api/modules | head -c 300                  # JSON
 
 ## 4. งานแรกที่ได้ "ไฟล์จริง" — Content draft
 
+### เปิด Content Creator ก่อน (1 คลิก)
+
+การติดตั้งใหม่เปิดโมดูลไว้แค่ `solocorp`, `central-bus`, `cto` (ล็อกไว้) —
+**`content-creator` ปิดอยู่**
+
+1. เปิด `http://127.0.0.1:8766/modules` (หน้า **MCP hub**)
+2. การ์ด **Content Creator** จะขึ้นสถานะ `disabled` → กดสวิตช์เปิด
+3. ต้องเห็นสถานะเปลี่ยนเป็น `enabled` (แล้วเป็น `connected` เมื่อเชื่อมต่อได้)
+
+> ยังไม่เปิดแล้วสั่ง `solocorp draft` → จบด้วย **exit 1** พร้อม hint ให้ไปเปิดที่
+> MCP hub (`/modules`) — นี่คือพฤติกรรมที่ถูกต้อง ไม่ใช่บั๊ก
+
+### สั่งงาน
+
 ```bash
 solocorp draft \
   --title "สรุปบริการของเรา 1 หน้า" \
@@ -198,7 +212,7 @@ ps -eo pid,args | grep "axis_mcp.departments.content_mcp" | grep -v grep
 | 6 | **web3 อ่านอย่างเดียว** | ตรวจ address/approval แบบ offline ไม่ sign ไม่ broadcast ไม่มี seed phrase |
 | 7 | **ไม่มี account / ไม่มี telemetry** | ไม่มี phone-home, ไม่มี license server ในรอบนี้ |
 | 8 | **ภาษาไทยในชื่อไฟล์** | ไฟล์จัดเก็บตามชื่อที่ slug แล้ว (ภาษาไทยได้) — บน filesystem ที่ normalize ต่างกัน ชื่ออาจเพี้ยน ให้ยึด `sha256` เป็นตัวอ้างอิง |
-| 9 | **Windows/macOS: ผ่าน smoke แล้ว แต่ยังไม่ครบทุกเส้น** | CI `app-smoke` รัน 3 OS (ubuntu/windows/macos) ทุก push: venv → `pip install .` → `solocorp` → `/api/modules`=12 → estimate → draft → evidence → tamper (2026-12-03 ผ่านทั้ง 3) · ข้อจำกัด Windows: `verify.sh` ต้องมี **bash** (Git for Windows) — smoke จะ fail พร้อมคำแนะนำถ้าไม่มี · ยังไม่มี independent human run บน Windows/macOS (E1) |
+| 9 | **Windows/macOS: ผ่าน smoke แล้ว แต่ยังไม่ครบทุกเส้น** | CI `app-smoke` รัน 3 OS (ubuntu/windows/macos) ทุก push: venv → `pip install .` → `solocorp` → `/api/modules` (3 โมดูลหลัก enabled + โมดูลอื่น disabled) → estimate → draft → evidence → tamper (2026-12-03 ผ่านทั้ง 3) · ข้อจำกัด Windows: `verify.sh` ต้องมี **bash** (Git for Windows) — smoke จะ fail พร้อมคำแนะนำถ้าไม่มี · ยังไม่มี independent human run บน Windows/macOS (E1) |
 
 ---
 

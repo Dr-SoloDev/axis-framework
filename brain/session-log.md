@@ -1647,3 +1647,106 @@ State tracking files: 0
 - merge PR #151 (`feat/delegate-skill` → `main`) เมื่อ CI เขียว
 - backlog 2026-12-05: ปิดแล้ว 8/9 — เหลือ F14 (workspace resolution) เท่านั้น
 - mobile / QR / remote — PARKED
+
+## Session Addendum — 2026-12-07 (strategy + product surface: Pro Pack · Sellbird · memory bundle)
+
+### ทำอะไร (37 commits, merged ผ่าน PR #162–#182)
+
+- **Deps/worktree:** #163 fastapi 0.165 + starlette 1.10 · #164 mcp 2.3.0 · #165 worktree policy · #162 CAIO F7–F9
+- **UI 3 focus areas (#167):** Settings แสดงสถานะ provider + ทดสอบการเชื่อมต่อ · task handoff timeline + เปิด artifact ในแอป · home zero-friction (เทมเพลตแผนก + autofocus)
+- **Memory bundle (#169):** `solocorp export/import` — ย้าย memory (brain/decisions) ข้ามเครื่องได้ มี backup ก่อน import · spec `docs/plans/MEMORY-BUNDLE-SPEC-v0.1.md`
+- **Strategy:** ADR-043 open-core/memory boundary + `STRATEGY-MOAT-v0.1` (#168) · Pro Pack Content v0.1 (md+HTML) → decisions v0.2 (มติ Owner 5 ข้อ) → v0.3 (เทียบข้อเสนอ Google AI) (#170–#173)
+- **Content product:** quality gate + eval runner + pilot kit สำหรับ Pro pack (#174) · pilot outreach kit (#175)
+- **Sellbird:** deep analysis v0.1 (#176) · sales pre-send gate hardening + signal observation schema (#177) · CMO reply triage taxonomy + Thai signal catalog (#178) · MCP runbook Phase 2 (#179) · story HTML (#180) · skill `@axis/sales/sellbird-outreach` (#181) · Thai dashboard routes + Thai extension ภายใน (AGPL v0.1) (#182)
+
+### Decisions ล็อก
+
+- **Sellbird = AGPL-3.0-only** (MIT เฉพาะ Harvey ≤0.3.x) → อ่านเป็น benchmark ห้าม copy โค้ด; ใช้เฉพาะ pattern (email_status / pre-send advisory / signals) แบบ clean-room
+- **Pro Pack:** ราคา v0.1 ก่อน (Solo ฿690 · Studio ฿2,490) ไม่ล็อกตายตัว · sector pack แรก = E-commerce/D2C seller ไทย (สมมติฐาน ต้องยืนยันด้วย pilot 5–10 สัมภาษณ์ + 5 ทดลองใน 2 สัปดาห์) · rev share 70/30–75/25 ปรับภายหลังได้
+- **Memory = สินทรัพย์ของ Owner** (ADR-043): memory ย้ายได้ ไม่ผูกกับ vendor
+
+### Lessons
+
+- ราคา/สัดส่วนทุกตัวต้องมีบันทึกเมื่อเปลี่ยน — "ตัวเลขที่ยังไม่มีหลักฐาน = ยังไม่มี"
+- ขายสิ่งที่ผ่าน D1–D4 แล้วเท่านั้น: content ข้อความไทยพร้อมขาย · วิดีโอเชิงพาณิชย์ยังไม่ (Piper = CC BY-NC-SA, Concat ยังไม่เคย render จริง)
+
+### ยังไม่ทำ
+
+- Pro pack sector pack ยังเป็นสมมติฐาน — ต้องมี pilot ก่อนสร้าง pack จริง
+- Video/commercial tier ยังขายไม่ได้ตามหลักฐานวันนี้
+
+## Session Addendum — 2026-12-08 (SDLC loop foundation · trust phase 2 · CEO-first app · red-suite finding)
+
+> 13 commits งานบน branch `feat/sellbird-thai-dashboard` (ยังไม่ push/merge — `origin/main` = `358977e`) · HEAD `75a3d98` · เขียนโดย subagent ผู้บันทึก (ไม่ได้ตัดสินใจงานแทน session หลัก)
+
+### ทำอะไร
+
+| ก้อน | สิ่งที่ส่งมอบ | commit |
+|:--|:--|:--|
+| เอกสาร SDLC ลูป | `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` · `SDLC-LOOP-WORKFLOW-MAP-v0.1.md` · `SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` + เทมเพลต `docs/templates/loop/{intent,spec,plan,axis-memory}.md` | `8d60e73` |
+| แก้บั๊กลูป B1/B2 | verdict fail-closed (CLI ล้ม/ผลว่าง = FAIL ไม่ห่อ ✅) · `auto_qa_gate` อ่าน coverage ไม่ได้ = ไม่ผ่าน · runner บันทึก success จาก verdict จริง | `c55c065` |
+| แก้บั๊กลูป B3/B4/B5 | peek ก่อน dequeue (non-task ไม่ถูกทิ้ง) · dispatch ล้ม → retry 1 ครั้ง + dead-letter · `restart-solocorp.sh` ตรวจ `/v1/health`, systemctl หลัก, pkill เฉพาะ `--yes` | `6994dac` |
+| ทีม CTO | specialist 8 ตัว (workflow-architect, technical-writer, minimal-change-engineer, frontend-developer, mobile-app-builder, devops-automator, sre, incident-response-commander) · roles 67→75 · agent files 87→95 | `9d7aadd` |
+| แอป CEO-first | แชทหลัก AXIS CEO, sidebar ค้นหาประวัติช่องเดียว, หน้าต่างงานผูกกับห้อง, MCP default = Core MCP + Central Bus + CTO (ล็อก), NIM observability, scrollbar บาง auto-hide | `4b0fc69` `0e947b6` `75a3d98` |
+| Routing | ไม่มีแผนกตรง → CEO บอกว่าไม่มีแผนกที่รับงาน + รายชื่อแผนก (ไม่สร้าง task, ไม่เรียก provider) · แผนกปิด → เปิดเฉพาะแผนกนั้นครั้งเดียว · ห้าม fallback ไป content เงียบ ๆ | `94017f2` |
+| QA/deploy | `/deploy` บังคับ QA gate มาตรฐานเดียวกับ CI (`scripts/deploy-qa-gate.py`, threshold 9, ข้ามได้เฉพาะ `--skip --reason`) + validator check | `23eedcc` |
+| QA manual | `docs/qa/MANUAL-UI-TEST-CHECKLIST.md` (6 หน้า + แชท 6 คำสั่ง + กติกา automation ต้องรันจริง 1 รอบก่อนตั้ง) ผลรอบ 2026-12-08 ผ่าน · หลักฐานภาพ `bus/evidence/2026-12-08/manual-ui-test/` | `34def47` |
+
+### คำตัดสิน Owner/CEO ที่บันทึกแล้ว (2026-12-08)
+
+- **Q1** 30% = ต้องเข้าแก้ไข · 50% = วิกฤต เรียก Owner+CEO
+- **Q2** rollback ฉุกเฉิน = **hybrid**: CEO on-call สั่งได้เองเฉพาะเส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล + แจ้ง Owner ทันที · กระทบข้อมูล/ย้อนไม่ได้ = รอ Owner
+- **Q3** เพดาน cost ต่อ intent = ชั่วคราวก่อน เพดานจริงเมื่อใช้งานจริงจัง
+- **Q4** audit trail = Central Bus JSONL ก่อน (`bus/evidence/sdlc-loop/<intent>/transitions.jsonl`) ยังไม่ push git
+- **Q5** CyberSec veto เฉพาะ High–Critical; ระดับกลางรายกรณี
+- **Q6** ไม่ตั้ง hotfix bypass ล่วงหน้า — ยกมาหารือเมื่อเกิดจริง
+- **Q7** CTO+CEO ทบทวน `Axis.md` รายเดือนเองได้ + ตั้ง automation ได้ (ยังไม่ implement)
+- **Q8** เริ่มลูปกับ SoloCorp App ใน repo นี้
+- **Q9** CEO ประเมิน small-change path เป็นรายใบ (ผู้ทำประเมินเองไม่ได้)
+- **Q10** reviewer pool: ผู้ตรวจ ≠ ผู้ทำ · หมุน CTO+QA+CyberSec · งานเสี่ยงสูงใช้ 2 คน
+- **Q11** เจ้าของ rollback: CTO รวม · SRE นำ app/busd · DevOps นำ config/MCP · IC ประสาน
+- **Q12** retention evidence 90 วัน + ต้องมีแจ้งเตือนก่อนลบ (ระบบแจ้งเตือนยังไม่สร้าง)
+- **X4 (L5)** coverage ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR — วันนี้ไม่ขึ้น 80%
+- **X5 (L4)** `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI → implement แล้วที่ `23eedcc`
+
+### หลักฐานที่รันจริงวันนี้
+
+| ตรวจ | ผล |
+|:--|:--|
+| manual loop INT-20261208-01 (sandbox) | G0–G5 ผ่าน · G2/G6 conditional (maker≠checker) · **G7 blocked** (ไม่มี human approver/rollback rehearsal) · G8 n/a — `bus/evidence/2026-12-08/manual-loop/` |
+| rollback rehearsal 3 เส้น (isolated, HEAD `6994dac`) | **PASS 3/3** · RTO: A rollback 654 ms (change→verified 1341 ms) · B kill→tool 1449 ms · C busd 1049 ms / app 1058 ms — `bus/evidence/2026-12-08/rollback-rehearsal/` · ยังไม่ซ้อม: host reconnect จริง, systemd unit จริง, `git revert` บน tree จริง |
+| `scripts/validate-opencode-config.py` | **result: OK** (permission-lint 11 · 136 rules · deploy-qa-gate: wrapper=yes threshold=9) |
+| `scripts/validate-soul-profiles.py` | **21/21 passed** |
+
+### 🔴 พบของจริง: suite ที่ HEAD แดง 18 ตัว (ไม่ใช่เขียว)
+
+`python -m pytest tests/ central_bus/tests/ -q` @ `75a3d98` → **2391 passed · 18 failed · 2 skipped · 3 deselected** (207s)
+
+| กลุ่ม | จำนวน | root cause |
+|:--|:-:|:--|
+| `test_evidence_bundle.py` + `test_cost_estimate.py` | 15 | `solocorp draft` คืน exit 1: *"content-creator is disabled (it starts disabled in the default module set)"* — default MCP ใหม่ (CEO+Bus+CTO) ตัด content-creator ออก แต่ Rung-1 CLI ยังพึ่ง module นี้ |
+| `test_packaging.py::test_tracked_registry_defaults_to_ceo_bus_and_cto_only` | 1 | tracked `config/module-registry.json` มี **6 enabled** (product/coo/caio เพิ่ม) แต่ `DEFAULT_MODULES` = 3 → runtime state รั่วเข้า tracked config ที่ commit `0e947b6` |
+| `test_docs_drift.py::test_status_registry_count_matches_the_tracked_config` | 1 | `docs/STATUS.md` ยังเป็น snapshot 2026-11-30 ไม่มีแถว "Registry modules" |
+| `test_mcp_diagnose.py::test_cli_json_exits_zero` | 1 | สภาพแวดล้อม: MCP generation ซ้ำใน (ppid,cwd) เดียวกัน (ของจริงที่รันอยู่) ไม่ใช่โค้ด |
+
+**ทิศทางแก้ (ยังไม่ทำ — ต้องมีคนตัดสิน):**
+1. คืน `config/module-registry.json` ให้ตรง `DEFAULT_MODULES` (3 enabled) แล้วแก้ `test_packaging` ให้เทียบกับ `DEFAULT_MODULES` แทนการ hardcode
+2. ตัดสิน product: `solocorp draft` ต้องทำงานได้ทันทีหลังติดตั้ง (คำสัญญา Rung-1) → CLI ต้องเปิด content-creator เองชั่วคราว (แบบ `draft_args` ที่ routing ยังอนุญาต) **หรือ** แก้คำสัญญา/เอกสาร outsider kit — ห้ามปล่อยให้พังเงียบ
+3. sync `docs/STATUS.md` (snapshot ล้า) และอัปเดต `brain/NEXT.md` (RESUME CARD ยังชี้ `c6ec8ac` 2026-12-01)
+
+### Lessons
+
+- **"ล็อก default" ต้องทดสอบด้วยคำสั่งของผู้ใช้จริง** — เทสต์ที่ enable module เองผ่านหมด แต่ `solocorp draft` ของคนนอกพังทันที; default ที่ปลอดภัยกว่าสำหรับเรา กลับทำให้ผลิตภัณฑ์แรกใช้ไม่ได้
+- **runtime ที่เขียนทับ tracked config = drift** — `0e947b6` พา state จากเครื่องเข้า commit; เทสต์ packaging จับได้ (ระบบป้องกันทำงาน) แต่ต้องคืนค่าและกันไม่ให้เขียน tracked file ตอนรันแอป
+- **เอกสารที่บอกว่าอะไรยังไม่ทำ ต้องมีเจ้าของและวันที่** — EX-1/2/6/7/8/9 ยังว่าง, EX-10 บางส่วน; rollback runbook 3 เส้นใน `docs/runbooks/` ยังไม่มีจริง
+- manual loop ด้วย agent เดี่ยวแตะเพดานที่ G6/G7: maker≠checker และ human approver ไม่ใช่แค่พิธี — ต้องมี checker จริงก่อนจะทดสอบครบลูป
+
+### ยังไม่ทำ / ค้างจริง ณ 2026-12-08
+
+- 🔴 **branch `feat/sellbird-thai-dashboard` มี 14 commits local ที่ยังไม่ push/merge** (`origin/main` = `358977e` = merge #183 ก่อนงานวันนี้) — ต้องเปิด PR + ให้ CI วิ่ง; brain commit นี้อยู่บน branch เดียวกันด้วย
+- 🔴 แดง 17 เทสต์ (root cause ข้างบน) — ต้องแก้ก่อนประกาศ baseline เขียว (EX-6)
+- EX-1 (CEO/CTO อ่าน 3 เอกสาร) · EX-2 (CTO รับทะเบียน B1–B5) · EX-7 (locked-test/flaky policy) · EX-8 (red→green ตัวอย่างจริง 1 ครั้ง — manual loop G5 มี red→green แล้วแต่ยังไม่ผูก PR) · EX-9 (runbook 3 เส้น) · EX-10 (host reconnect/systemd/git revert)
+- ADR-029 ยังเป็น Proposed — ต้องอัปเดตสถานะ X4/X5
+- ข้อกำหนดรอ implement: แจ้งเตือนก่อนลบ evidence 90 วัน (Q12) · automation ทบทวน `Axis.md` (Q7)
+- `docs/STATUS.md` snapshot ล้า · `brain/NEXT.md` ล้า (2026-12-01)
+- repo dirty ด้วย runtime data ที่ห้าม commit: `workspace/` `out/` `config/provider.json` `central_bus/content/llm-usage.jsonl` + content drafts/tasks + `bus/media/creator/**`

@@ -162,7 +162,7 @@
     <div class="concept"><b>wheel (<code>.whl</code>)</b><p>ไฟล์ zip ที่บรรจุโค้ด Python ที่ build แล้ว — ไฟล์เดียวจบ ไม่ต้องมี repo นี่คือสิ่งที่ส่งให้คนนอก</p></div>
     <div class="concept"><b>pipx</b><p>ติดตั้งแอป Python ลง venv แยก + สร้างคำสั่ง <code>solocorp</code> ใน PATH ถอนสะอาด ไม่ปน Python ของระบบ</p></div>
     <div class="concept"><b>app</b><p>เซิร์ฟเวอร์ FastAPI ที่ bind <code>127.0.0.1</code> เท่านั้น เปิดในเบราว์เซอร์ ไม่มี cloud ไม่มี account</p></div>
-    <div class="concept"><b>module</b><p>MCP server (stdio) ที่แอป <b>spawn เป็น process ลูก</b> — “แผนก” ทั้ง 12 คือ process ที่แอปสร้าง ไม่ใช่ของ OpenCode</p></div>
+    <div class="concept"><b>module</b><p>MCP server (stdio) ที่แอป <b>spawn เป็น process ลูก</b> — “แผนก” (โมดูล) แต่ละตัวคือ process ที่แอปสร้าง ไม่ใช่ของ OpenCode</p></div>
     <div class="concept"><b>data dir</b><p><code>~/.local/share/solocorp/</code> — ไฟล์งาน task และ config runtime ข้อมูลอยู่ที่นี่ ไม่ใช่ใน repo</p></div>
     <div class="concept"><b>provider vs credential</b><p><code>provider.json</code> = เลือกอะไร (track ได้) · <code>provider.credentials.json</code> = key (0600, ไม่ track) แยก “การตั้งค่า” จาก “ความลับ”</p></div>
   </div>
@@ -177,7 +177,7 @@
         [solocorp app]            ← ติดตั้งจาก wheel, รันใน pipx venv
               │ spawn ด้วย sys.executable ของ venv นั้น
    ┌──────────┼──────────┐
-content_mcp  cfo_mcp   legal_mcp …   (12 modules)
+content_mcp  cfo_mcp   legal_mcp …   (โมดูลของแต่ละแผนก)
    │
    └─ เขียนไฟล์ → ~/.local/share/solocorp/central_bus/content/
               │
@@ -241,11 +241,11 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8766/</pre></div>
 
   <!-- C5 -->
   <div class="cp" data-cp="c5">
-    <label class="cp-head"><input type="checkbox"><span class="cp-id">C5</span><span class="cp-title">เห็น 12 โมดูล + ดูว่าเป็น process ลูกของแอป</span></label>
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C5</span><span class="cp-title">เห็นโมดูลหลัก 3 ตัว enabled + ดูว่าเป็น process ลูกของแอป</span></label>
     <div class="cp-body">
-      <div class="cmd"><button class="copy">คัดลอก</button><pre># เปิด http://127.0.0.1:8766/modules  → เห็น 12 โมดูล
-
-# terminal ที่ 2 (เชลล์เดียวกันตลอด)
+      <div class="cmd"><button class="copy">คัดลอก</button><pre># เปิด http://127.0.0.1:8766/modules  → 3 โมดูลหลัก (solocorp · central-bus · cto) enabled + ป้ายล็อก · โมดูลอื่น disabled</pre></div>
+      <div class="expect"><b>จำนวนรวมของโมดูลอาจต่างกันตามเวอร์ชันที่ติดตั้ง</b> — ให้ยึด <b>สถานะ</b> ไม่ใช่จำนวน</div>
+      <div class="cmd"><button class="copy">คัดลอก</button><pre># terminal ที่ 2 (เชลล์เดียวกันตลอด)
 # 1) หา PID ของแอปจาก port (ไม่เดา)
 APP=$(ss -ltnp 2>/dev/null | grep ':8766' | grep -oP 'pid=\K[0-9]+' | head -1)
 # macOS: APP=$(lsof -nP -iTCP:8766 -sTCP:LISTEN -t | head -1)
@@ -268,6 +268,8 @@ ps --ppid "$APP" -o pid,args</pre></div>
   <div class="cp" data-cp="c6">
     <label class="cp-head"><input type="checkbox"><span class="cp-id">C6</span><span class="cp-title">ไฟล์งานแรก (ยังไม่ต้องใช้ key)</span></label>
     <div class="cp-body">
+      <div class="expect"><b>ก่อนสั่งงาน — เปิด Content Creator ที่หน้า <code>/modules</code> (1 คลิก):</b><br>การ์ด <b>Content Creator</b> (<code>content-creator</code>) ขึ้น <code>disabled</code> → กดสวิตช์เปิด → ต้องเห็น <code>enabled</code> (แล้วเป็น <code>connected</code> เมื่อเชื่อมต่อได้)</div>
+      <div class="fails">ถ้ายังไม่เปิดแล้วสั่ง <code>solocorp draft</code> → <b>exit 1</b> + hint ให้ไปเปิดที่ MCP hub — <b>ถูกต้อง ไม่ใช่บั๊ก</b></div>
       <div class="cmd"><button class="copy">คัดลอก</button><pre>solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็กต้องมีระบบ" --audience "เจ้าของธุรกิจ"</pre></div>
       <div class="expect"><b>ควรเห็น JSON:</b><br><code>"status":"completed"</code> · <code>"task_id":"task-…"</code> · <code>"artifact":"…/central_bus/content/….md"</code> · <code>"sha256":"…"</code></div>
       <div class="cmd"><button class="copy">คัดลอก</button><pre>cat "&lt;artifact path&gt;"
