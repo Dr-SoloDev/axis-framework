@@ -144,10 +144,6 @@ LEADERSHIP_ALLOWLIST: dict[str, str] = {
     "coo-kit": "L3 gatekeeper — ตรวจงานทุกแผนกก่อนถึง CEO",
     "architect-songsak": "L2 system architect — audit bus/routing ทั้ง repo (existing block; Wave 4 re-check)",
     "cto": "C-Level technical command — md frontmatter (existing; Wave 4 re-check)",
-    "cfo-meetoo": "md frontmatter ยังกว้าง, jsonc block แคบแล้ว — คงไว้ถึง Wave 4 (precedence proof)",
-    "content-creator-sek": "md frontmatter ยังกว้าง, jsonc block แคบแล้ว — คงไว้ถึง Wave 4 (precedence proof)",
-    "legal-tulya": "md frontmatter ยังกว้าง, jsonc block แคบแล้ว — คงไว้ถึง Wave 4 (precedence proof)",
-    "orchestrator-wut": "md frontmatter ยังกว้าง, jsonc block แคบแล้ว — คงไว้ถึง Wave 4 (precedence proof)",
 }
 
 SKILL_SEARCH_DEPTH = (

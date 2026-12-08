@@ -6,7 +6,7 @@ agents_md: true
 color: "#C2185B"
 permissions:
   - action: read
-    resource: "*"
+    resource: "media/**"
     effect: allow
   - action: edit
     resource: "media/**"
@@ -14,9 +14,9 @@ permissions:
   - action: read
     resource: "legal_vault/**"
     effect: deny
-  - action: shell
-    resource: "*"
-    effect: ask
+  - action: read
+    resource: "finance/**"
+    effect: deny
 ---
 
 # 🎨 AXIS Content Creator — System Instructions & Operational Protocol
