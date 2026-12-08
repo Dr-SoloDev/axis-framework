@@ -70,7 +70,7 @@ def _runtime_stem(agent_id: str) -> str:
 
 
 def build_valid_repo(root: Path) -> Path:
-    """A minimal tree that passes all four checks."""
+    """A minimal tree that passes every check."""
     agents = {agent_id: {} for agent_id in voc.HEAD_AGENT_MAP.values()}
     agents["ceo-turbo"]["permissions"] = [
         {"action": "read", "resource": "*", "effect": "allow"}
@@ -79,8 +79,19 @@ def build_valid_repo(root: Path) -> Path:
         "$schema": "https://opencode.ai/config.json",
         "agents": agents,
         "skills": ["skills/@axis"],
+        "commands": {
+            "deploy": {
+                "template": (
+                    "1. python3 scripts/validate-soul-profiles.py\n"
+                    "2. python3 scripts/deploy-qa-gate.py (QA gate) → "
+                    "exit code ≠ 0 หยุดทันที\n"
+                    "3. Commit และรายงานผล"
+                )
+            }
+        },
     }
     _write(root / "opencode.jsonc", json.dumps(config, indent=2))
+    _write(root / "scripts" / "deploy-qa-gate.py", "# stub\n")
     _write(root / "profiles" / "INDEX.md", _index_md())
     for agent_id in agents:
         _write(
@@ -449,6 +460,100 @@ class TestPermissionLint:
         ]
 
 
+# ── check: deploy-qa-gate ───────────────────────────────────────────────────
+
+
+def _set_deploy_template(repo: Path, template: str) -> None:
+    cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
+    cfg.setdefault("commands", {}).setdefault("deploy", {})["template"] = template
+    _write(repo / "opencode.jsonc", json.dumps(cfg))
+
+
+VALID_DEPLOY_TEMPLATE = (
+    "1. python3 scripts/validate-soul-profiles.py\n"
+    "2. python3 scripts/deploy-qa-gate.py (QA gate) → exit code ≠ 0 หยุดทันที\n"
+    "3. Commit และรายงานผล"
+)
+
+
+class TestDeployQaGate:
+    def test_valid_repo_passes(self, repo: Path) -> None:
+        assert _check(voc.run_checks(repo), "deploy-qa-gate")["status"] == "pass"
+
+    def test_missing_template_fails(self, repo: Path) -> None:
+        cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
+        del cfg["commands"]["deploy"]
+        _write(repo / "opencode.jsonc", json.dumps(cfg))
+        check = _check(voc.run_checks(repo), "deploy-qa-gate")
+        assert check["status"] == "fail"
+        assert any("commands.deploy.template" in f for f in check["findings"])
+
+    def test_missing_wrapper_on_disk_fails(self, repo: Path) -> None:
+        (repo / "scripts" / "deploy-qa-gate.py").unlink()
+        check = _check(voc.run_checks(repo), "deploy-qa-gate")
+        assert check["status"] == "fail"
+        assert any("does not exist on disk" in f for f in check["findings"])
+
+    def test_template_without_gate_fails(self, repo: Path) -> None:
+        _set_deploy_template(repo, "1. Commit และรายงานผล")
+        check = _check(voc.run_checks(repo), "deploy-qa-gate")
+        assert check["status"] == "fail"
+        assert any("does not call" in f for f in check["findings"])
+
+    def test_weakened_threshold_fails(self, repo: Path) -> None:
+        _set_deploy_template(
+            repo,
+            "1. python3 scripts/deploy-qa-gate.py --threshold=1 → exit code ≠ 0 หยุด\n"
+            "2. Commit",
+        )
+        check = _check(voc.run_checks(repo), "deploy-qa-gate")
+        assert check["status"] == "fail"
+        assert any("--threshold=1" in f for f in check["findings"])
+
+    def test_missing_stop_instruction_fails(self, repo: Path) -> None:
+        _set_deploy_template(
+            repo, "1. python3 scripts/deploy-qa-gate.py → exit code\n2. Commit"
+        )
+        check = _check(voc.run_checks(repo), "deploy-qa-gate")
+        assert check["status"] == "fail"
+        assert any("STOP" in f for f in check["findings"])
+
+    def test_missing_exit_code_reference_fails(self, repo: Path) -> None:
+        _set_deploy_template(
+            repo, "1. python3 scripts/deploy-qa-gate.py → หยุดถ้าไม่ผ่าน\n2. Commit"
+        )
+        check = _check(voc.run_checks(repo), "deploy-qa-gate")
+        assert check["status"] == "fail"
+        assert any("exit code" in f for f in check["findings"])
+
+    def test_skip_without_reason_fails(self, repo: Path) -> None:
+        _set_deploy_template(
+            repo,
+            "1. python3 scripts/deploy-qa-gate.py --skip → exit code ≠ 0 หยุด\n"
+            "2. Commit",
+        )
+        check = _check(voc.run_checks(repo), "deploy-qa-gate")
+        assert check["status"] == "fail"
+        assert any("--reason" in f for f in check["findings"])
+
+    def test_skip_with_reason_passes(self, repo: Path) -> None:
+        _set_deploy_template(
+            repo,
+            "1. python3 scripts/deploy-qa-gate.py → exit code ≠ 0 หยุด; "
+            'ข้ามได้เฉพาะ: --skip --reason "<why>"\n2. Commit',
+        )
+        assert _check(voc.run_checks(repo), "deploy-qa-gate")["status"] == "pass"
+
+    def test_gate_after_commit_fails(self, repo: Path) -> None:
+        _set_deploy_template(
+            repo,
+            "1. Commit และรายงานผล\n2. python3 scripts/deploy-qa-gate.py → exit code ≠ 0 หยุด",
+        )
+        check = _check(voc.run_checks(repo), "deploy-qa-gate")
+        assert check["status"] == "fail"
+        assert any("after the commit" in f for f in check["findings"])
+
+
 # ── CLI behaviour ───────────────────────────────────────────────────────────
 
 
@@ -456,7 +561,7 @@ class TestCli:
     def test_strict_zero_on_valid_repo(self, repo: Path, capsys) -> None:
         assert voc.main(["--root", str(repo)]) == 0
         out = capsys.readouterr().out
-        assert out.count("[PASS]") == 7
+        assert out.count("[PASS]") == 8
         assert "result: OK" in out
 
     def test_strict_one_on_broken_repo(self, repo: Path, capsys) -> None:
@@ -488,6 +593,7 @@ class TestCli:
             "agents-coverage",
             "permission-lint",
             "permission-actions",
+            "deploy-qa-gate",
         ]
 
     def test_missing_config_exits_two(self, tmp_path: Path) -> None:
@@ -511,7 +617,7 @@ class TestRealRepository:
             timeout=120,
         )
         assert result.returncode == 0, result.stdout + result.stderr
-        assert result.stdout.count("[PASS]") == 7
+        assert result.stdout.count("[PASS]") == 8
 
     def test_validator_is_green_warn_only(self) -> None:
         result = subprocess.run(

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate ``opencode.jsonc`` against what is actually on disk.
 
-Seven checks, each with an explicit, reviewed allowlist so a gap can never pass
+Eight checks, each with an explicit, reviewed allowlist so a gap can never pass
 silently:
 
 1. ``skills-paths``        every path in ``skills.paths`` exists on disk, and
@@ -57,6 +57,11 @@ Exit codes
                            ``task`` and ``permission`` are V1 names (never
                            enforced in V2); ``list``/``todowrite`` match no V2
                            tool. Both are silent no-ops, so they fail here.
+8. ``deploy-qa-gate``      ``commands.deploy`` keeps a real QA gate before any
+                           commit: it calls ``scripts/deploy-qa-gate.py``, never
+                           a threshold other than the CI floor (9), says to STOP
+                           on failure, and offers ``--skip`` only with
+                           ``--reason`` (explicit, warned skip).
 """
 
 from __future__ import annotations
@@ -405,7 +410,9 @@ def check_skill_id_collisions(sources: dict[str, list[Path]]) -> dict:
                 f"{expected_winner} — reorder skills.paths (canonical must come last)"
             )
             continue
-        notes.append(f"skill id '{skill_id}' override allowed: {expected_winner} wins — {reason}")
+        notes.append(
+            f"skill id '{skill_id}' override allowed: {expected_winner} wins — {reason}"
+        )
 
     for stale_id in sorted(SKILL_ID_OVERRIDE_ALLOWLIST):
         if stale_id not in colliding:
@@ -696,6 +703,94 @@ def check_permission_lint(root: Path, config: dict) -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
+DEPLOY_GATE_SCRIPT = "deploy-qa-gate.py"
+CI_QA_THRESHOLD = "9"  # CI standard; raising it needs an ADR (AGENTS.md)
+
+
+def check_deploy_qa_gate(root: Path, config: dict) -> dict:
+    """``/deploy`` must keep a real QA gate, at the CI standard, before commit.
+
+    A command template is only text, so this check turns the gate's presence
+    into a config fact that CI re-validates: the deploy command must call the
+    wrapper, must not use a threshold other than the CI floor, must say to stop
+    on failure, and may offer ``--skip`` only together with ``--reason``.
+    """
+    findings: list[str] = []
+    notes: list[str] = []
+    deploy = (config.get("commands") or {}).get("deploy") or {}
+    template = str(deploy.get("template") or "")
+
+    if not template:
+        return {
+            "id": "deploy-qa-gate",
+            "status": "fail",
+            "summary": "/deploy QA gate: template missing",
+            "findings": [
+                "commands.deploy.template missing or empty — /deploy has no QA gate"
+            ],
+            "notes": [],
+        }
+
+    wrapper = root / "scripts" / DEPLOY_GATE_SCRIPT
+    if not wrapper.is_file():
+        findings.append(
+            f"scripts/{DEPLOY_GATE_SCRIPT} does not exist on disk "
+            "— the /deploy gate would be text only"
+        )
+
+    gate_at = template.find(DEPLOY_GATE_SCRIPT)
+    if gate_at == -1:
+        findings.append(
+            f"/deploy template does not call scripts/{DEPLOY_GATE_SCRIPT} "
+            "(the wrapper that propagates the CI gate exit code)"
+        )
+
+    thresholds = re.findall(r"--threshold=(\d+)", template)
+    for value in thresholds:
+        if value != CI_QA_THRESHOLD:
+            findings.append(
+                f"/deploy template uses --threshold={value} but the CI standard is "
+                f"--threshold={CI_QA_THRESHOLD} (raising it needs an ADR)"
+            )
+
+    if "หยุด" not in template:
+        findings.append("/deploy template does not say to STOP when the QA gate fails")
+    if "exit code" not in template:
+        findings.append("/deploy template does not reference the QA gate exit code")
+
+    if "--skip" in template and "--reason" not in template:
+        findings.append(
+            "/deploy template offers --skip without --reason — skipping must be "
+            "explicit and justified, never the default"
+        )
+
+    commit_at = template.find("Commit")
+    if gate_at != -1 and commit_at != -1 and gate_at > commit_at:
+        findings.append("/deploy template runs the QA gate after the commit step")
+
+    if gate_at != -1:
+        notes.append(
+            "QA gate precedes commit; threshold "
+            + (
+                ",".join(sorted(set(thresholds)))
+                if thresholds
+                else "lives in the wrapper"
+            )
+        )
+
+    return {
+        "id": "deploy-qa-gate",
+        "status": "fail" if findings else "pass",
+        "summary": "/deploy QA gate: "
+        f"wrapper={'yes' if gate_at != -1 else 'no'}, "
+        f"thresholds={','.join(thresholds) or 'n/a'}, "
+        f"stop-on-failure={'yes' if 'หยุด' in template else 'no'}, "
+        f"skip={('--skip+--reason' if '--skip' in template and '--reason' in template else ('--skip without reason' if '--skip' in template else 'not offered'))}",
+        "findings": findings,
+        "notes": notes,
+    }
+
+
 def run_checks(root: Path) -> list[dict]:
     config_path = root / "opencode.jsonc"
     if not config_path.is_file():
@@ -716,6 +811,7 @@ def run_checks(root: Path) -> list[dict]:
         check_agents_coverage(root, config),
         check_permission_lint(root, config),
         check_permission_actions(config),
+        check_deploy_qa_gate(root, config),
     ]
 
 

@@ -582,7 +582,7 @@
     },
     "deploy": {
       "description": "Deploy SoloCorp OS config and profiles",
-      "template": "1. python3 scripts/validate-soul-profiles.py (validate SOUL profiles — Quality Gate)\n2. python3 workers/auto_qa_gate.py --threshold=9 --project-id=auto-qa-pipeline --test-path=\"tests central_bus/tests\" (QA gate — บังคับก่อน deploy)\n3. Commit และรายงานผล (OpenCode-only; multi-client export archived at archive/multi-client/)",
+      "template": "1. python3 scripts/validate-soul-profiles.py (validate SOUL profiles — Quality Gate)\n2. python3 scripts/deploy-qa-gate.py (QA gate มาตรฐานเดียวกับ CI: workers/auto_qa_gate.py --threshold=9 --project-id=auto-qa-pipeline --test-path=\"tests central_bus/tests\") → อ่าน exit code: ถ้าไม่ใช่ 0 ให้หยุดทันที ห้าม commit/deploy ต่อ และรายงานว่า QA gate บล็อก; ข้ามได้เฉพาะเมื่อผู้สั่งระบุชัดเจนเท่านั้น: python3 scripts/deploy-qa-gate.py --skip --reason \"<เหตุผล>\" (มีคำเตือน — ไม่มี QA sign-off ตาม SOP-04)\n3. Commit และรายงานผล (OpenCode-only; multi-client export archived at archive/multi-client/)",
       "agent": "ceo-turbo",
       "subagent": true
     },
