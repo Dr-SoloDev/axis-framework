@@ -208,6 +208,22 @@ def test_detect_department_cto_keywords() -> None:
     assert detect_department("code review ให้ที") == "cto"
 
 
+def test_department_tool_timeout_extends_only_builds() -> None:
+    from solocorp_app.dept_router import (
+        DEPT_TOOL_TIMEOUTS,
+        DEPT_TOOL_TIMEOUT_S,
+        department_tool_timeout,
+    )
+
+    assert department_tool_timeout("cfo_budget_status") == DEPT_TOOL_TIMEOUT_S
+    assert (
+        department_tool_timeout("engineering_build_backend")
+        == DEPT_TOOL_TIMEOUTS["engineering_build_backend"]
+    )
+    # The turn budget always caps the ceiling.
+    assert department_tool_timeout("engineering_build_backend", 30) == 30.0
+
+
 def test_route_cto_connected_calls_zero_arg_health(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     runtime, registry, host = _runtime(tmp_path)

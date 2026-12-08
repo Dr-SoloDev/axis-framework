@@ -76,7 +76,8 @@ CTO is C-Level, reports to CEO directly. Combines Architect, Engineering
 
 Tool namespaces (unchanged from unified-technical):
 - architect_* -> routing, pipeline definition (persisted), bus topology
-- engineering_* -> artifact registration; build tools report not_implemented
+- engineering_* -> codegen sandbox (real files under central_bus/cto/builds,
+  never executed) + artifact registration
 - qa_* -> real pytest execution on allowlisted suites + evidence on disk
 - unified_* -> health (measured), pipeline status, tool discovery
 

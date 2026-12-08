@@ -1,26 +1,32 @@
-"""Engineering module — build routing, honestly labelled.
+"""Engineering module — artifact registration plus a sandboxed code generator.
 
-The CTO server has no code generator: no model, no sandbox, no compiler. The
-previous implementation still answered ``{"status": "ok", "artifacts": []}``,
-which reads like a successful build with zero artifacts. A caller cannot tell
-that apart from a real build that produced nothing.
+The CTO MCP has no compiler and never executes generated code. What it can do
+is run one LLM call through the repository gateway (``workers.llm_provider``,
+imported lazily so this MCP stays standalone), validate the answer as a strict
+file plan, and write it into ``central_bus/cto/builds/<project>/<build>/``.
+Every written file is hashed and indexed in ``build_artifacts``.
 
-These methods therefore return ``status: "not_implemented"`` with the exact
-reason and the route that does work (delegate to a coding agent, then register
-the artifact). ``engineering_code_review`` returns a *recorded request* — it
-does not review code either.
+Honest limits, by design:
 
-``build_artifacts`` is written only by :meth:`register_artifact`, called with a
-real file that was produced elsewhere. That keeps the table meaningful: every
-row points at bytes on disk with a matching sha256.
+* The generated code is **never executed** (``executes_generated_code: false``).
+  Review and tests stay separate, explicit steps.
+* A failed or unparseable generation writes **no files** and returns an
+  ``error`` status with the reason — never a fake success.
+* ``engineering_code_review`` still only records a review *request*; the
+  reviewer is a separate agent.
+
+``build_artifacts`` is written by the build path and by
+:meth:`register_artifact`, which indexes a real file produced elsewhere.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
+import re
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from axis_mcp.cto.modules.base import BaseModule
@@ -28,50 +34,245 @@ from axis_mcp.cto.shared.db import db_manager
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
-_NO_BUILDER = (
-    "CTO MCP has no code generator. Route the work to a coding agent "
-    "(@build / engineering specialist), then call engineering_register_artifact "
-    "with the produced file so the build is traceable."
+PROJECT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+ALLOWED_SUFFIXES = frozenset(
+    {
+        ".py",
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".css",
+        ".html",
+        ".json",
+        ".md",
+        ".sql",
+        ".toml",
+        ".yml",
+        ".yaml",
+    }
 )
+MAX_FILES = 8
+MAX_FILE_CHARS = 60_000
+MAX_TOTAL_CHARS = 200_000
+SPEC_MIN_CHARS = 10
+SPEC_MAX_CHARS = 8_000
+
+_BUILD_SYSTEM = (
+    "คุณคือ Senior Engineer ของ SoloCorp ออกแบบโค้ดที่อ่านง่าย ปลอดภัย "
+    "และรันได้จริง ตอบเป็น JSON array เท่านั้น ห้ามมีคำอธิบายนอก array: "
+    '[{"path": "relative/path.ext", "content": "file body"}]. '
+    f"สูงสุด {MAX_FILES} ไฟล์, path ต้องเป็น relative (ห้าม .. หรือ absolute), "
+    "นามสกุลที่อนุญาต: " + ", ".join(sorted(ALLOWED_SUFFIXES))
+)
+
+
+class BuildError(ValueError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+async def _think(prompt: str, system_prompt: str) -> str:
+    """One LLM call through the repo gateway (lazy import keeps MCP standalone)."""
+
+    from workers.llm_provider import think
+
+    return await think(
+        prompt,
+        system_prompt=system_prompt,
+        max_tokens=3000,
+        agent="cto-engineering",
+    )
+
+
+def _parse_file_plan(text: str) -> list[dict[str, str]]:
+    """Extract and validate one file plan from a model answer.
+
+    Validation happens before any write: a bad plan produces zero files.
+    """
+
+    raw = str(text or "")
+    start, end = raw.find("["), raw.rfind("]")
+    if start == -1 or end <= start:
+        raise BuildError("invalid_generation", "คำตอบจากโมเดลไม่มี JSON array")
+    try:
+        data = json.loads(raw[start : end + 1])
+    except json.JSONDecodeError as exc:
+        raise BuildError("invalid_generation", f"JSON เสียรูป: {exc}") from exc
+    if not isinstance(data, list) or not data:
+        raise BuildError("invalid_generation", "plan ต้องเป็น array ที่มีอย่างน้อย 1 ไฟล์")
+    if len(data) > MAX_FILES:
+        raise BuildError("invalid_generation", f"plan มีเกิน {MAX_FILES} ไฟล์")
+
+    files: list[dict[str, str]] = []
+    seen: set[str] = set()
+    total = 0
+    for item in data:
+        if not isinstance(item, dict):
+            raise BuildError("invalid_generation", "ทุกไฟล์ต้องเป็น object {path, content}")
+        path = item.get("path")
+        content = item.get("content")
+        if not isinstance(path, str) or not path.strip():
+            raise BuildError("invalid_path", "path ต้องเป็น string ที่ไม่ว่าง")
+        if not isinstance(content, str) or not content:
+            raise BuildError(
+                "invalid_generation", f"content ของ {path} ว่างหรือไม่ใช่ string"
+            )
+        rel = PurePosixPath(path.strip().replace("\\", "/"))
+        if (
+            rel.is_absolute()
+            or not rel.parts
+            or any(part in ("..", "") for part in rel.parts)
+        ):
+            raise BuildError(
+                "invalid_path", f"path ต้องเป็น relative และห้าม .. : {path!r}"
+            )
+        if rel.suffix.lower() not in ALLOWED_SUFFIXES:
+            raise BuildError(
+                "invalid_path", f"นามสกุลไม่ได้รับอนุญาต: {rel.suffix or '(none)'}"
+            )
+        key = str(rel)
+        if key in seen:
+            raise BuildError("invalid_path", f"path ซ้ำ: {key}")
+        seen.add(key)
+        if len(content) > MAX_FILE_CHARS:
+            raise BuildError("too_large", f"{key} ใหญ่เกิน {MAX_FILE_CHARS} ตัวอักษร")
+        total += len(content)
+        if total > MAX_TOTAL_CHARS:
+            raise BuildError("too_large", f"รวมเกิน {MAX_TOTAL_CHARS} ตัวอักษร")
+        files.append({"path": key, "content": content})
+    return files
 
 
 class EngineeringModule(BaseModule):
     def __init__(self) -> None:
         super().__init__("engineering")
 
-    async def build_backend(
-        self, spec: str, project_id: str, trace_id: str | None = None
+    async def _generate_build(
+        self,
+        kind: str,
+        spec: str,
+        project_id: str,
+        trace_id: str | None = None,
     ) -> dict[str, Any]:
-        """Report that a backend build was requested but cannot run here."""
+        """Generate, validate and persist a file plan; never executes it."""
 
-        return {
-            "status": "not_implemented",
+        clean_spec = str(spec or "").strip()
+        base_result: dict[str, Any] = {
             "module": "engineering",
-            "submodule": "backend",
+            "submodule": kind,
             "project_id": project_id,
             "trace_id": trace_id,
             "implemented": False,
             "artifacts": [],
-            "reason": _NO_BUILDER,
-            "spec_chars": len(spec or ""),
         }
+        if not SPEC_MIN_CHARS <= len(clean_spec) <= SPEC_MAX_CHARS:
+            return {
+                **base_result,
+                "status": "error",
+                "error": "invalid_spec",
+                "message": f"spec ต้องมี {SPEC_MIN_CHARS}–{SPEC_MAX_CHARS} ตัวอักษร",
+            }
+        if not PROJECT_ID_RE.fullmatch(str(project_id or "")):
+            return {
+                **base_result,
+                "status": "error",
+                "error": "invalid_project_id",
+                "message": "project_id ใช้ a-z, 0-9, dash (ไม่เกิน 64)",
+            }
+
+        prompt = (
+            f"งาน: {kind}\nรายละเอียด:\n{clean_spec}\n\n"
+            "สร้างไฟล์ที่จำเป็นให้ครบทานต่อการทบทวน (ไม่ต้องรันเทสต์) "
+            "ตอบเป็น JSON array เท่านั้น"
+        )
+        try:
+            answer = await _think(prompt, _BUILD_SYSTEM)
+        except Exception as exc:  # noqa: BLE001 - report, never fake a build
+            return {
+                **base_result,
+                "status": "error",
+                "error": "llm_unavailable",
+                "message": f"{type(exc).__name__}: {exc}"[:300],
+            }
+        try:
+            plan = _parse_file_plan(answer)
+        except BuildError as exc:
+            return {
+                **base_result,
+                "status": "error",
+                "error": exc.code,
+                "message": str(exc)[:300],
+            }
+
+        build_id = f"build-{uuid.uuid4().hex[:12]}"
+        root = ROOT.resolve()
+        base = (
+            root / "central_bus" / "cto" / "builds" / project_id / build_id
+        ).resolve()
+        written: list[dict[str, Any]] = []
+        for item in plan:
+            target = (base / item["path"]).resolve()
+            if not target.is_relative_to(base):
+                return {
+                    **base_result,
+                    "status": "error",
+                    "error": "invalid_path",
+                    "message": f"path ออกนอก build dir: {item['path']!r}",
+                }
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(item["content"], encoding="utf-8")
+            digest = hashlib.sha256(target.read_bytes()).hexdigest()
+            relative = target.relative_to(root).as_posix()
+            artifact_id = f"ba-{uuid.uuid4().hex[:16]}"
+            await db_manager.execute(
+                "INSERT INTO build_artifacts "
+                "(id, project_id, module, artifact_path, sha256, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    artifact_id,
+                    project_id,
+                    "engineering",
+                    relative,
+                    digest,
+                    datetime.now(timezone.utc).isoformat(),
+                ),
+            )
+            written.append(
+                {
+                    "artifact_id": artifact_id,
+                    "path": relative,
+                    "sha256": digest,
+                    "bytes": target.stat().st_size,
+                }
+            )
+
+        return {
+            **base_result,
+            "status": "built",
+            "implemented": True,
+            "executes_generated_code": False,
+            "build_id": build_id,
+            "build_dir": base.relative_to(root).as_posix(),
+            "artifacts": [entry["path"] for entry in written],
+            "files": written,
+            "note": "โค้ดที่สร้างยังไม่ถูก execute — ต้อง review และรันเทสต์แยก",
+        }
+
+    async def build_backend(
+        self, spec: str, project_id: str, trace_id: str | None = None
+    ) -> dict[str, Any]:
+        """Generate backend files into the build sandbox (no execution)."""
+
+        return await self._generate_build("backend", spec, project_id, trace_id)
 
     async def build_frontend(
         self, spec: str, project_id: str, trace_id: str | None = None
     ) -> dict[str, Any]:
-        """Report that a frontend build was requested but cannot run here."""
+        """Generate frontend files into the build sandbox (no execution)."""
 
-        return {
-            "status": "not_implemented",
-            "module": "engineering",
-            "submodule": "frontend",
-            "project_id": project_id,
-            "trace_id": trace_id,
-            "implemented": False,
-            "artifacts": [],
-            "reason": _NO_BUILDER,
-            "spec_chars": len(spec or ""),
-        }
+        return await self._generate_build("frontend", spec, project_id, trace_id)
 
     async def code_review(
         self, build_artifact_ref: str, pr_description: str
@@ -140,6 +341,7 @@ class EngineeringModule(BaseModule):
         return {
             "module": "engineering",
             "status": "healthy",
-            "capability": "artifact_registration_only",
-            "implements_builds": False,
+            "capability": "artifact_registration_and_codegen_sandbox",
+            "implements_builds": True,
+            "executes_generated_code": False,
         }
