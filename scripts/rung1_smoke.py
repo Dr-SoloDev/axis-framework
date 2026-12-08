@@ -10,7 +10,8 @@ machine with nothing but Python 3.12:
    (the modules the shipped registry declares) and ``/settings``
 3. the installed price table is present; ``solocorp draft --estimate`` returns a
    price for a known model, ``unknown`` for an unlisted one, and runs nothing
-4. ``solocorp draft`` produces a real artifact + sha256 + task record
+4. enable content-creator (one click, per Rung 1) then ``solocorp draft``
+   produces a real artifact + sha256 + task record
 5. ``solocorp evidence`` builds a bundle and ``verify.sh`` exits 0
 6. flip one byte → ``verify.sh`` exits 1
 7. stop the server cleanly
@@ -499,6 +500,21 @@ def main() -> int:
         # below never calls out to a provider.
         write_provider(config, model="gpt-4o-mini")
         credentials.unlink()
+
+        # Rung 1 contract: content-creator ships disabled; the operator enables
+        # it once (Modules → content-creator) before the first task. Simulate
+        # that one-click enable so the smoke follows the real outsider path.
+        registry_path = config / "module-registry.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        cc = registry.get("content-creator")
+        if not isinstance(cc, dict) or cc.get("status") != "disabled":
+            fail("4/8", f"expected content-creator to start disabled, got: {cc!r}")
+        cc["status"] = "enabled"
+        registry_path.write_text(
+            json.dumps(registry, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        log("4/8", "enabled content-creator (simulates Modules one-click enable)")
 
         # ── 4. first real task ─────────────────────────────────────────────
         log("4/8", "solocorp draft (real artifact)")
