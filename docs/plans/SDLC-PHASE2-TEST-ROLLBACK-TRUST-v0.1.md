@@ -115,7 +115,7 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 5. ตัวเลข coverage + **scope** ของมัน (วันนี้ = `central_bus` ตาม `pytest.ini:4`) + threshold ที่เทียบ
 6. path ของ artifact: log, `.coverage.json`, gate JSON ใน `bus/evidence/<date>/qa-gate-*.json`
 
-**ที่เก็บ:** `bus/evidence/` (ตาม `rules/06-certification.md` §6 · SOP-06) 🟡 · **baseline ถูกทำให้เสียเมื่อ:** เปลี่ยน coverage scope/threshold/test selection → ต้องบันทึกใหม่และประกาศ
+**ที่เก็บ:** `bus/evidence/` (ตาม `rules/06-certification.md` §6 · SOP-06) — ✅ ยืนยันตาม Q4 ที่ Owner ตัดสิน 2026-12-08: เก็บใน Central Bus ก่อน ยังไม่ผลักเข้า git ในระยะแรก และไม่ `git add -f` evidence bundle · **baseline ถูกทำให้เสียเมื่อ:** เปลี่ยน coverage scope/threshold/test selection → ต้องบันทึกใหม่และประกาศ
 
 ❗ ไม่มี baseline เขียวที่บันทึกไว้ในรีโปวันนี้ (T11) — ตัวเลข 75.3%/948 tests เป็นจุดอ้างอิงเก่า ไม่ใช่ baseline ที่ใช้ตัดสินได้
 
@@ -183,6 +183,8 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 | CI run id / link (ถ้ามี) | 🟡 | GitHub Actions run |
 | หลักฐาน red→green | เฉพาะงานแก้บั๊ก | log ก่อนแก้ (fail) + หลังแก้ (pass) พร้อมเวลา |
 | Screenshot (เฉพาะ UI) | เฉพาะงาน UI | ก่อน/หลัง |
+
+> **ที่เก็บหลักฐาน (Q4 ✅ Owner ตัดสิน 2026-12-08):** หลักฐานทั้งหมดเก็บที่ Central Bus ใต้ `bus/evidence/` แบบ append-only — **ยังไม่เข้า git history ในระยะแรก** และไม่ `git add -f` evidence bundle ในช่วงนี้ · retention และการย้ายเข้า git ภายหลังยังเป็นคำถามเปิด ❓
 
 ### 2.9 เกณฑ์ "พร้อมเข้าสู่การแก้บั๊ก" (test trust exit) 🟡
 
@@ -358,9 +360,13 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 - ❌ ห้าม start ซ้ำสองวิธีพร้อมกัน (systemd + nohup) → จะมีสอง process แย่ง port 8099
 - ถ้า busd ไม่ได้อยู่ใต้ systemd: ใช้ `kill -TERM <pid>` แล้ว `bash scripts/start-services.sh` (ไม่ใช่ `pkill -f` กว้าง ๆ)
 
-### 3.6 ผู้สั่ง rollback ฉุกเฉิน = Q2 ของ Owner (❓ ยังเปิด)
+### 3.6 ผู้สั่ง rollback ฉุกเฉิน = Q2 ของ Owner (✅ ตัดสินแล้ว 2026-12-08: hybrid)
 
-ตาม `SDLC-LOOP-FOUNDATION-v0.1.md` §11 Q2: *"ใครสั่ง rollback ได้ตอนฉุกเฉิน (กลางคืน/ไม่มี Owner)"* — **Owner ยังไม่ตอบ และเอกสารนี้ไม่ตัดสินแทน** ตัวเลือกพร้อมข้อดี/ข้อเสียสั้น ๆ:
+ตาม `SDLC-LOOP-FOUNDATION-v0.1.md` §11 Q2: *"ใครสั่ง rollback ได้ตอนฉุกเฉิน (กลางคืน/ไม่มี Owner)"* — **Owner ตัดสินแล้ว 2026-12-08: ทางเลือก C (hybrid)** โดยมีข้อยกเว้นที่ชัดเจน:
+
+> **นโยบาย Q2 (Owner, 2026-12-08):** CEO on-call สั่ง rollback ได้เอง **เฉพาะเส้นทางที่ซ้อมแล้วใน runbook และไม่ทำลายข้อมูล** (config deploy, app/busd restart, MCP reconnect) แล้วต้องแจ้ง Owner ทันที · **rollback ที่กระทบข้อมูลหรือย้อนไม่ได้ ต้องรอ Owner อนุมัติเสมอ** · ทุกครั้งต้องบันทึกหลักฐานก่อน/หลังและผู้สั่งใน audit trail
+
+ตัวเลือกที่เทียบไว้ก่อนหน้า (เพื่อประวัติ — C ถูกเลือก):
 
 | ทางเลือก | ข้อดี | ข้อเสีย |
 |:----------|:------|:---------|
@@ -368,7 +374,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | **B. รอ Owner อนุมัติเสมอ** | ตรงหลัก P3 (human ที่ประตู production) มากที่สุด | กลางคืน/ไม่มี Owner = downtime ยาว และความเสียหายอาจเพิ่มระหว่างรอ |
 | **C. Hybrid:** การหยุด/restart ที่ย้อนกลับได้ทันที CEO สั่งได้; rollback ที่แตะข้อมูล/migration/การลบ ต้องรอ Owner | แยกตามความเสี่ยงจริง เร็วในกรณีปลอดภัย | ต้องจำแนกให้ชัดว่าอะไร "ย้อนกลับได้ทันที" (migration มักไม่ reversible จริง) |
 
-**จนกว่าจะได้คำตอบ:** การซ้อมทำได้ (บนงานทดลอง ไม่ต้องใช้คำสั่งฉุกเฉิน) แต่ **ห้ามใช้ runbook กับ production จริง** เว้นแต่มี interim ruling ที่อนุมัติแล้ว
+**ผลต่อ runbook (หลังคำตัดสิน):** การซ้อมยังทำได้และต้องทำบนงานทดลองเท่านั้น (§3.1) แต่การใช้กับ incident จริงถูกจำกัดตาม Q2: เฉพาะ 3 เส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล CEO on-call สั่งได้เองแล้วแจ้ง Owner ทันที; rollback ที่กระทบข้อมูล/migration/การลบ ต้องรอ Owner อนุมัติทุกครั้ง · ทุกครั้งต้องมีหลักฐานก่อน/หลัง + ผู้สั่งใน audit trail และ RTO (§3.3–3.5) · การซ้อมครบ 3 เส้นยังเป็นเงื่อนไขก่อนใช้จริง (EX-10)
 
 ---
 
@@ -463,21 +469,21 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | EX-9 | rollback runbook 3 เส้นอยู่ใน `docs/runbooks/` ตาม §3 | 3 ไฟล์ | ❓ | CTO (+Q11) |
 | EX-10 | rehearsal ครบ 3 เส้นบนงานทดลอง พร้อม RTO + exit code + หลักฐาน state กลับได้ | `bus/evidence/` ต่อเส้น | 🟡 บางส่วน — 3/3 เส้นซ้อมใน isolated env 2026-12-08 (PASS ทั้ง 3; RTO: A rollback 654 ms · B kill→tool 1449 ms · C busd 1049 ms / app 1058 ms) หลักฐาน `bus/evidence/2026-12-08/rollback-rehearsal/` · ยังขาด: host reconnect จริง, systemd unit จริง, `git revert` บน tree จริง | CTO/QA |
 | EX-11 | เจ้าของ rollback path ต่อเส้นระบุชื่อได้ | Q11 ตอบ หรือ CEO มอบหมาย | ❓ | **Owner/CEO** |
-| EX-12 | Q2 ตอบ (หรือ interim ruling) สำหรับส่วนฉุกเฉินของ runbook | บันทึกคำตัดสิน | ❓ | **Owner** |
+| EX-12 | Q2 ตอบ (หรือ interim ruling) สำหรับส่วนฉุกเฉินของ runbook | บันทึกคำตัดสิน | ✅ ตัดสินแล้ว 2026-12-08 (Q2 = hybrid): CEO on-call สั่งได้เฉพาะเส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล + แจ้ง Owner ทันที; กระทบข้อมูล/ย้อนไม่ได้ = Owner อนุมัติ; หลักฐานก่อน/หลัง + ผู้สั่งใน audit trail | Owner (ตอบแล้ว) |
 
-**กฎ:** ห้ามข้ามข้อ EX-4/EX-5 ไปประกาศ "เขียว" มาตรฐานเดียว · ห้าม deploy เองก่อน EX-9–EX-12 · เมื่อกลุ่ม B ครบ → จึงเริ่มทดสอบแบบครบลูปและประเมินผลด้วยหลักฐาน ไม่ใช่ความมั่นใจ
+**กฎ:** ห้ามข้ามข้อ EX-4/EX-5 ไปประกาศ "เขียว" มาตรฐานเดียว · ห้าม deploy เองก่อน EX-9–EX-12 (EX-12 ตอบแล้ว 2026-12-08; EX-9/EX-10/EX-11 ยังไม่ครบ) · เมื่อกลุ่ม B ครบ → จึงเริ่มทดสอบแบบครบลูปและประเมินผลด้วยหลักฐาน ไม่ใช่ความมั่นใจ
 
 ---
 
 ## 6. คำถามที่ยังเป็นของ Owner (เฉพาะที่กระทบระยะ 2)
 
-อ้างจาก `SDLC-LOOP-FOUNDATION-v0.1.md` §11 · **สถานะทั้งหมด: พักไว้ (parked)** เพราะ Owner สั่งว่าทำเอกสารก่อน และยังไม่พร้อมตอบ
+อ้างจาก `SDLC-LOOP-FOUNDATION-v0.1.md` §11 · **สถานะ: Q2 และ Q4 ได้รับคำตัดสินจาก Owner แล้ว 2026-12-08 (✅); ที่เหลือ (Q3/Q5/Q11) ยังพักไว้ (parked)** เพราะ Owner สั่งว่าทำเอกสารก่อน และยังไม่พร้อมตอบ
 
 | # | คำถาม | กระทบอะไรในระยะ 2 | ถ้าไม่ตอบ | สถานะ |
 |:-:|:------|:-------------------|:----------|:-----:|
-| **Q2** | ใครสั่ง rollback ได้ตอนฉุกเฉิน | §3.6 · ส่วน "ฉุกเฉิน" ของ runbook ทั้ง 3 เส้น | ซ้อมได้ แต่ใช้กับ production จริงไม่ได้ | พัก |
+| **Q2** | ใครสั่ง rollback ได้ตอนฉุกเฉิน | §3.6 · ส่วน "ฉุกเฉิน" ของ runbook ทั้ง 3 เส้น | — (ตอบแล้ว) | **✅ ตัดสินแล้ว 2026-12-08 (Owner): hybrid** — CEO on-call สั่ง rollback ได้เองเฉพาะเส้นทางที่ซ้อมแล้วใน runbook และไม่ทำลายข้อมูล (config deploy, app/busd restart, MCP reconnect) แล้วแจ้ง Owner ทันที · rollback ที่กระทบข้อมูลหรือย้อนไม่ได้ต้องรอ Owner อนุมัติเสมอ · ทุกครั้งบันทึกหลักฐานก่อน/หลัง + ผู้สั่งใน audit trail |
 | **Q3** | เพดาน cost/จำนวนรอบต่อ intent | ขอบเขตการทดสอบครบลูป (กี่รอบ กี่ token) | เพดานกว้างเกิน = ค่าใช้จ่ายเกิน; แคบเกิน = ทดสอบไม่ครบ | พัก |
-| **Q4** | Audit trail เก็บที่ไหน (git vs Central Bus) | ที่เก็บหลักฐาน test/rollback (§2.8) | หลักฐานกระจัดกระจาย ย้ายทีหลังเสียความต่อเนื่อง | พัก |
+| **Q4** | Audit trail เก็บที่ไหน (git vs Central Bus) | ที่เก็บหลักฐาน test/rollback (§2.8) | — (ตอบแล้ว) | **✅ ตัดสินแล้ว 2026-12-08 (Owner): Central Bus ก่อนในช่วงแรก** — audit trail ทั้งหมดเก็บใน Central Bus (JSONL append-only) ยังไม่ผลักเข้า git ในระยะแรก · evidence bundle คงอยู่ใต้ `bus/evidence/` โดยไม่ `git add -f` ในช่วงนี้ · retention และการย้ายไป git ภายหลังยังเป็นคำถามเปิด ❓ |
 | **Q5** | CyberSec มี veto หรือ advisory | ว่า security finding เป็น blocker ของ test trust หรือไม่ | ไม่รู้ว่า High/Critical finding block ได้ไหม | พัก |
 | **Q11** | DevOps/SRE สังกัดไหน | เจ้าของ rollback runbook + การซ้อม | ไม่มีคนรับผิดชอบการซ้อมจริง | พัก |
 
@@ -540,7 +546,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 - **Actors:** CTO (เจ้าของ) · QA · CyberSec · DevOps/SRE function · Engineering · CEO · Owner (คำถาม L5 เท่านั้น)
 - **Steps:** 6 ส่วน — วัตถุประสงค์ → test trust → rollback trust → ทะเบียนบั๊ก B1–B5 → เกณฑ์ออก → คำถาม Owner
 - **Failure classes ที่ครอบ:** flaky (§2.6) · แก้เทสต์กลบ (§2.7) · fail-open verdict (B1) · coverage ข้ามเงียบ (B2) · message/task หายจากคิว (B3/B4) · ops script ตรวจผิด (B5) · rollback แยกตาม 3 เส้น (§3)
-- **Handoff contracts:** red→green (§2.5) · evidence bundle (§2.8) · rollback runbook 3 เส้น (§3.3–3.5) · emergency authority (Q2 เปิด)
+- **Handoff contracts:** red→green (§2.5) · evidence bundle (§2.8, เก็บที่ Central Bus ตาม Q4 ✅) · rollback runbook 3 เส้น (§3.3–3.5) · emergency authority (Q2 ✅ hybrid: ซ้อมแล้ว+ไม่ทำลายข้อมูล CEO on-call สั่งได้ + แจ้ง Owner; กระทบข้อมูล = Owner อนุมัติ)
 - **Cleanup inventory:** หลักฐานใน `bus/evidence/` · `.coverage.json` (gitignored) · `bus/verdicts/*.jsonl` · log ชั่วคราว `/tmp/*.json` (ควรลบหลังใช้)
 - **Reality Checker:** ยังไม่ผ่าน (เอกสารยังไม่ถูกตรวจโดยผู้ตรวจอิสระ)
 
@@ -549,3 +555,4 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | version | date | change | by |
 |:--------|:-----|:-------|:---|
 | v0.1 | 2026-12-08 | ฉบับแรก — ระยะ 2: test trust, rollback trust, ทะเบียนบั๊ก, เกณฑ์ออก (เอกสารเท่านั้น) | @workflow-architect |
+| v0.2 | 2026-12-08 | บันทึกคำตัดสิน Owner: **Q2 = hybrid** (rollback ฉุกเฉิน) และ **Q4 = Central Bus ก่อนในช่วงแรก** (audit trail JSONL append-only, ไม่ผลัก git, `bus/evidence/` ไม่ `git add -f`; retention/ย้าย git ภายหลังยังเปิด) — อัปเดต §2.3, §2.8, §3.6, EX-12, §6 และสรุป SPEC (เอกสารเท่านั้น) | @workflow-architect |

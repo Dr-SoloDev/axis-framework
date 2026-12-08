@@ -85,7 +85,7 @@ Owner ต้องการเปลี่ยน SDLC จากเส้นต�
 
 1. **1 intent = 1 สายงาน** (branch/งาน) ชื่ออ้าง intent id + spec version ใน PR เสมอ 🟡
 2. **Agent ห้ามเป็นทั้ง maker และ checker ของประตูเดียวกัน** ✅ หลักเดียวกับ `rules/06-certification.md`
-3. **ประตู G7 เป็นประตูของคนเสมอ** 🟡 (ข้อเสนอ; ต้องตัดสินว่า CEO อนุมัติแทน Owner ได้ในกรณีใด ❓)
+3. **ประตู G7 เป็นประตูของคนเสมอ** 🟡 (ข้อเสนอ; ต้องตัดสินว่า CEO อนุมัติแทน Owner ได้ในกรณีใด ❓ → บางส่วนตอบแล้ว: rollback ฉุกเฉินตาม Q2 ✅ 2026-12-08 §11; กรณีอื่นของ G7 ยังเปิด)
 4. **ห้ามแก้ artifact ที่อนุมัติแล้วโดยไม่ bump version และบันทึกใน Change Log** (§3)
 5. **ถ้าประตูไม่ผ่าน ให้สถานะคงอยู่ที่เดิม** และรายงาน `blocked` พร้อมหลักฐาน ไม่ใช่ "เกือบผ่าน" 🟡
 
@@ -224,7 +224,7 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 | Artifact ที่ติดตั้งซ้ำได้ | immutable artifact (wheel/container) + SHA-256 + คำสั่งติดตั้งที่ทดสอบแล้ว | 🟡 (precedent: `solocorp-0.1.0-py3-none-any.whl` ใน `AGENTS.md` ✅) |
 | Runbook rollback | อยู่ใน `docs/runbooks/` ตามรูปแบบเดิมของ repo | 🟡 (`docs/runbooks/` มีจริง ✅) |
 | **เคยรันจริง** | runbook ต้องถูก rehearsal บนงานทดลอง ≥1 ครั้ง พร้อม output + exit code + เวลาที่ใช้ | 🟡 |
-| ผู้อนุมัติ | production rollback: Owner+CEO; กรณีฉุกเฉิน ❓ ต้องตัดสินว่า on-call (CEO) สั่งได้เองก่อนแล้วรายงานได้หรือไม่ | ❓ |
+| ผู้อนุมัติ | production rollback: Owner+CEO; กรณีฉุกเฉิน **✅ Q2 ตัดสินแล้ว 2026-12-08 = hybrid**: CEO on-call สั่ง rollback ได้เองเฉพาะเส้นทางที่ซ้อมแล้วใน runbook และไม่ทำลายข้อมูล (config deploy, app/busd restart, MCP reconnect) แล้วแจ้ง Owner ทันที · rollback ที่กระทบข้อมูลหรือย้อนไม่ได้ = รอ Owner อนุมัติเสมอ · ทุกครั้งบันทึกหลักฐานก่อน/หลัง + ผู้สั่งใน audit trail | ✅ (Q2, §11) |
 | หลักฐานก่อน autonomy | บันทึก rehearsal + RTO ที่วัดได้ + แผนจัดการข้อมูลที่อาจไม่ reversible (migration) | 🟡 |
 
 ### 7.2 กฎ
@@ -258,7 +258,7 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 |:-----:|:-----------------|:----------|:----|
 | **เพี้ยนนิด** | เบี่ยงเบนเล็กน้อยไม่เกินเกณฑ์, ไม่กระทบผู้ใช้ | **จด** ใน ops journal + ติดตามต่อ | SRE/monitor |
 | **เพี้ยนมาก** | เกินเกณฑ์ต่อเนื่อง / error rate สูง / restart loop | **เรียก CEO/ทีมวิเคราะห์ แต่ห้ามแตะ production**; วิเคราะห์ read-only | CEO + department head |
-| **หนักมาก** | outage, data loss, security incident | CEO+Owner ร่วมวิเคราะห์ **รออนุมัติก่อน PR/rollback** (เว้นแต่มี emergency runbook ที่อนุมัติล่วงหน้า ❓) | Owner + CEO |
+| **หนักมาก** | outage, data loss, security incident | CEO+Owner ร่วมวิเคราะห์ **รออนุมัติก่อน PR/rollback** เว้นแต่เป็นเส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล — CEO on-call สั่งได้ตาม Q2 ✅ (2026-12-08) แล้วแจ้ง Owner ทันที; rollback ที่กระทบข้อมูลยังต้องรอ Owner | Owner + CEO |
 
 ### 8.3 กฎ
 
@@ -301,9 +301,9 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 {"ts":"2026-12-08T10:00:00Z","intent":"INT-001","from":"test","to":"review","gate":"G5","verdict":"pass","actor":"engineering-changful","checker":"qa-team","artifacts":["spec.md#sha256:…","test-log#sha256:…"],"approval":null}
 ```
 
-- ที่เก็บ (ข้อเสนอ): `bus/evidence/sdlc-loop/<intent-id>/transitions.jsonl` ตามแนวทาง `bus/evidence/` ✅ ของ SOP-06 🟡
+- ที่เก็บ (**✅ Owner ตัดสิน 2026-12-08, Q4 = Central Bus ก่อนในช่วงแรก**): audit trail ทั้งหมดเก็บใน Central Bus แบบ JSONL append-only ตามแนวทาง `bus/evidence/` ของ SOP-06 — path ที่เสนอ `bus/evidence/sdlc-loop/<intent-id>/transitions.jsonl` · ยังไม่ผลักเข้า git ในระยะแรก และไม่ `git add -f` evidence bundle ในช่วงนี้ · หลักฐานจึงยังอยู่ที่ Central Bus และยังไม่เข้า git history
 - ห้ามแก้/ลบ entry; แก้ด้วย entry ใหม่ 🟡
-- ระยะเวลาเก็บ: ข้อเสนอ = ตลอดอายุของ intent + 1 ปี ❓
+- ระยะเวลาเก็บ (retention): ข้อเสนอ = ตลอดอายุของ intent + 1 ปี ❓ **ยังเปิด** — Q4 ตัดสินเฉพาะที่เก็บ ยังไม่ตัดสิน retention และการย้ายไป git ภายหลัง
 
 ---
 
@@ -323,12 +323,14 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 
 ## 11. คำถามเปิดที่ยังต้องให้ Owner/CEO ตัดสิน
 
+> Q2 และ Q4 ได้รับคำตัดสินจาก Owner แล้ว 2026-12-08 (แถว ✅) · Q12 (retention/การเข้าถึง) ยังเปิด
+
 | # | คำถาม | ตัวเลือกที่เห็น | ข้อเสนอของ Product |
 |:-:|:------|:----------------|:-------------------|
 | Q1 | เกณฑ์ "เพี้ยนนิด/เพี้ยนมาก" ของแต่ละ service | ตั้งตัวเลขตายตัว vs calibrate หลัง baseline | calibrate ก่อน Phase 5 |
-| Q2 | ใครสั่ง rollback ได้ตอนฉุกเฉิน (กลางคืน/ไม่มี Owner) | CEO on-call สั่งได้แล้วรายงาน vs รอ Owner เท่านั้น | CEO สั่งได้เฉพาะ runbook ที่ rehearsal แล้ว |
+| Q2 ✅ | ใครสั่ง rollback ได้ตอนฉุกเฉิน (กลางคืน/ไม่มี Owner) | CEO on-call สั่งได้แล้วรายงาน vs รอ Owner เท่านั้น | **✅ Owner ตัดสิน 2026-12-08: hybrid** — CEO on-call สั่ง rollback ได้เองเฉพาะเส้นทางที่ซ้อมแล้วใน runbook และไม่ทำลายข้อมูล (config deploy, app/busd restart, MCP reconnect) แล้วแจ้ง Owner ทันที · rollback ที่กระทบข้อมูลหรือย้อนไม่ได้ต้องรอ Owner อนุมัติเสมอ · ทุกครั้งต้องมีหลักฐานก่อน/หลังและผู้สั่งใน audit trail (ข้อเสนอเดิมของ Product: CEO สั่งได้เฉพาะ runbook ที่ rehearsal แล้ว)
 | Q3 | เพดาน cost/รอบต่อ intent | ตาม provider limit vs แยกงบต่อ intent | แยก ledger ต่อ intent |
-| Q4 | Audit trail เก็บที่ไหน | git vs Central Bus (`bus/evidence`) | Central Bus + สำเนา git เมื่อปิด intent |
+| Q4 ✅ | Audit trail เก็บที่ไหน | git vs Central Bus (`bus/evidence`) | **✅ Owner ตัดสิน 2026-12-08: Central Bus ก่อนในช่วงแรก** — audit trail ทั้งหมดเก็บใน Central Bus (JSONL append-only) ยังไม่ผลักเข้า git ในระยะแรก · evidence bundle คงอยู่ใต้ `bus/evidence/` ตามเดิมโดยไม่ `git add -f` ในช่วงนี้ · retention และการย้ายไป git ภายหลังยังเป็นคำถามเปิด ❓ (ข้อเสนอเดิมของ Product: Central Bus + สำเนา git เมื่อปิด intent — ส่วนสำเนา git ยังไม่ตัดสิน) |
 | Q5 | CyberSec มี veto หรือ advisory | veto vs advisory | High/Critical = veto |
 | Q6 | Hotfix path (แก้ production ด่วน) bypass ลูปได้ไหม | bypass + postmortem vs ต้องวิ่งลูปย่อ | ลูปย่อ 3 ประตู (G4/G6/G7) + postmortem |
 | Q7 | `Axis.md` ทบทวนบ่อยแค่ไหน ใครยกระดับเป็น `rules/` | รายเดือน vs per milestone | รายเดือน + ต้องมี CEO |
@@ -377,3 +379,4 @@ Owner ต้องการให้ทีมจดความรู้ (โด
 | version | date | change | by |
 |:--------|:-----|:-------|:---|
 | v0.1 | 2026-12-08 | ฉบับแรก — รากฐานของลูป SDLC ตาม Owner brief | @product-manager |
+| v0.2 | 2026-12-08 | บันทึกคำตัดสิน Owner: **Q2 = hybrid** (CEO on-call rollback เฉพาะเส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล + แจ้ง Owner; กระทบข้อมูล = รอ Owner; หลักฐานก่อน/หลัง + ผู้สั่งใน audit trail) และ **Q4 = Central Bus ก่อนในช่วงแรก** (JSONL append-only, ไม่ผลัก git, `bus/evidence/` ไม่ `git add -f`; retention/ย้าย git ภายหลังยังเปิด) — อัปเดต §2.3, §7.1, §8.2, §9.3, §11 (เอกสารเท่านั้น) | @workflow-architect |
