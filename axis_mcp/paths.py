@@ -242,12 +242,20 @@ def child_env() -> dict[str, str]:
     ``SOLOCORP_DATA_DIR`` is pinned to an absolute path so a relative value (or
     a module spawned from a different cwd) cannot resolve to a different data
     root inside the child process.
+
+    ``SOLOCORP_WORKSPACE`` is pinned too, to this process's resolved
+    workspace. Without it, pinning the data dir would silently change the
+    workspace: a checkout resolves the workspace to the checkout root
+    (``finance/`` next to the code), but the child would see the pinned data
+    dir and switch to ``<data>/workspace`` (incident 2026-12-08: CFO looked
+    for ``workspace/finance/budget.json`` while the file was at
+    ``finance/budget.json``). The child must see exactly what the parent saw.
     """
 
-    env = {DATA_DIR_ENV: str(data_root().resolve())}
-    workspace = _env_path(WORKSPACE_DIR_ENV)
-    if workspace is not None:
-        env[WORKSPACE_DIR_ENV] = str(workspace.resolve())
+    env = {
+        DATA_DIR_ENV: str(data_root().resolve()),
+        WORKSPACE_DIR_ENV: str(workspace_dir().resolve()),
+    }
     return env
 
 

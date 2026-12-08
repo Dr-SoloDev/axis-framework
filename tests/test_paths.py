@@ -101,7 +101,30 @@ def test_child_env_pins_an_absolute_data_root(monkeypatch, tmp_path: Path) -> No
     _clear_env(monkeypatch)
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
 
-    assert paths.child_env() == {"SOLOCORP_DATA_DIR": str(tmp_path / "data")}
+    env = paths.child_env()
+    assert env["SOLOCORP_DATA_DIR"] == str(tmp_path / "data")
+    # The workspace is pinned to the parent's resolution, never recomputed.
+    assert env["SOLOCORP_WORKSPACE"] == str(tmp_path / "data" / "workspace")
+
+
+def test_child_env_keeps_the_checkout_workspace(monkeypatch) -> None:
+    """A checkout workspace is the checkout root; pinning data must not move it.
+
+    Regression for 2026-12-08: departments looked for
+    ``<checkout>/workspace/finance/budget.json`` while the data lived at
+    ``<checkout>/finance/budget.json``.
+    """
+
+    _clear_env(monkeypatch)
+    assert paths.workspace_dir() == REPO_ROOT
+
+    env = paths.child_env()
+
+    assert env["SOLOCORP_WORKSPACE"] == str(REPO_ROOT)
+    # In the child (data dir pinned), the workspace is still the parent's.
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", env["SOLOCORP_DATA_DIR"])
+    monkeypatch.setenv("SOLOCORP_WORKSPACE", env["SOLOCORP_WORKSPACE"])
+    assert paths.workspace_dir() == REPO_ROOT
 
 
 def test_relative_xdg_data_home_is_ignored(monkeypatch, tmp_path: Path) -> None:

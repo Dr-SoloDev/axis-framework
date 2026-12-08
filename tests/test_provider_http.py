@@ -372,7 +372,11 @@ def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> No
 
     assert "AXIS CEO" in system
     assert "content writer" not in system.lower()
-    assert "route ที่ระบบรองรับจริงตอนนี้: content-creator → create_content_draft" in system
+    assert (
+        "route ที่ระบบรองรับจริงตอนนี้: "
+        "cto → unified_technical_health, unified_list_tools_tool · "
+        "content-creator → create_content_draft"
+    ) in system
     assert "แผนกที่เปิดใช้งานตอนนี้:" in system
     assert "Content Creator" in system
     assert "provider: openai / stub-model-1" in system

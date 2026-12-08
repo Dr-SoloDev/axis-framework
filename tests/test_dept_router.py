@@ -202,6 +202,40 @@ def test_route_cmo_connected(tmp_path: Path, monkeypatch) -> None:
     assert client.calls[0][0] == "cmo_brand_guide"
 
 
+def test_detect_department_cto_keywords() -> None:
+    assert detect_department("cto พร้อมทำงานไหม") == "cto"
+    assert detect_department("ช่วยออกแบบระบบ backend หน่อย") == "cto"
+    assert detect_department("code review ให้ที") == "cto"
+
+
+def test_route_cto_connected_calls_zero_arg_health(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    client = FakeClient(
+        tools=[
+            {
+                "name": "unified_technical_health",
+                "description": "health",
+                "inputSchema": {"type": "object", "properties": {}},
+            },
+            {
+                "name": "unified_list_tools_tool",
+                "description": "list",
+                "inputSchema": {"type": "object", "properties": {}},
+            },
+        ]
+    )
+    _connect(host, registry, "cto", client)
+
+    turn = runtime.run_ceo_turn("cto พร้อมทำงานไหม")
+
+    assert turn["task"]["status"] == "completed"
+    assert turn["task"]["module"] == "cto"
+    assert turn["task"]["dept"] == "cto"
+    assert client.calls and client.calls[0][0] == "unified_technical_health"
+    assert DEPT_ALLOWLIST["cto"][0] == "unified_technical_health"
+
+
 def test_route_cfo_disabled_is_enabled_then_completes(
     tmp_path: Path, monkeypatch
 ) -> None:
