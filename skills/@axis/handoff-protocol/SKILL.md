@@ -1,6 +1,6 @@
 ---
-name: handoff-protocol
-description: ทักษะการส่งมอบงานข้ามแผนกอย่างเป็นระบบ (Cross-Department Handoff Protocol) สำหรับ AXIS Framework
+name: "@axis/handoff-protocol"
+description: "ทักษะการส่งมอบงานข้ามแผนกอย่างเป็นระบบ (Cross-Department Handoff Protocol) สำหรับ AXIS Framework"
 ---
 
 # 🔄 AXIS Handoff Protocol — Specialized Workflow Skill

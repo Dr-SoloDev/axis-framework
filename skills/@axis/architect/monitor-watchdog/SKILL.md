@@ -1,6 +1,6 @@
 ---
-name: team-monitor-watchdog
-category: team-architect
+name: "@axis/architect/monitor-watchdog"
+description: "Monitor Watchdog — เฝ้าสุขภาพ pipeline, SLA, health probe และ trigger auto-recovery"
 ---
 
 # 🎛️ Monitor Watchdog — Skill Package
