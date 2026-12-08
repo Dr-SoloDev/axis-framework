@@ -10,10 +10,11 @@ POST + redirect + GET, so a reload never re-submits a toggle.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import re
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,20 @@ from axis_mcp import paths
 from axis_mcp.module_registry import CORE_MODULE_IDS, is_core_module
 
 from . import APP_VERSION
+from .automations import (
+    ACTIVE as AUTOMATION_ACTIVE,
+    AutomationError,
+    AutomationRunner,
+    AutomationStore,
+    build_record_input,
+    compute_next_due,
+    due_at,
+    list_with_views,
+    now_utc,
+    parse_iso,
+    run_forever as automations_run_forever,
+    to_iso,
+)
 from .ceo_loop import redact_brief_for_api
 from .conversations import ConversationStore, participant_of
 from .cost import estimate_from_store, estimate_tokens
@@ -68,6 +83,7 @@ NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
     {"key": "modules", "href": "/modules", "label": "Modules", "mobile_label": "MCP"},
     {"key": "tasks", "href": "/tasks", "label": "Task History", "mobile_label": "งาน"},
+    {"key": "automations", "href": "/automations", "label": "Automations"},
     {"key": "live", "href": "/live", "label": "Live"},
     {
         "key": "settings",
@@ -87,6 +103,7 @@ PAGE_LABELS: dict[str, str] = {
     "home": "หน้าแรก",
     "modules": "MCP",
     "tasks": "งาน",
+    "automations": "ออโตเมชั่น",
     "live": "Live",
     "settings": "ตั้งค่า",
 }
@@ -101,6 +118,7 @@ PAGE_LABELS: dict[str, str] = {
 SIDEBAR_LABELS: dict[str, str] = {
     "modules": "MCP tools",
     "tasks": "งาน",
+    "automations": "ออโตเมชั่น",
     "live": "Live",
 }
 #: Sidebar destination overrides. The MCP entry opens the hub's tools section
@@ -181,6 +199,23 @@ def _short_ts(value: Any) -> str:
 templates.env.filters["short_ts"] = _short_ts
 
 
+def _local_ts(value: Any) -> str:
+    """Render an ISO timestamp in the operator's local time, or a dash."""
+
+    if not isinstance(value, str) or not value:
+        return "—"
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return value[:19].replace("T", " ")
+    if parsed.tzinfo is None:
+        return value[:19].replace("T", " ")
+    return parsed.astimezone().strftime("%Y-%m-%d %H:%M")
+
+
+templates.env.filters["local_ts"] = _local_ts
+
+
 class LoopbackBoundary(BaseHTTPMiddleware):
     """Refuse non-loopback ``Host`` values and cross-site origins.
 
@@ -247,6 +282,14 @@ def create_app(
     app_runtime = runtime or AppRuntime()
     if not hasattr(app_runtime, "conversations"):
         app_runtime.conversations = ConversationStore()
+    # Automations follow the same attach pattern as conversations: the store
+    # and runner live on the runtime so pages, API routes and tests share one.
+    if not hasattr(app_runtime, "automations"):
+        app_runtime.automations = AutomationStore()
+    if not hasattr(app_runtime, "automation_runner"):
+        app_runtime.automation_runner = AutomationRunner(
+            app_runtime.automations, app_runtime.run_ceo_turn
+        )
 
     lifespan = None
     if install_lifespan:
@@ -254,9 +297,19 @@ def create_app(
         @asynccontextmanager
         async def lifespan(_app: FastAPI):
             app_runtime.start()
+            automation_stop = asyncio.Event()
+            automation_loop = asyncio.create_task(
+                automations_run_forever(
+                    app_runtime.automation_runner, stop_event=automation_stop
+                )
+            )
             try:
                 yield
             finally:
+                automation_stop.set()
+                automation_loop.cancel()
+                with suppress(asyncio.CancelledError):
+                    await automation_loop
                 app_runtime.close()
 
     app = FastAPI(
@@ -318,6 +371,37 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
 def _notice(request: Request) -> dict[str, str] | None:
     code = request.query_params.get("notice", "")
     return NOTICES.get(code)
+
+
+def _automation_items(runtime: AppRuntime) -> list[dict[str, Any]]:
+    """Rule views plus the effective next-run time (a retry wins)."""
+
+    items = list_with_views(runtime.automations)
+    for item in items:
+        due = due_at(item)
+        item["due_at"] = to_iso(due) if due else None
+    return items
+
+
+async def _automation_payload(request: Request) -> tuple[dict[str, Any], bool]:
+    """Read a create request as JSON (API) or a form (page); no free text echoes."""
+
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        try:
+            data = await request.json()
+        except Exception:  # noqa: BLE001 - malformed JSON is a 400 downstream
+            data = None
+        return (data if isinstance(data, dict) else {}), True
+    form = await request.form()
+    return (
+        {
+            key: value
+            for key, value in form.items()
+            if isinstance(key, str) and isinstance(value, str)
+        },
+        False,
+    )
 
 
 def _task_view(task: dict[str, Any]) -> dict[str, Any]:
@@ -1865,6 +1949,115 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "preview": preview,
             },
         )
+
+    # ---------------------------------------------------------- automations
+
+    @reads.get("/automations", include_in_schema=False)
+    def automations_page(request: Request):
+        return _render(
+            request,
+            "automations.html",
+            active_page="automations",
+            extra={
+                "automations": _automation_items(runtime),
+                "now": to_iso(now_utc()),
+                "form": {
+                    "errors": [],
+                    "name": "",
+                    "brief": "",
+                    "trigger_type": "every",
+                    "schedule": "1h",
+                    "expires": "",
+                },
+            },
+        )
+
+    @reads.get("/api/automations", include_in_schema=False)
+    def automations_api():
+        return JSONResponse(
+            {"now": to_iso(now_utc()), "items": _automation_items(runtime)}
+        )
+
+    @writes.post("/api/automations", include_in_schema=False)
+    async def create_automation(request: Request):
+        payload, wants_json = await _automation_payload(request)
+        try:
+            values = build_record_input(
+                name=payload.get("name"),
+                brief=payload.get("brief"),
+                trigger_type=payload.get("trigger_type"),
+                schedule=payload.get("schedule"),
+                expires=payload.get("expires", ""),
+            )
+            record = runtime.automations.create(**values)
+        except AutomationError as exc:
+            if wants_json:
+                return JSONResponse(
+                    {"error": {"code": "AUTOMATION_INVALID", "message": str(exc)}},
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            return _render(
+                request,
+                "automations.html",
+                active_page="automations",
+                status_code=status.HTTP_400_BAD_REQUEST,
+                extra={
+                    "automations": _automation_items(runtime),
+                    "now": to_iso(now_utc()),
+                    "form": {
+                        "errors": [str(exc)],
+                        "name": str(payload.get("name") or ""),
+                        "brief": str(payload.get("brief") or ""),
+                        "trigger_type": str(payload.get("trigger_type") or "every"),
+                        "schedule": str(payload.get("schedule") or ""),
+                        "expires": str(payload.get("expires") or ""),
+                    },
+                },
+            )
+        if wants_json:
+            return JSONResponse(record, status_code=status.HTTP_201_CREATED)
+        return _redirect("/automations")
+
+    @writes.post("/api/automations/{automation_id}/toggle", include_in_schema=False)
+    async def toggle_automation(automation_id: str):
+        record = runtime.automations.get(automation_id)
+        if record is not None:
+            if record.get("status") == AUTOMATION_ACTIVE:
+                runtime.automations.update(
+                    automation_id, status="paused", retry_at=None
+                )
+            elif record.get("status") == "paused":
+                # Resume never replays the backlog: every/cron move to the
+                # next slot, a missed one-shot ``at`` fires once (like the
+                # OpenCode original).
+                moment = now_utc()
+                trigger = record.get("trigger") or {}
+                if trigger.get("type") == "at":
+                    next_due = parse_iso(record.get("next_due_at")) or moment
+                else:
+                    next_due = compute_next_due(trigger, moment) or moment
+                runtime.automations.update(
+                    automation_id,
+                    status="active",
+                    next_due_at=to_iso(next_due),
+                    retry_at=None,
+                )
+        return _redirect("/automations")
+
+    @writes.post("/api/automations/{automation_id}/run", include_in_schema=False)
+    async def run_automation(automation_id: str):
+        # The runner executes it on the next tick: the web request must not
+        # hold the MCP host for a whole CEO turn.
+        runtime.automation_runner.run_now(automation_id)
+        return _redirect("/automations")
+
+    @writes.post("/api/automations/{automation_id}/delete", include_in_schema=False)
+    async def delete_automation(automation_id: str):
+        try:
+            runtime.automations.delete(automation_id)
+        except AutomationError:
+            pass
+        return _redirect("/automations")
 
     @reads.api_route("/tools", methods=["GET", "HEAD"], include_in_schema=False)
     def tools_redirect():
