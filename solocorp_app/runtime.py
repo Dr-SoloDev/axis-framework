@@ -478,6 +478,11 @@ class AppRuntime:
         else:
             # Nothing matched and this is not an explicit Content request:
             # the CEO answers from app state instead of creating a task.
+            # With a configured provider the CEO answers as a real
+            # conversation first; the canned reply stays as the fallback.
+            conversation = self._conversation_turn(trimmed)
+            if conversation is not None:
+                return conversation
             return self._no_route_turn(modules_view)
 
         observation: str | None = None
@@ -695,6 +700,41 @@ class AppRuntime:
         if not outcome["enabled"]:
             outcome["error"] = "registry did not persist the enabled state"
         return outcome
+
+    def _conversation_turn(self, brief: str) -> dict[str, Any] | None:
+        """Free-form CEO answer through the configured provider, or ``None``.
+
+        Only used when no department matched: the CEO keeps the conversation
+        going instead of returning the same canned line to every message.
+        It creates no task and no artifact and never claims a department ran.
+        An unconfigured provider or a failed completion returns ``None`` so
+        the caller keeps the canned no-route reply (nothing regresses).
+        """
+
+        try:
+            status = self.provider.status()
+        except Exception:  # noqa: BLE001 - status must never break a turn
+            return None
+        if status.get("state") != "configured":
+            return None
+        turn = self._provider_turn(
+            brief,
+            remaining=CEO_TURN_BUDGET_S,
+            system_context=(
+                "ไม่มีแผนกรับงานนี้: ตอบในนาม AXIS CEO จากข้อมูลระบบเท่านั้น "
+                "ห้ามอ้างว่ารันเครื่องมือหรือสร้างไฟล์แล้ว"
+            ),
+        )
+        if not isinstance(turn, dict) or not turn.get("text"):
+            return None
+        return {
+            "task": None,
+            "route_reason": "ceo_conversation",
+            "result": None,
+            "error": None,
+            "artifacts": [],
+            "provider": turn,
+        }
 
     def _no_route_turn(self, modules_view: list[dict[str, Any]]) -> dict[str, Any]:
         """CEO answer when nothing matched: no task, no artifact, no provider.
