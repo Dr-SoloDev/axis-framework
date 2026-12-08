@@ -198,6 +198,66 @@ def drain(priority: Priority) -> list[BusMessage]:
     return msgs
 
 
+def peek_all(priority: Priority) -> list[BusMessage]:
+    """Return the pending messages for a priority **without consuming them**.
+
+    The offset file is left untouched, so a caller can inspect the head (and
+    what follows) before deciding to dequeue. Mirrors ``dequeue``: blank lines
+    are skipped and the same JSON payloads are parsed.
+    """
+    path = _queue_file(priority)
+    if not path.exists():
+        return []
+    with open(path, "r") as f:
+        flock(f, LOCK_SH)
+        lines = f.readlines()
+        flock(f, LOCK_UN)
+
+    offset = _read_offset(priority)
+    return [BusMessage(**json.loads(line)) for line in lines[offset:] if line.strip()]
+
+
+def park(msg: BusMessage, reason: str, *, parked_by: str = "unknown") -> Path:
+    """Set an already-dequeued message aside for inspection instead of dropping it.
+
+    Appends the **full message** plus reason/time/actor to
+    ``bus/queue/parked.jsonl``. Nothing is deleted: an operator can read the
+    record and re-enqueue it manually.
+    """
+    path = QUEUE_DIR / "parked.jsonl"
+    QUEUE_DIR.mkdir(parents=True, exist_ok=True)
+    record = {
+        "message": msg.__dict__,
+        "reason": reason,
+        "parked_by": parked_by,
+        "parked_at": datetime.now(timezone.utc).isoformat(),
+    }
+    with open(path, "a") as f:
+        flock(f, LOCK_EX)
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        flock(f, LOCK_UN)
+    return path
+
+
+def record_failure(msg: BusMessage, reason: str, *, max_attempts: int = 1) -> bool:
+    """Record a failed attempt for an already-dequeued message.
+
+    Never drops the message: it is re-enqueued for at most ``max_attempts``
+    retries (with ``retry_count``/``last_error``/``last_error_at`` preserved)
+    and moved to the dead-letter queue afterwards.
+
+    Returns ``True`` when re-enqueued, ``False`` when dead-lettered.
+    """
+    msg.retry_count += 1
+    msg.last_error = reason
+    msg.last_error_at = datetime.now(timezone.utc).isoformat()
+    if msg.retry_count > max_attempts:
+        _enqueue_dead_letter(msg, reason)
+        return False
+    enqueue(msg)
+    return True
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # SQLite Queue Manager — the v0.6 default
 # ═══════════════════════════════════════════════════════════════════════
@@ -468,4 +528,5 @@ __all__ = [
     # backward-compat JSONL functions
     "enqueue", "dequeue", "requeue", "drain", "list_dead_letters",
     "_enqueue_dead_letter",
+    "peek_all", "park", "record_failure",
 ]

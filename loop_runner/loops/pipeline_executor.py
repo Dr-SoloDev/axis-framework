@@ -1,3 +1,4 @@
+import logging
 import shutil
 import subprocess
 from datetime import timedelta
@@ -11,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from central_bus import queue, state
 
 import os
+
+log = logging.getLogger(__name__)
 
 PROJECT_PATHS = {
     "bangkok-pos": os.environ.get("BKK_POS_PATH", "/tmp/bangkok-pos"),
@@ -46,20 +49,80 @@ class PipelineExecutorLoop(Loop):
     )
 
     def run(self) -> str:
-        executed = []
+        executed: list[str] = []
+        notes: list[str] = []
         failed = 0
         for priority in ("high", "normal"):
             while len(executed) < MAX_TASKS_PER_RUN:
-                msg = queue.dequeue(priority)
-                if not msg:
+                pending = queue.peek_all(priority)
+                if not pending:
                     break
-                # skip non-task messages (HANDOFF, GOVERNANCE, etc.)
-                if getattr(msg, "type", "") != "task":
+                head = pending[0]
+                # B3: non-task / empty-description messages are never consumed
+                # and silently dropped. Peek first; leave them in the queue for
+                # other consumers unless they block a runnable task.
+                if not self._is_runnable_task(head):
+                    log.warning(
+                        "pipeline_executor: non-task message at head of %s queue "
+                        "(type=%s trace_id=%s) — not consumed",
+                        priority,
+                        getattr(head, "type", "?"),
+                        getattr(head, "trace_id", "?"),
+                    )
+                    if not any(self._is_runnable_task(m) for m in pending[1:]):
+                        notes.append(
+                            f"⏸ non-task message left in {priority} queue "
+                            f"(type={getattr(head, 'type', '?')}, "
+                            f"trace={getattr(head, 'trace_id', '?')})"
+                        )
+                        break
+                    blocker = queue.dequeue(priority)
+                    if blocker is None:
+                        break
+                    queue.park(
+                        blocker,
+                        reason="non-task message blocking pipeline_executor queue head",
+                        parked_by="pipeline_executor",
+                    )
+                    notes.append(
+                        f"📦 parked non-task {getattr(blocker, 'type', '?')} "
+                        f"trace={getattr(blocker, 'trace_id', '?')} "
+                        f"(kept in bus/queue/parked.jsonl)"
+                    )
                     continue
-                desc = msg.payload.get("description", "").strip()
-                if not desc:
+
+                msg = queue.dequeue(priority)
+                if msg is None:
+                    break
+                if not self._is_runnable_task(msg):
+                    # race: the head changed between peek and dequeue
+                    queue.park(
+                        msg,
+                        reason="non-task message dequeued by pipeline_executor",
+                        parked_by="pipeline_executor",
+                    )
+                    notes.append(
+                        f"📦 parked non-task {getattr(msg, 'type', '?')} "
+                        f"trace={getattr(msg, 'trace_id', '?')} (race at dequeue)"
+                    )
                     continue
-                ok, result = self._dispatch(msg)
+
+                # B4: a raised dispatch (e.g. TimeoutExpired) must not make the
+                # task vanish. Record the failure in the queue: one retry at
+                # most, then dead-letter with the reason.
+                try:
+                    ok, result = self._dispatch(msg)
+                except Exception as e:
+                    reason = f"{type(e).__name__}: {e}"
+                    requeued = queue.record_failure(msg, reason, max_attempts=1)
+                    failed += 1
+                    executed.append(
+                        f"❌ [{msg.to_dept}] {msg.payload.get('task_id', '?')}: "
+                        f"dispatch raised {reason} → "
+                        f"{'requeued for 1 retry' if requeued else 'dead-lettered'}"
+                    )
+                    continue
+
                 if not ok:
                     failed += 1
                 executed.append(
@@ -67,20 +130,33 @@ class PipelineExecutorLoop(Loop):
                     f"{msg.payload.get('task_id', '?')}: {result[:120]}"
                 )
 
+        tail = ("\n" + "\n".join(notes)) if notes else ""
         if not executed:
+            if notes:
+                return "⏭ pipeline_executor: nothing runnable" + tail
             return "⏭ pipeline_executor: queue empty — nothing to run"
         if failed:
             # fail-closed: never wrap a failed task in the green marker
             return (
                 f"⚠️ pipeline_executor ran {len(executed)} tasks, {failed} failed:\n"
                 + "\n".join(executed)
+                + tail
             )
         return (
             "✅ pipeline_executor ran "
             + str(len(executed))
             + " tasks:\n"
             + "\n".join(executed)
+            + tail
         )
+
+    @staticmethod
+    def _is_runnable_task(msg) -> bool:
+        """A message the executor may act on: type 'task' with a description."""
+        if getattr(msg, "type", "") != "task":
+            return False
+        desc = (msg.payload or {}).get("description", "")
+        return bool(str(desc).strip())
 
     def _dispatch(self, msg) -> tuple[bool, str]:
         persona = AGENT_PERSONA.get(
