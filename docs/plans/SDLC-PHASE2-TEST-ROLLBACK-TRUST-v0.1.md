@@ -461,7 +461,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | EX-7 | locked-test + flaky + forbidden list ประกาศใช้ | เอกสาร policy/ADR | 🟡 | CTO/QA |
 | EX-8 | red→green บังคับใน `plan.md` + ตัวอย่างจริง 1 ครั้ง | log แดงก่อน/เขียวก่อน + PR | ❓ | Engineering/QA |
 | EX-9 | rollback runbook 3 เส้นอยู่ใน `docs/runbooks/` ตาม §3 | 3 ไฟล์ | ❓ | CTO (+Q11) |
-| EX-10 | rehearsal ครบ 3 เส้นบนงานทดลอง พร้อม RTO + exit code + หลักฐาน state กลับได้ | `bus/evidence/` ต่อเส้น | ❓ (ยังไม่มีสักเส้น) | CTO/QA |
+| EX-10 | rehearsal ครบ 3 เส้นบนงานทดลอง พร้อม RTO + exit code + หลักฐาน state กลับได้ | `bus/evidence/` ต่อเส้น | 🟡 บางส่วน — 3/3 เส้นซ้อมใน isolated env 2026-12-08 (PASS ทั้ง 3; RTO: A rollback 654 ms · B kill→tool 1449 ms · C busd 1049 ms / app 1058 ms) หลักฐาน `bus/evidence/2026-12-08/rollback-rehearsal/` · ยังขาด: host reconnect จริง, systemd unit จริง, `git revert` บน tree จริง | CTO/QA |
 | EX-11 | เจ้าของ rollback path ต่อเส้นระบุชื่อได้ | Q11 ตอบ หรือ CEO มอบหมาย | ❓ | **Owner/CEO** |
 | EX-12 | Q2 ตอบ (หรือ interim ruling) สำหรับส่วนฉุกเฉินของ runbook | บันทึกคำตัดสิน | ❓ | **Owner** |
 
