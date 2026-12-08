@@ -231,3 +231,6 @@ marketing/experiments.jsonl
 
 # Web3 runtime data (tracked contract: config/accounts/approvals/protocols)
 web3/reviews.jsonl
+
+# Codegraph index (build artifact — regenerate with `codegraph init`)
+.codegraph/
