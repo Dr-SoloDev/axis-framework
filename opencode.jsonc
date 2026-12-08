@@ -150,7 +150,7 @@
         { "action": "read", "resource": "finance/**", "effect": "deny" }
       ]
     },
-    "qa-team": {
+    "qa": {
       "description": "QA Team — Testing, Quality Assurance, Evidence Collection, Bug Tracking",
       "mode": "subagent",
       "level": 2,
@@ -175,7 +175,7 @@
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
       ]
     },
-    "sales-team": {
+    "sales": {
       "description": "Sales Team — B2B Deal Strategy, Pipeline Analytics, Outbound, Proposal",
       "mode": "subagent",
       "level": 2,
@@ -186,7 +186,7 @@
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
       ]
     },
-    "support-team": {
+    "support": {
       "description": "Support Team — Customer Support, Analytics, Executive Summaries",
       "mode": "subagent",
       "level": 2,
@@ -601,7 +601,7 @@
     "qa-record": {
       "description": "Record QA test results",
       "template": "บันทึกผลการทดสอบสำหรับ test suite: $ARGUMENTS ลง bus/evidence/ พร้อมสถานะ PASS/FAIL และ trace_id",
-      "agent": "qa-team",
+      "agent": "qa",
       "subagent": true
     },
     "bootstrap": {
