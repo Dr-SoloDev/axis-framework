@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-06T17:34:07+00:00",
+  "last_updated": "2026-12-08T10:16:21+00:00",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -372,6 +372,16 @@
       "session": "2026-12-06",
       "lesson": "delegation ที่มีแต่ What = ปล่อยให้ผู้รับเดาทิศ — ประกาศเส้นชัยก่อนลงมือคือสิ่งที่ทำให้งานตรวจได้ (maker ≠ checker)",
       "impact": "/delegate บังคับ Why + What(ก่อน) + How + What(จริง) พร้อม checklist ที่รวม L5 ห้าม delegate"
+    },
+    {
+      "session": "2026-12-08",
+      "lesson": "การล็อก default ที่ปลอดภัยกว่า (CEO+Bus+CTO) ทำให้คำสัญญาผลิตภัณฑ์แรก (`solocorp draft` ต้องได้ไฟล์จริง) ใช้ไม่ได้ — default ต้องถูกทดสอบด้วยคำสั่งของผู้ใช้จริง ไม่ใช่เทสต์ที่เปิด module เอง",
+      "impact": "suite แดง 15 ตัวจาก content-creator disabled by default; ต้องตัดสินว่าจะให้ CLI เปิด module เองหรือแก้คำสัญญา/outsider kit"
+    },
+    {
+      "session": "2026-12-08",
+      "lesson": "runtime state ที่เขียนทับ tracked config = drift ที่ commit ไปได้ (config/module-registry.json 6 enabled vs DEFAULT_MODULES 3) — เทสต์ packaging ที่เทียบสองแหล่งจับได้ ต้องคืนค่าและกันการเขียน tracked file ตอนรันแอป",
+      "impact": "test_packaging + docs_drift แดง; แนวเดิมกับ incident 2026-11-02 (runtime state ปนใน tracked config)"
     }
   ],
   "pending_initiatives": [
@@ -825,11 +835,67 @@
         "งานที่เหลือตามนโยบาย worktree: 5 worktree ที่ยังไม่ merge (มีเจ้าของ) + second checkout",
         "mobile / QR / remote — PARKED"
       ]
+    },
+    {
+      "date": "2026-12-07",
+      "duration": "strategy + product surface (37 commits, PR #162–#182)",
+      "summary": "วันวางทิศทางผลิตภัณฑ์: Pro Pack (มติ Owner 5 ข้อ + v0.3 เทียบ Google AI), Sellbird deep analysis + Thai extension ภายใน (AGPL), memory bundle ย้าย memory ข้ามเครื่องได้, UI 3 focus areas",
+      "key_decisions": [
+        "Sellbird = AGPL-3.0-only (MIT เฉพาะ Harvey ≤0.3.x) → ใช้เป็น benchmark ห้าม copy โค้ด; ใช้เฉพาะ pattern clean-room (email_status / pre-send advisory / signals)",
+        "Pro Pack: ราคา v0.1 ก่อน (Solo ฿690 · Studio ฿2,490) ไม่ล็อกตายตัว · sector pack แรก = E-commerce/D2C seller ไทย เป็นสมมติฐาน ต้องยืนยันด้วย pilot 5–10 สัมภาษณ์ + 5 ทดลองใน 2 สัปดาห์ · rev share 70/30–75/25 ปรับภายหลัง",
+        "Memory = สินทรัพย์ของ Owner (ADR-043): export/import ได้ ไม่ผูก vendor",
+        "ขายเฉพาะสิ่งที่ผ่าน D1–D4: content ข้อความไทยพร้อม · วิดีโอเชิงพาณิชย์ยังไม่ (Piper CC BY-NC-SA, Concat ยังไม่เคย render จริง)"
+      ],
+      "achievements": [
+        "merged: #163 fastapi 0.165 + starlette 1.10 · #164 mcp 2.3.0 · #165 worktree policy · #166 status sync · #167 UI 3 focus areas",
+        "memory bundle: `solocorp export/import` (axis_mcp/memory_bundle.py + CLI + 204-line test) — #169",
+        "strategy: ADR-043 + STRATEGY-MOAT v0.1 (#168) · Pro Pack v0.1 → decisions v0.2/v0.3 (#170–#173) · content quality gate + eval runner + pilot kit (#174) · pilot outreach kit (#175)",
+        "Sellbird: analysis (#176) · sales pre-send gate + signal schema (#177) · CMO reply triage + Thai signal catalog (#178) · MCP runbook (#179) · story HTML (#180) · skill @axis/sales/sellbird-outreach (#181) · Thai dashboard routes + extension ภายใน (#182)"
+      ],
+      "pending_next": [
+        "Pro pack sector pack ยังเป็นสมมติฐาน — ต้องมี pilot ก่อนสร้าง pack จริง",
+        "Video/commercial tier ยังขายไม่ได้ตามหลักฐานวันนี้",
+        "mobile / QR / remote — PARKED"
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "duration": "SDLC loop foundation → trust phase 2 → CEO-first app → พบ suite แดง 18 ตัว",
+      "summary": "วางรากฐาน SDLC ลูป (3 เอกสาร + 4 เทมเพลต), แก้บั๊กลูป B1–B5, ตั้งทีม CTO specialist 8 ตัว, เปลี่ยนแอปเป็น CEO-first chat shell + ล็อก MCP default, บันทึกคำตัดสิน Owner Q1–Q12/X4/X5, ซ้อม rollback 3 เส้นผ่าน, และตรวจพบว่า suite ที่ HEAD แดง 18 ตัวจาก default module change",
+      "key_decisions": [
+        "Q2 rollback ฉุกเฉิน = hybrid: CEO on-call สั่งได้เฉพาะเส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล + แจ้ง Owner ทันที; กระทบข้อมูล = รอ Owner",
+        "Q4 audit trail = Central Bus JSONL ก่อน (`bus/evidence/sdlc-loop/<intent>/transitions.jsonl`) ยังไม่ push git · Q12 retention 90 วัน + ต้องแจ้งเตือนก่อนลบ (ยังไม่ implement)",
+        "Q5 CyberSec veto เฉพาะ High–Critical · Q6 ไม่ตั้ง hotfix bypass ล่วงหน้า · Q7 CTO+CEO ทบทวน Axis.md รายเดือน · Q8 เริ่มลูปกับ SoloCorp App",
+        "Q9 CEO ประเมิน small-change path รายใบ (ผู้ทำประเมินเองไม่ได้) · Q10 reviewer pool ผู้ตรวจ ≠ ผู้ทำ · Q11 rollback owner: CTO รวม / SRE app-busd / DevOps config-MCP / IC ประสาน",
+        "X4 (Owner): coverage ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR — วันนี้ไม่ขึ้น 80% · X5 (CEO): /deploy ต้องเรียก QA gate มาตรฐานเดียวกับ CI",
+        "CEO-first routing: ไม่มีแผนกตรง = บอกตรง ๆ ไม่สร้าง task/artifact และห้าม fallback ไป content เงียบ ๆ; แผนกปิด = เปิดเฉพาะแผนกนั้นครั้งเดียว",
+        "MCP default = Core MCP + Central Bus + CTO (ล็อก เปิดอัตโนมัติ) — ผลข้างเคียง: content-creator ปิดเป็นค่าเริ่มต้น"
+      ],
+      "achievements": [
+        "งานวันนี้ทั้งหมดอยู่บน branch feat/sellbird-thai-dashboard (13 commits 4b0fc69..75a3d98) — ยังไม่เปิด PR",
+        "docs: SDLC-LOOP-FOUNDATION/WORKFLOW-MAP/PHASE2-TEST-ROLLBACK-TRUST v0.1 + docs/templates/loop/* (8d60e73 + commits 12-08 ก่อนหน้า)",
+        "fix loop B1/B2 fail-closed verdict + QA gate (c55c065) · B3/B4/B5 preserve queued messages + hardened restart (6994dac) — ทุกตัวมีเทสต์ถดถอยแดงก่อน/เขียวหลัง",
+        "CTO specialist team 8 ตัว: roles 67→75 · agent files 87→95 (9d7aadd)",
+        "app: CEO-first chat shell, work window ผูกกับห้อง, sidebar ใหม่, NIM observability, thin auto-hide scrollbars (4b0fc69, 0e947b6, 75a3d98)",
+        "/deploy บังคับ QA gate มาตรฐานเดียวกับ CI: scripts/deploy-qa-gate.py + validator check + 11 tests (23eedcc) — X5 implement แล้ว",
+        "docs/qa/MANUAL-UI-TEST-CHECKLIST.md + ผลรอบ 2026-12-08 ผ่าน (34def47)",
+        "evidence: manual loop INT-20261208-01 (G0–G5 ผ่าน, G2/G6 conditional, G7 blocked) · rollback rehearsal PASS 3/3 (RTO A 654ms, B 1449ms, C busd 1049ms / app 1058ms) · validate-opencode-config OK · soul profiles 21/21"
+      ],
+      "pending_next": [
+        "🔴 branch feat/sellbird-thai-dashboard: 14 commits local ยังไม่ push/merge (origin/main = 358977e = merge #183 ก่อนงานวันนี้) + brain commit อยู่บน branch นี้",
+        "🔴 suite @75a3d98 แดง 18 ตัว (2391 passed): 15 จาก `solocorp draft` (content-creator disabled by default) + 1 registry drift (tracked 6 enabled vs DEFAULT_MODULES 3) + 1 docs/STATUS stale + 1 env (MCP generations ซ้ำ)",
+        "ตัดสิน: `solocorp draft` ต้องทำงานทันทีหลังติดตั้ง (คำสัญญา Rung-1) หรือแก้คำสัญญา/outsider kit — และคืน tracked registry ให้ตรง DEFAULT_MODULES + กัน runtime เขียนทับ tracked file",
+        "EX-1 (CEO/CTO อ่าน 3 เอกสาร) · EX-2 (CTO รับทะเบียน B1–B5) · EX-6 baseline เขียว · EX-7 locked-test/flaky policy · EX-8 red→green ผูก PR · EX-9 runbook rollback 3 เส้น · EX-10 host reconnect/systemd/git revert",
+        "ADR-029 ยัง Proposed — อัปเดตสถานะ X4/X5 · implement: แจ้งเตือนก่อนลบ evidence 90 วัน, automation ทบทวน Axis.md",
+        "sync docs/STATUS.md (snapshot 2026-11-30) และ brain/NEXT.md (RESUME CARD 2026-12-01 ล้า)",
+        "repo dirty ด้วย runtime data ห้าม commit: workspace/ out/ config/provider.json central_bus/content/llm-usage.jsonl + content drafts/tasks + bus/media/creator/**"
+      ]
     }
   ],
   "current_assessment": {
     "overall_score": "90%",
     "date": "2026-07-12",
+    "stale_note": "⚠️ assessment นี้เป็น snapshot 2026-07-12 — อย่าใช้ตัดสินสถานะปัจจุบัน ให้ใช้ sessions ล่าสุด (2026-12-08) + docs/STATUS.md แทน (STATUS เองก็ล้า ต้อง sync)",
     "summary": "3 critical gaps ทั้งหมดถูกแก้แล้ว! 460/460 tests pass, 16 routing rules loaded, Agent Worker ทำงานจริง",
     "breakdown": {
       "architecture_design": "90%",
@@ -853,8 +919,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-06T17:34:07+00:00",
-  "latest_commit": "6da94fd",
+  "saved_at": "2026-12-08T10:16:21+00:00",
+  "latest_commit": "75a3d98",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
