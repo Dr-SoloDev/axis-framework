@@ -202,17 +202,57 @@ def test_route_cmo_connected(tmp_path: Path, monkeypatch) -> None:
     assert client.calls[0][0] == "cmo_brand_guide"
 
 
-def test_route_cfo_disabled_fails_without_artifact(tmp_path: Path, monkeypatch) -> None:
+def test_route_cfo_disabled_is_enabled_then_completes(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """A brief matching a disabled department enables exactly that one."""
+
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, _host = _runtime(tmp_path)
+    registry.update("cfo", "disabled")
+    registry.update("sales", "disabled")
+
+    turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
+
+    assert registry.module_config("cfo")["status"] == "enabled"
+    # Guard: only the department the brief matched is enabled.
+    assert registry.module_config("sales")["status"] == "disabled"
+    assert turn["auto_enabled"] == ["cfo"]
+    assert turn["notice"] == "เปิดแผนก cfo ให้แล้ว"
+    assert "auto-enabled cfo" in turn["route_reason"]
+    assert turn["task"]["status"] == "completed"
+    assert turn["task"]["module"] == "cfo"
+    assert turn["artifacts"]
+
+
+def test_department_enable_failure_is_reported_without_content_task(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """If enabling fails: report the real limit, never a Content task."""
+
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     runtime, registry, host = _runtime(tmp_path)
     registry.update("cfo", "disabled")
+    content_client = FakeClient(
+        output={"result": json.dumps({"status": "ok", "tool": "draft"})}
+    )
+    _connect(host, registry, "content-creator", content_client)
+
+    def refuse(module_id, enabled):
+        raise RuntimeError("registry is read-only")
+
+    monkeypatch.setattr(runtime, "set_enabled", refuse)
 
     turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
 
     assert turn["task"]["status"] == "failed"
-    assert turn["error"]["code"] == "DEPARTMENT_DISABLED"
-    assert turn["artifacts"] == []
     assert turn["task"]["module"] == "cfo"
+    assert turn["artifacts"] == []
+    assert turn["provider"] is None
+    assert "เปิดแผนก cfo ไม่สำเร็จ" in turn["error"]["message"]
+    assert "read-only" in turn["error"]["message"]
+    assert content_client.calls == []
+    assert [task["module"] for task in runtime.tasks()] == ["cfo"]
 
 
 def test_route_cfo_not_connected_auto_connects_and_completes(
@@ -246,7 +286,7 @@ def test_route_cfo_connect_failure_maps_to_department_unavailable(
     assert turn["artifacts"] == []
 
 
-def test_general_brief_falls_back_to_content_route(tmp_path: Path, monkeypatch) -> None:
+def test_content_brief_routes_to_content(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     runtime, registry, host = _runtime(tmp_path)
     artifact_dir = tmp_path / "data" / "central_bus" / "content"
@@ -267,7 +307,11 @@ def test_general_brief_falls_back_to_content_route(tmp_path: Path, monkeypatch) 
     assert turn["task"]["task_type"] == "content"
 
 
-def test_discovery_failure_falls_back_to_content(tmp_path: Path, monkeypatch) -> None:
+def test_discovery_failure_reports_department_instead_of_content(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """A matched department with unusable tools is reported, not swapped."""
+
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     runtime, registry, host = _runtime(tmp_path)
     artifact_dir = tmp_path / "data" / "central_bus" / "content"
@@ -275,24 +319,22 @@ def test_discovery_failure_falls_back_to_content(tmp_path: Path, monkeypatch) ->
     artifact = artifact_dir / "content.md"
     artifact.write_text("# content\n", encoding="utf-8")
     _connect(host, registry, "cfo", FakeClient(fail_discovery=True))
-    _connect(
-        host,
-        registry,
-        "content-creator",
-        FakeClient(
-            output={
-                "result": json.dumps(
-                    {"status": "created", "path": "content/content.md"}
-                )
-            }
-        ),
+    content_client = FakeClient(
+        output={
+            "result": json.dumps({"status": "created", "path": "content/content.md"})
+        }
     )
+    _connect(host, registry, "content-creator", content_client)
 
     turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
 
-    assert turn["task"]["status"] == "completed"
-    assert turn["task"]["module"] == "content-creator"
-    assert "fallback" in turn["route_reason"]
+    assert turn["task"]["status"] == "failed"
+    assert turn["task"]["module"] == "cfo"
+    assert turn["error"]["code"] == "DEPARTMENT_UNAVAILABLE"
+    assert "tools/list exploded" in turn["error"]["message"]
+    assert turn["artifacts"] == []
+    assert turn["provider"] is None
+    assert content_client.calls == []
 
 
 def test_tool_that_requires_arguments_asks_instead_of_calling(
@@ -313,7 +355,9 @@ def test_tool_that_requires_arguments_asks_instead_of_calling(
     assert client.calls == []
 
 
-def test_allowlisted_tool_with_required_args_is_not_guessed(tmp_path: Path, monkeypatch) -> None:
+def test_allowlisted_tool_with_required_args_is_not_guessed(
+    tmp_path: Path, monkeypatch
+) -> None:
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     runtime, registry, host = _runtime(tmp_path)
     client = FakeClient(
@@ -412,6 +456,11 @@ def test_failed_dept_task_card_has_no_artifact_row(tmp_path: Path, monkeypatch) 
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     runtime, registry, _host = _runtime(tmp_path)
     registry.update("cfo", "disabled")
+
+    def refuse(module_id, enabled):
+        raise RuntimeError("registry write failed")
+
+    monkeypatch.setattr(runtime, "set_enabled", refuse)
     app = create_app(runtime)
     with TestClient(app, base_url="http://127.0.0.1:8766") as client:
         client.get("/")

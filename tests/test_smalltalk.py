@@ -364,6 +364,126 @@ def test_chat_post_status_summary_json_returns_ceo_quick_reply(
         assert recording.calls == []
 
 
+# -- CEO no-route: nothing matched → answer, never an unrequested content task --
+
+GENERIC_BRIEF = "ช่วยวางแผนงานสัปดาห์หน้าให้ทีม"
+
+
+def test_no_route_answers_as_ceo_without_task_or_tool(
+    tmp_path: Path, monkeypatch
+) -> None:
+    runtime, registry, host, artifact_dir = _runtime(tmp_path, monkeypatch)
+    # Content is enabled and connected: the no-route rule must still hold.
+    registry.record_runtime_state("content-creator", "connected")
+    recording = RecordingClient(artifact_dir)
+    host._connections["content-creator"] = recording
+    before = len(runtime.tasks())
+
+    turn = runtime.run_ceo_turn(GENERIC_BRIEF)
+
+    assert turn["task"] is None
+    assert turn["artifacts"] == []
+    assert turn["error"] is None
+    assert turn["route_reason"] == "ceo_no_route"
+    assert turn["provider"]["state"] == "ceo_no_route"
+    assert turn["provider"]["provider"] is None
+    assert "ไม่มีแผนกที่รับงานนี้" in turn["provider"]["text"]
+    assert recording.calls == []
+    assert recording.requests == []
+    assert len(runtime.tasks()) == before
+
+
+def test_chat_post_no_route_json_returns_ceo_reply(tmp_path: Path, monkeypatch) -> None:
+    runtime, _registry, host, artifact_dir = _runtime(tmp_path, monkeypatch)
+    recording = RecordingClient(artifact_dir)
+    host._connections["content-creator"] = recording
+    app = create_app(runtime)
+    with TestClient(app, base_url="http://127.0.0.1:8766") as client:
+        client.get("/")
+        token = client.cookies.get("solocorp_csrf")
+        response = client.post(
+            "/chat",
+            json={"brief": GENERIC_BRIEF},
+            headers={"X-CSRF-Token": token},
+        )
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["status"] == "ceo_no_route"
+        assert payload["participant"] == "axis-ceo"
+        assert "ไม่มีแผนกที่รับงานนี้" in payload["reply"]
+        assert "task_id" not in payload
+        assert "task" not in payload
+        assert runtime.tasks() == []
+        assert recording.calls == []
+
+
+def test_draft_args_from_cli_still_create_content_draft(
+    tmp_path: Path, monkeypatch
+) -> None:
+    runtime, registry, host, artifact_dir = _runtime(tmp_path, monkeypatch)
+    registry.record_runtime_state("content-creator", "connected")
+    recording = RecordingClient(artifact_dir)
+    host._connections["content-creator"] = recording
+
+    turn = runtime.run_ceo_turn(
+        "งานวางแผนทั่วไป",
+        draft_args={
+            "title": "CLI draft",
+            "topic": "installing AXIS",
+            "target_audience": "operators",
+            "content_type": "social_post",
+            "campaign_id": "",
+        },
+    )
+
+    assert turn["task"]["status"] == "completed"
+    assert turn["task"]["module"] == "content-creator"
+    assert turn["task"]["task_type"] == "content"
+    assert recording.calls
+    name, arguments = recording.calls[0]
+    assert name == "create_content_draft"
+    assert arguments["title"] == "CLI draft"
+    assert arguments["topic"] == "installing AXIS"
+    assert arguments["target_audience"] == "operators"
+    assert arguments["content_type"] == "social_post"
+
+
+class CfoClient:
+    def __init__(self, artifact_dir: Path):
+        self.artifact_dir = artifact_dir
+        self.requests: list[str] = []
+        self.calls: list[tuple] = []
+
+    def request(self, method, params, *, timeout):
+        self.requests.append(method)
+        return {"tools": [{"name": "cfo_budget_status"}]}
+
+    def call_tool(self, name, arguments, *, timeout):
+        self.calls.append((name, arguments))
+        return {"result": json.dumps({"status": "ok", "budget": "on track"})}
+
+    def close(self):
+        pass
+
+
+def test_department_keyword_routes_to_cfo_not_content(
+    tmp_path: Path, monkeypatch
+) -> None:
+    runtime, registry, host, artifact_dir = _runtime(tmp_path, monkeypatch)
+    registry.update("cfo", "enabled")
+    cfo = CfoClient(artifact_dir)
+    host._connections["cfo"] = cfo
+    content = RecordingClient(artifact_dir)
+    host._connections["content-creator"] = content
+
+    turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
+
+    assert turn["task"]["status"] == "completed"
+    assert turn["task"]["module"] == "cfo"
+    assert cfo.calls and cfo.calls[0][0] == "cfo_budget_status"
+    assert content.calls == []
+
+
 def test_new_conversation_participant_is_axis_ceo(tmp_path: Path) -> None:
     store = ConversationStore(tmp_path / "conversations")
     record = store.create("สรุปสถานะวันนี้")
@@ -480,7 +600,13 @@ def test_chat_post_success_with_artifact_redirects_with_panel_signal(
 
 @pytest.mark.parametrize(
     "brief",
-    ["สวัสดี Axis CEO", "สรุปสถานะวันนี้", "ดูงานค้าง", "เปิดแคตตาล็อก MCP"],
+    [
+        "สวัสดี Axis CEO",
+        "สรุปสถานะวันนี้",
+        "ดูงานค้าง",
+        "เปิดแคตตาล็อก MCP",
+        GENERIC_BRIEF,
+    ],
 )
 def test_chat_post_without_artifact_redirects_without_panel_signal(
     tmp_path: Path, monkeypatch, brief: str

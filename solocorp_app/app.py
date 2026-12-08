@@ -1433,10 +1433,14 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         task = turn.get("task") or {}
         task_id = task.get("task_id") if isinstance(task, dict) else None
         store.append_turn(conversation_id, "user", trimmed, task_id)
+        assistant_text = _assistant_text(turn)
+        notice = turn.get("notice")
+        if isinstance(notice, str) and notice.strip():
+            assistant_text = f"{notice.strip()}\n\n{assistant_text}"
         store.append_turn(
             conversation_id,
             "assistant",
-            _assistant_text(turn),
+            assistant_text,
             task_id,
             task=_task_card_meta(turn),
         )
@@ -1474,7 +1478,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             # runtime change cannot re-open the leak. Raw stays on disk.
             route_reason = str(turn.get("route_reason") or "")
             if task_id is None and (
-                route_reason == "small_talk" or route_reason.startswith("ceo_quick")
+                route_reason in {"small_talk", "ceo_no_route"}
+                or route_reason.startswith("ceo_quick")
             ):
                 return JSONResponse(
                     {
@@ -1494,6 +1499,10 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             task_payload["artifacts"] = turn.get("artifacts") or []
             task_payload["provider"] = turn.get("provider")
             task_payload["estimate"] = (turn.get("provider") or {}).get("estimate")
+            if turn.get("notice"):
+                task_payload["notice"] = turn["notice"]
+            if turn.get("auto_enabled"):
+                task_payload["auto_enabled"] = turn["auto_enabled"]
             task_payload["conversation_id"] = conversation_id
             task_payload["conversation_url"] = f"/?c={conversation_id}"
             return JSONResponse(task_payload, status_code=200)

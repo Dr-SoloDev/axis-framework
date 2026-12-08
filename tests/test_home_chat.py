@@ -86,12 +86,9 @@ def test_post_creates_conversation_and_redirects(shell) -> None:
 
     assert response.status_code == 303
     location = response.headers["location"]
-    # A turn with a completed artifact redirects with the one-time
-    # &panel=result&task=<id> signal (pinned in test_smalltalk); accept it.
-    match = re.fullmatch(
-        r"/\?c=(c-[a-f0-9]{12})(&panel=result(&task=task-[a-f0-9]{12})?)?",
-        location,
-    )
+    # A brief that matches no department and asks for no Content is answered
+    # by the CEO: no task, no artifact, no panel signal.
+    match = re.fullmatch(r"/\?c=(c-[a-f0-9]{12})", location)
     assert match, location
 
     conversation_id = match.group(1)
@@ -101,8 +98,10 @@ def test_post_creates_conversation_and_redirects(shell) -> None:
     assert record["id"] == conversation_id
     assert record["title"] == "hello conversation"
     assert [turn["role"] for turn in record["turns"]] == ["user", "assistant"]
-    assert record["turns"][0]["task_id"].startswith("task-")
-    assert record["turns"][1]["task_id"] == record["turns"][0]["task_id"]
+    # No department matched: the CEO answers and no task is created.
+    assert record["turns"][0]["task_id"] is None
+    assert record["turns"][1]["task_id"] is None
+    assert runtime.tasks() == []
 
     index = json.loads(
         (runtime.conversations.root / "index.json").read_text(encoding="utf-8")
@@ -113,6 +112,7 @@ def test_post_creates_conversation_and_redirects(shell) -> None:
     thread = client.get(location).text
     assert thread.count('class="bubble"') == 2
     assert "hello conversation" in thread
+    assert "ไม่มีแผนกที่รับงานนี้" in thread
 
 
 def test_reload_thread_reads_the_conversation_file(shell) -> None:

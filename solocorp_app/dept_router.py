@@ -496,16 +496,19 @@ def route_department(
     extractor: Extractor | None = None,
     submitted_args: Any = None,
     requested_tool: str | None = None,
+    module_id: str | None = None,
 ) -> DepartmentDecision | None:
-    """Choose a department/tool; collect arguments; None means content route.
+    """Choose a department/tool; collect arguments; None means no department.
 
     A tool that needs arguments is returned with ``args_request`` instead of
     being called with guessed values. ``submitted_args`` (form values) win over
     the ``extractor`` (model), and both are validated against the tool schema.
-    ``requested_tool`` pins the tool the form was rendered for.
+    ``requested_tool`` pins the tool the form was rendered for. ``module_id``
+    skips detection when the caller already matched a department (for example
+    after enabling a disabled module) so a classifier is never asked twice.
     """
 
-    module_id = detect_department(brief, classifier)
+    module_id = module_id or detect_department(brief, classifier)
     if module_id is None:
         return None
 
@@ -541,10 +544,7 @@ def route_department(
     if discovery.reason is not None:
         return DepartmentDecision(
             module_id=module_id,
-            reason=(
-                f"department {module_id} tools unavailable; falling back to content"
-                f": {discovery.reason}"
-            ),
+            reason=(f"department {module_id} tools unavailable: {discovery.reason}"),
         )
 
     tool = None
@@ -558,7 +558,7 @@ def route_department(
     if tool is None:
         return DepartmentDecision(
             module_id=module_id,
-            reason=f"department {module_id} has no safe allowlisted tool; falling back to content",
+            reason=f"department {module_id} has no safe allowlisted tool",
         )
     if not tool.requires_args:
         return DepartmentDecision(

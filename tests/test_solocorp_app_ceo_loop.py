@@ -78,9 +78,7 @@ class FakeClient:
             }
         if mode == "outside_data_root":
             return {
-                "result": json.dumps(
-                    {"status": "created", "path": "/etc/hostname"}
-                )
+                "result": json.dumps({"status": "created", "path": "/etc/hostname"})
             }
         raise AssertionError(f"unknown call_mode: {mode}")
 
@@ -235,7 +233,7 @@ def test_timeout_failed_and_disconnected(shell):
 
     response = shell.client.post(
         "/chat",
-        data={"csrf_token": csrf(shell), "brief": "brief ที่ทำให้ timeout"},
+        data={"csrf_token": csrf(shell), "brief": "เขียนโพสต์ที่จะ timeout"},
         follow_redirects=False,
     )
 
@@ -256,7 +254,7 @@ def test_timeout_failed_and_disconnected(shell):
 def test_tool_error_failed_with_hint(shell):
     shell.state["call_mode"] = "tool_error"
 
-    turn = shell.runtime.run_ceo_turn("brief ที่ tool ล้ม")
+    turn = shell.runtime.run_ceo_turn("เขียนโพสต์ที่ tool ล้ม")
 
     assert turn["task"]["status"] == "failed"
     assert turn["error"]["code"] == "TOOL_FAILED"
@@ -541,8 +539,8 @@ def test_artifact_outside_data_root_is_rejected(shell):
 def test_every_completed_task_ref_resolves_to_a_file(shell):
     """Invariant: no completed task may carry an unresolvable ref."""
 
-    shell.runtime.run_ceo_turn("brief แรก")
-    shell.runtime.run_ceo_turn("brief ที่สอง")
+    shell.runtime.run_ceo_turn("เขียนโพสต์แรก")
+    shell.runtime.run_ceo_turn("เขียนโพสต์ที่สอง")
 
     completed = [t for t in shell.runtime.tasks() if t["status"] == "completed"]
     assert len(completed) == 2

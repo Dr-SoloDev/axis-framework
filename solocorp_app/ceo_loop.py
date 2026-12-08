@@ -218,6 +218,62 @@ def no_artifact_error(module_id: str, tool_name: str) -> dict[str, str]:
 
 SMALL_TALK_REPLY = "สวัสดีครับ Owner — ผม AXIS CEO พร้อมช่วยงานครับ"
 
+#: CEO reply when nothing in the brief matches a department and no explicit
+#: Content request was made. Deterministic (no model, no task, no artifact).
+CEO_NO_ROUTE_LEAD = "ผม AXIS CEO ครับ — ไม่มีแผนกที่รับงานนี้"
+CEO_NO_ROUTE_HINT = "ลองระบุแผนกหรือรายละเอียดงานเพิ่มเติมครับ"
+
+
+def no_route_reply(enabled_departments: list[str] | None = None) -> str:
+    """CEO no-route reply; enabled department names are best-effort context."""
+
+    names = [
+        str(name).strip()
+        for name in (enabled_departments or [])
+        if str(name or "").strip()
+    ]
+    reply = CEO_NO_ROUTE_LEAD
+    if names:
+        reply += f" · แผนกที่เปิดใช้งานอยู่: {', '.join(names[:8])}"
+    return f"{reply} · {CEO_NO_ROUTE_HINT}"
+
+
+#: Thai words that mark an explicit Content request. Without one of these (or
+#: CLI ``draft_args``) a brief with no matching department is answered by the
+#: CEO instead of silently becoming a content task.
+CONTENT_REQUEST_MARKERS_TH: tuple[str, ...] = (
+    "คอนเทนต์",
+    "โพสต์",
+    "แคปชัน",
+    "บทความ",
+    "สคริปต์",
+    "วิดีโอ",
+    "จดหมายข่าว",
+    "ทวีต",
+)
+
+#: English Content markers, matched on word boundaries so "javascript" is not
+#: read as "script" and "postgres" is not read as "post".
+_CONTENT_REQUEST_RE = re.compile(
+    r"(?<![a-z])("
+    r"content|post|caption|article|script|video|newsletter|blog|"
+    r"linkedin|facebook|instagram|tiktok|youtube|twitter|tweet|reel|podcast"
+    r")(?![a-z])",
+    re.IGNORECASE,
+)
+
+
+def is_content_request(brief: str) -> bool:
+    """True only when the brief explicitly asks for Content work."""
+
+    text = str(brief or "").lower()
+    if not text:
+        return False
+    if any(marker in text for marker in CONTENT_REQUEST_MARKERS_TH):
+        return True
+    return _CONTENT_REQUEST_RE.search(text) is not None
+
+
 _GREETINGS = {
     "สวัสดี",
     "สวัสดีครับ",
@@ -706,8 +762,11 @@ __all__ = [
     "BRIEF_MAX_CHARS",
     "BRIEF_PREVIEW_CHARS",
     "BRIEF_SECRET_HINT",
+    "CEO_NO_ROUTE_HINT",
+    "CEO_NO_ROUTE_LEAD",
     "CEO_TURN_BUDGET_S",
     "CONTENT_MODULE",
+    "CONTENT_REQUEST_MARKERS_TH",
     "DEFAULT_AUDIENCE",
     "DRAFT_TOOL",
     "TOOL_TIMEOUTS",
@@ -715,7 +774,9 @@ __all__ = [
     "artifact_refs_from_result",
     "contains_possible_secret",
     "derive_draft_args",
+    "is_content_request",
     "map_error",
+    "no_route_reply",
     "no_artifact_error",
     "payload_error",
     "redact_brief_for_api",
