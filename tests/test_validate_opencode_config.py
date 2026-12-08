@@ -398,10 +398,11 @@ class TestAgentsCoverage:
         assert check["status"] == "fail"
         assert any("stale HEAD_AGENT_MAP" in f for f in check["findings"])
 
-    def test_runtime_override_is_a_note_not_a_failure(self, repo: Path) -> None:
+    def test_no_runtime_file_mismatch_note_after_wave4_alignment(self, repo: Path) -> None:
+        """Wave 4 aligned qa/sales/support ids to runtime files; no mismatch note."""
         check = _check(voc.run_checks(repo), "agents-coverage")
         assert check["status"] == "pass"
-        assert any("qa-team" in note for note in check["notes"])
+        assert not any("≠ runtime file" in note for note in check["notes"])
 
     def test_exempt_profile_needs_no_agents_entry(self, repo: Path) -> None:
         cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
