@@ -32,6 +32,7 @@ PAGES = (
     ("/", "หน้าแรก"),
     ("/modules", "MCP"),
     ("/tasks", "งาน"),
+    ("/automations", "ออโตเมชั่น"),
     ("/live", "Live"),
     ("/settings", "ตั้งค่า"),
 )
@@ -87,12 +88,14 @@ def test_sidebar_order_and_labels(shell) -> None:
     assert [href for href, _body in anchors] == [
         "/modules#tools",
         "/tasks",
+        "/automations",
         "/live",
     ]
-    assert labels == ["MCP tools", "งาน", "Live"]
+    assert labels == ["MCP tools", "งาน", "ออโตเมชั่น", "Live"]
     assert [item["key"] for item in SIDEBAR_ITEMS] == [
         "modules",
         "tasks",
+        "automations",
         "live",
     ]
     # settings survives exactly once in the sidebar: the bottom row link
@@ -124,6 +127,7 @@ def test_every_sidebar_link_is_a_full_page(shell) -> None:
         assert hrefs == [
             "/modules#tools",
             "/tasks",
+            "/automations",
             "/live",
         ]
         assert html.count('href="/settings"') == 1, path

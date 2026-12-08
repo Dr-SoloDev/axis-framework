@@ -57,6 +57,7 @@ def test_sidebar_has_all_main_links_in_order(client) -> None:
     assert hrefs == [
         "/modules#tools",
         "/tasks",
+        "/automations",
         "/live",
     ]
     # settings is not a main-nav item; its one link is the bottom-row one
