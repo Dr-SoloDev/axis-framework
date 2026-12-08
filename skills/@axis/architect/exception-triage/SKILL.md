@@ -1,6 +1,6 @@
 ---
-name: team-exception-triage
-category: team-architect
+name: "@axis/architect/exception-triage"
+description: "Exception Triage — จัดประเภท root cause และ auto-resolve/escalate exception ใน pipeline"
 ---
 
 # 🧭 Exception Triage Agent — Skill Package

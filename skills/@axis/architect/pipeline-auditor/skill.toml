@@ -1,0 +1,28 @@
+[skill]
+name = "@axis/architect/pipeline-auditor"
+version = "0.1.0"
+description = "Pipeline Auditor — ตรวจสอบ integrity/compliance ของ pipeline handoff และสร้าง audit report"
+category = "architect"
+
+[dept]
+owner = "architect"
+consumers = ["architect", "ceo", "coo"]
+
+[bus]
+endpoint = "/v1/skills/architect/pipeline-auditor"
+queue_topic = "skill.architect.pipeline_auditor"
+lifecycle = "skill_invoke → execute → complete"
+
+[mirror]
+minimum_level = "L2"
+check_on_invoke = false
+description = "งานภายใน architect ตาม SOP — ไม่เปลี่ยน policy/สิทธิ์"
+
+[dependencies]
+skills = []
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/pipeline-auditor"
+description = "ตรวจ handoff/payload/state/audit trail หลังงานข้ามแผนก"
+platforms = ["opencode"]

@@ -1,6 +1,6 @@
 ---
-name: team-cron-pipeline
-category: team-architect
+name: "@axis/architect/cron-pipeline"
+description: "Cron Pipeline — ตั้ง schedule, durable retry และ monitoring สำหรับ pipeline ที่รันตามเวลา"
 ---
 
 # ⏰ Cron Pipeline Agent — Skill Package

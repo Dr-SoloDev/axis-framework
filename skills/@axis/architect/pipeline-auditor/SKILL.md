@@ -1,6 +1,6 @@
 ---
-name: team-pipeline-auditor
-category: team-architect
+name: "@axis/architect/pipeline-auditor"
+description: "Pipeline Auditor — ตรวจสอบ integrity/compliance ของ pipeline handoff และสร้าง audit report"
 ---
 
 # 📋 Pipeline Auditor —  Skill Package

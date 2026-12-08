@@ -1,6 +1,6 @@
 ---
-name: team-routing-config
-category: team-architect
+name: "@axis/architect/routing-config"
+description: "Routing Config — กำหนด routing rules, circuit breaker และ handoff protocol ให้ pipeline"
 ---
 
 # 🗺️ Routing Config Agent — Skill Package

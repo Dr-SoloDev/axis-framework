@@ -31,11 +31,11 @@ Think of them as "slash commands with memory."
 
 | ID | Category | File | Platforms | Status |
 |:---|:---------|:-----|:----------|:------:|
-| `pipeline-auditor` | architect | `team-architect/01-pipeline-auditor.md` | opencode | Active |
-| `routing-config` | architect | `team-architect/02-routing-config-agent.md` | opencode | Active |
-| `monitor-watchdog` | architect | `team-architect/03-monitor-watchdog.md` | opencode | Active |
-| `exception-triage` | architect | `team-architect/04-exception-triage-agent.md` | opencode | Active |
-| `cron-pipeline` | architect | `team-architect/05-cron-pipeline-agent.md` | opencode | Active |
+| `pipeline-auditor` | architect | `@axis/architect/pipeline-auditor/` | opencode | Active |
+| `routing-config` | architect | `@axis/architect/routing-config/` | opencode | Active |
+| `monitor-watchdog` | architect | `@axis/architect/monitor-watchdog/` | opencode | Active |
+| `exception-triage` | architect | `@axis/architect/exception-triage/` | opencode | Active |
+| `cron-pipeline` | architect | `@axis/architect/cron-pipeline/` | opencode | Active |
 | `dispatching-parallel-agents` | superpowers | `superpowers/dispatching-parallel-agents.md` | all | Active |
 | `pipeline` | pipeline | `.grok/skills/pipeline/SKILL.md` | grok | Active |
 | `handoff` | pipeline | `.grok/skills/handoff/SKILL.md` | grok | Active |
