@@ -275,19 +275,125 @@ def test_health_degrades_when_cache_is_not_running(cto_db_path: Path) -> None:
     assert health["checks"]["cache"] is False
 
 
-# ── engineering: honest labels ──────────────────────────────────────────────
+# ── engineering: codegen sandbox, honest labels ─────────────────────────────
 
 
-def test_build_tools_do_not_claim_success(cto_db_path: Path) -> None:
+def test_build_generates_real_files_and_registers_them(
+    cto_db_path: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from axis_mcp.cto.modules import engineering_module as eng
+
+    monkeypatch.setattr(eng, "ROOT", tmp_path)
+
+    async def fake_think(prompt: str, system_prompt: str) -> str:
+        assert "backend" in prompt
+        return (
+            '```json\n[{"path": "app/main.py", "content": "print(1)\\n"}, '
+            '{"path": "README.md", "content": "# demo\\n"}]\n```'
+        )
+
+    monkeypatch.setattr(eng, "_think", fake_think)
+    result = asyncio.run(
+        eng.EngineeringModule().build_backend("เพิ่ม endpoint /health", "proj-1")
+    )
+
+    assert result["status"] == "built"
+    assert result["implemented"] is True
+    assert result["executes_generated_code"] is False
+    assert len(result["files"]) == 2
+    for entry in result["files"]:
+        on_disk = tmp_path / entry["path"]
+        assert on_disk.is_file()
+        assert hashlib.sha256(on_disk.read_bytes()).hexdigest() == entry["sha256"]
+
+    rows = _rows(
+        cto_db_path,
+        "SELECT artifact_path, sha256 FROM build_artifacts ORDER BY artifact_path",
+    )
+    assert len(rows) == 2
+    assert rows[0][0].endswith("README.md")
+    assert all(row[1] for row in rows)
+
+
+def test_build_rejects_path_traversal_without_writing(
+    cto_db_path: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from axis_mcp.cto.modules import engineering_module as eng
+
+    monkeypatch.setattr(eng, "ROOT", tmp_path)
+
+    async def fake_think(prompt: str, system_prompt: str) -> str:
+        return '[{"path": "../evil.py", "content": "print(1)"}]'
+
+    monkeypatch.setattr(eng, "_think", fake_think)
+    result = asyncio.run(
+        eng.EngineeringModule().build_frontend("ทำหน้า login", "proj-1")
+    )
+
+    assert result["status"] == "error"
+    assert result["error"] == "invalid_path"
+    assert result["artifacts"] == []
+    assert not (tmp_path.parent / "evil.py").exists()
+    assert not (tmp_path / "central_bus" / "cto" / "builds").exists()
+    if cto_db_path.exists():
+        assert _rows(cto_db_path, "SELECT count(*) FROM build_artifacts")[0][0] == 0
+
+
+def test_build_invalid_generation_writes_nothing(
+    cto_db_path: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from axis_mcp.cto.modules import engineering_module as eng
+
+    monkeypatch.setattr(eng, "ROOT", tmp_path)
+
+    async def fake_think(prompt: str, system_prompt: str) -> str:
+        return "ขอโทษครับ ผมไม่แน่ใจ"
+
+    monkeypatch.setattr(eng, "_think", fake_think)
+    result = asyncio.run(
+        eng.EngineeringModule().build_backend("เพิ่ม endpoint /health", "proj-1")
+    )
+
+    assert result["status"] == "error"
+    assert result["error"] == "invalid_generation"
+    assert not (tmp_path / "central_bus" / "cto" / "builds").exists()
+
+
+def test_build_llm_failure_is_reported_not_faked(
+    cto_db_path: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from axis_mcp.cto.modules import engineering_module as eng
+
+    monkeypatch.setattr(eng, "ROOT", tmp_path)
+
+    async def fake_think(prompt: str, system_prompt: str) -> str:
+        raise RuntimeError("no model available")
+
+    monkeypatch.setattr(eng, "_think", fake_think)
+    result = asyncio.run(
+        eng.EngineeringModule().build_backend("เพิ่ม endpoint /health", "proj-1")
+    )
+
+    assert result["status"] == "error"
+    assert result["error"] == "llm_unavailable"
+    assert "no model available" in result["message"]
+    assert result["artifacts"] == []
+
+
+def test_build_validates_spec_and_project_id(cto_db_path: Path) -> None:
     from axis_mcp.cto.modules.engineering_module import EngineeringModule
 
     module = EngineeringModule()
-    backend = asyncio.run(module.build_backend("add endpoint", "proj"))
-    assert backend["status"] == "not_implemented"
-    assert backend["implemented"] is False
-    assert backend["artifacts"] == []
+    short = asyncio.run(module.build_backend("สั้น", "proj"))
+    assert short["error"] == "invalid_spec"
+    bad_id = asyncio.run(module.build_backend("เพิ่ม endpoint /health", "../etc"))
+    assert bad_id["error"] == "invalid_project_id"
 
-    review = asyncio.run(module.code_review("artifact", "pr"))
+
+def test_code_review_still_only_records_a_request(cto_db_path: Path) -> None:
+    from axis_mcp.cto.modules.engineering_module import EngineeringModule
+
+    review = asyncio.run(EngineeringModule().code_review("artifact", "pr"))
     assert review["status"] == "not_implemented"
 
 

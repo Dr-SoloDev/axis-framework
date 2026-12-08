@@ -24,6 +24,32 @@ from typing import Any, Callable
 from axis_mcp import paths
 
 DEPT_TOOL_TIMEOUT_S = 20.0
+
+#: Department tools that legitimately run longer than the default ceiling:
+#: a code-generation build is one LLM call plus file writes, not a 20 s tool.
+DEPT_TOOL_TIMEOUTS: dict[str, float] = {
+    "engineering_build_backend": 150.0,
+    "engineering_build_frontend": 150.0,
+}
+
+
+def department_tool_timeout(
+    tool_name: str, budget_remaining: float | None = None
+) -> float:
+    """Per-tool ceiling for a department call, capped by the turn budget."""
+
+    ceiling = DEPT_TOOL_TIMEOUTS.get(tool_name, DEPT_TOOL_TIMEOUT_S)
+    if budget_remaining is None:
+        return ceiling
+    try:
+        remaining = float(budget_remaining)
+    except (TypeError, ValueError):
+        return ceiling
+    if remaining <= 0:
+        return min(ceiling, 1.0)
+    return min(ceiling, remaining)
+
+
 DISCOVERY_TIMEOUT_S = 5.0
 DISCOVERY_TTL_S = 300.0
 MAX_FORM_FIELDS = 12
@@ -702,6 +728,7 @@ def write_department_artifact(
 __all__ = [
     "DEPT_ALLOWLIST",
     "DEPT_KEYWORDS",
+    "DEPT_TOOL_TIMEOUTS",
     "DEPT_TOOL_TIMEOUT_S",
     "DepartmentDecision",
     "DiscoveryResult",
@@ -709,6 +736,7 @@ __all__ = [
     "available_route_summary",
     "clear_tool_cache",
     "collect_arguments",
+    "department_tool_timeout",
     "detect_department",
     "discover_tools",
     "discover_tools_detail",

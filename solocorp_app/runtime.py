@@ -50,9 +50,9 @@ from .ceo_loop import (
 )
 
 from .dept_router import (
-    DEPT_TOOL_TIMEOUT_S,
     DepartmentDecision,
     available_route_summary,
+    department_tool_timeout,
     route_department,
     tool_output_text,
     write_department_artifact,
@@ -510,7 +510,7 @@ class AppRuntime:
 
         remaining = max(1.0, deadline - time.monotonic())
         if task_type == "department":
-            timeout = min(DEPT_TOOL_TIMEOUT_S, remaining)
+            timeout = department_tool_timeout(tool_name, remaining)
         else:
             timeout = timeout_for_tool(tool_name, remaining)
 
