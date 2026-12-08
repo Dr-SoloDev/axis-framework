@@ -107,9 +107,9 @@ HEAD_AGENT_MAP: dict[str, str] = {
     "07-engineering": "engineering-changful",
     "08-design": "design-kreet",
     "09-ui-designer": "ui-designer",
-    "10-qa": "qa-team",
-    "11-sales": "sales-team",
-    "12-support": "support-team",
+    "10-qa": "qa",
+    "11-sales": "sales",
+    "12-support": "support",
     "13-legal": "legal-tulya",
     "14-web3": "web3-aywa",
     "15-content-creator": "content-creator-sek",
@@ -119,15 +119,9 @@ HEAD_AGENT_MAP: dict[str, str] = {
     "19-rd-lab": "rd-lab",
 }
 
-# Three heads carry a jsonc key that differs from their runtime file stem
-# (`agents.qa-team` vs `.opencode/agents/qa.md`). Kept as-is: renaming either
-# side changes agent identity/permission scope, which Wave 4 owns once
-# agent-vs-global precedence is proven. The mismatch is reported as a note.
-RUNTIME_FILE_OVERRIDES: dict[str, str] = {
-    "qa-team": "qa",
-    "sales-team": "sales",
-    "support-team": "support",
-}
+# Agent-id/filename mismatches are fixed (Wave 4). Keep empty unless a new
+# deliberate mismatch is introduced — and document it with evidence.
+RUNTIME_FILE_OVERRIDES: dict[str, str] = {}
 
 # Profiles that are not department heads by design.
 PROFILES_EXEMPT: dict[str, str] = {
