@@ -49,6 +49,15 @@ ROLE_SLUG_OVERRIDES = {
     "exception-triage-agent": "exception-triage",
     "cron-pipeline-agent": "cron-pipeline",
     "lead-researcher": "rd-lab",
+    # CTO Department team (profiles/cto/team/ 2026-12-08)
+    "สถาปนิกเวิร์กโฟลว์": "workflow-architect",
+    "นักเขียนเทคนิค": "technical-writer",
+    "วิศวกรการเปลี่ยนแปลงน้อยที่สุด": "minimal-change-engineer",
+    "นักพัฒนาฟรอนท์เอนด์": "frontend-developer",
+    "นักสร้างแอปมือถือ": "mobile-app-builder",
+    "นักพัฒนาระบบดีวอปส์": "devops-automator",
+    "วิศวกรความน่าเชื่อถือของไซต์": "sre",
+    "ผู้บัญชาการตอบสนองเหตุการณ์": "incident-response-commander",
 }
 
 # Department directory -> head agent slug.
@@ -90,9 +99,18 @@ INTENTIONAL_PRIMARY_SLUGS = {
 # Any other department missing from TRACKS is an error (roster grew silently).
 HEAD_ONLY_DEPTS = {"01-ceo"}
 
+# Departments whose team lives flat at ``profiles/<dept>/team/`` (no head
+# subdirectory) and that are not head profiles in HEAD_AGENT_SLUGS. CTO is a
+# C-Level dual-run profile whose identity files are ``CTO.SOUL.md`` / ``cto.md``,
+# so there is no ``profiles/cto/SOUL.md`` for collect_heads() to read.
+FLAT_TEAM_DEPTS = {"cto"}
+
 # Reporting groups; ordering inside each group is dept ascending, then slug.
 TRACKS = (
-    ("CTO/Technical", ("05-architect", "07-engineering", "16-neteng", "17-cybersec")),
+    (
+        "CTO/Technical",
+        ("05-architect", "07-engineering", "16-neteng", "17-cybersec", "cto"),
+    ),
     (
         "CMO/Creative",
         ("03-cmo", "06-product", "08-design", "09-ui-designer", "15-content-creator"),
@@ -204,14 +222,18 @@ def collect_team_records(missing_files: list[str]) -> list[RoleRecord]:
         relative = soul_path.relative_to(PROFILES_DIR)
         dept = relative.parts[0]
         stem = soul_path.name[: -len(".SOUL.md")]
-        if len(relative.parts) != 4 or relative.parts[2] != "team":
+        if dept in FLAT_TEAM_DEPTS:
+            layout_ok = len(relative.parts) == 3 and relative.parts[1] == "team"
+        else:
+            layout_ok = len(relative.parts) == 4 and relative.parts[2] == "team"
+        if not layout_ok:
             print(
                 f"error: unexpected team SOUL layout: {soul_path.relative_to(REPO_ROOT)}",
                 file=sys.stderr,
             )
             missing_files.append(soul_path.relative_to(REPO_ROOT).as_posix())
             continue
-        if dept not in HEAD_AGENT_SLUGS:
+        if dept not in HEAD_AGENT_SLUGS and dept not in FLAT_TEAM_DEPTS:
             print(f"error: team SOUL in unmapped department: {dept}", file=sys.stderr)
             missing_files.append(soul_path.relative_to(REPO_ROOT).as_posix())
             continue
@@ -262,7 +284,7 @@ def validate_track_coverage(records: list[RoleRecord]) -> list[str]:
     """Fail loudly if the roster grows past the hand-written TRACKS mapping."""
     track_depts = {dept for _, depts in TRACKS for dept in depts}
     errors: list[str] = []
-    unknown = sorted(track_depts - set(HEAD_AGENT_SLUGS))
+    unknown = sorted(track_depts - set(HEAD_AGENT_SLUGS) - FLAT_TEAM_DEPTS)
     if unknown:
         errors.append(f"TRACKS references unknown department(s): {', '.join(unknown)}")
     uncovered = sorted({record.dept for record in records} - track_depts)

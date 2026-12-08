@@ -316,6 +316,24 @@ solocorp-mark-workflow, content creation pipeline
 - **Dual-run:** `engineering` + `qa` preserved 100% — `cto` shadow 10% (`profiles/cto/routing.yaml`, evidence `bus/evidence/cto-migration/20261113/dual-run-20calls.json`)
 - **Legal truth:** `profiles/cto/CTO.SOUL.md` + `profiles/cto/ROUTING_MATRIX.md` (DRAFT — CEO+Owner เซ็น L5 ก่อนบังคับใช้)
 
+### Team — cto (เวคเตอร์) 🆕 2026-12-08
+
+> 8 specialist แกนแรกของ CTO Department · SOUL: `cto/team/` · runtime: `.opencode/agents/<slug>.md`
+> ทีมรายงานผ่าน CTO เท่านั้น — ไม่ข้ามสายไปหาแผนกอื่นโดยตรง งานข้ามแผนกส่งผ่าน Central Bus
+
+| # | Agent | Slug | Responsibility | Status |
+|:-:|:------|:-----|:--------------|:------:|
+| 01 | [สถาปนิกเวิร์กโฟลว์](cto/team/01-สถาปนิกเวิร์กโฟลว์.SOUL.md) | `workflow-architect` | Workflow discovery, registry 4 มุมมอง, tree spec ครบทุกสาขาความล้มเหลว, handoff contracts | 🟢 Active |
+| 02 | [นักเขียนเทคนิค](cto/team/02-นักเขียนเทคนิค.SOUL.md) | `technical-writer` | README/API reference/tutorial/runbook, docs-as-code pipeline | 🟢 Active |
+| 03 | [วิศวกรการเปลี่ยนแปลงน้อยที่สุด](cto/team/03-วิศวกรการเปลี่ยนแปลงน้อยที่สุด.SOUL.md) | `minimal-change-engineer` | diff เล็กที่สุดที่แก้ปัญหา, scope control, follow-up disclosure | 🟢 Active |
+| 04 | [นักพัฒนาฟรอนท์เอนด์](cto/team/04-นักพัฒนาฟรอนท์เอนด์.SOUL.md) | `frontend-developer` | React/Vue/Angular, WCAG, Core Web Vitals, component library | 🟢 Active |
+| 05 | [นักสร้างแอปมือถือ](cto/team/05-นักสร้างแอปมือถือ.SOUL.md) | `mobile-app-builder` | iOS/Android native + cross-platform, offline-first, store readiness | 🟢 Active |
+| 06 | [นักพัฒนาระบบดีวอปส์](cto/team/06-นักพัฒนาระบบดีวอปส์.SOUL.md) | `devops-automator` | IaC, CI/CD zero-downtime + rollback, monitoring, security scan | 🟢 Active |
+| 07 | [วิศวกรความน่าเชื่อถือของไซต์](cto/team/07-วิศวกรความน่าเชื่อถือของไซต์.SOUL.md) | `sre` | SLO/error budget, observability, toil reduction, chaos | 🟢 Active |
+| 08 | [ผู้บัญชาการตอบสนองเหตุการณ์](cto/team/08-ผู้บัญชาการตอบสนองเหตุการณ์.SOUL.md) | `incident-response-commander` | SEV1–SEV4, บทบาท IC/Comms/Tech/Scribe, post-mortem blameless | 🟢 Active |
+
+> agent ฝั่ง ops (`devops-automator`, `sre`, `incident-response-commander`) ไม่มี permission grant เพิ่มในไฟล์ agent — ใช้ permission model ส่วนกลางของระบบ
+
 ---
 
 *SoloCorp OS — System First, Everything Follows*

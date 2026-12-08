@@ -46,6 +46,28 @@
 
 ---
 
+## 👥 Team — CTO Department (8 specialists)
+
+> ทีมรายงานผ่าน CTO (เวคเตอร์) เท่านั้น — ไม่ข้ามสายไปหาแผนกอื่นโดยตรง งานข้ามแผนกส่งผ่าน Central Bus
+> SOUL: `profiles/cto/team/` · Runtime: `.opencode/agents/<slug>.md`
+
+| # | Agent | Slug | บทบาทหลัก | SOUL |
+|:-:|:------|:-----|:----------|:-----|
+| 01 | สถาปนิกเวิร์กโฟลว์ | `workflow-architect` | ค้นหา/แมปเวิร์กโฟลว์, registry 4 มุมมอง, tree spec ครบทุกสาขาความล้มเหลว | [01](team/01-สถาปนิกเวิร์กโฟลว์.SOUL.md) |
+| 02 | นักเขียนเทคนิค | `technical-writer` | README/API reference/tutorial/runbook, docs-as-code | [02](team/02-นักเขียนเทคนิค.SOUL.md) |
+| 03 | วิศวกรการเปลี่ยนแปลงน้อยที่สุด | `minimal-change-engineer` | diff เล็กที่สุดที่แก้ปัญหา, ปฏิเสธ scope creep | [03](team/03-วิศวกรการเปลี่ยนแปลงน้อยที่สุด.SOUL.md) |
+| 04 | นักพัฒนาฟรอนท์เอนด์ | `frontend-developer` | React/Vue/Angular, WCAG, Core Web Vitals | [04](team/04-นักพัฒนาฟรอนท์เอนด์.SOUL.md) |
+| 05 | นักสร้างแอปมือถือ | `mobile-app-builder` | iOS/Android native + cross-platform, offline-first | [05](team/05-นักสร้างแอปมือถือ.SOUL.md) |
+| 06 | นักพัฒนาระบบดีวอปส์ | `devops-automator` | IaC, CI/CD zero-downtime, monitoring, security scan | [06](team/06-นักพัฒนาระบบดีวอปส์.SOUL.md) |
+| 07 | วิศวกรความน่าเชื่อถือของไซต์ | `sre` | SLO/error budget, observability, toil, chaos | [07](team/07-วิศวกรความน่าเชื่อถือของไซต์.SOUL.md) |
+| 08 | ผู้บัญชาการตอบสนองเหตุการณ์ | `incident-response-commander` | SEV1–SEV4, บทบาท IC/Comms/Tech/Scribe, post-mortem | [08](team/08-ผู้บัญชาการตอบสนองเหตุการณ์.SOUL.md) |
+
+**ผู้เชี่ยวชาญที่เรียกใช้ได้ (ทีม Engineering ที่มีอยู่แล้ว):** `@backend-architect` · `@senior-developer` · `@software-architect` — เข้าถึงผ่าน CTO → Engineering (ช่างฟูล) ตามสาย ไม่ใช่การสั่งข้ามแผนกตรง
+
+> ⚠️ agent ฝั่ง ops (`devops-automator`, `sre`, `incident-response-commander`) ไม่มี permission grant เพิ่มในไฟล์ agent — ใช้ permission model ส่วนกลางของระบบ และห้ามฝัง secret
+
+---
+
 ## MCP
 
 - Server: `axis_mcp.departments.cto_mcp` → `mcp.servers.cto` ใน `opencode.json`

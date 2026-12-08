@@ -9,13 +9,13 @@
 | รายการ | จำนวน | หมายเหตุ |
 |:-------|------:|:---------|
 | Department Heads | 20 | `profiles/*/SOUL.md` |
-| Team roles | 67 | `profiles/**/team/*.SOUL.md` |
-| Team agent files | 66 | 67 team roles − `lead-researcher` (ใช้ head agent `rd-lab`); `ui-designer` เป็น slug เดียวกับ head dept 09 แต่ยังนับเป็น team file — ไฟล์ agent ที่ไม่ซ้ำทั้ง manifest = 85 |
+| Team roles | 75 | `profiles/**/team/*.SOUL.md` |
+| Team agent files | 74 | 75 team roles − `lead-researcher` (ใช้ head agent `rd-lab`); `ui-designer` เป็น slug เดียวกับ head dept 09 แต่ยังนับเป็น team file — ไฟล์ agent ที่ไม่ซ้ำทั้ง manifest = 93 |
 | Head agent files | 20 | mapping dept → agent slug |
-| Agent files ทั้งหมด | 87 | `.opencode/agents/*.md` |
+| Agent files ทั้งหมด | 95 | `.opencode/agents/*.md` |
 | ไฟล์นอก manifest | 2 | `axis-ceo`, `cto` |
 
-> หมายเหตุ: `cto.md` มาจาก CTO Wave1 ที่ session อื่น staged ลบไว้ — ยังอยู่บนดิสก์จริง จึงถูกนับใน 87 จนกว่าการลบจะถูก merge
+> หมายเหตุ: `cto.md` มาจาก CTO Wave1 ที่ session อื่น staged ลบไว้ — ยังอยู่บนดิสก์จริง จึงถูกนับใน 95 จนกว่าการลบจะถูก merge
 
 ## 2. Runtime Contract
 
@@ -31,8 +31,8 @@ Agent file ทุกไฟล์ต้องมี frontmatter 5 key ต่อ�
 
 > ค่า `mode: primary` ที่ประกาศไว้ใน `INTENTIONAL_PRIMARY_SLUGS` ถือเป็นข้อยกเว้นที่ตั้งใจ — ค่าอื่นที่ไม่ใช่ `subagent` ถือเป็น violation
 
-- ไฟล์ agent ที่ map แล้ว (unique): **85** จาก agent files ทั้งหมด **87**
-- มี key ครบ 5 ตัว: **85/85**
+- ไฟล์ agent ที่ map แล้ว (unique): **93** จาก agent files ทั้งหมด **95**
+- มี key ครบ 5 ตัว: **93/93**
 - `mode: primary` (ตั้งใจ): `ceo-turbo` (CEO — Owner เรียกตรง), `mcp-builder` (builder agent — เปิดให้เรียกตรงจาก UI)
 
 > ค่า `MISSING` ในตาราง หมายถึง key/ไฟล์นั้นไม่มีอยู่จริงใน frontmatter — script ไม่เติมค่าที่เดาขึ้นเอง
@@ -85,6 +85,14 @@ Agent file ทุกไฟล์ต้องมี frontmatter 5 key ต่อ�
 | `17-cybersec` | `04-red-team-operator` | `red-team-operator` | `#7B241C` | 🔴 Red Team Operator — ทดสอบ SoloCorp OS ในมุมผู้โจมตีภายใต้ Red Team Framework: MCP auth bypass, Central Bus abuse, S... | `profiles/17-cybersec/sai/team/04-red-team-operator.SOUL.md` |
 | `17-cybersec` | `01-threat-analyst` | `threat-analyst` | `#C0392B` | 🔍 Threat Analyst (แนน) — เฝ้า SIEM, ล่า threat เชิงรุก, จำแนก IOC ตาม MITRE ATT&CK และออก threat intel report ที่ act... | `profiles/17-cybersec/sai/team/01-threat-analyst.SOUL.md` |
 | `17-cybersec` | `02-vulnerability-assessor` | `vulnerability-assessor` | `#D35400` | 🔬 Vulnerability Assessor (ออม) — สแกนและประเมินช่องโหว่ด้วย CVSS, ตรวจ OWASP Top 10 และส่ง patch priority list ให้ En... | `profiles/17-cybersec/sai/team/02-vulnerability-assessor.SOUL.md` |
+| `cto` | `06-นักพัฒนาระบบดีวอปส์` | `devops-automator` | `#D35400` | ⚙️ DevOps Automator — ทำ Infrastructure as Code, CI/CD แบบ zero-downtime พร้อม rollback, monitoring/alerting และ secu... | `profiles/cto/team/06-นักพัฒนาระบบดีวอปส์.SOUL.md` |
+| `cto` | `04-นักพัฒนาฟรอนท์เอนด์` | `frontend-developer` | `#00ACC1` | 🖥️ Frontend Developer — สร้างเว็บแอป React/Vue/Angular ที่ responsive เข้าถึงได้ (WCAG) และเร็วตาม Core Web Vitals พร... | `profiles/cto/team/04-นักพัฒนาฟรอนท์เอนด์.SOUL.md` |
+| `cto` | `08-ผู้บัญชาการตอบสนองเหตุการณ์` | `incident-response-commander` | `#C0392B` | 🚨 Incident Response Commander — นำตอบสนองเหตุการณ์ SEV1–SEV4 กำหนดบทบาท IC/Comms/Tech/Scribe สื่อสารตามจังหวะ และปิดว... | `profiles/cto/team/08-ผู้บัญชาการตอบสนองเหตุการณ์.SOUL.md` |
+| `cto` | `03-วิศวกรการเปลี่ยนแปลงน้อยที่สุด` | `minimal-change-engineer` | `#5D6D7E` | 🪡 Minimal Change Engineer — ส่ง diff ที่เล็กที่สุดที่แก้ปัญหา ปฏิเสธ scope creep และเปิดเผยสิ่งนอกขอบเขตเป็น follow-u... | `profiles/cto/team/03-วิศวกรการเปลี่ยนแปลงน้อยที่สุด.SOUL.md` |
+| `cto` | `05-นักสร้างแอปมือถือ` | `mobile-app-builder` | `#8E44AD` | 📲 Mobile App Builder — พัฒนาแอป iOS/Android ทั้ง native (SwiftUI, Jetpack Compose) และ cross-platform (React Native,... | `profiles/cto/team/05-นักสร้างแอปมือถือ.SOUL.md` |
+| `cto` | `07-วิศวกรความน่าเชื่อถือของไซต์` | `sre` | `#E63946` | 🛡️ SRE — กำหนด SLO/error budget, สร้าง observability (metrics/logs/traces), ลด toil และทดสอบความล้มเหลวเชิงรุกก่อนผู้... | `profiles/cto/team/07-วิศวกรความน่าเชื่อถือของไซต์.SOUL.md` |
+| `cto` | `02-นักเขียนเทคนิค` | `technical-writer` | `#16A085` | 📚 Technical Writer — เขียน README, API reference, tutorial และ runbook ที่ตัวอย่างรันได้จริง พร้อม docs-as-code pipel... | `profiles/cto/team/02-นักเขียนเทคนิค.SOUL.md` |
+| `cto` | `01-สถาปนิกเวิร์กโฟลว์` | `workflow-architect` | `#E67E22` | 🗺️ Workflow Architect — ค้นหาและแมปเวิร์กโฟลว์ทุกเส้นทาง เขียน workflow tree spec ครบทุกสาขาความล้มเหลว พร้อม handoff... | `profiles/cto/team/01-สถาปนิกเวิร์กโฟลว์.SOUL.md` |
 
 ### 4.2 CMO/Creative
 
@@ -171,10 +179,10 @@ sha256sum docs/SPECIALIST-MANIFEST-v1.0.md
 ผลนับจากไฟล์จริง:
 
 - Department Heads: **20**
-- Team roles: **67**
-- Team agent files: **66** (67 team roles − `lead-researcher` ที่ใช้ head agent `rd-lab`; `ui-designer` shared กับ head dept 09 → unique mapped files = 85)
+- Team roles: **75**
+- Team agent files: **74** (75 team roles − `lead-researcher` ที่ใช้ head agent `rd-lab`; `ui-designer` shared กับ head dept 09 → unique mapped files = 93)
 - Head agent files: **20**
-- Agent files ทั้งหมด: **87**
+- Agent files ทั้งหมด: **95**
 - ไฟล์นอก manifest: **2** — `axis-ceo`, `cto`
 
 หลักการ:
