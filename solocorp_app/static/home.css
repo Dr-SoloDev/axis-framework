@@ -183,6 +183,32 @@
     overflow-y: auto;
     transition: width .22s ease;
   }
+  /* Thin auto-hide scrollbar for the sidebar bar only. The in-app browser is
+     Chromium, so ::-webkit-scrollbar is the primary path: a 6px rounded thumb
+     that is invisible at rest and appears while the pointer is over the
+     sidebar (stronger again over the thumb itself to signal it is draggable).
+     Track stays transparent. Only the thumb colour changes on hover and the
+     6px gutter is reserved at all times (scrollbar-gutter: stable), so the
+     thumb appearing never reflows the sidebar content. The standard
+     scrollbar-width/scrollbar-color fallback is gated to browsers without the
+     webkit pseudo-elements: Chromium ignores the ::-webkit-scrollbar rules as
+     soon as the standard properties are set (measured: 10px vs 6px gutter),
+     so an ungated fallback would silently lose the thin width. */
+  .sidebar {
+    scrollbar-gutter: stable;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+  }
+  .sidebar:hover::-webkit-scrollbar-thumb { background: var(--faint); }
+  .sidebar::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) {
+    .sidebar { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    .sidebar:hover { scrollbar-color: var(--faint) transparent; }
+  }
   .sb-top {
     flex: 0 0 auto;
     overflow: visible;
@@ -520,6 +546,24 @@
      fit the scrollport, otherwise tall content compresses instead of
      creating scrollable overflow in #threadTurns. */
   .thread-turns > * { flex-shrink: 0; }
+  /* Chat board (#threadTurns) gets the sidebar's thin auto-hide scrollbar:
+     6px transparent track, rounded thumb invisible at rest, shown while the
+     pointer is over the thread and stronger over the thumb itself. No
+     scrollbar-gutter here: the reading column is centred, so a reserved 6px
+     gutter would offset it 3px at all times; overflow only appears as a
+     conversation grows, so the one-time 6px reflow is the cheaper trade. */
+  #threadTurns::-webkit-scrollbar { width: 6px; }
+  #threadTurns::-webkit-scrollbar-track { background: transparent; }
+  #threadTurns::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+  }
+  #threadTurns:hover::-webkit-scrollbar-thumb { background: var(--faint); }
+  #threadTurns::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) {
+    #threadTurns { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    #threadTurns:hover { scrollbar-color: var(--faint) transparent; }
+  }
   .turn { display: flex; align-items: flex-end; gap: 10px; }
   .turn--user { justify-content: flex-end; }
   .turn--assistant { align-items: flex-start; }
@@ -774,6 +818,23 @@
   .rp-tab:hover { background: var(--hover); color: var(--text); }
   .rp-tab.active { background: var(--panel-2); color: var(--text); }
   .rp-body { flex: 1; min-height: 0; overflow: auto; padding: 14px; }
+  /* Same thin auto-hide scrollbar for the tool panel's real scroller.
+     .rightpanel itself is overflow: hidden, so .rp-body is where the
+     scrolling happens. No scrollbar-gutter: the panel is user-resizable
+     and its content is left-aligned, so permanently reserving 6px would
+     only shrink every view for a rare one-time reflow. */
+  .rp-body::-webkit-scrollbar { width: 6px; }
+  .rp-body::-webkit-scrollbar-track { background: transparent; }
+  .rp-body::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+  }
+  .rp-body:hover::-webkit-scrollbar-thumb { background: var(--faint); }
+  .rp-body::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  @supports not selector(::-webkit-scrollbar) {
+    .rp-body { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    .rp-body:hover { scrollbar-color: var(--faint) transparent; }
+  }
   .rp-foot {
     flex: 0 0 auto;
     border-top: 1px solid var(--line-soft);
