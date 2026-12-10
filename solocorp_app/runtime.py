@@ -326,7 +326,7 @@ class AppRuntime:
         """
 
         trimmed = validate_brief(brief)
-        # CEO quick intents first: the home shortcuts are AXIS CEO level
+        # CEO quick intents first: the home shortcuts are AXIS Core level
         # commands answered from local app state only. This check must run
         # before small_talk ("ดูงานค้าง" is short) and before any department
         # routing/tool/provider call, and it never creates a task.
@@ -721,7 +721,7 @@ class AppRuntime:
             brief,
             remaining=CEO_TURN_BUDGET_S,
             system_context=(
-                "ไม่มีแผนกรับงานนี้: ตอบในนาม AXIS CEO จากข้อมูลระบบเท่านั้น "
+                "ไม่มีแผนกรับงานนี้: ตอบในนาม AXIS Core จากข้อมูลระบบเท่านั้น "
                 "ห้ามอ้างว่ารันเครื่องมือหรือสร้างไฟล์แล้ว"
             ),
         )
