@@ -281,20 +281,28 @@ class ProviderClient:
         user_content = brief[:MAX_BRIEF_CHARS]
         if system_context:
             user_content = f"{user_content}\n\n[ระบบ] {system_context}"
-        body = json.dumps(
-            {
-                "model": settings.model,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": system_prompt or build_system_prompt(),
-                    },
-                    {"role": "user", "content": user_content},
-                ],
-                "temperature": 0.4,
-                "max_tokens": min(900, max(32, int(max_tokens))) if max_tokens else 900,
-            }
-        ).encode("utf-8")
+        request_fields: dict[str, Any] = {
+            "model": settings.model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": system_prompt or build_system_prompt(),
+                },
+                {"role": "user", "content": user_content},
+            ],
+            "temperature": 0.4,
+            "max_tokens": min(900, max(32, int(max_tokens))) if max_tokens else 900,
+        }
+        # Muse Ember has mandatory reasoning whose default effort ("max") can
+        # consume the whole output budget before any content is emitted.
+        # OpenRouter advertises `reasoning_effort=minimal` for this model;
+        # request it only for this model so other providers receive no new field.
+        if (
+            settings.provider.strip().lower() == "openrouter"
+            and "muse-ember" in settings.model.lower()
+        ):
+            request_fields["reasoning_effort"] = "minimal"
+        body = json.dumps(request_fields).encode("utf-8")
         request = urllib.request.Request(
             endpoint,
             data=body,

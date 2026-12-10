@@ -574,7 +574,7 @@ def test_settings_test_connection_pings_the_provider(app_shell) -> None:
     assert response.status_code == 200
     assert "เชื่อมต่อสำเร็จ" in response.text
     sent = app_shell.stub.requests[-1]["body"]
-    assert sent["max_tokens"] == 32  # the client floor for a ping
+    assert sent["max_tokens"] == 128  # leave room for mandatory reasoning
     assert sent["messages"][1]["content"] == "ping"
     assert "ข้อความจาก provider" in response.text
 
@@ -619,3 +619,61 @@ def test_settings_test_connection_without_provider(tmp_path: Path, monkeypatch) 
         assert "PROVIDER_UNCONFIGURED" in response.text
     finally:
         runtime.close()
+
+
+def test_openrouter_muse_ember_requests_minimal_reasoning_effort(
+    stub, tmp_path: Path, monkeypatch
+) -> None:
+    """Muse Ember needs output headroom inside its mandatory reasoning budget.
+
+    Verified against OpenRouter's advertised `reasoning_effort=minimal`
+    support for `meta/muse-ember-1.1:free`; other models must not receive
+    a new provider-specific field.
+    """
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    stub.response = _ok_response()
+    base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    store = ProviderStore(
+        config_path=tmp_path / "config" / "provider.json",
+        credentials_path=tmp_path / "config" / "provider.credentials.json",
+        env={},
+    )
+    store.save(
+        provider="openrouter",
+        model="meta/muse-ember-1.1:free",
+        base_url=base_url,
+        api_key="sk-openrouter-fake-offline",
+    )
+    client = ProviderClient(store)
+
+    result = client.complete("ตอบกลับแค่คำว่า พร้อม", max_tokens=120)
+
+    assert result["state"] == "configured"
+    sent = stub.requests[-1]
+    assert sent["body"]["model"] == "meta/muse-ember-1.1:free"
+    assert sent["body"]["max_tokens"] == 120
+    assert sent["body"]["reasoning_effort"] == "minimal"
+
+
+def test_non_muse_openrouter_model_does_not_receive_reasoning_effort(
+    stub, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    stub.response = _ok_response()
+    base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    store = ProviderStore(
+        config_path=tmp_path / "config" / "provider.json",
+        credentials_path=tmp_path / "config" / "provider.credentials.json",
+        env={},
+    )
+    store.save(
+        provider="openrouter",
+        model="meta-llama/llama-3.1-8b-instruct",
+        base_url=base_url,
+        api_key="sk-openrouter-fake-offline",
+    )
+    client = ProviderClient(store)
+
+    client.complete("hi")
+
+    assert "reasoning_effort" not in stub.requests[-1]["body"]
