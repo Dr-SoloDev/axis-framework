@@ -62,7 +62,7 @@ def test_maxplus_preset_matches_the_verified_endpoint() -> None:
 
 
 def test_settings_page_renders_every_preset(client) -> None:
-    html = client.get("/settings").text
+    html = client.get("/settings/provider").text
 
     for preset in PROVIDER_PRESETS:
         assert f'value="{preset["id"]}"' in html
@@ -75,7 +75,7 @@ def test_settings_page_renders_every_preset(client) -> None:
 def test_settings_page_has_no_inline_script(client) -> None:
     """CSP is script-src 'self'; preset behaviour lives in static/app.js."""
 
-    html = client.get("/settings").text
+    html = client.get("/settings/provider").text
     assert "<script>" not in html
     assert "/static/app.js" in html
 

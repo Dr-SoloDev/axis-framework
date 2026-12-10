@@ -218,13 +218,13 @@ def shell(tmp_path: Path, monkeypatch):
 
 def test_settings_page_shows_the_endpoint(shell) -> None:
     client, _ = shell
-    html = client.get("/settings").text
+    html = client.get("/settings/provider").text
     assert "จะเรียก: https://api.example.com/v1/chat/completions" in html
 
 
 def test_settings_hint_explains_root_url(shell) -> None:
     client, _ = shell
-    html = client.get("/settings").text
+    html = client.get("/settings/provider").text
     assert "รากของ API" in html
     assert "/chat/completions" in html
 
@@ -233,7 +233,7 @@ def test_invalid_save_shows_error_and_preview_without_writing(shell) -> None:
     client, store = shell
     token = client.cookies.get("solocorp_csrf")
     if not token:
-        client.get("/settings")
+        client.get("/settings/provider")
         token = client.cookies.get("solocorp_csrf")
 
     before = store.config_path.read_bytes()
@@ -258,5 +258,5 @@ def test_invalid_save_shows_error_and_preview_without_writing(shell) -> None:
 def test_unknown_provider_settings_shows_endpoint_error(shell) -> None:
     client, store = shell
     store.save(provider="custom-vendor", model="m1", api_key="sk-test-key-123456")
-    html = client.get("/settings").text
+    html = client.get("/settings/provider").text
     assert "base_url" in html  # endpoint_error text is rendered under Endpoint

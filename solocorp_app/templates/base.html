@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-theme="light">
+<html lang="{{ locale }}" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,9 +29,9 @@
           </button>
           <div class="crumb">
             {% if active_page == "home" %}
-            <b>หน้าแรก</b>
+            <b>{{ strings.home }}</b>
             {% else %}
-            <a href="/">หน้าแรก</a><span>/</span><b>{{ shell.page_label }}</b>
+            <a href="/">{{ strings.home }}</a><span>/</span><b>{{ shell.page_label }}</b>
             {% endif %}
           </div>
           <span class="spacer"></span>

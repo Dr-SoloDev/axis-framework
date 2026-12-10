@@ -744,7 +744,8 @@ def test_new_chat_lives_once_at_top_of_sidebar_history() -> None:
         < sidebar.index('class="sb-new-chat"')
         < sidebar.index('class="history-head"')
     )
-    assert ">New chat</span>" in sidebar
+    # Localized via i18n strings (th/en both render "New chat").
+    assert ">New chat</span>" in sidebar or "{{ strings.new_chat }}" in sidebar
     # styled as a quiet sidebar pill, inside the one hiding sidebar bar
     new_chat = _css_block(css, ".sb-new-chat")
     assert "border-radius: 999px" in new_chat

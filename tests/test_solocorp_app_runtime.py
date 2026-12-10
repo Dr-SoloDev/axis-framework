@@ -125,7 +125,8 @@ def read_config(shell) -> dict:
         ("/", "สวัสดีครับ Owner"),
         ("/modules", "MCP hub"),
         ("/tasks", "Task History"),
-        ("/settings", "Configure provider"),
+        ("/settings", "การตั้งค่า"),
+        ("/settings/provider", "Configure provider"),
     ],
 )
 def test_phase1_pages_render(shell, path, marker):

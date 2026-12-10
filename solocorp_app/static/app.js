@@ -727,6 +727,50 @@
       applyThemeUi();
     });
   }
+
+  // ---- theme choice on Settings (light / dark / system) ------------------
+  var themeChoiceBtns = document.querySelectorAll("[data-theme-choice]");
+  if (themeChoiceBtns.length) {
+    var storedThemeChoice = function () {
+      try {
+        var value = localStorage.getItem("axis-theme");
+        return value === "dark" || value === "system" ? value : "light";
+      } catch (error) {
+        return "light";
+      }
+    };
+    var syncThemeChoiceUi = function () {
+      var choice = storedThemeChoice();
+      themeChoiceBtns.forEach(function (btn) {
+        btn.setAttribute(
+          "aria-pressed",
+          String(btn.getAttribute("data-theme-choice") === choice)
+        );
+      });
+    };
+    var applyThemeChoice = function (choice) {
+      var dark =
+        choice === "dark" ||
+        (choice === "system" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute(
+        "data-theme",
+        dark ? "dark" : "light"
+      );
+      try {
+        localStorage.setItem("axis-theme", choice);
+      } catch (error) {
+        /* storage disabled */
+      }
+      syncThemeChoiceUi();
+    };
+    themeChoiceBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyThemeChoice(btn.getAttribute("data-theme-choice") || "light");
+      });
+    });
+    syncThemeChoiceUi();
+  }
 })();
 
 // MCP status pill: a two-way shortcut. Everywhere except the hub it opens the

@@ -54,6 +54,14 @@ from .catalog import (
 from .ceo_loop import redact_brief_for_api
 from .conversations import ConversationStore, participant_of
 from .cost import estimate_from_store, estimate_tokens
+from .i18n import (
+    LANG_COOKIE,
+    LOCALES,
+    LOCALE_LABELS,
+    locale_from_request,
+    normalize_locale,
+    strings_for,
+)
 from .live import live_status, queue_depths
 from .provider import PROVIDER_PRESETS, ProviderError
 from .runtime import AppRuntime, UnknownModuleError
@@ -351,6 +359,9 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
     runtime = getattr(request.app.state, "runtime", None)
     shell = _shell_context(runtime)
     shell["page_label"] = PAGE_LABELS.get(active_page, "AXIS")
+    locale = locale_from_request(request)
+    if active_page == "settings":
+        shell["page_label"] = strings_for(locale)["nav_settings"]
     return {
         "request": request,
         "active_page": active_page,
@@ -378,6 +389,8 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
             "requested_valid": False,
         },
         "app_version": APP_VERSION,
+        "locale": locale,
+        "strings": strings_for(locale),
         "csrf_token": getattr(request.state, "csrf_token", "")
         or request.cookies.get(CSRF_COOKIE, ""),
     }
@@ -385,6 +398,10 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
 
 def _notice(request: Request) -> dict[str, str] | None:
     code = request.query_params.get("notice", "")
+    if code == "language-saved":
+        # Localized with the just-saved preference (the cookie now carries it).
+        text = strings_for(locale_from_request(request))["language_saved"]
+        return {"kind": "ok", "text": text}
     return NOTICES.get(code)
 
 
@@ -2128,6 +2145,36 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             active_page="settings",
             extra={
                 "provider": runtime.provider.status(),
+                "locale_options": [
+                    {"value": loc, "label": LOCALE_LABELS[loc]} for loc in LOCALES
+                ],
+                "data_root": str(paths.data_root()),
+                "config_dir": str(paths.config_dir()),
+            },
+        )
+
+    @writes.post("/settings/language", include_in_schema=False)
+    async def save_language(request: Request):
+        form = await request.form()
+        locale = normalize_locale(str(form.get("language", "")))
+        response = _redirect("/settings?notice=language-saved")
+        response.set_cookie(
+            LANG_COOKIE,
+            locale,
+            max_age=60 * 60 * 24 * 365,
+            path="/",
+            samesite="lax",
+        )
+        return response
+
+    @reads.get("/settings/provider", include_in_schema=False)
+    def provider_page(request: Request):
+        return _render(
+            request,
+            "provider.html",
+            active_page="settings",
+            extra={
+                "provider": runtime.provider.status(),
                 "form": {
                     "errors": [],
                     "provider": "",
@@ -2159,7 +2206,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except ProviderError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_400_BAD_REQUEST,
                 extra={
@@ -2176,7 +2223,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except OSError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 extra={
@@ -2191,7 +2238,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 },
             )
 
-        return _redirect("/settings?notice=provider-saved")
+        return _redirect("/settings/provider?notice=provider-saved")
 
     @writes.post("/settings/provider/test", include_in_schema=False)
     async def test_provider(request: Request):
@@ -2241,7 +2288,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         }
         return _render(
             request,
-            "settings.html",
+            "provider.html",
             active_page="settings",
             extra={
                 "provider": runtime.provider.status(),
@@ -2268,7 +2315,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except ProviderError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_400_BAD_REQUEST,
                 extra={
@@ -2284,7 +2331,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except OSError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 extra={
@@ -2307,7 +2354,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except OSError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 extra={
@@ -2321,8 +2368,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 },
             )
         if removed:
-            return _redirect("/settings?notice=provider-cleared")
-        return _redirect("/settings?notice=provider-nothing")
+            return _redirect("/settings/provider?notice=provider-cleared")
+        return _redirect("/settings/provider?notice=provider-nothing")
 
     # ---------------------------------------------------------------- health
 

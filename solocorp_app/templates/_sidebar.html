@@ -4,7 +4,7 @@
       {% for item in sidebar_nav %}
       <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
         <svg class="ico"><use href="#i-{{ {'live': 'live', 'modules': 'grid', 'catalog': 'store', 'tasks': 'task', 'automations': 'clock'}[item.key] }}"/></svg>
-        <span class="label">{{ item.label }}</span>
+        <span class="label">{{ strings['nav_' ~ item.key] or item.label }}</span>
       </a>
       {% endfor %}
     </nav>
@@ -12,11 +12,11 @@
 
   <div class="sb-bottom">
     <div class="history">
-      <a class="sb-new-chat" href="/"><svg class="ico"><use href="#i-chat"/></svg><span>New chat</span></a>
+      <a class="sb-new-chat" href="/"><svg class="ico"><use href="#i-chat"/></svg><span>{{ strings.new_chat }}</span></a>
       <div class="history-head">
-        <span>ประวัติแชท</span>
+        <span>{{ strings.history }}</span>
       </div>
-      <input class="history-search" id="historySearch" type="search" placeholder="ค้นหาประวัติแชท..." aria-label="ค้นหาประวัติแชท" />
+      <input class="history-search" id="historySearch" type="search" placeholder="{{ strings.search_history }}" aria-label="{{ strings.history }}" />
       {% set history_ns = namespace(count=0) %}
       <div class="history-list" id="historyList">
       {% for group in shell.conversation_groups %}
