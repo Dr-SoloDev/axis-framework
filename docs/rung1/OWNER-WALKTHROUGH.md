@@ -141,7 +141,7 @@ ps --ppid "$APP" -o pid,args
 
 1. เปิด `http://127.0.0.1:8766/modules` (หน้า **MCP hub**)
 2. การ์ด **Content Creator** (`content-creator`) ขึ้นสถานะ `disabled` → กดสวิตช์เปิด
-3. ✅ ต้องเห็นสถานะเปลี่ยนเป็น `enabled` (แล้วเป็น `connected` เมื่อเชื่อมต่อได้)
+3. ✅ ต้องเห็นสถานะเปลี่ยนเป็น `connecting` (แล้วเป็น `connected` เมื่อเชื่อมต่อได้ · `enabled` = เปิดในตั้งค่า)
 
 > ⚠️ ยังไม่เปิดแล้วสั่ง `solocorp draft` → จบด้วย **exit 1** + hint ให้ไปเปิดที่ MCP hub
 > — **นี่คือพฤติกรรมที่ถูกต้อง ไม่ใช่บั๊ก**
