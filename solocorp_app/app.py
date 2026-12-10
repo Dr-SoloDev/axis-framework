@@ -1344,6 +1344,10 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     # ------------------------------------------------------------- CEO chat
 
+    @reads.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+
     @reads.get("/", include_in_schema=False)
     def index(request: Request):
         store = getattr(runtime, "conversations", None)
