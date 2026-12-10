@@ -1,0 +1,53 @@
+{% if brief_confirm %}
+<section id="briefConfirm" class="notice brief-confirm" aria-labelledby="briefConfirmTitle" data-brief-version="{{ brief_confirm.version }}">
+  <h2 id="briefConfirmTitle">Confirm Brief</h2>
+  <p class="muted small">ยังไม่มีงาน/ไฟล์/provider call เกิดขึ้น · confirmation ผูกกับ brief version + sha256 ด้านล่าง</p>
+
+  <dl class="brief-confirm-summary">
+    <dt><strong>Objective</strong></dt>
+    <dd><pre class="brief-original">{{ brief_confirm.objective }}</pre></dd>
+    <dt><strong>Scope</strong></dt>
+    <dd>{{ brief_confirm.scope }}</dd>
+    <dt><strong>Next Steps</strong></dt>
+    <dd>
+      <ul>
+        {% for step in brief_confirm.next_steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ul>
+    </dd>
+  </dl>
+
+  <p class="mono muted small">version {{ brief_confirm.version }} · sha256 {{ brief_confirm.brief_sha256[:12] }}…</p>
+
+  <div class="brief-confirm-actions">
+    <form method="post" action="/chat/confirm" class="inline-form brief-confirm-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="draft_id" value="{{ brief_confirm.draft_id }}" />
+      <input type="hidden" name="version" value="{{ brief_confirm.version }}" />
+      <input type="hidden" name="brief_sha256" value="{{ brief_confirm.brief_sha256 }}" />
+      <input type="hidden" name="conversation_id" value="{{ brief_confirm.conversation_id or active_conversation_id or '' }}" />
+      <input type="hidden" name="confirm" value="yes" />
+      <button type="submit" class="btn">Confirm Brief &amp; run</button>
+    </form>
+
+    <form method="post" action="/chat/draft" class="brief-edit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="replace_draft_id" value="{{ brief_confirm.draft_id }}" />
+      <input type="hidden" name="conversation_id" value="{{ brief_confirm.conversation_id or active_conversation_id or '' }}" />
+      <label class="args-field">
+        <span class="args-label">Edit brief before confirming</span>
+        <textarea name="brief" rows="4" maxlength="2000" required>{{ brief_confirm.brief }}</textarea>
+      </label>
+      <button type="submit" class="btn btn--ghost">Save edit + reconfirm</button>
+    </form>
+
+    <form method="post" action="/chat/cancel" class="inline-form brief-cancel-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="draft_id" value="{{ brief_confirm.draft_id }}" />
+      <input type="hidden" name="conversation_id" value="{{ brief_confirm.conversation_id or active_conversation_id or '' }}" />
+      <button type="submit" class="btn btn--ghost">Cancel</button>
+    </form>
+  </div>
+</section>
+{% endif %}
