@@ -2,7 +2,7 @@
   <div class="sb-top">
     <nav class="nav" aria-label="{{ strings.nav_aria }}">
       {% for item in sidebar_nav %}
-      <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
+      <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ strings['nav_' ~ item.key] or item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
         <svg class="ico"><use href="#i-{{ {'live': 'live', 'modules': 'grid', 'catalog': 'store', 'tasks': 'task', 'automations': 'clock'}[item.key] }}"/></svg>
         <span class="label">{{ strings['nav_' ~ item.key] or item.label }}</span>
       </a>

@@ -115,3 +115,25 @@ def test_home_and_modules_chrome_render_in_english(shell) -> None:
     modules = shell.client.get("/modules", headers=EN).text
     assert "Every module and tool in one place" in modules
     assert "โมดูลและ tools ทั้งหมดอยู่ที่เดียว" not in modules
+
+
+def test_history_group_labels_and_mobile_tabs_follow_language(shell) -> None:
+    conversation = shell.runtime.conversations.create("audit chat")
+    shell.runtime.conversations.append_turn(conversation["id"], "user", "hello audit")
+    html = shell.client.get("/", headers=EN).text
+    assert ">Today<" in html or ">Today</div>" in html
+    # Visible group label only — Thai data-fill briefs (functional commands
+    # sent to the router) legitimately remain in attributes.
+    assert ">วันนี้<" not in html
+    # Mobile tab bar labels come from the tab_* strings, not the Thai
+    # mobile_label constants baked into NAV_ITEMS.
+    assert 'mobile-tab__label">Tasks<' in html
+    assert 'mobile-tab__label">งาน<' not in html
+
+
+def test_context_meter_tooltip_follows_language() -> None:
+    from solocorp_app.app import _context_meter
+
+    conversation = {"turns": [{"role": "user", "text": "hello"}]}
+    assert "Room context" in _context_meter(conversation, "en")["tooltip"]
+    assert "บริบทของห้องนี้" in _context_meter(conversation)["tooltip"]

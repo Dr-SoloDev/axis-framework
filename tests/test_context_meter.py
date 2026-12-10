@@ -151,7 +151,8 @@ def test_meter_has_no_invented_ring_percentage(client) -> None:
 def test_context_meter_is_pure_and_client_has_no_extra_fetch() -> None:
     # It only reads the conversation dict it is given: no runtime, provider
     # or MCP handle can be reached from it.
-    assert list(inspect.signature(_context_meter).parameters) == ["conversation"]
+    params = list(inspect.signature(_context_meter).parameters)
+    assert params[0] == "conversation"  # locale is display-only, still pure
     for name in ("app.js", "home.js"):
         js = (STATIC / name).read_text(encoding="utf-8")
         assert "contextMeter" not in js, name

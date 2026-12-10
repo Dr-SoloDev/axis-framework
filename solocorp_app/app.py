@@ -604,9 +604,12 @@ def _summary_cards(
     ]
 
 
-def _task_groups(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Group task views by วันนี้ / เมื่อวาน / 7 วันก่อน / เก่ากว่า."""
+def _task_groups(
+    tasks: list[dict[str, Any]], locale: str = "th"
+) -> list[dict[str, Any]]:
+    """Group task views by today / yesterday / last 7 days / older."""
 
+    strings = strings_for(locale)
     today = datetime.now().astimezone().date()
     groups: dict[str, list[dict[str, Any]]] = {}
     for task in tasks[:60]:
@@ -616,16 +619,21 @@ def _task_groups(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
         except (TypeError, ValueError):
             day = None
         if day == today:
-            label = "วันนี้"
+            label = strings["group_today"]
         elif day == today - timedelta(days=1):
-            label = "เมื่อวาน"
+            label = strings["group_yesterday"]
         elif day is not None and day >= today - timedelta(days=7):
-            label = "7 วันก่อน"
+            label = strings["group_last7"]
         else:
-            label = "เก่ากว่า"
+            label = strings["group_older"]
         groups.setdefault(label, []).append(view)
 
-    order = ("วันนี้", "เมื่อวาน", "7 วันก่อน", "เก่ากว่า")
+    order = (
+        strings["group_today"],
+        strings["group_yesterday"],
+        strings["group_last7"],
+        strings["group_older"],
+    )
     return [
         {"label": label, "tasks": groups[label][:8]}
         for label in order
@@ -633,9 +641,12 @@ def _task_groups(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def _conversation_groups(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Group conversation index entries by วันนี้ / เมื่อวาน / 7 วันก่อน."""
+def _conversation_groups(
+    entries: list[dict[str, Any]], locale: str = "th"
+) -> list[dict[str, Any]]:
+    """Group conversation index entries by today / yesterday / last 7 days."""
 
+    strings = strings_for(locale)
     today = datetime.now().astimezone().date()
     groups: dict[str, list[dict[str, Any]]] = {}
     for entry in entries[:60]:
@@ -648,16 +659,16 @@ def _conversation_groups(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         except (TypeError, ValueError):
             day = None
         if day == today:
-            label = "วันนี้"
+            label = strings["group_today"]
         elif day == today - timedelta(days=1):
-            label = "เมื่อวาน"
+            label = strings["group_yesterday"]
         elif day is not None and day >= today - timedelta(days=7):
-            label = "7 วันก่อน"
+            label = strings["group_last7"]
         else:
             continue
         groups.setdefault(label, []).append(entry)
 
-    order = ("วันนี้", "เมื่อวาน", "7 วันก่อน")
+    order = (strings["group_today"], strings["group_yesterday"], strings["group_last7"])
     # No per-group cap: the sidebar collapses to the first 7 items and the
     # "show more" toggle reveals the rest (still bounded by entries[:60]).
     return [
@@ -679,7 +690,9 @@ def _format_token_count(count: int) -> str:
     return str(count)
 
 
-def _context_meter(conversation: dict[str, Any] | None) -> dict[str, Any] | None:
+def _context_meter(
+    conversation: dict[str, Any] | None, locale: str = "th"
+) -> dict[str, Any] | None:
     """Honest context-size badge for the current room, or None to hide it.
 
     Real provider usage wins when a stored turn carries it (the usage dict the
@@ -715,10 +728,7 @@ def _context_meter(conversation: dict[str, Any] | None) -> dict[str, Any] | None
             "tokens": real,
             "exact": True,
             "display": _format_token_count(real),
-            "tooltip": (
-                "บริบทของห้องนี้: usage จริงจาก provider "
-                "(จำนวนโทเคนของเทิร์นล่าสุดที่บันทึกไว้) · ไม่ได้เรียก provider ใหม่"
-            ),
+            "tooltip": strings_for(locale)["ctx_real_tooltip"],
         }
 
     text = "\n".join(
@@ -731,10 +741,7 @@ def _context_meter(conversation: dict[str, Any] | None) -> dict[str, Any] | None
         "tokens": tokens,
         "exact": False,
         "display": f"≈ {_format_token_count(tokens)}",
-        "tooltip": (
-            "บริบทของห้องนี้: ≈ ประมาณจากข้อความในห้อง (ตัวอักษร/4) · "
-            "ยังไม่มี usage จริงที่บันทึกไว้ · ไม่ได้เรียก provider"
-        ),
+        "tooltip": strings_for(locale)["ctx_est_tooltip"],
     }
 
 
@@ -1254,7 +1261,7 @@ def _shell_context(runtime: AppRuntime | None, locale: str = "th") -> dict[str, 
     try:
         store = getattr(runtime, "conversations", None)
         entries = store.list_index() if store is not None else []
-        conversation_groups = _conversation_groups(entries)
+        conversation_groups = _conversation_groups(entries, locale)
     except Exception:  # noqa: BLE001 - history must never break a page
         conversation_groups = []
     return {
@@ -1285,7 +1292,7 @@ def _home_context(runtime: AppRuntime, locale: str = "th") -> dict[str, Any]:
         reverse=True,
     )
 
-    task_groups = _task_groups(tasks)
+    task_groups = _task_groups(tasks, locale)
 
     artifacts: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -1367,7 +1374,9 @@ def _render(
     # Every page that renders a room (index, chat error, args request) gets
     # the same honest context badge; non-chat pages have no conversation.
     if "context_meter" not in context:
-        context["context_meter"] = _context_meter(context.get("conversation"))
+        context["context_meter"] = _context_meter(
+            context.get("conversation"), locale_from_request(request)
+        )
     return templates.TemplateResponse(
         request=request,
         name=template,
@@ -1896,7 +1905,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         )
 
     @reads.get("/api/home/terminal", include_in_schema=False)
-    def api_home_terminal() -> JSONResponse:
+    def api_home_terminal(request: Request) -> JSONResponse:
         context = _home_context(runtime, locale_from_request(request))
         home = context["home"]
         counts = context["counts"]
