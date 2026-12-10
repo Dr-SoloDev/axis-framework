@@ -12,7 +12,9 @@
 
 ## Phases
 
-### Phase A — rename + production intake + prompt restructure  [in progress]
+### Phase A — rename + production intake + prompt restructure  [done]
+**Merged PR #205 · merge `e07cb38` · CI 7/7 · local 2481 passed / 0 failed / 3 skipped · real browser + checkpoint.**
+**Commits:** `a479917` implementation · `e07cb38` merge into `main`.
 **No execution-contract change. Current app routes supported work on user submit.**
 
 - `home.html`: name/title, first interaction, Objective / Deliverable / Constraints
@@ -26,11 +28,14 @@
 - Acceptance: rendered output, prompt contract, first interaction, legacy reads, routing unaffected,
   scoped + full tests, real browser, commit + PR + checkpoint.
 
-### Phase B — canonical external `SOUL.md` source  [not started]
-- Add canonical `AXIS Core SOUL.md` / template (choose location + package-data).
-- `build_system_prompt()` reads/parses source or generated template; no divergent second copy.
-- Add source→generated sync + `.format(...)` + packaging + drift tests.
-- **Checkpoint Phase A first.** Do not merge A+B in one PR.
+### Phase B — canonical external `SOUL.md` source  [in progress]
+- Canonical source: `solocorp_app/prompts/AXIS-CORE-SOUL.md`
+- `AXIS_CORE_SYSTEM_PROMPT` reads that packaged Markdown; `build_system_prompt()` applies
+  `{routes}` `{enabled}` `{connected}` `{provider}` `{model}` `.format(...)`; no divergent second copy.
+- Package-data `solocorp_app.prompts/*.md`.
+- Tests: source==rendered-source `.format`, all placeholders, no embedded duplicate,
+  actual `pip wheel` + zip source check.
+- **Phase A checkpoint complete.** Separate PR; do not merge A+B.
 
 ### Phase C — Confirm Brief execution gate  [not started]
 - Add `draft → await confirmation → confirmed run`, confirmation/edit/cancel states + UI.
