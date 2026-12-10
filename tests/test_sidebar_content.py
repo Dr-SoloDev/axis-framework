@@ -31,6 +31,7 @@ STATIC = Path(__file__).resolve().parents[1] / "solocorp_app" / "static"
 PAGES = (
     ("/", "หน้าแรก"),
     ("/modules", "MCP"),
+    ("/catalog", "ตลาด MCP"),
     ("/tasks", "งาน"),
     ("/automations", "ออโตเมชั่น"),
     ("/live", "Live"),
@@ -87,13 +88,15 @@ def test_sidebar_order_and_labels(shell) -> None:
 
     assert [href for href, _body in anchors] == [
         "/modules#tools",
+        "/catalog",
         "/tasks",
         "/automations",
         "/live",
     ]
-    assert labels == ["MCP tools", "งาน", "ออโตเมชั่น", "Live"]
+    assert labels == ["MCP tools", "ตลาด MCP", "งาน", "ออโตเมชั่น", "Live"]
     assert [item["key"] for item in SIDEBAR_ITEMS] == [
         "modules",
+        "catalog",
         "tasks",
         "automations",
         "live",
@@ -126,6 +129,7 @@ def test_every_sidebar_link_is_a_full_page(shell) -> None:
         hrefs = re.findall(r'class="nav-item[^"]*"[^>]*href="([^"]+)"', html)
         assert hrefs == [
             "/modules#tools",
+            "/catalog",
             "/tasks",
             "/automations",
             "/live",

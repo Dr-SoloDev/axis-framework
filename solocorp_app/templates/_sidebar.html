@@ -3,7 +3,7 @@
     <nav class="nav" aria-label="หลัก">
       {% for item in sidebar_nav %}
       <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
-        <svg class="ico"><use href="#i-{{ {'live': 'live', 'modules': 'grid', 'tasks': 'task', 'automations': 'clock'}[item.key] }}"/></svg>
+        <svg class="ico"><use href="#i-{{ {'live': 'live', 'modules': 'grid', 'catalog': 'store', 'tasks': 'task', 'automations': 'clock'}[item.key] }}"/></svg>
         <span class="label">{{ item.label }}</span>
       </a>
       {% endfor %}

@@ -28,6 +28,7 @@ STATIC = REPO / "solocorp_app" / "static"
 PAGES = (
     ("/", "home"),
     ("/modules", "modules"),
+    ("/catalog", "catalog"),
     ("/tasks", "tasks"),
     ("/automations", "automations"),
     ("/settings", "settings"),
@@ -149,6 +150,7 @@ def test_sidebar_active_state_matches_page(client) -> None:
         href = {item["href"] for item in active}
         expected = {
             "modules": "/modules#tools",
+            "catalog": "/catalog",
             "tasks": "/tasks",
             "automations": "/automations",
             "live": "/live",
@@ -165,6 +167,7 @@ def test_sidebar_lists_the_nav_items_once(client) -> None:
     nav = _sidebar_nav(client.get("/").text)
     assert [item["href"] for item in nav] == [
         "/modules#tools",
+        "/catalog",
         "/tasks",
         "/automations",
         "/live",
@@ -194,6 +197,7 @@ def test_sidebar_has_no_top_search_or_brand_row(client) -> None:
         # main nav and bottom settings link are untouched (Home removed)
         assert [item["href"] for item in _sidebar_nav(html)] == [
             "/modules#tools",
+            "/catalog",
             "/tasks",
             "/automations",
             "/live",
@@ -215,6 +219,7 @@ def test_sidebar_has_exactly_one_settings_link_at_the_bottom(client) -> None:
         assert sidebar.count('href="/settings"') == 1, path
         assert [item["href"] for item in _sidebar_nav(html)] == [
             "/modules#tools",
+            "/catalog",
             "/tasks",
             "/automations",
             "/live",

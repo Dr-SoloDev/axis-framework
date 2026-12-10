@@ -54,11 +54,12 @@ def test_sidebar_has_main_features_and_one_mcp_tools_button(client) -> None:
     # main nav carries no settings item; the single /settings link is the
     # bottom .settings-row one (NAV_ITEMS itself still includes settings,
     # which MOBILE_TABS is sourced from — asserted below).
-    assert hrefs == ["/modules#tools", "/tasks", "/automations", "/live"]
+    assert hrefs == ["/modules#tools", "/catalog", "/tasks", "/automations", "/live"]
     assert sidebar.count('href="/settings"') == 1
     assert [item["key"] for item in NAV_ITEMS] == [
         "home",
         "modules",
+        "catalog",
         "tasks",
         "automations",
         "live",

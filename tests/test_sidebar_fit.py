@@ -56,6 +56,7 @@ def test_sidebar_has_all_main_links_in_order(client) -> None:
     hrefs = re.findall(r'class="nav-item[^"]*"[^>]*href="([^"]+)"', nav.group(1))
     assert hrefs == [
         "/modules#tools",
+        "/catalog",
         "/tasks",
         "/automations",
         "/live",

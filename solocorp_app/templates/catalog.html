@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}ตลาด MCP{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>ตลาด MCP</h1>
+  <p class="lede">
+    ค้นหา MCP ตามประเภทงานจากตัวที่ติดตั้งในเครื่องนี้แล้ว — เฟส MVP นี้เป็นหน้าร้านของ
+    MCP ภายใน Axis ก่อน ตลาดของผู้พัฒนาภายนอก การชำระเงิน และรีวิวจริงจะตามมาในเฟสถัดไป
+  </p>
+</section>
+
+{% if hero %}
+<section class="catalog-hero" data-catalog-hero aria-label="แนะนำจาก Axis">
+  <div class="catalog-hero-tag">แนะนำจาก Axis</div>
+  {% for entry in hero %}
+  <article class="catalog-hero-slide{% if loop.first %} is-active{% endif %}" data-hero-slide>
+    <div class="catalog-hero-media dept-{{ entry.id }}" aria-hidden="true">
+      <span class="catalog-cover-letter">{{ entry.name[:1] }}</span>
+    </div>
+    <div class="catalog-hero-body">
+      <div class="catalog-hero-text">
+        <span class="chip">{{ entry.job_label }}</span>
+        <span class="catalog-badge">{{ entry.publisher_label }}</span>
+        <h2>{{ entry.name }}</h2>
+        <p class="catalog-hero-summary">{{ entry.summary }}</p>
+      </div>
+      <div class="card-actions catalog-hero-actions">
+        <a class="btn btn--primary" href="{{ entry.detail_url }}">ดูรายละเอียด</a>
+        <a class="btn btn--ghost" href="/modules">เปิด/จัดการที่ Modules</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+  {% if hero | length > 1 %}
+  <div class="catalog-hero-dots" role="tablist" aria-label="เลือกสไลด์แนะนำ">
+    {% for entry in hero %}
+    <button type="button" class="catalog-hero-dot{% if loop.first %} is-active{% endif %}" data-hero-dot="{{ loop.index0 }}" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-label="แสดง {{ entry.name }}"></button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="toolbar catalog-toolbar">
+  <form method="get" action="/catalog" class="catalog-filters" role="search">
+    <label class="field catalog-search">
+      <span class="field-label">ค้นหา MCP</span>
+      <input class="input" type="search" name="q" value="{{ query }}" placeholder="เช่น งบ, คอนเทนต์, ทดสอบ..." autocomplete="off" />
+    </label>
+    <label class="field">
+      <span class="field-label">ประเภทงาน</span>
+      <select class="input" name="job">
+        <option value="all"{% if job == 'all' %} selected{% endif %}>ทุกประเภทงาน ({{ total_count }})</option>
+        {% for option in job_options %}
+        <option value="{{ option.key }}"{% if job == option.key %} selected{% endif %}>{{ option.label }} ({{ option.count }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="card-actions">
+      <button type="submit" class="btn btn--primary">ค้นหา</button>
+      {% if query or job != 'all' %}
+      <a class="btn btn--ghost" href="/catalog">ล้างตัวกรอง</a>
+      {% endif %}
+    </div>
+  </form>
+  <span class="muted small">แสดง {{ entries | length }} จาก {{ total_count }} รายการ</span>
+</section>
+
+{% if entries %}
+<div class="catalog-grid">
+  {% for entry in entries %}
+  <article class="catalog-card" id="catalog-{{ entry.id }}">
+    <div class="catalog-card-media dept-{{ entry.id }}" aria-hidden="true">
+      <span class="catalog-cover-letter">{{ entry.name[:1] }}</span>
+      <span class="catalog-card-status status status--{{ entry.status_text }}">{{ entry.status_text }}</span>
+    </div>
+    <div class="catalog-card-name">
+      <div class="catalog-card-top">
+        <span class="chip">{{ entry.job_label }}</span>
+      </div>
+      <h2><a href="{{ entry.detail_url }}">{{ entry.name }}</a></h2>
+      <p class="mono muted small">{{ entry.id }}{% if entry.version %} · v{{ entry.version }}{% endif %} · {{ entry.status_text }}</p>
+    </div>
+    <div class="catalog-card-details">
+      <p class="catalog-summary">{{ entry.summary }}</p>
+      <p class="catalog-meta-line">
+        <span class="catalog-badge">{{ entry.publisher_label }}</span>
+        <span class="muted small catalog-rating">
+          {% if entry.rating is not none %}
+          คะแนน {{ entry.rating }}{% if entry.rating_count %} · {{ entry.rating_count }} รีวิว{% endif %}
+          {% else %}
+          ยังไม่มีรีวิว
+          {% endif %}
+          ·
+          {% if entry.tools_known %}
+          {{ entry.tool_count }} tools
+          {% else %}
+          tools: —
+          {% endif %}
+        </span>
+      </p>
+      <div class="card-actions">
+        <a class="btn btn--primary" href="{{ entry.detail_url }}">ดูรายละเอียด</a>
+        <a class="btn btn--ghost" href="/modules">Modules</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <p><strong>ไม่พบ MCP ที่ตรงกับเงื่อนไข</strong></p>
+  <p class="muted">ลองเปลี่ยนคำค้นหาหรือประเภทงาน หรือ <a href="/catalog">ล้างตัวกรอง</a> เพื่อดูทั้งหมด</p>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/catalog.js" defer></script>
+{% endblock %}
