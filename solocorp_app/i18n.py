@@ -347,7 +347,7 @@ ROUND2_STRINGS: dict[str, dict[str, str]] = {
         "trigger_every_fmt": "ทุก {value}",
         "trigger_at_fmt": "ครั้งเดียว {at}",
         "hello_owner": "สวัสดีครับ Owner",
-        "home_subtitle": "วันนี้อยากให้ AXIS CEO ช่วยอะไรครับ?",
+        "home_subtitle": "วันนี้คุณต้องการสร้าง พัฒนา หรือจัดการเรื่องอะไรครับ?",
         "thread_with": "สนทนากับ",
         "thread_meta_fmt": "{count} ข้อความ · เริ่ม {when}",
         "task_assigned_prefix": "งานที่มอบหมายให้แผนก:",
@@ -573,7 +573,7 @@ ROUND2_STRINGS: dict[str, dict[str, str]] = {
         "trigger_every_fmt": "every {value}",
         "trigger_at_fmt": "One-time at {at}",
         "hello_owner": "Hello, Owner",
-        "home_subtitle": "What can AXIS CEO do for you today?",
+        "home_subtitle": "What would you like to create, build or manage today?",
         "thread_with": "Chatting with",
         "thread_meta_fmt": "{count} messages · started {when}",
         "task_assigned_prefix": "Assigned department:",
@@ -799,7 +799,7 @@ ROUND2_STRINGS: dict[str, dict[str, str]] = {
         "trigger_every_fmt": "每 {value}",
         "trigger_at_fmt": "一次性于 {at}",
         "hello_owner": "你好，Owner",
-        "home_subtitle": "今天 AXIS CEO 能帮你做什么？",
+        "home_subtitle": "今天您想创建、开发或管理什么？",
         "thread_with": "正在与",
         "thread_meta_fmt": "{count} 条消息 · 开始于 {when}",
         "task_assigned_prefix": "指派部门：",
@@ -903,6 +903,15 @@ STRINGS["zh-CN"]["tools_what_header"] = "用途"
 STRINGS["th"]["hero_show_slide"] = "แสดง {name}"
 STRINGS["en"]["hero_show_slide"] = "Show {name}"
 STRINGS["zh-CN"]["hero_show_slide"] = "显示 {name}"
+STRINGS["th"]["hero_lead_pre"] = "ผมคือ"
+STRINGS["en"]["hero_lead_pre"] = "I am"
+STRINGS["zh-CN"]["hero_lead_pre"] = "我是"
+STRINGS["th"]["hero_lead_suf"] = "— Chief Orchestrator ผู้ดูแลภาพรวมระบบและรับบรีฟงานหลัก"
+STRINGS["en"]["hero_lead_suf"] = "— Chief Orchestrator overseeing the whole system and intake of main briefs"
+STRINGS["zh-CN"]["hero_lead_suf"] = "—— 负责全局系统与主要任务接收的首席编排者"
+STRINGS["th"]["hero_goals"] = "เป้าหมายหลัก · ผลลัพธ์ที่ต้องการ · เงื่อนไขสำคัญ"
+STRINGS["en"]["hero_goals"] = "Main goal · Desired outcome · Key constraints"
+STRINGS["zh-CN"]["hero_goals"] = "主要目标 · 期望成果 · 关键条件"
 STRINGS["th"]["group_today"] = "วันนี้"
 STRINGS["en"]["group_today"] = "Today"
 STRINGS["zh-CN"]["group_today"] = "今天"

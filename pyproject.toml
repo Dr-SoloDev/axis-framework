@@ -40,7 +40,7 @@ include = ["axis_mcp*", "solocorp_app*", "solocorp_skills*"]
 exclude = ["axis_mcp.central_bus*", "axis_mcp.tools*", "tests*"]
 
 [tool.setuptools.package-data]
-solocorp_app = ["templates/*.html", "static/*"]
+solocorp_app = ["templates/*.html", "static/*", "prompts/*.md"]
 axis_mcp = [
   "departments/content_skills/media-production/*.md",
   "assets/docs/brand/*.md",

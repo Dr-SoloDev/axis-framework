@@ -121,7 +121,7 @@
     });
   });
 
-  // Home composer: submit the brief to the existing CEO chat route.
+  // Home composer: prepare an exact Confirm Brief; no work runs before confirmation.
   const composer = document.getElementById('homeComposer');
   const brief = document.getElementById('brief');
   brief?.addEventListener('keydown', (e) => {

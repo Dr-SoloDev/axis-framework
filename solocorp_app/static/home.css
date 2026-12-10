@@ -593,7 +593,7 @@
   .turn--assistant { align-items: flex-start; }
   .turn-body { max-width: min(620px, 82%); min-width: 0; }
   /* Assistant answers read as plain flowing text (no bubble, no avatar box);
-     the small gray sender line keeps the AXIS CEO identity. */
+     the small gray sender line keeps the AXIS Core identity. */
   .turn--assistant .turn-body { max-width: 100%; flex: 1 1 auto; }
   .turn-sender {
     margin-bottom: 4px;

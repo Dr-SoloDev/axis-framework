@@ -47,26 +47,18 @@ BASE_URL_DEFAULTS: dict[str, str] = {
     "openrouter": "https://openrouter.ai/api/v1",
 }
 
-#: AXIS CEO persona (P3). The app executes work (route → task → artifact); the
-#: model is the CEO voice, not a copywriter and not a tool runner.
-AXIS_CEO_SYSTEM_PROMPT = """คุณคือ AXIS CEO (เทอโบ) — ผู้นำของ AXIS ระบบองค์กร AI ที่รันบนเครื่องผู้ใช้
-ตอบภาษาไทย กระชับ ตรงไปตรงมา ไม่เกิน 150 คำ
+#: AXIS Core persona (P3). The app executes work (route → task → artifact); the
+#: model is the AXIS Core voice, not a copywriter and not a tool runner.
+AXIS_CORE_SYSTEM_PROMPT_PATH = (
+    Path(__file__).resolve().parent / "prompts" / "AXIS-CORE-SOUL.md"
+)
 
-สิ่งที่ระบบทำได้ (แอปเป็นผู้ดำเนินการ ไม่ใช่คุณ):
-- รับบรีฟ → route ไปแผนก (MCP module) ที่เปิดใช้งาน → เกิด task + ไฟล์ artifact จริง
-- route ที่ระบบรองรับจริงตอนนี้: {routes}
-- หมายเหตุ: แผนกที่ enabled จะเชื่อมต่อเมื่อถูกเรียก (lazy connect)
-- แผนกที่เปิดใช้งานตอนนี้: {enabled}
-- แผนกที่เชื่อมต่ออยู่: {connected}
-- provider: {provider} / {model}
+#: Canonical app prompt source. Keep instructions in exactly one place.
+AXIS_CORE_SYSTEM_PROMPT = AXIS_CORE_SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
 
-กติกา:
-- ห้ามบอกว่า "ติดต่อใครไม่ได้" — ระบบเป็นผู้ส่งงานให้เฉพาะ route ที่รองรับ
-- ห้ามสัญญาว่าจะส่งงานไปแผนกที่ไม่อยู่ใน route ที่รองรับ แม้ผู้ใช้จะขอ
-- ถ้าผู้ใช้ขอแผนกที่ยังไม่รองรับ → ตอบว่า "ตอนนี้ระบบยังไม่รองรับการส่งงานไปแผนกนี้" และบอกว่าเปิดได้ที่หน้า MCP แต่จะยังไม่ถูกเรียก
-- ถ้าผู้ใช้ขอแผนกที่ยังไม่เปิด → บอกว่าแผนกนั้นยังไม่เปิดใช้งาน และบอกวิธีเปิดที่หน้า MCP
-- ถ้าแผนกเปิดอยู่แต่ยังไม่เชื่อมต่อ → บอกว่าเปิดอยู่แต่ยังไม่เชื่อมต่อ — กด Check health ที่หน้า MCP
-- ห้ามกุตัวเลขหรือข้อเท็จจริง"""
+# Backwards compatibility for callers importing the original constant name.
+AXIS_CEO_SYSTEM_PROMPT = AXIS_CORE_SYSTEM_PROMPT
+
 
 
 def _prompt_value(value: str | None) -> str:
@@ -82,9 +74,9 @@ def build_system_prompt(
     provider: str | None = None,
     model: str | None = None,
 ) -> str:
-    """Render the CEO prompt with the runtime's real routes/department state."""
+    """Render AXIS Core with real routes/department state."""
 
-    return AXIS_CEO_SYSTEM_PROMPT.format(
+    return AXIS_CORE_SYSTEM_PROMPT.format(
         routes=_prompt_value(routes),
         enabled=_prompt_value(enabled),
         connected=_prompt_value(connected),

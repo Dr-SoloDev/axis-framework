@@ -7,12 +7,14 @@
             <div class="notice notice--error" role="alert">{{ chat_error }}</div>
 {% endif %}
 
+{% include "_confirm_brief.html" %}
+
 {% if conversation %}
             <div class="thread">
               <header class="thread-head">
                 <div>
                   <h1 title="{{ conversation.title }}">{{ conversation.title }}</h1>
-                  <p class="thread-participant">{{ strings.thread_with }} <strong>AXIS CEO</strong> <span class="muted small">({{ conversation.participant or 'axis-ceo' }})</span></p>
+                  <p class="thread-participant">{{ strings.thread_with }} <strong>AXIS Core</strong> <span class="muted small">(Chief Orchestrator)</span></p>
                   <p class="thread-meta muted small">{{ strings.thread_meta_fmt.format(count=conversation.turns|length, when=conversation.created_at | short_ts) }}</p>
                 </div>
               </header>
@@ -21,7 +23,7 @@
                 {% for turn in conversation.turns %}
                 <div class="turn turn--{{ turn.role }}" data-task-id="{{ turn.task_id or '' }}">
                   <div class="turn-body">
-                    {% if turn.role == "assistant" %}<div class="turn-sender">AXIS CEO</div>{% endif %}
+                    {% if turn.role == "assistant" %}<div class="turn-sender">AXIS Core</div>{% endif %}
                     <div class="bubble">{{ turn.text }}</div>
                     <div class="turn-meta">
                       {{ turn.ts | short_ts }}
@@ -91,7 +93,9 @@
             <div class="hero">
               <div class="hero-mark">A</div>
               <h1>{{ strings.hello_owner }}</h1>
+              <p class="hero-lead">{{ strings.hero_lead_pre }} <strong>AXIS Core</strong> {{ strings.hero_lead_suf }}</p>
               <p>{{ strings.home_subtitle }}</p>
+              <p class="muted small">{{ strings.hero_goals }}</p>
             </div>
 
             <section class="mobile-summary" aria-label="{{ strings.sugg_status }}">

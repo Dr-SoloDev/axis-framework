@@ -370,7 +370,7 @@ def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> No
     system = sent["messages"][0]["content"]
     user = sent["messages"][1]["content"]
 
-    assert "AXIS CEO" in system
+    assert "AXIS Core" in system
     assert "content writer" not in system.lower()
     assert (
         "route ที่ระบบรองรับจริงตอนนี้: "
@@ -395,7 +395,7 @@ def test_persona_source_has_no_content_writer_prompt() -> None:
         Path(__file__).resolve().parents[1] / "solocorp_app" / "llm.py"
     ).read_text(encoding="utf-8")
     assert "content writer" not in source.lower()
-    assert "AXIS CEO" in source
+    assert "AXIS Core" in source
 
 
 def test_prompt_falls_back_to_dashes_without_runtime_values() -> None:
@@ -530,7 +530,7 @@ def test_no_provider_call_when_task_has_no_artifact(
     ceo_calls = [
         request
         for request in stub.requests
-        if "AXIS CEO" in request["body"]["messages"][0]["content"]
+        if "AXIS Core" in request["body"]["messages"][0]["content"]
     ]
     assert ceo_calls == [], "the CEO provider turn must not run for a doomed task"
     # B3 hybrid: at most one small intent call may precede the doomed route.

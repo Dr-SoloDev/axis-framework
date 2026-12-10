@@ -1,4 +1,4 @@
-<form class="composer" id="homeComposer" method="post" action="/chat">
+<form class="composer" id="homeComposer" method="post" action="/chat/draft">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
   {% if conversation %}<input type="hidden" name="conversation_id" value="{{ conversation.id }}" />{% endif %}
   <div class="composer-pill">
