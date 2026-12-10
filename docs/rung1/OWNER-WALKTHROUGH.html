@@ -268,7 +268,7 @@ ps --ppid "$APP" -o pid,args</pre></div>
   <div class="cp" data-cp="c6">
     <label class="cp-head"><input type="checkbox"><span class="cp-id">C6</span><span class="cp-title">ไฟล์งานแรก (ยังไม่ต้องใช้ key)</span></label>
     <div class="cp-body">
-      <div class="expect"><b>ก่อนสั่งงาน — เปิด Content Creator ที่หน้า <code>/modules</code> (1 คลิก):</b><br>การ์ด <b>Content Creator</b> (<code>content-creator</code>) ขึ้น <code>disabled</code> → กดสวิตช์เปิด → ต้องเห็น <code>enabled</code> (แล้วเป็น <code>connected</code> เมื่อเชื่อมต่อได้)</div>
+      <div class="expect"><b>ก่อนสั่งงาน — เปิด Content Creator ที่หน้า <code>/modules</code> (1 คลิก):</b><br>การ์ด <b>Content Creator</b> (<code>content-creator</code>) ขึ้น <code>disabled</code> → กดสวิตช์เปิด → ต้องเห็น <code>connecting</code> (แล้วเป็น <code>connected</code> เมื่อเชื่อมต่อได้ · <code>enabled</code> = เปิดในตั้งค่า)</div>
       <div class="fails">ถ้ายังไม่เปิดแล้วสั่ง <code>solocorp draft</code> → <b>exit 1</b> + hint ให้ไปเปิดที่ MCP hub — <b>ถูกต้อง ไม่ใช่บั๊ก</b></div>
       <div class="cmd"><button class="copy">คัดลอก</button><pre>solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็กต้องมีระบบ" --audience "เจ้าของธุรกิจ"</pre></div>
       <div class="expect"><b>ควรเห็น JSON:</b><br><code>"status":"completed"</code> · <code>"task_id":"task-…"</code> · <code>"artifact":"…/central_bus/content/….md"</code> · <code>"sha256":"…"</code></div>
