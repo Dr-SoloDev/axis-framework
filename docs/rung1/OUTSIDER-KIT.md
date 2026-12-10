@@ -120,7 +120,9 @@ solocorp draft \
 }
 ```
 
-- **เปิดไฟล์ที่ `artifact`** — ต้องมีเนื้อหาจริง
+- **เปิดไฟล์ที่ `artifact`** — ไฟล์จริง + อ่านได้
+- เนื้อหาเป็น **scaffold + Brief + Brand Context + โครงสำเร็จรูป** (เช่น Hook / Outline / Draft) · `Draft` และช่อง `[...]` อาจเป็น placeholder ไม่ใช่งานเผยแพร่
+- `human_review_required` = true → **ต้องคนเติม/รีวิวก่อนใช้** · เนื้อหาจากโมเดลในแชต (ขั้นที่ 7) ไม่ได้เซฟกลับในไฟล์นี้โดยอัตโนมัติ
 - ไฟล์หลักฐานทั้งหมดอยู่ที่ `~/.local/share/solocorp/`
   (Windows/macOS: ดู path ที่พิมพ์ออกมาใน `artifact`)
 - ถ้า `status` เป็น `failed` → ไม่มีไฟล์จริง ให้ส่งข้อความ error กลับมา
