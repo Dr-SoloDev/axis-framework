@@ -83,24 +83,21 @@
     </div>
     <div class="catalog-card-details">
       <p class="catalog-summary">{{ entry.summary }}</p>
-      {% if entry.suitable_for %}<p class="muted small catalog-suitable">เหมาะกับ: {{ entry.suitable_for }}</p>{% endif %}
-    </div>
-    <div class="catalog-card-meta">
       <p class="catalog-meta-line">
         <span class="catalog-badge">{{ entry.publisher_label }}</span>
-      </p>
-      <p class="muted small catalog-rating">
-        {% if entry.rating is not none %}
-        คะแนน {{ entry.rating }}{% if entry.rating_count %} · {{ entry.rating_count }} รีวิว{% endif %}
-        {% else %}
-        ยังไม่มีรีวิว
-        {% endif %}
-        ·
-        {% if entry.tools_known %}
-        {{ entry.tool_count }} tools
-        {% else %}
-        tools: —
-        {% endif %}
+        <span class="muted small catalog-rating">
+          {% if entry.rating is not none %}
+          คะแนน {{ entry.rating }}{% if entry.rating_count %} · {{ entry.rating_count }} รีวิว{% endif %}
+          {% else %}
+          ยังไม่มีรีวิว
+          {% endif %}
+          ·
+          {% if entry.tools_known %}
+          {{ entry.tool_count }} tools
+          {% else %}
+          tools: —
+          {% endif %}
+        </span>
       </p>
       <div class="card-actions">
         <a class="btn btn--primary" href="{{ entry.detail_url }}">ดูรายละเอียด</a>

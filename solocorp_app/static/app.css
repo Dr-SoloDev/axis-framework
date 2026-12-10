@@ -813,18 +813,19 @@ code,
 .catalog-card {
   aspect-ratio: 1 / 1; overflow: hidden;
   display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  grid-template-areas: "media name" "details details";
   background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
 }
 .catalog-card-media {
-  position: relative;
+  grid-area: media; position: relative;
   min-height: 0; display: flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--accent) 14%, var(--panel)); color: var(--accent);
 }
 .catalog-card-media .catalog-cover-letter { font-size: 2.6rem; }
 .catalog-card-status { position: absolute; left: 8px; bottom: 8px; }
 .catalog-card-name {
+  grid-area: name;
   min-height: 0; overflow: hidden; padding: 12px 14px;
-  border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
 }
 .catalog-card-name .catalog-card-top { margin-bottom: 6px; }
 .catalog-card-name h2 {
@@ -836,21 +837,13 @@ code,
 .catalog-card-name h2 a:hover { text-decoration: underline; }
 .catalog-card-name p { margin: 0; }
 .catalog-card-details {
-  min-height: 0; overflow: hidden; padding: 12px 14px;
-  border-top: 1px solid var(--line);
+  grid-area: details;
+  min-height: 0; overflow: hidden; padding: 10px 14px 12px;
+  display: flex; flex-direction: column; gap: 5px;
 }
 .catalog-summary {
   margin: 0; line-height: 1.4;
-  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
-}
-.catalog-suitable {
-  line-height: 1.35; margin: 6px 0 0;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.catalog-card-meta {
-  min-height: 0; overflow: hidden; padding: 10px 12px;
-  border-left: 1px solid var(--line); border-top: 1px solid var(--line);
-  display: flex; flex-direction: column; gap: 6px;
 }
 .catalog-card-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .catalog-meta-line { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -858,10 +851,7 @@ code,
   font-size: 0.72rem; font-weight: 700; color: var(--accent);
   border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px;
 }
-.catalog-rating {
-  margin: 0; line-height: 1.3;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
+.catalog-rating { line-height: 1.3; }
 .catalog-card .card-actions { margin-top: auto; flex-wrap: nowrap; gap: 6px; }
 .catalog-card .btn {
   flex: 1 1 0; min-width: 0; padding: 5px 8px; font-size: 0.8rem;
