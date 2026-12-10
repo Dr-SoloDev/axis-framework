@@ -79,12 +79,14 @@ def test_short_viewport_rule_gives_the_top_block_its_content_height() -> None:
     # content-sized top: nav + MCP card are not squeezed into half the viewport
     assert ".sb-top { flex: 0 0 auto; overflow: visible; }" in block
     # short heights use the same whole-bar flow: nothing shrinks or clips,
-    # the bottom group keeps its content height after the history, and no
-    # nested scroller returns — the sidebar bar itself scrolls
+    # the bottom group keeps its content height after the history, and the
+    # history list is the one allowed nested scroller (Owner request
+    # 2026-12-10: long chat history scrolls inside its own box).
     assert ".sb-bottom { flex: 1 0 auto; overflow: visible; }" in block
     assert ".history { flex: 0 0 auto; overflow: visible; }" in block
     assert ".settings { flex: 0 0 auto; margin-top: auto; overflow: visible; }" in block
-    assert "overflow: auto" not in block
+    assert ".history-list" in css
+    assert "overflow-y: auto" in css
 
     # the rule is scoped to short desktop heights (>=721px wide only)
     assert "max-height: 900px" in match.group(0)

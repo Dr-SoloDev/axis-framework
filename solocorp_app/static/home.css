@@ -305,6 +305,29 @@
   .history-item:hover { background: var(--hover); color: var(--text); }
   .history-item.active { background: var(--panel-2); color: var(--text); }
   .history-item[hidden] { display: none; }
+  /* History list scrolls on its own when long (Owner request 2026-12-10):
+     the sidebar shows the first 7 chats; the rest sit behind the
+     "show more" toggle in app.js. This is the one nested scroller. */
+  .history-list {
+    display: flex; flex-direction: column;
+    min-height: 0; max-height: 44vh;
+    overflow-y: auto; scrollbar-width: thin;
+  }
+  .group-label[hidden] { display: none; }
+  .history-show-more {
+    display: block;
+    width: calc(100% - 12px);
+    margin: 2px 6px 0;
+    padding: 7px 11px;
+    border: 0; border-radius: 999px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 12.5px; font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .history-show-more:hover { background: var(--hover); }
+  .history-show-more[hidden] { display: none; }
   .history-search {
     width: calc(100% - 12px);
     margin: 0 6px 6px;
@@ -381,8 +404,9 @@
   .profile-text small { display: block; color: var(--faint); font-size: 10px; margin-top: 2px; }
 
   /* Short desktop viewports (≤900px tall): same whole-bar flow as the base
-     rules — nothing shrinks or clips, and no nested scroller returns; the
-     sidebar bar itself scrolls when its content exceeds the height. */
+     rules — nothing shrinks or clips. The one nested scroller is the
+     history list itself (its own capped, scrollable box above); the rest
+     of the bar still flows whole and the bar scrolls if it must. */
   @media (min-width: 721px) and (max-height: 900px) {
     .sb-top { flex: 0 0 auto; overflow: visible; }
     .sb-bottom { flex: 1 0 auto; overflow: visible; }
