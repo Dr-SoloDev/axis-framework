@@ -691,7 +691,10 @@ def test_thread_reading_column_is_the_narrow_768_column() -> None:
     assert "border-bottom: 1px solid var(--line-soft)" not in head
     template = (TEMPLATES / "home.html").read_text(encoding="utf-8")
     assert "thread-participant" in template
-    assert "สนทนากับ <strong>AXIS Core</strong>" in template
+    assert (
+        "สนทนากับ <strong>AXIS Core</strong>" in template
+        or "{{ strings.thread_with }} <strong>AXIS Core</strong>" in template
+    )
 
 
 def test_room_head_floats_centered_without_eating_thread_height() -> None:
@@ -744,7 +747,8 @@ def test_new_chat_lives_once_at_top_of_sidebar_history() -> None:
         < sidebar.index('class="sb-new-chat"')
         < sidebar.index('class="history-head"')
     )
-    assert ">New chat</span>" in sidebar
+    # Localized via i18n strings (th/en both render "New chat").
+    assert ">New chat</span>" in sidebar or "{{ strings.new_chat }}" in sidebar
     # styled as a quiet sidebar pill, inside the one hiding sidebar bar
     new_chat = _css_block(css, ".sb-new-chat")
     assert "border-radius: 999px" in new_chat
@@ -772,9 +776,9 @@ def test_composer_is_a_pill_and_keeps_every_control() -> None:
     assert 'data-endpoint="/api/chat/estimate"' in template
     assert 'name="csrf_token"' in template
     # Grok order inside the pill: attach (left) … model chip, mic, send (right)
-    attach = template.index('aria-label="แนบไฟล์"')
+    attach = template.index("strings.composer_attach")
     chip = template.index('class="model-chip"')
-    mic = template.index('aria-label="พูด"')
+    mic = template.index("strings.composer_mic")
     send = template.index('class="send-btn"')
     assert attach < chip < mic < send
     assert 'type="submit" class="send-btn"' in template

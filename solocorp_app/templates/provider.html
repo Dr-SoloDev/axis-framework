@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}{{ strings.provider_page_title }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="muted small"><a href="/settings">{{ strings.back_to_settings }}</a></p>
+  <h1>{{ strings.provider_page_title }}</h1>
+  <p class="lede">
+    One explicit provider and model. There is no silent fallback: if the
+    credential is missing the app reports <code>unconfigured</code> instead of
+    choosing a different model for you.
+  </p>
+</section>
+
+<section class="card">
+  <header class="module-head">
+    <div>
+      <h2 class="card-title">Provider status</h2>
+      <p class="mono muted">{{ provider.provider or '—' }} / {{ provider.model or '—' }}</p>
+    </div>
+    <span class="status status--{{ 'connected' if provider.state == 'configured' else ('error' if provider.state == 'failed' else 'disabled') }}">
+      {{ provider.state }}
+    </span>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Base URL</dt><dd class="mono">{{ provider.base_url or '—' }}</dd></div>
+    <div><dt>Endpoint</dt><dd class="mono">
+      {% if provider.endpoint %}{{ strings.will_call }} {{ provider.endpoint }}
+      {% elif provider.endpoint_error %}<span class="muted">{{ provider.endpoint_error }}</span>
+      {% else %}—{% endif %}
+    </dd></div>
+    <div><dt>Credential</dt><dd class="mono">{{ provider.credential_hint or 'not set' }}</dd></div>
+    <div><dt>Credential source</dt><dd class="mono">{{ provider.credential_source or '—' }}</dd></div>
+    <div><dt>Credential slot</dt><dd class="mono">{{ provider.api_key_ref }}</dd></div>
+    <div><dt>Config file</dt><dd class="mono">{{ provider.config_path }}</dd></div>
+    <div><dt>Credentials file</dt><dd class="mono">{{ provider.credentials_path }}</dd></div>
+  </dl>
+
+  {% if provider.errors %}
+  <div class="notice notice--error" role="alert">
+    {% for error in provider.errors %}<div class="mono">{{ error }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/settings/provider/test" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <button type="submit" class="btn btn--ghost">Test connection (ping)</button>
+    <span class="muted small">{{ strings.test_hint }}</span>
+  </form>
+
+  {% if test_result %}
+  <div class="notice {{ 'notice--ok' if test_result.ok else 'notice--error' }}" role="status">
+    <div>
+      <strong>{{ strings.test_ok if test_result.ok else strings.test_fail }}</strong>
+      · {{ test_result.provider or '—' }} / {{ test_result.model or '—' }}
+      · {{ test_result.latency_ms }} ms
+      {% if test_result.usage and test_result.usage.total_tokens %}· tokens {{ test_result.usage.total_tokens }}{% endif %}
+    </div>
+    {% if test_result.text %}<div class="mono">{{ test_result.text }}</div>{% endif %}
+    {% if test_result.error %}
+    <div class="mono">{{ test_result.error.code }}: {{ test_result.error.message }}</div>
+    {% if test_result.error.hint %}<div class="muted">{{ test_result.error.hint }}</div>{% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if provider.credential_present %}
+  <form method="post" action="/settings/provider/clear-credential" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <button type="submit" class="btn btn--warn">Remove stored credential</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2 class="card-title">Configure provider</h2>
+
+  {% if form.errors %}
+  <div class="notice notice--error" role="alert">
+    {% for error in form.errors %}<div class="mono">{{ error }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/settings/provider" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+    <label class="field">
+      <span class="field-label">Provider</span>
+      <input
+        class="input"
+        type="text"
+        name="provider"
+        list="provider-options"
+        value="{{ form.provider or provider.provider or '' }}"
+        placeholder="opencode"
+        required
+        autocomplete="off"
+      />
+      <datalist id="provider-options">
+        <option value="opencode"></option>
+        <option value="openai"></option>
+        <option value="anthropic"></option>
+        <option value="openrouter"></option>
+      </datalist>
+      <span class="field-hint">Lowercase id: a-z, 0-9, dot, underscore, dash.</span>
+    </label>
+
+    <label class="field">
+      <span class="field-label">Model</span>
+      <input
+        class="input"
+        type="text"
+        name="model"
+        value="{{ form.model or provider.model or '' }}"
+        placeholder="deepseek-v4.1-flash-free"
+        required
+        autocomplete="off"
+      />
+      <span class="field-hint">Exactly the model id the provider expects.</span>
+    </label>
+
+    <label class="field">
+      <span class="field-label">Base URL preset <span class="muted">{{ strings.preset_first }}</span></span>
+      <select class="input" id="preset-select" aria-label="Base URL preset">
+        <option value="">{{ strings.preset_choose }}</option>
+        {% for preset in provider_presets %}
+        <option value="{{ preset.id }}" data-base-url="{{ preset.base_url }}">{{ preset.label }} — {{ preset.base_url }}</option>
+        {% endfor %}
+        <option value="custom" data-base-url="">{{ strings.preset_custom }}</option>
+      </select>
+      <span class="field-hint">{{ strings.preset_hint }}</span>
+    </label>
+
+    <label class="field">
+      <span class="field-label">Base URL <span class="muted">(optional)</span></span>
+      <input
+        class="input"
+        type="url"
+        id="base_url_input"
+        name="base_url"
+        value="{{ form.base_url or provider.base_url or '' }}"
+        placeholder="https://api.example.com/v1"
+        autocomplete="off"
+      />
+      <span class="field-hint">{{ strings.baseurl_hint_1 }} {{ strings.baseurl_hint_2 }} {{ strings.baseurl_hint_3 }}</span>
+      {% if form.preview %}
+      <span class="field-hint mono">{{ strings.will_call }} {{ form.preview }}</span>
+      {% endif %}
+    </label>
+
+    <label class="field">
+      <span class="field-label">API key</span>
+      <input
+        class="input"
+        type="password"
+        name="api_key"
+        value=""
+        placeholder="{{ 'leave empty to keep the current credential' if provider.credential_present else 'paste the provider credential' }}"
+        autocomplete="new-password"
+        spellcheck="false"
+      />
+      <span class="field-hint">
+        Stored only in <code>{{ provider.credentials_path }}</code> with mode 0600.
+        It is never written to the tracked config, a task record, or a log.
+      </span>
+    </label>
+
+    <details class="advanced">
+      <summary>Advanced</summary>
+      <label class="field">
+        <span class="field-label">Credential slot name</span>
+        <input
+          class="input"
+          type="text"
+          name="api_key_ref"
+          value="{{ provider.api_key_ref }}"
+          autocomplete="off"
+        />
+        <span class="field-hint">
+          Environment variable name that can override the stored credential.
+        </span>
+      </label>
+    </details>
+
+    <div class="card-actions">
+      <button type="submit" class="btn btn--primary">Save provider settings</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

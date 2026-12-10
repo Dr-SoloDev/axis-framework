@@ -20,6 +20,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .i18n import normalize_locale, strings_for
+
 _MODULE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 #: Job categories in display order (filter chips). ``platform`` is the
@@ -86,6 +88,81 @@ _SUITABLE_FOR: dict[str, str] = {
     "caio": "ผู้ดูแลการใช้งาน AI ที่ต้องคุมโควตาและต้นทุนโมเดล",
 }
 
+_SUMMARIES_EN: dict[str, str] = {
+    "solocorp": "Core MCP — the org hub: request routing, department directory and CEO-level commands",
+    "central-bus": "Shared storage and handoff space between departments, with queues and routing rules",
+    "content-creator": "Creates content drafts and media from a brief, behind a quality gate before publishing",
+    "departments": "Read-only directory of departments and teams — find who owns what",
+    "cto": "Architecture, engineering and QA: health checks, pipeline definitions, sandbox code generation and test evidence",
+    "product": "Product and roadmap: PRDs, features and product decisions",
+    "legal": "Legal matters, contracts and first-pass document review",
+    "coo": "Daily operations, handoff policy and service status oversight",
+    "cfo": "Reads budgets, expenses, subscriptions and LLM costs to answer money and runway questions",
+    "sales": "Pipeline summaries, forecasts, stale deals and customer signals",
+    "cmo": "Marketing direction, brand and content briefs for the creative team",
+    "web3": "Offline on-chain address/protocol review — never holds keys, signs or moves funds",
+    "caio": "AI model policy, quotas and usage-cost oversight across the org",
+}
+
+_SUMMARIES_ZH: dict[str, str] = {
+    "solocorp": "核心 MCP — 组织中枢：请求路由、部门目录与 CEO 级命令",
+    "central-bus": "部门间共享存储与交接空间，含队列与路由规则",
+    "content-creator": "从 brief 生成内容草稿与媒体，发布前有质量门槛",
+    "departments": "只读的部门与团队目录 — 快速查找谁负责什么",
+    "cto": "架构、工程与 QA：健康检查、流水线定义、沙箱代码生成与测试证据",
+    "product": "产品与路线图：PRD、功能与产品决策",
+    "legal": "法律事项、合同与初步文档审查",
+    "coo": "日常运营、交接规则与服务状态总览",
+    "cfo": "读取预算、支出、订阅与 LLM 成本，回答财务与 runway 问题",
+    "sales": "销售流水线摘要、预测、停滞交易与客户信号",
+    "cmo": "市场方向、品牌与给创意团队的内容 brief",
+    "web3": "离线链上地址/协议审查 — 不持密钥、不签名、不转账",
+    "caio": "全组织的 AI 模型策略、配额与用量成本",
+}
+
+_SUITABLE_EN: dict[str, str] = {
+    "solocorp": "Anyone who works through the CEO and cross-department briefs",
+    "central-bus": "Work that must pass results between departments",
+    "content-creator": "Creators and marketing teams producing content regularly",
+    "departments": "New users learning the AXIS team structure",
+    "cto": "Developers and technical teams designing, building and verifying software",
+    "product": "Founders and product managers",
+    "legal": "Contract work that needs screening before a lawyer",
+    "coo": "Cross-department operators tracking daily work",
+    "cfo": "Founders and budget owners who need fast, accurate money answers",
+    "sales": "Sales teams and founders tracking pipeline and customers",
+    "cmo": "Marketing teams needing brand direction and ready-to-produce briefs",
+    "web3": "Digital-asset custodians reviewing risk before acting",
+    "caio": "AI operators controlling model quotas and costs",
+}
+
+_SUITABLE_ZH: dict[str, str] = {
+    "solocorp": "需要通过 CEO 和跨部门 brief 工作的人",
+    "central-bus": "需要在部门之间传递成果的工作",
+    "content-creator": "需要持续生产内容的创作者与营销团队",
+    "departments": "还不熟悉 AXIS 团队结构的新用户",
+    "cto": "需要设计、构建和检验软件的开发者与技术团队",
+    "product": "创始人和产品经理",
+    "legal": "需要先筛选再交律师的合同文档工作",
+    "coo": "跨部门运营与日常工作跟进者",
+    "cfo": "需要快速准确财务答案的创始人与预算负责人",
+    "sales": "跟踪流水线与客户的销售团队和创始人",
+    "cmo": "需要品牌方向和可直接制作 brief 的营销团队",
+    "web3": "行动前审查风险的数字资产管理者",
+    "caio": "管理模型配额与成本的 AI 运营者",
+}
+
+_SUMMARIES_BY_LOCALE: dict[str, dict[str, str]] = {
+    "th": _SUMMARIES,
+    "en": _SUMMARIES_EN,
+    "zh-CN": _SUMMARIES_ZH,
+}
+_SUITABLE_BY_LOCALE: dict[str, dict[str, str]] = {
+    "th": _SUITABLE_FOR,
+    "en": _SUITABLE_EN,
+    "zh-CN": _SUITABLE_ZH,
+}
+
 #: Hero order for the MVP storefront ("แนะนำจาก Axis") — editorial, not a
 #: popularity ranking (no real install/rating data exists yet).
 FEATURED_ORDER: tuple[str, ...] = ("cto", "content-creator", "cfo", "sales", "cmo")
@@ -94,9 +171,14 @@ FEATURED_ORDER: tuple[str, ...] = ("cto", "content-creator", "cfo", "sales", "cm
 def build_catalog_entries(
     modules: list[dict[str, Any]],
     tools_by_id: dict[str, list[dict[str, str]]] | None = None,
+    locale: str = "th",
 ) -> list[dict[str, Any]]:
     """Map the live module view onto storefront entries (pure, testable)."""
 
+    locale = normalize_locale(locale)
+    strings = strings_for(locale)
+    summaries = _SUMMARIES_BY_LOCALE.get(locale, _SUMMARIES)
+    suitable_by_id = _SUITABLE_BY_LOCALE.get(locale, _SUITABLE_FOR)
     tools_by_id = tools_by_id or {}
     entries: list[dict[str, Any]] = []
     for module in modules or []:
@@ -114,11 +196,14 @@ def build_catalog_entries(
                 "description": str(
                     module.get("description") or module.get("name") or module_id
                 ),
-                "summary": _SUMMARIES.get(module_id)
+                "summary": summaries.get(module_id)
+                or _SUMMARIES.get(module_id)
                 or str(module.get("description") or module.get("name") or module_id),
-                "suitable_for": _SUITABLE_FOR.get(module_id, ""),
+                "suitable_for": suitable_by_id.get(module_id)
+                or _SUITABLE_FOR.get(module_id, ""),
                 "job_key": job_key,
-                "job_label": _JOB_LABELS.get(job_key, job_key),
+                "job_label": strings.get(f"job_{job_key}")
+                or _JOB_LABELS.get(job_key, job_key),
                 "version": module.get("version"),
                 "enabled": bool(module.get("enabled")),
                 "core": bool(module.get("core")),
@@ -132,7 +217,7 @@ def build_catalog_entries(
                 "publisher_name": "AXIS",
                 "publisher_type": "axis",
                 "publisher_label": "AXIS Official",
-                "price_label": "ติดตั้งในเครื่องนี้แล้ว",
+                "price_label": strings["installed_here"],
                 "tools": tools,
                 "tools_known": module_id in tools_by_id,
                 "tool_count": len(tools) if module_id in tools_by_id else None,
@@ -153,7 +238,7 @@ def build_catalog_entries(
     return entries
 
 
-def entries_from_runtime(runtime: Any) -> list[dict[str, Any]]:
+def entries_from_runtime(runtime: Any, locale: str = "th") -> list[dict[str, Any]]:
     """Storefront entries from a live runtime (fail-open on tools discovery)."""
 
     modules = runtime.modules()
@@ -166,7 +251,7 @@ def entries_from_runtime(runtime: Any) -> list[dict[str, Any]]:
         for module in catalog
         if isinstance(module, dict) and module.get("id")
     }
-    return build_catalog_entries(modules, tools_by_id)
+    return build_catalog_entries(modules, tools_by_id, locale=locale)
 
 
 def filter_entries(
@@ -199,15 +284,22 @@ def filter_entries(
     return out
 
 
-def job_options(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def job_options(
+    entries: list[dict[str, Any]], locale: str = "th"
+) -> list[dict[str, Any]]:
     """Filter options with real counts from the current entry set."""
 
+    strings = strings_for(locale)
     counts: dict[str, int] = {}
     for entry in entries:
         key = str(entry.get("job_key") or "")
         counts[key] = counts.get(key, 0) + 1
     return [
-        {"key": key, "label": label, "count": counts.get(key, 0)}
+        {
+            "key": key,
+            "label": strings.get(f"job_{key}") or label,
+            "count": counts.get(key, 0),
+        }
         for key, label in JOB_CATEGORIES
     ]
 

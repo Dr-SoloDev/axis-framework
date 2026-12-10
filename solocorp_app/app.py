@@ -56,6 +56,14 @@ from .catalog import (
 from .ceo_loop import redact_brief_for_api
 from .conversations import ConversationStore, participant_of
 from .cost import estimate_from_store, estimate_tokens
+from .i18n import (
+    LANG_COOKIE,
+    LOCALES,
+    LOCALE_LABELS,
+    locale_from_request,
+    normalize_locale,
+    strings_for,
+)
 from .live import live_status, queue_depths
 from .provider import PROVIDER_PRESETS, ProviderError
 from .runtime import AppRuntime, UnknownModuleError
@@ -351,8 +359,16 @@ def create_app(
 
 def _base_context(request: Request, active_page: str) -> dict[str, Any]:
     runtime = getattr(request.app.state, "runtime", None)
-    shell = _shell_context(runtime)
-    shell["page_label"] = PAGE_LABELS.get(active_page, "AXIS")
+    locale = locale_from_request(request)
+    shell = _shell_context(runtime, locale)
+    strings = strings_for(locale)
+    crumb_key = f"crumb_{active_page}"
+    if crumb_key in strings:
+        shell["page_label"] = strings[crumb_key]
+    elif active_page == "settings":
+        shell["page_label"] = strings["nav_settings"]
+    else:
+        shell["page_label"] = PAGE_LABELS.get(active_page, "AXIS")
     return {
         "request": request,
         "active_page": active_page,
@@ -380,6 +396,8 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
             "requested_valid": False,
         },
         "app_version": APP_VERSION,
+        "locale": locale,
+        "strings": strings_for(locale),
         "csrf_token": getattr(request.state, "csrf_token", "")
         or request.cookies.get(CSRF_COOKIE, ""),
     }
@@ -387,13 +405,17 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
 
 def _notice(request: Request) -> dict[str, str] | None:
     code = request.query_params.get("notice", "")
+    if code == "language-saved":
+        # Localized with the just-saved preference (the cookie now carries it).
+        text = strings_for(locale_from_request(request))["language_saved"]
+        return {"kind": "ok", "text": text}
     return NOTICES.get(code)
 
 
-def _automation_items(runtime: AppRuntime) -> list[dict[str, Any]]:
+def _automation_items(runtime: AppRuntime, locale: str = "th") -> list[dict[str, Any]]:
     """Rule views plus the effective next-run time (a retry wins)."""
 
-    items = list_with_views(runtime.automations)
+    items = list_with_views(runtime.automations, locale)
     for item in items:
         due = due_at(item)
         item["due_at"] = to_iso(due) if due else None
@@ -485,7 +507,10 @@ def _mcp_card(
 
 
 def _status_copy(
-    registry: dict[str, Any], counts: dict[str, int], provider_state: str
+    registry: dict[str, Any],
+    counts: dict[str, int],
+    provider_state: str,
+    locale: str = "th",
 ) -> tuple[str, str, str]:
     """One status vocabulary for the desktop home topbar and mobile header.
 
@@ -493,27 +518,28 @@ def _status_copy(
     the mobile header cannot drift from the desktop pill.
     """
 
+    s = strings_for(locale)
     if not registry.get("valid"):
-        tone, label = "bad", "Registry ผิดพลาด"
+        tone, label = "bad", s["status_registry_error"]
     elif counts["error"]:
-        tone, label = "warn", f"MCP ผิดพลาด {counts['error']}"
+        tone, label = "warn", s["status_mcp_error"].format(count=counts["error"])
     elif provider_state != "configured":
-        tone, label = "warn", "ยังไม่ตั้งค่า provider"
+        tone, label = "warn", s["status_no_provider"]
     elif counts["connected"] == 0:
-        tone, label = "warn", "ยังไม่มี MCP เชื่อมต่อ"
+        tone, label = "warn", s["status_no_mcp"]
     else:
-        tone, label = "ok", "พร้อมใช้งาน"
+        tone, label = "ok", s["status_ready"]
 
     if not registry.get("valid") or counts["error"]:
-        mcp_label = "MCP มีปัญหา"
+        mcp_label = s["mcp_problem"]
     elif counts["connected"] == 0:
-        mcp_label = "ยังไม่พร้อม"
+        mcp_label = s["mcp_not_ready"]
     else:
-        mcp_label = "MCP พร้อมใช้งาน"
+        mcp_label = s["mcp_ready"]
     return tone, label, mcp_label
 
 
-def _mobile_status(runtime: AppRuntime | None) -> dict[str, str]:
+def _mobile_status(runtime: AppRuntime | None, locale: str = "th") -> dict[str, str]:
     """Status pill for the mobile header (shared logic; fail-open)."""
 
     if runtime is None:
@@ -521,14 +547,18 @@ def _mobile_status(runtime: AppRuntime | None) -> dict[str, str]:
     try:
         counts = runtime.counts()
         provider_state = str(runtime.provider.status().get("state") or "unknown")
-        tone, label, _ = _status_copy(runtime.registry_health(), counts, provider_state)
+        tone, label, _ = _status_copy(
+            runtime.registry_health(), counts, provider_state, locale
+        )
         return {"tone": tone, "label": label}
     except Exception:  # noqa: BLE001 - a header must never break a page
         return {"tone": "warn", "label": "—"}
 
 
 def _summary_cards(
-    runtime: AppRuntime, mcp: dict[str, Any] | None = None
+    runtime: AppRuntime,
+    mcp: dict[str, Any] | None = None,
+    locale: str = "th",
 ) -> list[dict[str, str]]:
     """M2 summary cards. Each source is read independently and fails to ``—``.
 
@@ -567,17 +597,21 @@ def _summary_cards(
     except Exception:  # noqa: BLE001
         queue_value = "—"
 
+    strings = strings_for(locale)
     return [
-        {"key": "ceo", "label": "CEO: รอตรวจ", "value": review_value},
-        {"key": "mcp", "label": "MCP: พร้อม", "value": mcp_value},
-        {"key": "queue", "label": "งานค้าง", "value": queue_value},
+        {"key": "ceo", "label": strings["summary_ceo"], "value": review_value},
+        {"key": "mcp", "label": strings["summary_mcp"], "value": mcp_value},
+        {"key": "queue", "label": strings["summary_queue"], "value": queue_value},
         {"key": "ci", "label": "CI", "value": "—"},
     ]
 
 
-def _task_groups(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Group task views by วันนี้ / เมื่อวาน / 7 วันก่อน / เก่ากว่า."""
+def _task_groups(
+    tasks: list[dict[str, Any]], locale: str = "th"
+) -> list[dict[str, Any]]:
+    """Group task views by today / yesterday / last 7 days / older."""
 
+    strings = strings_for(locale)
     today = datetime.now().astimezone().date()
     groups: dict[str, list[dict[str, Any]]] = {}
     for task in tasks[:60]:
@@ -587,16 +621,21 @@ def _task_groups(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
         except (TypeError, ValueError):
             day = None
         if day == today:
-            label = "วันนี้"
+            label = strings["group_today"]
         elif day == today - timedelta(days=1):
-            label = "เมื่อวาน"
+            label = strings["group_yesterday"]
         elif day is not None and day >= today - timedelta(days=7):
-            label = "7 วันก่อน"
+            label = strings["group_last7"]
         else:
-            label = "เก่ากว่า"
+            label = strings["group_older"]
         groups.setdefault(label, []).append(view)
 
-    order = ("วันนี้", "เมื่อวาน", "7 วันก่อน", "เก่ากว่า")
+    order = (
+        strings["group_today"],
+        strings["group_yesterday"],
+        strings["group_last7"],
+        strings["group_older"],
+    )
     return [
         {"label": label, "tasks": groups[label][:8]}
         for label in order
@@ -604,9 +643,12 @@ def _task_groups(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def _conversation_groups(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Group conversation index entries by วันนี้ / เมื่อวาน / 7 วันก่อน."""
+def _conversation_groups(
+    entries: list[dict[str, Any]], locale: str = "th"
+) -> list[dict[str, Any]]:
+    """Group conversation index entries by today / yesterday / last 7 days."""
 
+    strings = strings_for(locale)
     today = datetime.now().astimezone().date()
     groups: dict[str, list[dict[str, Any]]] = {}
     for entry in entries[:60]:
@@ -619,16 +661,16 @@ def _conversation_groups(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         except (TypeError, ValueError):
             day = None
         if day == today:
-            label = "วันนี้"
+            label = strings["group_today"]
         elif day == today - timedelta(days=1):
-            label = "เมื่อวาน"
+            label = strings["group_yesterday"]
         elif day is not None and day >= today - timedelta(days=7):
-            label = "7 วันก่อน"
+            label = strings["group_last7"]
         else:
             continue
         groups.setdefault(label, []).append(entry)
 
-    order = ("วันนี้", "เมื่อวาน", "7 วันก่อน")
+    order = (strings["group_today"], strings["group_yesterday"], strings["group_last7"])
     # No per-group cap: the sidebar collapses to the first 7 items and the
     # "show more" toggle reveals the rest (still bounded by entries[:60]).
     return [
@@ -650,7 +692,9 @@ def _format_token_count(count: int) -> str:
     return str(count)
 
 
-def _context_meter(conversation: dict[str, Any] | None) -> dict[str, Any] | None:
+def _context_meter(
+    conversation: dict[str, Any] | None, locale: str = "th"
+) -> dict[str, Any] | None:
     """Honest context-size badge for the current room, or None to hide it.
 
     Real provider usage wins when a stored turn carries it (the usage dict the
@@ -686,10 +730,7 @@ def _context_meter(conversation: dict[str, Any] | None) -> dict[str, Any] | None
             "tokens": real,
             "exact": True,
             "display": _format_token_count(real),
-            "tooltip": (
-                "บริบทของห้องนี้: usage จริงจาก provider "
-                "(จำนวนโทเคนของเทิร์นล่าสุดที่บันทึกไว้) · ไม่ได้เรียก provider ใหม่"
-            ),
+            "tooltip": strings_for(locale)["ctx_real_tooltip"],
         }
 
     text = "\n".join(
@@ -702,10 +743,7 @@ def _context_meter(conversation: dict[str, Any] | None) -> dict[str, Any] | None
         "tokens": tokens,
         "exact": False,
         "display": f"≈ {_format_token_count(tokens)}",
-        "tooltip": (
-            "บริบทของห้องนี้: ≈ ประมาณจากข้อความในห้อง (ตัวอักษร/4) · "
-            "ยังไม่มี usage จริงที่บันทึกไว้ · ไม่ได้เรียก provider"
-        ),
+        "tooltip": strings_for(locale)["ctx_est_tooltip"],
     }
 
 
@@ -1189,7 +1227,7 @@ def _task_card_meta(turn: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
+def _shell_context(runtime: AppRuntime | None, locale: str = "th") -> dict[str, Any]:
     """Sidebar + topbar data for every page (fail-open).
 
     The shell must render even when a data source is broken: counts fall to 0,
@@ -1212,7 +1250,7 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
         counts = runtime.counts()
         provider_state = str(runtime.provider.status().get("state") or "unknown")
         registry = runtime.registry_health()
-        tone, label, _ = _status_copy(registry, counts, provider_state)
+        tone, label, _ = _status_copy(registry, counts, provider_state, locale)
         modules = runtime.modules()
         mcp = _mcp_card(modules)
         connected_names = mcp["names"]
@@ -1225,7 +1263,7 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
     try:
         store = getattr(runtime, "conversations", None)
         entries = store.list_index() if store is not None else []
-        conversation_groups = _conversation_groups(entries)
+        conversation_groups = _conversation_groups(entries, locale)
     except Exception:  # noqa: BLE001 - history must never break a page
         conversation_groups = []
     return {
@@ -1240,7 +1278,7 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
     }
 
 
-def _home_context(runtime: AppRuntime) -> dict[str, Any]:
+def _home_context(runtime: AppRuntime, locale: str = "th") -> dict[str, Any]:
     modules = runtime.modules()
     counts = runtime.counts()
     provider = runtime.provider.status()
@@ -1256,7 +1294,7 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
         reverse=True,
     )
 
-    task_groups = _task_groups(tasks)
+    task_groups = _task_groups(tasks, locale)
 
     artifacts: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -1275,7 +1313,9 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
     connected_names = mcp["names"]
     provider_state = str(provider.get("state") or "unknown")
 
-    status_tone, status_label, _ = _status_copy(registry, counts, provider_state)
+    status_tone, status_label, _ = _status_copy(
+        registry, counts, provider_state, locale
+    )
     mcp_label = mcp["label"]
 
     latest_task = _task_view(tasks[0]) if tasks else None
@@ -1315,7 +1355,7 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
             "review_count": review_count,
             "queue_depth": queue_depth,
             "queue_source": queue_source,
-            "summary_cards": _summary_cards(runtime, mcp),
+            "summary_cards": _summary_cards(runtime, mcp, locale),
             "provider_state": provider_state,
             "registry_ok": bool(registry.get("valid")),
         },
@@ -1336,7 +1376,9 @@ def _render(
     # Every page that renders a room (index, chat error, args request) gets
     # the same honest context badge; non-chat pages have no conversation.
     if "context_meter" not in context:
-        context["context_meter"] = _context_meter(context.get("conversation"))
+        context["context_meter"] = _context_meter(
+            context.get("conversation"), locale_from_request(request)
+        )
     return templates.TemplateResponse(
         request=request,
         name=template,
@@ -1374,7 +1416,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         conversation_id = (request.query_params.get("c") or "").strip()
         if conversation_id and store is not None:
             conversation = store.get(conversation_id)
-        context = _home_context(runtime)
+        context = _home_context(runtime, locale_from_request(request))
         if conversation:
             last_user = next(
                 (
@@ -1723,7 +1765,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             }
             if wants_json:
                 return JSONResponse({"error": err}, status_code=400)
-            context = _home_context(runtime)
+            context = _home_context(runtime, locale_from_request(request))
             context.update(
                 {
                     "conversation": conversation,
@@ -1805,7 +1847,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     },
                     status_code=200,
                 )
-            context = _home_context(runtime)
+            context = _home_context(runtime, locale_from_request(request))
             context.update(
                 {
                     "conversation": store.get(conversation_id),
@@ -1909,7 +1951,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     @reads.get("/catalog", include_in_schema=False)
     def catalog_page(request: Request, q: str = "", job: str = "all"):
-        entries = entries_from_runtime(runtime)
+        entries = entries_from_runtime(runtime, locale_from_request(request))
         filtered = filter_entries(entries, query=q, job=job)
         return _render(
             request,
@@ -1918,7 +1960,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             extra={
                 "entries": filtered,
                 "hero": recommended_entries(entries),
-                "job_options": job_options(entries),
+                "job_options": job_options(entries, locale_from_request(request)),
                 "query": str(q or ""),
                 "job": str(job or "all"),
                 "total_count": len(entries),
@@ -1927,7 +1969,9 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     @reads.get("/catalog/{module_id}", include_in_schema=False)
     def catalog_detail_page(request: Request, module_id: str):
-        entry = get_entry(entries_from_runtime(runtime), module_id)
+        entry = get_entry(
+            entries_from_runtime(runtime, locale_from_request(request)), module_id
+        )
         if entry is None:
             return JSONResponse(
                 {"detail": "MCP not found"}, status_code=status.HTTP_404_NOT_FOUND
@@ -2078,8 +2122,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         return JSONResponse({"modules": safe})
 
     @reads.get("/api/home/summary", include_in_schema=False)
-    def api_home_summary() -> JSONResponse:
-        context = _home_context(runtime)
+    def api_home_summary(request: Request) -> JSONResponse:
+        context = _home_context(runtime, locale_from_request(request))
         home = context["home"]
         return JSONResponse(
             {
@@ -2104,8 +2148,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         )
 
     @reads.get("/api/home/terminal", include_in_schema=False)
-    def api_home_terminal() -> JSONResponse:
-        context = _home_context(runtime)
+    def api_home_terminal(request: Request) -> JSONResponse:
+        context = _home_context(runtime, locale_from_request(request))
         home = context["home"]
         counts = context["counts"]
         provider = context["provider"]
@@ -2257,7 +2301,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             "automations.html",
             active_page="automations",
             extra={
-                "automations": _automation_items(runtime),
+                "automations": _automation_items(runtime, locale_from_request(request)),
                 "now": to_iso(now_utc()),
                 "form": {
                     "errors": [],
@@ -2271,9 +2315,12 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         )
 
     @reads.get("/api/automations", include_in_schema=False)
-    def automations_api():
+    def automations_api(request: Request):
         return JSONResponse(
-            {"now": to_iso(now_utc()), "items": _automation_items(runtime)}
+            {
+                "now": to_iso(now_utc()),
+                "items": _automation_items(runtime, locale_from_request(request)),
+            }
         )
 
     @writes.post("/api/automations", include_in_schema=False)
@@ -2300,7 +2347,9 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 active_page="automations",
                 status_code=status.HTTP_400_BAD_REQUEST,
                 extra={
-                    "automations": _automation_items(runtime),
+                    "automations": _automation_items(
+                        runtime, locale_from_request(request)
+                    ),
                     "now": to_iso(now_utc()),
                     "form": {
                         "errors": [str(exc)],
@@ -2371,6 +2420,36 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             active_page="settings",
             extra={
                 "provider": runtime.provider.status(),
+                "locale_options": [
+                    {"value": loc, "label": LOCALE_LABELS[loc]} for loc in LOCALES
+                ],
+                "data_root": str(paths.data_root()),
+                "config_dir": str(paths.config_dir()),
+            },
+        )
+
+    @writes.post("/settings/language", include_in_schema=False)
+    async def save_language(request: Request):
+        form = await request.form()
+        locale = normalize_locale(str(form.get("language", "")))
+        response = _redirect("/settings?notice=language-saved")
+        response.set_cookie(
+            LANG_COOKIE,
+            locale,
+            max_age=60 * 60 * 24 * 365,
+            path="/",
+            samesite="lax",
+        )
+        return response
+
+    @reads.get("/settings/provider", include_in_schema=False)
+    def provider_page(request: Request):
+        return _render(
+            request,
+            "provider.html",
+            active_page="settings",
+            extra={
+                "provider": runtime.provider.status(),
                 "form": {
                     "errors": [],
                     "provider": "",
@@ -2402,7 +2481,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except ProviderError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_400_BAD_REQUEST,
                 extra={
@@ -2419,7 +2498,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except OSError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 extra={
@@ -2434,7 +2513,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 },
             )
 
-        return _redirect("/settings?notice=provider-saved")
+        return _redirect("/settings/provider?notice=provider-saved")
 
     @writes.post("/settings/provider/test", include_in_schema=False)
     async def test_provider(request: Request):
@@ -2484,7 +2563,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         }
         return _render(
             request,
-            "settings.html",
+            "provider.html",
             active_page="settings",
             extra={
                 "provider": runtime.provider.status(),
@@ -2511,7 +2590,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except ProviderError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_400_BAD_REQUEST,
                 extra={
@@ -2527,7 +2606,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except OSError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 extra={
@@ -2550,7 +2629,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         except OSError as exc:
             return _render(
                 request,
-                "settings.html",
+                "provider.html",
                 active_page="settings",
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 extra={
@@ -2564,8 +2643,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 },
             )
         if removed:
-            return _redirect("/settings?notice=provider-cleared")
-        return _redirect("/settings?notice=provider-nothing")
+            return _redirect("/settings/provider?notice=provider-cleared")
+        return _redirect("/settings/provider?notice=provider-nothing")
 
     # ---------------------------------------------------------------- health
 

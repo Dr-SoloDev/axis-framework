@@ -3,14 +3,10 @@
 {% block content %}
 <section class="page-head" data-live>
   <h1>Live Dashboard</h1>
-  <p class="lede">
-    ทุกห้องแบบสด — sessions, queue และ modules รีเฟรชทุก 3 วินาทีโดยไม่ reload
-    หน้า (polls <code>/api/live/status</code>) Server-render รอบแรกคือความจริง
-    ณ เวลาเปิดหน้า; JS เติมรอบถัดไป
-  </p>
+  <p class="lede">{{ strings.live_lede_1 }} <code>/api/live/status</code>) {{ strings.live_lede_2 }}</p>
   <p class="muted small">
-    อัปเดตล่าสุด <span class="mono" data-live-updated>{{ status.updated_at | short_ts }}</span>
-    · sessions จาก <span class="mono" data-session-source>{{ status.session_source }}</span>
+    {{ strings.updated_label }} <span class="mono" data-live-updated>{{ status.updated_at | short_ts }}</span>
+    {{ strings.sessions_from_label }} <span class="mono" data-session-source>{{ status.session_source }}</span>
     {% if status.session_error %}<span class="error-detail" data-session-error>{{ status.session_error }}</span>{% endif %}
     · <span class="mono" data-cache-hit>{% if status.cache_hit %}cache{% else %}fresh{% endif %}</span>
   </p>
@@ -35,13 +31,13 @@
 
 {% if not status.registry_valid %}
 <div class="notice notice--warn" role="status">
-  Registry config ไม่ valid — modules ที่เห็นอาจไม่ใช่ความจริงทั้งหมด
+  {{ strings.registry_invalid }}
 </div>
 {% endif %}
 
 <section class="card">
   <h2 class="card-title">Sessions <span class="muted">({{ status.session_count }})</span></h2>
-  <p class="muted small">sessions บนเครื่องนี้ (opencode) — ไม่ใช่ app tasks · source: <span class="mono" data-session-source-badge>{{ status.session_source }}</span></p>
+  <p class="muted small">{{ strings.sessions_caption_pre }} <span class="mono" data-session-source-badge>{{ status.session_source }}</span></p>
   {% if status.sessions %}
   <div class="table-wrap">
     <table class="table">
@@ -71,8 +67,8 @@
   </div>
   {% else %}
   <div class="placeholder" data-sessions-empty>
-    <p><strong>ยังไม่เห็น session</strong>{% if status.session_error %} — {{ status.session_error }}{% else %} — ไม่มี session ใน opencode บนเครื่องนี้{% endif %}</p>
-    <p class="muted">หน้านี้ไม่สร้าง session เอง — เปิด opencode session ใหม่แล้วรอรอบ poll ถัดไป (3 วิ)</p>
+    <p><strong>{{ strings.no_session_title }}</strong>{% if status.session_error %} — {{ status.session_error }}{% else %} {{ strings.no_session_desc }}{% endif %}</p>
+    <p class="muted">{{ strings.page_no_session }}</p>
   </div>
   <div class="table-wrap" data-sessions-wrap hidden>
     <table class="table">
@@ -103,19 +99,19 @@
     <div><dt>Dead</dt><dd data-q-dead>{{ status.queues.dead | default(0) }}</dd></div>
     <div><dt>Total</dt><dd data-q-total>{{ status.queue_total }}</dd></div>
   </dl>
-  <p class="muted small">bus-queue อ่านจาก <code>bus/queue/*.jsonl</code> ไฟล์หาย = 0 (fail-open) — นี่คือคิวของ Central Bus ไม่ใช่ app-tasks (ประวัติงานของแอปดูที่ <a href="/tasks">Task History</a>)</p>
+  <p class="muted small">{{ strings.bus_note_pre }} <code>bus/queue/*.jsonl</code> {{ strings.bus_note_suf }}</p>
 </section>
 
 <section class="card">
   <h2 class="card-title">Task History <span class="muted">({{ status.tasks_summary.total | default(0) }})</span></h2>
-  <p class="muted small">source: <span class="mono" data-tasks-source>app-tasks</span> · งานที่ถูก track แล้ว (ถาวร) — คนละมิติกับ queue depth (งานค้างท่อ ชั่วคราว)</p>
+  <p class="muted small">source: <span class="mono" data-tasks-source>app-tasks</span> · {{ strings.tasks_note_suf }}</p>
   <dl class="facts">
     {% for name, count in (status.tasks_summary.by_status | default({})).items() %}
     <div><dt>{{ name }}</dt><dd data-t-{{ name }}>{{ count }}</dd></div>
     {% endfor %}
     <div><dt>Total</dt><dd data-t-total>{{ status.tasks_summary.total | default(0) }}</dd></div>
   </dl>
-  <p class="muted small">รายละเอียดดูที่ <a href="/tasks">Task History</a></p>
+  <p class="muted small">{{ strings.see_tasks_prefix }} <a href="/tasks">Task History</a></p>
 </section>
 
 <section class="card">
@@ -132,7 +128,7 @@
 </section>
 
 <p class="muted small">
-  Polls <code>/api/live/status</code> ทุก 3 วินาที — sessions ฝั่ง server มี cache 15 วินาที queue มี cache 5 วินาที (poll ถี่แต่ไม่ spawn CLI ทุก poll) ถ้า fetch ล้มจะโชว์รอบล่าสุดค้างไว้ ไม่ล้างจอ
+  {{ strings.poll_note }}
 </p>
 <script src="/static/live.js" defer></script>
 {% endblock %}

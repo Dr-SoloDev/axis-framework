@@ -1,10 +1,10 @@
-<aside class="sidebar" aria-label="แถบด้านข้าง">
+<aside class="sidebar" aria-label="{{ strings.sidebar_aria }}">
   <div class="sb-top">
-    <nav class="nav" aria-label="หลัก">
+    <nav class="nav" aria-label="{{ strings.nav_aria }}">
       {% for item in sidebar_nav %}
-      <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
+      <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ strings['nav_' ~ item.key] or item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
         <svg class="ico"><use href="#i-{{ {'live': 'live', 'modules': 'grid', 'catalog': 'store', 'tasks': 'task', 'automations': 'clock'}[item.key] }}"/></svg>
-        <span class="label">{{ item.label }}</span>
+        <span class="label">{{ strings['nav_' ~ item.key] or item.label }}</span>
       </a>
       {% endfor %}
     </nav>
@@ -12,11 +12,11 @@
 
   <div class="sb-bottom">
     <div class="history">
-      <a class="sb-new-chat" href="/"><svg class="ico"><use href="#i-chat"/></svg><span>New chat</span></a>
+      <a class="sb-new-chat" href="/"><svg class="ico"><use href="#i-chat"/></svg><span>{{ strings.new_chat }}</span></a>
       <div class="history-head">
-        <span>ประวัติแชท</span>
+        <span>{{ strings.history }}</span>
       </div>
-      <input class="history-search" id="historySearch" type="search" placeholder="ค้นหาประวัติแชท..." aria-label="ค้นหาประวัติแชท" />
+      <input class="history-search" id="historySearch" type="search" placeholder="{{ strings.search_history }}" aria-label="{{ strings.history }}" />
       {% set history_ns = namespace(count=0) %}
       <div class="history-list" id="historyList">
       {% for group in shell.conversation_groups %}
@@ -26,20 +26,20 @@
           <a class="history-item{% if conversation.id == active_conversation_id %} active{% endif %}" data-history-index="{{ history_ns.count }}" href="/?c={{ conversation.id }}" title="{{ conversation.title }} · {{ conversation.updated_at | short_ts }}">{{ conversation.title }}</a>
         {% endfor %}
       {% else %}
-        <div class="history-empty">ยังไม่มีประวัติแชท<br><a href="/">เริ่มแชทแรก</a></div>
+        <div class="history-empty">{{ strings.history_empty }}<br><a href="/">{{ strings.start_chat }}</a></div>
       {% endfor %}
       </div>
       {% if history_ns.count > 7 %}
-      <button type="button" class="history-show-more" id="historyShowMore" aria-expanded="false" aria-controls="historyList" data-history-extra="{{ history_ns.count - 7 }}">แสดงเพิ่มเติม (อีก {{ history_ns.count - 7 }} รายการ)</button>
+      <button type="button" class="history-show-more" id="historyShowMore" aria-expanded="false" aria-controls="historyList" data-history-extra="{{ history_ns.count - 7 }}" data-more-template="{{ strings.history_more }}" data-less-text="{{ strings.history_less }}">{{ strings.history_more.format(count=history_ns.count - 7) }}</button>
       {% endif %}
     </div>
 
     <div class="settings">
       <div class="settings-row">
-        <button class="settings-item" id="themeBtn" title="สลับโหมด">
-          <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg><span class="label" id="themeLabel">โหมดสว่าง</span>
+        <button class="settings-item" id="themeBtn" title="{{ strings.theme_toggle }}" data-label-light="{{ strings.theme_to_light }}" data-label-dark="{{ strings.theme_to_dark }}">
+          <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg><span class="label" id="themeLabel">{{ strings.theme_to_light }}</span>
         </button>
-        <a class="settings-item icon-only{% if active_page == "settings" %} active{% endif %}" href="/settings" title="ตั้งค่า" aria-label="ตั้งค่า"{% if active_page == "settings" %} aria-current="page"{% endif %}>
+        <a class="settings-item icon-only{% if active_page == "settings" %} active{% endif %}" href="/settings" title="{{ strings.nav_settings }}" aria-label="{{ strings.nav_settings }}"{% if active_page == "settings" %} aria-current="page"{% endif %}>
           <svg class="ico"><use href="#i-settings"/></svg>
         </a>
       </div>

@@ -1,6 +1,6 @@
 // Theme bootstrap — runs in <head> before the stylesheet paints.
-// Default is light (Owner decision); localStorage `axis-theme` may force dark.
-// The OS dark-mode preference deliberately does not override the light default.
+// Default is light (Owner decision); localStorage `axis-theme` may force
+// light/dark, or "system" to follow the OS preference (Settings choice).
 (function () {
   "use strict";
   try {
@@ -16,6 +16,12 @@
     }
     if (theme === "light" || theme === "dark") {
       document.documentElement.setAttribute("data-theme", theme);
+    } else if (theme === "system") {
+      var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute(
+        "data-theme",
+        prefersDark ? "dark" : "light"
+      );
     }
   } catch (error) {
     /* private mode / storage disabled: markup default (light) wins */

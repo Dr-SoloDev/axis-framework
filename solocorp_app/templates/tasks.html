@@ -50,7 +50,7 @@
       <tr class="row-detail">
         <td colspan="7">
           <details class="task-detail">
-            <summary>ลำดับการทำงาน · {{ task.stages|length }} ขั้น{% if task.route_reason %} · {{ task.route_reason[:80] }}{% endif %}</summary>
+            <summary>{{ strings.task_steps_fmt.format(count=task.stages|length) }}{% if task.route_reason %} · {{ task.route_reason[:80] }}{% endif %}</summary>
             <ol class="task-stages">
               {% for stage in task.stages %}
               <li class="task-stage task-stage--{{ stage.state }}">

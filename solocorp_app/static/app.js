@@ -457,9 +457,12 @@
   function syncHistoryButton() {
     if (!historyShowMore) return;
     var extra = Math.max(0, historyItems.length - HISTORY_LIMIT);
+    var moreTemplate =
+      historyShowMore.dataset.moreTemplate ||
+      "แสดงเพิ่มเติม (อีก {count} รายการ)";
     historyShowMore.textContent = historyExpanded
-      ? "แสดงน้อยลง"
-      : "แสดงเพิ่มเติม (อีก " + extra + " รายการ)";
+      ? historyShowMore.dataset.lessText || "แสดงน้อยลง"
+      : moreTemplate.replace("{count}", String(extra));
     historyShowMore.setAttribute("aria-expanded", String(historyExpanded));
     historyShowMore.hidden = extra === 0;
   }
@@ -711,7 +714,9 @@
   if (themeBtn && themeLabel && themeIcon) {
     var applyThemeUi = function () {
       var dark = document.documentElement.getAttribute("data-theme") === "dark";
-      themeLabel.textContent = dark ? "โหมดสว่าง" : "โหมดมืด";
+      themeLabel.textContent = dark
+        ? themeBtn.dataset.labelLight || "โหมดสว่าง"
+        : themeBtn.dataset.labelDark || "โหมดมืด";
       themeIcon.querySelector("use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
     };
     applyThemeUi();
@@ -726,6 +731,50 @@
       }
       applyThemeUi();
     });
+  }
+
+  // ---- theme choice on Settings (light / dark / system) ------------------
+  var themeChoiceBtns = document.querySelectorAll("[data-theme-choice]");
+  if (themeChoiceBtns.length) {
+    var storedThemeChoice = function () {
+      try {
+        var value = localStorage.getItem("axis-theme");
+        return value === "dark" || value === "system" ? value : "light";
+      } catch (error) {
+        return "light";
+      }
+    };
+    var syncThemeChoiceUi = function () {
+      var choice = storedThemeChoice();
+      themeChoiceBtns.forEach(function (btn) {
+        btn.setAttribute(
+          "aria-pressed",
+          String(btn.getAttribute("data-theme-choice") === choice)
+        );
+      });
+    };
+    var applyThemeChoice = function (choice) {
+      var dark =
+        choice === "dark" ||
+        (choice === "system" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute(
+        "data-theme",
+        dark ? "dark" : "light"
+      );
+      try {
+        localStorage.setItem("axis-theme", choice);
+      } catch (error) {
+        /* storage disabled */
+      }
+      syncThemeChoiceUi();
+    };
+    themeChoiceBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyThemeChoice(btn.getAttribute("data-theme-choice") || "light");
+      });
+    });
+    syncThemeChoiceUi();
   }
 })();
 
@@ -791,19 +840,22 @@
   }
 
   // pathname only, so /modules#tools is the hub too.
+  var pillLabels = pills[0].dataset || {};
   if (window.location.pathname === "/modules") {
     var lastChat = readLastChat();
     pills.forEach(function (pill) {
       setDestination(
         pill,
         lastChat || "/",
-        lastChat ? "กลับไปแชทล่าสุด" : "กลับไปหน้าแรก"
+        lastChat
+          ? pillLabels.labelLastChat || "กลับไปแชทล่าสุด"
+          : pillLabels.labelHome || "กลับไปหน้าแรก"
       );
     });
     return;
   }
 
   pills.forEach(function (pill) {
-    setDestination(pill, "/modules", "ไปหน้า MCP hub");
+    setDestination(pill, "/modules", pillLabels.labelHub || "ไปหน้า MCP hub");
   });
 })();

@@ -166,7 +166,9 @@ def test_hub_pill_returns_to_last_chat_or_home() -> None:
 
 def test_non_hub_pages_keep_the_mcp_hub_destination() -> None:
     block = _status_pill_block()
-    assert 'setDestination(pill, "/modules", "ไปหน้า MCP hub")' in block
+    # Localized: the label comes from the pill's data-label-hub attribute.
+    assert 'setDestination(pill, "/modules"' in block
+    assert "pillLabels.labelHub" in block
 
 
 def test_both_status_pills_are_targeted_and_tabs_are_untouched() -> None:

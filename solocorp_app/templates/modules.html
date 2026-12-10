@@ -3,14 +3,14 @@
 
 {% macro module_toggle(module, csrf_token) -%}
 {% if module.core %}
-<span class="toggle-switch is-on is-locked" role="switch" aria-checked="true" aria-disabled="true" aria-label="{{ module.name }} เปิดใช้งานเสมอ (ล็อก)" title="ค่าเริ่มต้นของ AXIS — เปิดใช้งานเสมอและล็อกไว้">
+<span class="toggle-switch is-on is-locked" role="switch" aria-checked="true" aria-disabled="true" aria-label="{{ module.name }} {{ strings.lock_always_suffix }}" title="{{ strings.lock_title }}">
   <span class="toggle-knob"></span>
 </span>
-<span class="module-lock-badge" data-locked="{{ module.id }}"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> ล็อก</span>
+<span class="module-lock-badge" data-locked="{{ module.id }}"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> {{ strings.lock_badge }}</span>
 {%- else %}
 <form method="post" action="/modules/{{ module.id }}/toggle" class="module-toggle-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-  <button type="submit" class="toggle-switch{% if module.enabled %} is-on{% endif %}" role="switch" aria-checked="{{ 'true' if module.enabled else 'false' }}" aria-label="{{ 'ปิด' if module.enabled else 'เปิด' }} {{ module.name }}">
+  <button type="submit" class="toggle-switch{% if module.enabled %} is-on{% endif %}" role="switch" aria-checked="{{ 'true' if module.enabled else 'false' }}" aria-label="{{ (strings.toggle_off_word if module.enabled else strings.toggle_on_word) }} {{ module.name }}">
     <span class="toggle-knob"></span>
   </button>
 </form>
@@ -27,7 +27,7 @@
     </div>
     <span class="status status--{{ module.status_text }}" data-status="{{ module.id }}">{{ module.status_text }}</span>
     {{ module_toggle(module, csrf_token) }}
-    <button type="button" class="module-chevron" data-module-expand="{{ module.id }}" aria-expanded="false" aria-controls="module-body-{{ module.id }}" title="ขยาย/ย่อ">
+    <button type="button" class="module-chevron" data-module-expand="{{ module.id }}" aria-expanded="false" aria-controls="module-body-{{ module.id }}" title="{{ strings.expand_title }}">
       <svg class="ico"><use href="#i-chevron"/></svg>
     </button>
   </header>
@@ -52,10 +52,7 @@
 {% block content %}
 <section class="page-head">
   <h1>MCP hub</h1>
-  <p class="lede">
-    โมดูลและ tools ทั้งหมดอยู่ที่เดียว — เปิด/ปิด module ที่นี่ แล้วดู tool
-    ที่แต่ละ MCP เปิดให้ใช้จากแท็บ Tools
-  </p>
+  <p class="lede">{{ strings.modules_lede }}</p>
 </section>
 
 <section class="toolbar">
@@ -72,7 +69,7 @@
 </section>
 
 <nav class="hub-tabs" role="tablist" aria-label="MCP hub">
-  <a class="hub-tab is-active" href="#modules" role="tab" aria-selected="true" aria-controls="modules" data-hub-tab="modules">โมดูล</a>
+  <a class="hub-tab is-active" href="#modules" role="tab" aria-selected="true" aria-controls="modules" data-hub-tab="modules">{{ strings.tab_modules }}</a>
   <a class="hub-tab" href="#tools" role="tab" aria-selected="false" aria-controls="tools" data-hub-tab="tools">Tools</a>
 </nav>
 
@@ -89,17 +86,17 @@
 </div>
 {% endif %}
 
-<section id="modules" class="hub-panel" data-hub-panel="modules" role="tabpanel" aria-label="โมดูล">
+<section id="modules" class="hub-panel" data-hub-panel="modules" role="tabpanel" aria-label="{{ strings.tab_modules }}">
   <div class="modules-pc">
     <div class="modules-pc-toolbar">
-      <input id="modules-search" class="input" type="search" placeholder="ค้นหา module — ชื่อหรือ id" aria-label="ค้นหา module" autocomplete="off" />
+      <input id="modules-search" class="input" type="search" placeholder="{{ strings.modules_search_ph }}" aria-label="{{ strings.modules_search_aria }}" autocomplete="off" />
     </div>
 
     {% if core_modules %}
     <section class="core-modules" aria-labelledby="core-modules-title" data-core-modules>
       <header class="core-modules-head">
-        <h2 id="core-modules-title">ค่าเริ่มต้นของ AXIS</h2>
-        <p class="muted small">เปิดใช้งานเสมอและล็อกไว้ — ปิดไม่ได้จากหน้านี้ (Core MCP · Central Bus · CTO)</p>
+        <h2 id="core-modules-title">{{ strings.core_title }}</h2>
+        <p class="muted small">{{ strings.core_desc }}</p>
       </header>
       <div class="module-card-grid module-card-grid--core">
         {% for module in core_modules %}{{ module_card(module, csrf_token) }}{% endfor %}
@@ -144,7 +141,7 @@
 
       <footer class="card-actions">
         {% if module.core %}
-        <span class="module-lock-badge" data-locked="{{ module.id }}"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> ล็อก · เปิดใช้งานเสมอ</span>
+        <span class="module-lock-badge" data-locked="{{ module.id }}"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> {{ strings.lock_badge }} · {{ strings.lock_always }}</span>
         {% else %}
         <form method="post" action="/modules/{{ module.id }}/toggle" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
