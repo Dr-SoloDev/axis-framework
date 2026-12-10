@@ -44,6 +44,8 @@ from zoneinfo import ZoneInfo
 
 from axis_mcp import paths
 
+from .i18n import strings_for
+
 DEFAULT_TZ = "Asia/Bangkok"
 VALID_TRIGGER_TYPES = ("at", "every", "cron")
 ACTIVE = "active"
@@ -127,11 +129,12 @@ def parse_every(text: str) -> int:
     return seconds
 
 
-def describe_every(seconds: int) -> str:
+def describe_every(seconds: int, locale: str = "th") -> str:
+    template = strings_for(locale)["trigger_every_fmt"]
     for unit, size in (("d", 86400), ("h", 3600), ("m", 60)):
         if seconds % size == 0:
-            return f"ทุก {seconds // size}{unit}"
-    return f"ทุก {seconds}s"
+            return template.format(value=f"{seconds // size}{unit}")
+    return template.format(value=f"{seconds}s")
 
 
 def _parse_cron_field(text: str, low: int, high: int) -> set[int]:
@@ -237,14 +240,14 @@ def validate_trigger(
     return {"type": "at", "at": to_iso(parsed)}
 
 
-def describe_trigger(trigger: dict[str, Any]) -> str:
+def describe_trigger(trigger: dict[str, Any], locale: str = "th") -> str:
     kind = trigger.get("type")
     if kind == "every":
-        return describe_every(int(trigger.get("seconds") or 0))
+        return describe_every(int(trigger.get("seconds") or 0), locale)
     if kind == "cron":
         return f"cron {trigger.get('cron')} ({trigger.get('tz') or DEFAULT_TZ})"
     if kind == "at":
-        return f"ครั้งเดียว {trigger.get('at')}"
+        return strings_for(locale)["trigger_at_fmt"].format(at=trigger.get("at"))
     return "?"
 
 
@@ -622,17 +625,17 @@ async def run_forever(
 # ----------------------------------------------------------------- helpers
 
 
-def _automation_view(record: dict[str, Any]) -> dict[str, Any]:
+def _automation_view(record: dict[str, Any], locale: str = "th") -> dict[str, Any]:
     """Add read-only display fields; the stored record is unchanged."""
 
     view = dict(record)
-    view["trigger_text"] = describe_trigger(record.get("trigger") or {})
+    view["trigger_text"] = describe_trigger(record.get("trigger") or {}, locale)
     view["brief"] = str((record.get("action") or {}).get("brief") or "")
     return view
 
 
-def list_with_views(store: AutomationStore) -> list[dict[str, Any]]:
-    return [_automation_view(record) for record in store.list()]
+def list_with_views(store: AutomationStore, locale: str = "th") -> list[dict[str, Any]]:
+    return [_automation_view(record, locale) for record in store.list()]
 
 
 def build_record_input(

@@ -1,9 +1,6 @@
 <div class="hub-panel-head">
   <h2>Tools</h2>
-  <p class="muted small">
-    รายการ tool ย่อยจากทุก MCP ที่ <em>connected</em> — ดึง <code>tools/list</code>
-    จาก connection จริงของแอป (ไม่เปิด process ใหม่)
-  </p>
+  <p class="muted small">{{ strings.tools_desc_1 }} <em>connected</em> {{ strings.tools_desc_2 }}</p>
 </div>
 
 <section class="toolbar">
@@ -15,26 +12,20 @@
     id="tools-search"
     class="input"
     type="search"
-    placeholder="ค้นหา tool — ชื่อหรือคำอธิบาย"
-    aria-label="ค้นหา tool"
+    placeholder="{{ strings.search_tools_ph }}"
+    aria-label="{{ strings.search_tools_aria }}"
     autocomplete="off"
   />
 </section>
 
 {% if not catalog %}
 <div class="card">
-  <p><strong>ยังไม่มี MCP ที่เชื่อมต่อ</strong></p>
-  <p class="muted">
-    เปิด MCP ในแท็บ <a href="#modules">โมดูล</a> ก่อน — Tools จะแสดง tool list
-    อัตโนมัติเมื่อ MCP มีสถานะ <code>connected</code>
-  </p>
-  <p class="card-actions"><a class="btn btn--primary" href="#modules">ไปที่โมดูล</a></p>
+  <p><strong>{{ strings.tools_none_title }}</strong></p>
+  <p class="muted">{{ strings.tools_none_1 }} <a href="#modules">{{ strings.tab_modules }}</a> {{ strings.tools_none_2 }}</p>
+  <p class="card-actions"><a class="btn btn--primary" href="#modules">{{ strings.go_modules }}</a></p>
 </div>
 {% else %}
-<p class="muted small">
-  แหล่งข้อมูล: <code>GET /api/tools</code> · เฉพาะ module ที่ <code>connected</code>
-  · แต่ละ module แยก fail-open (ตัวที่ล้มไม่ซ่อนตัวอื่น)
-</p>
+<p class="muted small">{{ strings.tools_source }}</p>
 
 <section id="tools-grid" class="module-grid">
   {% for module in catalog %}
@@ -62,7 +53,7 @@
       {% endfor %}
     </div>
     {% else %}
-    <p class="muted small">MCP นี้ยังไม่มี tool</p>
+    <p class="muted small">{{ strings.tools_no_tools }}</p>
     {% endif %}
   </article>
   {% endfor %}

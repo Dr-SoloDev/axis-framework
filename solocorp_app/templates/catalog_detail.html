@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ entry.name }} — ตลาด MCP{% endblock %}
+{% block title %}{{ entry.name }} — {{ strings.nav_catalog }}{% endblock %}
 {% block content %}
 <section class="page-head">
-  <p class="muted small"><a href="/catalog">← ตลาด MCP</a></p>
+  <p class="muted small"><a href="/catalog">{{ strings.detail_back }}</a></p>
   <div class="catalog-detail-head">
     <div class="catalog-cover catalog-cover--detail dept-{{ entry.id }}" aria-hidden="true">{{ entry.name[:1] }}</div>
     <div>
@@ -19,49 +19,49 @@
 </section>
 
 <section class="card">
-  <h2 class="card-title">MCP นี้คืออะไร</h2>
+  <h2 class="card-title">{{ strings.detail_about }}</h2>
   <p>{{ entry.description }}</p>
   {% if entry.suitable_for %}
-  <h3>เหมาะกับใคร</h3>
+  <h3>{{ strings.detail_suitable_h }}</h3>
   <p>{{ entry.suitable_for }}</p>
   {% endif %}
 </section>
 
 <section class="card">
-  <h2 class="card-title">ใช้งานยังไง</h2>
+  <h2 class="card-title">{{ strings.detail_howto }}</h2>
   <ol>
-    <li>เปิดใช้งาน MCP ตัวนี้ที่หน้า <a href="/modules">Modules</a> (ถ้ายังปิดอยู่)</li>
-    <li>กด Check health ที่ Modules เพื่อยืนยันว่าเชื่อมต่อได้จริง</li>
-    <li>ใช้งานผ่าน AI agent ที่รองรับ MCP — ในแอปนี้สั่งงานผ่านแชทได้เฉพาะแผนกที่มี route รองรับ ส่วน MCP แผนกอื่นใช้เดี่ยวจากเครื่องมือภายนอกได้ตามปกติ</li>
+    <li>{{ strings.howto_step1_pre }} <a href="/modules">Modules</a> {{ strings.howto_step1_suf }}</li>
+    <li>{{ strings.howto_step2 }}</li>
+    <li>{{ strings.howto_step3 }}</li>
   </ol>
-  <p class="muted small">เฟส MVP: รายการนี้ติดตั้งในเครื่องนี้แล้ว การเปิดดูหน้านี้ไม่โหลดหรือรันโค้ดใหม่ใดๆ</p>
+  <p class="muted small">{{ strings.mvp_note }}</p>
   <div class="card-actions">
-    <a class="btn btn--primary" href="/modules">เปิด/จัดการที่ Modules</a>
-    <a class="btn btn--ghost" href="/catalog">กลับแคตตาล็อก</a>
+    <a class="btn btn--primary" href="/modules">{{ strings.open_manage_modules }}</a>
+    <a class="btn btn--ghost" href="/catalog">{{ strings.back_catalog }}</a>
   </div>
 </section>
 
 <section class="card">
-  <h2 class="card-title">ข้อกำหนดและสิทธิ์</h2>
+  <h2 class="card-title">{{ strings.req_title }}</h2>
   <dl class="facts">
-    <div><dt>ผู้พัฒนา</dt><dd>{{ entry.publisher_label }}</dd></div>
-    <div><dt>ประเภทงาน</dt><dd>{{ entry.job_label }}</dd></div>
-    <div><dt>ราคาเฟสนี้</dt><dd>{{ entry.price_label }}</dd></div>
+    <div><dt>{{ strings.req_publisher }}</dt><dd>{{ entry.publisher_label }}</dd></div>
+    <div><dt>{{ strings.job_filter_label }}</dt><dd>{{ entry.job_label }}</dd></div>
+    <div><dt>{{ strings.req_price_phase }}</dt><dd>{{ entry.price_label }}</dd></div>
     <div><dt>Transport</dt><dd class="mono">{{ entry.transport or '—' }}</dd></div>
     <div><dt>Capabilities</dt><dd class="mono">{{ entry.capabilities | join(', ') or '—' }}</dd></div>
     <div><dt>Dependencies</dt><dd class="mono">{{ entry.dependencies | join(', ') or '—' }}</dd></div>
     <div><dt>Permissions</dt><dd class="mono">{{ entry.permissions | join(', ') or '—' }}</dd></div>
-    <div><dt>ที่มา</dt><dd class="mono">{{ entry.entry_repo or '—' }}</dd></div>
-    <div><dt>สถานะในเครื่องนี้</dt><dd>{{ 'เปิดใช้งานอยู่' if entry.enabled else 'ติดตั้งไว้ ปิดใช้งานอยู่' }}{% if entry.observation %} · เชื่อมต่อ: {{ entry.observation }}{% endif %}</dd></div>
+    <div><dt>{{ strings.req_source }}</dt><dd class="mono">{{ entry.entry_repo or '—' }}</dd></div>
+    <div><dt>{{ strings.req_local_status }}</dt><dd>{{ strings.local_enabled if entry.enabled else strings.local_disabled }}{% if entry.observation %} · {{ strings.connected_label }}: {{ entry.observation }}{% endif %}</dd></div>
   </dl>
 </section>
 
 <section class="card">
-  <h2 class="card-title">เครื่องมือที่เปิดให้ใช้</h2>
+  <h2 class="card-title">{{ strings.tools_heading }}</h2>
   {% if entry.tools_known and entry.tools %}
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>Tool</th><th>ทำอะไร</th></tr></thead>
+      <thead><tr><th>Tool</th><th>{{ strings.tools_what_header }}</th></tr></thead>
       <tbody>
         {% for tool in entry.tools %}
         <tr><td class="mono">{{ tool.name }}</td><td>{{ tool.description or '—' }}</td></tr>
@@ -70,18 +70,18 @@
     </table>
   </div>
   {% elif entry.tools_known %}
-  <p class="muted">MCP ตัวนี้ตอบกลับมาโดยไม่มีรายการ tool</p>
+  <p class="muted">{{ strings.tools_empty_known }}</p>
   {% else %}
-  <p class="muted">ยังไม่ทราบรายการ tool — เปิดใช้งานและเชื่อมต่อ MCP ตัวนี้ที่หน้า Modules ก่อน รายการจะโผล่ที่นี่จากเครื่องมือจริง</p>
+  <p class="muted">{{ strings.tools_unknown_note }}</p>
   {% endif %}
 </section>
 
 <section class="card">
-  <h2 class="card-title">รีวิวจากผู้ใช้</h2>
+  <h2 class="card-title">{{ strings.reviews_heading }}</h2>
   {% if entry.rating is not none %}
-  <p>คะแนนเฉลี่ย {{ entry.rating }}{% if entry.rating_count %} จาก {{ entry.rating_count }} รีวิว{% endif %}</p>
+  <p>{{ strings.rating_avg_word }} {{ entry.rating }}{% if entry.rating_count %} {{ strings.reviews_from }} {{ entry.rating_count }} {{ strings.reviews_word }}{% endif %}</p>
   {% else %}
-  <p class="muted">ยังไม่มีรีวิว — ระบบรีวิวและคะแนนจะเปิดในเฟสชุมชนของตลาด โดยใช้เฉพาะคะแนนจริงจากผู้ใช้ที่ติดตั้งไปแล้ว</p>
+  <p class="muted">{{ strings.reviews_none_body }}</p>
   {% endif %}
 </section>
 {% endblock %}

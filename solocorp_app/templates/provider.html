@@ -25,7 +25,7 @@
   <dl class="facts">
     <div><dt>Base URL</dt><dd class="mono">{{ provider.base_url or '—' }}</dd></div>
     <div><dt>Endpoint</dt><dd class="mono">
-      {% if provider.endpoint %}จะเรียก: {{ provider.endpoint }}
+      {% if provider.endpoint %}{{ strings.will_call }} {{ provider.endpoint }}
       {% elif provider.endpoint_error %}<span class="muted">{{ provider.endpoint_error }}</span>
       {% else %}—{% endif %}
     </dd></div>
@@ -45,13 +45,13 @@
   <form method="post" action="/settings/provider/test" class="inline-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
     <button type="submit" class="btn btn--ghost">Test connection (ping)</button>
-    <span class="muted small">ส่งคำสั่งสั้น ๆ (ping) ผ่าน provider จริงแล้วรายงานผลตรงนี้</span>
+    <span class="muted small">{{ strings.test_hint }}</span>
   </form>
 
   {% if test_result %}
   <div class="notice {{ 'notice--ok' if test_result.ok else 'notice--error' }}" role="status">
     <div>
-      <strong>{{ 'เชื่อมต่อสำเร็จ ✅' if test_result.ok else 'เชื่อมต่อไม่สำเร็จ ❌' }}</strong>
+      <strong>{{ strings.test_ok if test_result.ok else strings.test_fail }}</strong>
       · {{ test_result.provider or '—' }} / {{ test_result.model or '—' }}
       · {{ test_result.latency_ms }} ms
       {% if test_result.usage and test_result.usage.total_tokens %}· tokens {{ test_result.usage.total_tokens }}{% endif %}
@@ -120,17 +120,15 @@
     </label>
 
     <label class="field">
-      <span class="field-label">Base URL preset <span class="muted">(เลือกก่อน)</span></span>
+      <span class="field-label">Base URL preset <span class="muted">{{ strings.preset_first }}</span></span>
       <select class="input" id="preset-select" aria-label="Base URL preset">
-        <option value="">— เลือก preset —</option>
+        <option value="">{{ strings.preset_choose }}</option>
         {% for preset in provider_presets %}
         <option value="{{ preset.id }}" data-base-url="{{ preset.base_url }}">{{ preset.label }} — {{ preset.base_url }}</option>
         {% endfor %}
-        <option value="custom" data-base-url="">Custom — พิมพ์เอง</option>
+        <option value="custom" data-base-url="">{{ strings.preset_custom }}</option>
       </select>
-      <span class="field-hint">
-        เลือก preset แล้ว base_url จะถูกเติมให้ · เลือก Custom เพื่อพิมพ์เอง
-      </span>
+      <span class="field-hint">{{ strings.preset_hint }}</span>
     </label>
 
     <label class="field">
@@ -144,13 +142,9 @@
         placeholder="https://api.example.com/v1"
         autocomplete="off"
       />
-      <span class="field-hint">
-        ใส่รากของ API เท่านั้น (เช่น <code>https://host/v1</code>) —
-        ระบบจะต่อท้าย <code>/chat/completions</code> เอง
-        ห้ามใส่ <code>/models</code> หรือ <code>/chat/completions</code>
-      </span>
+      <span class="field-hint">{{ strings.baseurl_hint_1 }} {{ strings.baseurl_hint_2 }} {{ strings.baseurl_hint_3 }}</span>
       {% if form.preview %}
-      <span class="field-hint mono">จะเรียก: {{ form.preview }}</span>
+      <span class="field-hint mono">{{ strings.will_call }} {{ form.preview }}</span>
       {% endif %}
     </label>
 

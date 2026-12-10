@@ -691,7 +691,10 @@ def test_thread_reading_column_is_the_narrow_768_column() -> None:
     assert "border-bottom: 1px solid var(--line-soft)" not in head
     template = (TEMPLATES / "home.html").read_text(encoding="utf-8")
     assert "thread-participant" in template
-    assert "สนทนากับ <strong>AXIS CEO</strong>" in template
+    assert (
+        "สนทนากับ <strong>AXIS CEO</strong>" in template
+        or "{{ strings.thread_with }} <strong>AXIS CEO</strong>" in template
+    )
 
 
 def test_room_head_floats_centered_without_eating_thread_height() -> None:
@@ -773,9 +776,9 @@ def test_composer_is_a_pill_and_keeps_every_control() -> None:
     assert 'data-endpoint="/api/chat/estimate"' in template
     assert 'name="csrf_token"' in template
     # Grok order inside the pill: attach (left) … model chip, mic, send (right)
-    attach = template.index('aria-label="แนบไฟล์"')
+    attach = template.index("strings.composer_attach")
     chip = template.index('class="model-chip"')
-    mic = template.index('aria-label="พูด"')
+    mic = template.index("strings.composer_mic")
     send = template.index('class="send-btn"')
     assert attach < chip < mic < send
     assert 'type="submit" class="send-btn"' in template

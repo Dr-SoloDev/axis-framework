@@ -15,9 +15,9 @@
     <div>
       <dt>Integrity</dt>
       <dd>
-        {% if not artifact.recorded_sha256 %}ไม่ได้บันทึกไว้ตอนสร้าง
-        {% elif artifact.recorded_sha256 == artifact.sha256 %}ตรงกับที่บันทึก ✅
-        {% else %}ไม่ตรงกับที่บันทึก ⚠️ (ไฟล์ถูกแก้หลังสร้าง){% endif %}
+        {% if not artifact.recorded_sha256 %}{{ strings.recorded_none }}
+        {% elif artifact.recorded_sha256 == artifact.sha256 %}{{ strings.recorded_match }}
+        {% else %}{{ strings.recorded_mismatch }}{% endif %}
       </dd>
     </div>
   </dl>
@@ -25,7 +25,7 @@
 </section>
 
 <section class="card">
-  <h2 class="card-title">Preview{% if artifact.truncated %} (ตัดที่ 200,000 bytes){% endif %}</h2>
+  <h2 class="card-title">Preview{% if artifact.truncated %} {{ strings.preview_truncated }}{% endif %}</h2>
   <pre class="artifact-preview">{{ preview }}</pre>
 </section>
 {% endblock %}

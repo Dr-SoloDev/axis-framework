@@ -1,5 +1,5 @@
 {% if mobile_tabs %}
-<nav class="mobile-tabs" aria-label="หลัก">
+<nav class="mobile-tabs" aria-label="{{ strings.nav_aria }}">
   {% for item in mobile_tabs %}
   <a
     class="mobile-tab{% if item.key == active_page %} is-active{% endif %}"

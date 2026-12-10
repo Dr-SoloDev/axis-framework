@@ -2,16 +2,16 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
   {% if conversation %}<input type="hidden" name="conversation_id" value="{{ conversation.id }}" />{% endif %}
   <div class="composer-pill">
-    <button type="button" class="icon-btn composer-attach" title="แนบไฟล์" aria-label="แนบไฟล์"><svg class="ico"><use href="#i-clip"/></svg></button>
-    <textarea id="brief" name="brief" rows="1" maxlength="2000" required autofocus placeholder="{% if conversation %}พิมพ์ข้อความต่อ...{% else %}พิมพ์ข้อความ หรือสั่งงาน AXIS...{% endif %}"></textarea>
+    <button type="button" class="icon-btn composer-attach" title="{{ strings.composer_attach }}" aria-label="{{ strings.composer_attach }}"><svg class="ico"><use href="#i-clip"/></svg></button>
+    <textarea id="brief" name="brief" rows="1" maxlength="2000" required autofocus placeholder="{% if conversation %}{{ strings.composer_ph_continue }}{% else %}{{ strings.composer_ph_new }}{% endif %}"></textarea>
     <div class="composer-bar">
-      <button type="button" class="model-chip" title="โมเดล: AXIS Core (local)"><b>AXIS Core</b></button>
-      <button type="button" class="icon-btn" title="พูด" aria-label="พูด"><svg class="ico"><use href="#i-mic"/></svg></button>
-      <button type="submit" class="send-btn" title="ส่ง" aria-label="ส่ง"><svg class="ico"><use href="#i-send"/></svg></button>
+      <button type="button" class="model-chip" title="{{ strings.composer_model_title }}"><b>AXIS Core</b></button>
+      <button type="button" class="icon-btn" title="{{ strings.composer_mic }}" aria-label="{{ strings.composer_mic }}"><svg class="ico"><use href="#i-mic"/></svg></button>
+      <button type="submit" class="send-btn" title="{{ strings.composer_send }}" aria-label="{{ strings.composer_send }}"><svg class="ico"><use href="#i-send"/></svg></button>
     </div>
   </div>
   <p class="muted small composer-estimate" id="estimate-line" data-endpoint="/api/chat/estimate">
-    ประมาณการ: {{ estimate.formatted if estimate else '≈ —' }}
-    · เป็นการประมาณ (in ≈ ตัวอักษร/4, out ~800) ยังไม่เรียก provider
+    {{ strings.estimate_prefix }} {{ estimate.formatted if estimate else '≈ —' }}
+    {{ strings.estimate_note }}
   </p>
 </form>

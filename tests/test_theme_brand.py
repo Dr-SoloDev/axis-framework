@@ -105,8 +105,10 @@ def test_theme_bootstrap_reads_axis_theme_before_paint(client) -> None:
     js = (STATIC / "theme.js").read_text(encoding="utf-8")
     assert 'localStorage.getItem("axis-theme")' in js
     assert 'setAttribute("data-theme"' in js
-    # no prefers-color-scheme override anywhere (Owner: light is the default)
-    assert "prefers-color-scheme" not in js
+    # OS preference applies only for the explicit "system" choice (Settings);
+    # the light default itself never consults prefers-color-scheme
+    assert 'theme === "system"' in js
+    assert "prefers-color-scheme" in js
     for name in ("app.css", "home.css", "mobile.css"):
         assert "prefers-color-scheme" not in (STATIC / name).read_text(
             encoding="utf-8"

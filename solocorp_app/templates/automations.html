@@ -1,17 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Automations{% endblock %}
+{% block title %}{{ strings.nav_automations }}{% endblock %}
 {% block content %}
 <section class="page-head">
-  <h1>Automations</h1>
-  <p class="lede">
-    กฎ "ถึงเวลา → สร้างงาน": เมื่อครบกำหนด แอปจะส่ง brief ผ่านเส้นทางงานเดียวกับแชท
-    แล้วผลลัพธ์ทั้งหมดไปโผล่ที่ <a href="/tasks">Task History</a>.
-    Automation ทำงานเฉพาะตอนแอปเปิดอยู่ · 1 กฎรันทีละงาน · ไม่มี approve/publish อัตโนมัติ
-  </p>
+  <h1>{{ strings.nav_automations }}</h1>
+  <p class="lede">{{ strings.auto_lede_1 }} <a href="/tasks">Task History</a>. {{ strings.auto_lede_2 }}</p>
 </section>
 
 <section class="card">
-  <h2 class="card-title">สร้าง automation</h2>
+  <h2 class="card-title">{{ strings.auto_create_title }}</h2>
 
   {% if form.errors %}
   <div class="notice notice--error" role="alert">
@@ -23,16 +19,16 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 
     <label class="field">
-      <span class="field-label">ชื่อ</span>
-      <input class="input" type="text" name="name" maxlength="80" value="{{ form.name }}" placeholder="สรุปงานค้างเช้า" required autocomplete="off" />
+      <span class="field-label">{{ strings.auto_name }}</span>
+      <input class="input" type="text" name="name" maxlength="80" value="{{ form.name }}" placeholder="{{ strings.auto_name_ph }}" required autocomplete="off" />
     </label>
 
     <label class="field">
       <span class="field-label">Trigger</span>
       <select class="input" name="trigger_type">
-        <option value="every"{% if form.trigger_type == 'every' %} selected{% endif %}>every — ทุกช่วงเวลา</option>
-        <option value="cron"{% if form.trigger_type == 'cron' %} selected{% endif %}>cron — 5 ช่อง + Asia/Bangkok</option>
-        <option value="at"{% if form.trigger_type == 'at' %} selected{% endif %}>at — ครั้งเดียว</option>
+        <option value="every"{% if form.trigger_type == 'every' %} selected{% endif %}>{{ strings.auto_trig_every }}</option>
+        <option value="cron"{% if form.trigger_type == 'cron' %} selected{% endif %}>{{ strings.auto_trig_cron }}</option>
+        <option value="at"{% if form.trigger_type == 'at' %} selected{% endif %}>{{ strings.auto_trig_at }}</option>
       </select>
     </label>
 
@@ -40,46 +36,46 @@
       <span class="field-label">Schedule</span>
       <input class="input" type="text" name="schedule" value="{{ form.schedule }}" placeholder="1h · 0 9 * * 1-5 · 2026-12-09T09:00" required autocomplete="off" />
       <span class="field-hint">
-        every: <code>90m</code> <code>2h</code> <code>1d</code> (ขั้นต่ำ 60s) ·
-        cron: <code>นาที ชั่วโมง วัน เดือน วันในสัปดาห์</code> ·
-        at: ISO เช่น <code>2026-12-09T09:00</code> (ไม่ระบุ offset = เวลาไทย)
+        every: <code>90m</code> <code>2h</code> <code>1d</code> {{ strings.auto_hint_min }} ·
+        cron: <code>{{ strings.auto_hint_cron_words }}</code> ·
+        at: ISO {{ strings.auto_hint_at_like }} <code>2026-12-09T09:00</code> {{ strings.auto_hint_at_note }}
       </span>
     </label>
 
     <label class="field">
-      <span class="field-label">หมดอายุ <span class="muted">(optional)</span></span>
+      <span class="field-label">{{ strings.auto_expires }} <span class="muted">{{ strings.auto_optional }}</span></span>
       <input class="input" type="text" name="expires" value="{{ form.expires }}" placeholder="2026-12-31T23:59" autocomplete="off" />
-      <span class="field-hint">เว้นว่าง = ไม่หมดอายุ · หลังหมดอายุ กฎจะกลายเป็น done</span>
+      <span class="field-hint">{{ strings.auto_expires_hint }}</span>
     </label>
 
     <label class="field">
-      <span class="field-label">Brief (งานที่จะรัน)</span>
-      <textarea class="input" name="brief" rows="3" maxlength="2000" placeholder="สรุปงานค้างใน brain/NEXT.md เหลือ 5 บรรทัด" required>{{ form.brief }}</textarea>
-      <span class="field-hint">1–2000 ตัวอักษร · รันผ่าน CEO tracked task path เหมือนพิมพ์ในแชท</span>
+      <span class="field-label">{{ strings.auto_brief_label }}</span>
+      <textarea class="input" name="brief" rows="3" maxlength="2000" placeholder="{{ strings.auto_brief_ph }}" required>{{ form.brief }}</textarea>
+      <span class="field-hint">{{ strings.auto_brief_hint }}</span>
     </label>
 
     <div class="card-actions">
-      <button type="submit" class="btn btn--primary">สร้าง automation</button>
+      <button type="submit" class="btn btn--primary">{{ strings.auto_create_btn }}</button>
     </div>
   </form>
 </section>
 
 <section class="card">
-  <h2 class="card-title">กฎที่มีอยู่ ({{ automations | length }})</h2>
-  <p class="muted small">เวลาแสดงเป็นเวลาท้องถิ่น · ตอนนี้คือ {{ now | local_ts }}</p>
+  <h2 class="card-title">{{ strings.auto_rules_title }} ({{ automations | length }})</h2>
+  <p class="muted small">{{ strings.auto_time_note }} {{ now | local_ts }}</p>
 
   {% if automations %}
   <div class="table-wrap">
     <table class="table">
       <thead>
         <tr>
-          <th>กฎ</th>
+          <th>{{ strings.auto_th_rule }}</th>
           <th>Trigger</th>
-          <th>สถานะ</th>
-          <th>รันถัดไป</th>
-          <th>รันแล้ว</th>
-          <th>ผลล่าสุด</th>
-          <th>จัดการ</th>
+          <th>{{ strings.auto_th_status }}</th>
+          <th>{{ strings.auto_th_next }}</th>
+          <th>{{ strings.auto_th_runs }}</th>
+          <th>{{ strings.auto_th_result }}</th>
+          <th>{{ strings.auto_th_manage }}</th>
         </tr>
       </thead>
       <tbody>
@@ -95,8 +91,8 @@
           </td>
           <td class="mono small">{{ item.due_at | local_ts if item.status == 'active' else '—' }}</td>
           <td class="mono small">
-            {{ item.run_count }} ครั้ง
-            {% if item.failures %}<div class="muted">ล้ม {{ item.failures }}</div>{% endif %}
+            {{ item.run_count }} {{ strings.auto_times }}
+            {% if item.failures %}<div class="muted">{{ strings.auto_failures }} {{ item.failures }}</div>{% endif %}
           </td>
           <td class="small">
             {% if item.last_outcome %}
@@ -104,7 +100,7 @@
             <div class="muted mono">{{ item.last_output or '—' }}</div>
             {% if item.last_task_id %}<div class="muted mono"><a href="/tasks">{{ item.last_task_id }}</a></div>{% endif %}
             {% else %}
-            <span class="muted">ยังไม่เคยรัน</span>
+            <span class="muted">{{ strings.auto_not_run }}</span>
             {% endif %}
           </td>
           <td>
@@ -112,16 +108,16 @@
               {% if item.status != 'done' %}
               <form method="post" action="/api/automations/{{ item.id }}/toggle">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                <button type="submit" class="btn btn--ghost">{{ 'หยุด' if item.status == 'active' else 'เริ่ม' }}</button>
+                <button type="submit" class="btn btn--ghost">{{ strings.auto_pause if item.status == 'active' else strings.auto_resume }}</button>
               </form>
               <form method="post" action="/api/automations/{{ item.id }}/run">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                <button type="submit" class="btn btn--ghost">รันเลย</button>
+                <button type="submit" class="btn btn--ghost">{{ strings.auto_run_now }}</button>
               </form>
               {% endif %}
               <form method="post" action="/api/automations/{{ item.id }}/delete">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-                <button type="submit" class="btn btn--warn">ลบ</button>
+                <button type="submit" class="btn btn--warn">{{ strings.auto_delete }}</button>
               </form>
             </div>
           </td>
@@ -131,7 +127,7 @@
     </table>
   </div>
   {% else %}
-  <p class="muted">ยังไม่มี automation — สร้างกฎแรกจากฟอร์มด้านบนได้เลย</p>
+  <p class="muted">{{ strings.auto_empty }}</p>
   {% endif %}
 </section>
 {% endblock %}

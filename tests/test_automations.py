@@ -428,7 +428,7 @@ def _csrf(client: TestClient) -> str:
 def test_automations_page_renders_nav_and_form(shell):
     response = shell.client.get("/automations")
     assert response.status_code == 200
-    assert "Automations" in response.text
+    assert "ออโตเมชั่น" in response.text
     assert 'href="/automations"' in response.text
     assert "สร้าง automation" in response.text
 

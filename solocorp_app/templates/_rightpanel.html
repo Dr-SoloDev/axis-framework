@@ -1,18 +1,18 @@
 
     <div class="rp-head">
-      <b id="rpHeadName" title="{{ panel.head.name }}">{{ panel.head.name or 'ยังไม่มีงาน' }}</b>
+      <b id="rpHeadName" title="{{ panel.head.name }}">{{ panel.head.name or strings.panel_no_task }}</b>
       <span class="rp-head-desc" id="rpHeadDesc"{% if not panel.head.description %} hidden{% endif %}>{{ panel.head.description }}</span>
-      <button type="button" id="rpClose" title="ปิดแผง" aria-label="ปิดแผง"><svg class="ico"><use href="#i-close"/></svg></button>
+      <button type="button" id="rpClose" title="{{ strings.panel_close }}" aria-label="{{ strings.panel_close }}"><svg class="ico"><use href="#i-close"/></svg></button>
     </div>
-    <div class="rp-tabs" role="tablist" aria-label="แผงเครื่องมือ">
-      <button class="rp-tab active" id="rp-tab-output" data-tab="output" role="tab" aria-selected="true" aria-controls="rp-view-output" tabindex="0">ผลลัพธ์</button>
-      <button class="rp-tab" id="rp-tab-files" data-tab="files" role="tab" aria-selected="false" aria-controls="rp-view-files" tabindex="-1">ไฟล์</button>
-      <button class="rp-tab" id="rp-tab-terminal" data-tab="terminal" role="tab" aria-selected="false" aria-controls="rp-view-terminal" tabindex="-1">เทอร์มินัล</button>
-      <button class="rp-tab" id="rp-tab-browser" data-tab="browser" role="tab" aria-selected="false" aria-controls="rp-view-browser" tabindex="-1">เบราว์เซอร์</button>
-      <button class="rp-tab" id="rp-tab-inspect" data-tab="inspect" role="tab" aria-selected="false" aria-controls="rp-view-inspect" tabindex="-1">ตรวจสอบ</button>
+    <div class="rp-tabs" role="tablist" aria-label="{{ strings.panel_aria }}">
+      <button class="rp-tab active" id="rp-tab-output" data-tab="output" role="tab" aria-selected="true" aria-controls="rp-view-output" tabindex="0">{{ strings.tab_output }}</button>
+      <button class="rp-tab" id="rp-tab-files" data-tab="files" role="tab" aria-selected="false" aria-controls="rp-view-files" tabindex="-1">{{ strings.tab_files }}</button>
+      <button class="rp-tab" id="rp-tab-terminal" data-tab="terminal" role="tab" aria-selected="false" aria-controls="rp-view-terminal" tabindex="-1">{{ strings.tab_terminal }}</button>
+      <button class="rp-tab" id="rp-tab-browser" data-tab="browser" role="tab" aria-selected="false" aria-controls="rp-view-browser" tabindex="-1">{{ strings.tab_browser }}</button>
+      <button class="rp-tab" id="rp-tab-inspect" data-tab="inspect" role="tab" aria-selected="false" aria-controls="rp-view-inspect" tabindex="-1">{{ strings.tab_inspect }}</button>
     </div>
     {% if panel.tasks %}
-    <div class="rp-task-tabs" role="tablist" aria-label="งานในห้องนี้">
+    <div class="rp-task-tabs" role="tablist" aria-label="{{ strings.room_tasks_aria }}">
       {% for t in panel.tasks %}
       <button type="button" class="rp-task-chip{{ ' active' if t.selected else '' }}" data-panel-task="{{ t.task_id }}" data-module-head="{{ t.module_head }}" data-module-desc="{{ t.module_desc_short }}" role="tab" aria-selected="{{ 'true' if t.selected else 'false' }}" tabindex="{{ '0' if t.selected else '-1' }}" title="{{ t.task_id }} · {{ t.status }}">
         <span class="dot-{{ t.tone }}" aria-hidden="true"></span>
@@ -55,14 +55,14 @@
           </div>
           {% endif %}
           {% if t.error_detail %}<div class="rp-task-error">{{ t.error_detail }}</div>{% endif %}
-          <a class="rp-link" href="/tasks#{{ t.task_id }}">เปิดในหน้าประวัติงาน →</a>
+          <a class="rp-link" href="/tasks#{{ t.task_id }}">{{ strings.open_in_tasks }}</a>
         </div>
         {% endfor %}
         {% else %}
         <div class="rp-empty">
           <div class="rp-icon"><svg class="ico"><use href="#i-chat"/></svg></div>
-          <b>ยังไม่มีงานในห้องนี้</b>
-          <p>เมื่อ AXIS ทำงานในห้องนี้ ผลลัพธ์ ขั้นตอน และไฟล์ของงานจะแสดงที่นี่ (ไม่ใช่ของห้องอื่น)</p>
+          <b>{{ strings.room_no_tasks_title }}</b>
+          <p>{{ strings.room_no_tasks_desc }}</p>
         </div>
         {% endif %}
       </div>
@@ -78,38 +78,38 @@
             <b title="{{ a.path }}">
               {% if a.url %}<a href="{{ a.url }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}
             </b>
-            <span>{% if a.bytes is not none %}{{ a.bytes }} B{% else %}ผลลัพธ์{% endif %}</span>
+            <span>{% if a.bytes is not none %}{{ a.bytes }} B{% else %}{{ strings.artifact_word }}{% endif %}</span>
           </div>
           {% endfor %}
           {% else %}
-          <div class="rp-empty small"><b>งานนี้ยังไม่มีไฟล์</b><p>ไฟล์จะแสดงเมื่อ tool คืน artifact ที่ตรวจแล้ว</p></div>
+          <div class="rp-empty small"><b>{{ strings.task_no_files_title }}</b><p>{{ strings.task_no_files_desc }}</p></div>
           {% endif %}
         </div>
         {% endfor %}
         {% else %}
-        <div class="rp-empty small"><b>ยังไม่มีไฟล์ในห้องนี้</b><p>ไฟล์จากงานที่เสร็จแล้วในห้องนี้จะแสดงที่นี่</p></div>
+        <div class="rp-empty small"><b>{{ strings.room_no_files_title }}</b><p>{{ strings.room_no_files_desc }}</p></div>
         {% endif %}
       </div>
       <div class="rp-view" data-view="terminal" id="rp-view-terminal" role="tabpanel" aria-labelledby="rp-tab-terminal">
         <div class="term-toolbar">
-          <span>READ-ONLY STATUS · อ่านอย่างเดียว</span>
-          <button type="button" class="term-refresh" id="termRefresh">รีเฟรช</button>
+          <span>{{ strings.term_readonly }}</span>
+          <button type="button" class="term-refresh" id="termRefresh">{{ strings.term_refresh }}</button>
         </div>
-        <pre class="term" id="terminalOutput" aria-live="polite">กำลังโหลดสถานะ…</pre>
-        <p class="term-note">สถานะระบบแบบอ่านอย่างเดียวจาก <code>/api/home/terminal</code> — ไม่ใช่ terminal โต้ตอบได้ และยังไม่มี shell ในรอบนี้</p>
+        <pre class="term" id="terminalOutput" aria-live="polite">{{ strings.term_loading }}</pre>
+        <p class="term-note">{{ strings.term_note }}</p>
       </div>
       <div class="rp-view" data-view="browser" id="rp-view-browser" role="tabpanel" aria-labelledby="rp-tab-browser">
         <div class="browser-launcher">
           <div class="browser-launcher-row">
-            <input class="browser-path" id="browserPath" value="/live" aria-label="หน้าที่ต้องการเปิด" />
-            <button type="button" class="browser-open" id="browserOpen">เปิด</button>
+            <input class="browser-path" id="browserPath" value="/live" aria-label="{{ strings.browser_path_aria }}" />
+            <button type="button" class="browser-open" id="browserOpen">{{ strings.browser_open }}</button>
           </div>
-          <p class="browser-note">เปิดได้เฉพาะหน้าในเครื่องนี้ · การฝัง iframe จะเปิดหลัง security review</p>
+          <p class="browser-note">{{ strings.browser_note }}</p>
           {% for t in panel.tasks %}
           <div class="browser-links" data-task-browser="{{ t.task_id }}"{% if not t.selected %} hidden{% endif %}>
             {% for a in t.artifacts %}{% if a.url and loop.first %}<a href="{{ a.url }}" target="_blank" rel="noopener">Artifact · {{ a.name }}</a>{% endif %}{% endfor %}
             <a href="/live" target="_blank" rel="noopener">Live</a>
-            <a href="/tasks#{{ t.task_id }}" target="_blank" rel="noopener">งานนี้</a>
+            <a href="/tasks#{{ t.task_id }}" target="_blank" rel="noopener">{{ strings.this_task }}</a>
           </div>
           {% endfor %}
           {% if not panel.tasks %}
@@ -131,4 +131,4 @@
         <div class="inspect-row" data-inspect="tasks"><span class="dot-ok"></span>Tasks<b data-val="tasks">{{ home.task_count }}</b></div>
       </div>
     </div>
-    <div class="rp-foot">แผงนี้พับได้ · งานและแท็บล่าสุดของห้องนี้ถูกจำไว้ในแท็บเบราว์เซอร์นี้</div>
+    <div class="rp-foot">{{ strings.panel_foot }}</div>

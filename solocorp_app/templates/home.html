@@ -12,8 +12,8 @@
               <header class="thread-head">
                 <div>
                   <h1 title="{{ conversation.title }}">{{ conversation.title }}</h1>
-                  <p class="thread-participant">สนทนากับ <strong>AXIS CEO</strong> <span class="muted small">({{ conversation.participant or 'axis-ceo' }})</span></p>
-                  <p class="thread-meta muted small">{{ conversation.turns|length }} ข้อความ · เริ่ม {{ conversation.created_at | short_ts }}</p>
+                  <p class="thread-participant">{{ strings.thread_with }} <strong>AXIS CEO</strong> <span class="muted small">({{ conversation.participant or 'axis-ceo' }})</span></p>
+                  <p class="thread-meta muted small">{{ strings.thread_meta_fmt.format(count=conversation.turns|length, when=conversation.created_at | short_ts) }}</p>
                 </div>
               </header>
 
@@ -30,7 +30,7 @@
                     {% if turn.role == "assistant" and turn.task %}
                     <div class="chat-task-card">
                       <div class="chat-task-head">
-                        <span class="chip">งานที่มอบหมายให้แผนก: {{ (turn.task.module or '—')|upper }}</span>
+                        <span class="chip">{{ strings.task_assigned_prefix }} {{ (turn.task.module or '—')|upper }}</span>
                         {% if turn.task.tool %}<span class="mono chat-task-tool">tool: {{ turn.task.tool }}</span>{% endif %}
                         <span class="status status--{{ turn.task.status }}">{{ turn.task.status }}</span>
                         {% if turn.task.completed_at %}<span class="chat-task-time">{{ turn.task.completed_at | short_ts }}</span>{% endif %}
@@ -41,7 +41,7 @@
                         <div class="chat-task-artifact">
                           <span class="mono chat-task-file" title="{{ artifact.path }}">{{ artifact.name or artifact.path }}</span>
                           {% if artifact.sha256 %}<span class="mono muted">sha256 {{ artifact.sha256[:12] }}…</span>{% endif %}
-                          <a href="/tasks#task-{{ turn.task_id }}">เปิดงาน</a>
+                          <a href="/tasks#task-{{ turn.task_id }}">{{ strings.open_task }}</a>
                         </div>
                         {% endfor %}
                       </div>
@@ -55,7 +55,7 @@
 
               {% if args_request %}
               <form class="args-form chat-args" method="post" action="/chat">
-                <h2>ต้องใช้ข้อมูลเพิ่ม · <span class="mono">{{ args_request.tool }}</span></h2>
+                <h2>{{ strings.args_need }} · <span class="mono">{{ args_request.tool }}</span></h2>
                 <input type="hidden" name="brief" value="{{ args_request.brief }}">
                 <input type="hidden" name="conversation_id" value="{{ active_conversation_id }}">
                 <input type="hidden" name="args_tool" value="{{ args_request.tool }}">
@@ -65,7 +65,7 @@
                   {% if field.description %}<span class="muted small">{{ field.description }}</span>{% endif %}
                   {% if field.enum %}
                   <select name="arg_{{ field.name }}"{% if field.required %} required{% endif %}>
-                    <option value="">— เลือก —</option>
+                    <option value="">{{ strings.choose_option }}</option>
                     {% for option in field.enum %}
                     <option value="{{ option }}"{% if args_request["values"].get(field.name)|string == option %} selected{% endif %}>{{ option }}</option>
                     {% endfor %}
@@ -78,23 +78,23 @@
                   {% endif %}
                 </label>
                 {% endfor %}
-                <button class="btn" type="submit">ส่งข้อมูล</button>
+                <button class="btn" type="submit">{{ strings.submit_data }}</button>
               </form>
               {% endif %}
 
               <div class="thread-bottom">
-                <button type="button" class="scroll-latest" id="scrollLatestBtn" title="ข้อความล่าสุด" aria-label="เลื่อนลงข้อความล่าสุด" hidden><svg class="ico"><use href="#i-arrow-down"/></svg></button>
+                <button type="button" class="scroll-latest" id="scrollLatestBtn" title="{{ strings.scroll_latest_title }}" aria-label="{{ strings.scroll_latest_aria }}" hidden><svg class="ico"><use href="#i-arrow-down"/></svg></button>
                 {% include "_composer.html" %}
               </div>
             </div>
 {% else %}
             <div class="hero">
               <div class="hero-mark">A</div>
-              <h1>สวัสดีครับ Owner</h1>
-              <p>วันนี้อยากให้ AXIS CEO ช่วยอะไรครับ?</p>
+              <h1>{{ strings.hello_owner }}</h1>
+              <p>{{ strings.home_subtitle }}</p>
             </div>
 
-            <section class="mobile-summary" aria-label="สรุปสถานะวันนี้">
+            <section class="mobile-summary" aria-label="{{ strings.sugg_status }}">
               {% for card in home.summary_cards %}
               <div class="summary-card" data-card="{{ card.key }}">
                 <span class="summary-icon" aria-hidden="true">
@@ -119,22 +119,22 @@
             {% include "_composer.html" %}
 
             <div class="suggestions">
-              <span class="suggestions-label">เริ่มเร็ว:</span>
-              <button type="button" class="suggestion" data-fill="สรุปสถานะวันนี้">สรุปสถานะวันนี้</button>
-              <button type="button" class="suggestion" data-fill="ดูงานค้าง">ดูงานค้าง</button>
-              <button type="button" class="suggestion" data-fill="เปิดแคตตาล็อก MCP">แคตตาล็อก MCP</button>
+              <span class="suggestions-label">{{ strings.suggestions_label }}</span>
+              <button type="button" class="suggestion" data-fill="สรุปสถานะวันนี้">{{ strings.sugg_status }}</button>
+              <button type="button" class="suggestion" data-fill="ดูงานค้าง">{{ strings.sugg_pending }}</button>
+              <button type="button" class="suggestion" data-fill="เปิดแคตตาล็อก MCP">{{ strings.sugg_catalog }}</button>
             </div>
             <div class="suggestions suggestions--dept">
-              <span class="suggestions-label">ตามแผนก:</span>
-              <button type="button" class="suggestion" data-fill="ตรวจงบการเงิน: budget, runway และ subscriptions ล่าสุด">CFO · งบ/runway</button>
-              <button type="button" class="suggestion" data-fill="ดู pipeline ลูกค้าและ forecast เดือนนี้">Sales · pipeline</button>
-              <button type="button" class="suggestion" data-fill="ตรวจสัญญาและ compliance ของเอกสารชุดนี้">Legal · สัญญา</button>
-              <button type="button" class="suggestion" data-fill="ดูกระเป๋า on-chain และ approval ที่เสี่ยง">Web3 · on-chain</button>
-              <button type="button" class="suggestion" data-fill="ช่วยดูการตลาด แบรนด์ และ SEO ของแคมเปญนี้">CMO · แบรนด์</button>
-              <button type="button" class="suggestion" data-fill="เขียนโพสต์ LinkedIn เรื่อง ">Content · โพสต์</button>
-              <button type="button" class="suggestion" data-fill="วางแผนงานด้วย GROW: เป้าหมาย, สภาพจริง, ทางเลือก, สิ่งที่จะลงมือ">วางแผน · GROW</button>
+              <span class="suggestions-label">{{ strings.sugg_by_dept }}</span>
+              <button type="button" class="suggestion" data-fill="ตรวจงบการเงิน: budget, runway และ subscriptions ล่าสุด">{{ strings.sugg_cfo }}</button>
+              <button type="button" class="suggestion" data-fill="ดู pipeline ลูกค้าและ forecast เดือนนี้">{{ strings.sugg_sales }}</button>
+              <button type="button" class="suggestion" data-fill="ตรวจสัญญาและ compliance ของเอกสารชุดนี้">{{ strings.sugg_legal }}</button>
+              <button type="button" class="suggestion" data-fill="ดูกระเป๋า on-chain และ approval ที่เสี่ยง">{{ strings.sugg_web3 }}</button>
+              <button type="button" class="suggestion" data-fill="ช่วยดูการตลาด แบรนด์ และ SEO ของแคมเปญนี้">{{ strings.sugg_cmo }}</button>
+              <button type="button" class="suggestion" data-fill="เขียนโพสต์ LinkedIn เรื่อง ">{{ strings.sugg_content }}</button>
+              <button type="button" class="suggestion" data-fill="วางแผนงานด้วย GROW: เป้าหมาย, สภาพจริง, ทางเลือก, สิ่งที่จะลงมือ">{{ strings.sugg_grow }}</button>
             </div>
-            <p class="hint">AXIS อาจใช้เครื่องมือ MCP ที่เปิดใช้งาน — ตรวจสอบก่อนสั่งงาน</p>
+            <p class="hint">{{ strings.home_hint }}</p>
 {% endif %}
 
 {% endblock %}
