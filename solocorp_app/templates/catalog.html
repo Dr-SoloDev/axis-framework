@@ -14,13 +14,17 @@
   <div class="catalog-hero-tag">แนะนำจาก Axis</div>
   {% for entry in hero %}
   <article class="catalog-hero-slide{% if loop.first %} is-active{% endif %}" data-hero-slide>
-    <div class="catalog-cover catalog-cover--hero dept-{{ entry.id }}" aria-hidden="true">{{ entry.name[:1] }}</div>
+    <div class="catalog-hero-media dept-{{ entry.id }}" aria-hidden="true">
+      <span class="catalog-cover-letter">{{ entry.name[:1] }}</span>
+    </div>
     <div class="catalog-hero-body">
-      <span class="chip">{{ entry.job_label }}</span>
-      <h2>{{ entry.name }}</h2>
-      <p>{{ entry.summary }}</p>
-      {% if entry.suitable_for %}<p class="muted small">เหมาะกับ: {{ entry.suitable_for }}</p>{% endif %}
-      <div class="card-actions">
+      <div class="catalog-hero-text">
+        <span class="chip">{{ entry.job_label }}</span>
+        <span class="catalog-badge">{{ entry.publisher_label }}</span>
+        <h2>{{ entry.name }}</h2>
+        <p class="catalog-hero-summary">{{ entry.summary }}</p>
+      </div>
+      <div class="card-actions catalog-hero-actions">
         <a class="btn btn--primary" href="{{ entry.detail_url }}">ดูรายละเอียด</a>
         <a class="btn btn--ghost" href="/modules">เปิด/จัดการที่ Modules</a>
       </div>
@@ -66,19 +70,25 @@
 <div class="catalog-grid">
   {% for entry in entries %}
   <article class="catalog-card" id="catalog-{{ entry.id }}">
-    <div class="catalog-cover dept-{{ entry.id }}" aria-hidden="true">{{ entry.name[:1] }}</div>
-    <div class="catalog-card-body">
+    <div class="catalog-card-media dept-{{ entry.id }}" aria-hidden="true">
+      <span class="catalog-cover-letter">{{ entry.name[:1] }}</span>
+      <span class="catalog-card-status status status--{{ entry.status_text }}">{{ entry.status_text }}</span>
+    </div>
+    <div class="catalog-card-name">
       <div class="catalog-card-top">
         <span class="chip">{{ entry.job_label }}</span>
-        <span class="status status--{{ entry.status_text }}">{{ entry.status_text }}</span>
       </div>
       <h2><a href="{{ entry.detail_url }}">{{ entry.name }}</a></h2>
-      <p class="mono muted small">{{ entry.id }}{% if entry.version %} · v{{ entry.version }}{% endif %}</p>
+      <p class="mono muted small">{{ entry.id }}{% if entry.version %} · v{{ entry.version }}{% endif %} · {{ entry.status_text }}</p>
+    </div>
+    <div class="catalog-card-details">
       <p class="catalog-summary">{{ entry.summary }}</p>
-      <div class="catalog-meta">
+      {% if entry.suitable_for %}<p class="muted small catalog-suitable">เหมาะกับ: {{ entry.suitable_for }}</p>{% endif %}
+    </div>
+    <div class="catalog-card-meta">
+      <p class="catalog-meta-line">
         <span class="catalog-badge">{{ entry.publisher_label }}</span>
-        <span class="muted small">{{ entry.price_label }}</span>
-      </div>
+      </p>
       <p class="muted small catalog-rating">
         {% if entry.rating is not none %}
         คะแนน {{ entry.rating }}{% if entry.rating_count %} · {{ entry.rating_count }} รีวิว{% endif %}
@@ -89,12 +99,12 @@
         {% if entry.tools_known %}
         {{ entry.tool_count }} tools
         {% else %}
-        tools — เชื่อมต่อเพื่อดูรายการ
+        tools: —
         {% endif %}
       </p>
       <div class="card-actions">
         <a class="btn btn--primary" href="{{ entry.detail_url }}">ดูรายละเอียด</a>
-        <a class="btn btn--ghost" href="/modules">จัดการที่ Modules</a>
+        <a class="btn btn--ghost" href="/modules">Modules</a>
       </div>
     </div>
   </article>

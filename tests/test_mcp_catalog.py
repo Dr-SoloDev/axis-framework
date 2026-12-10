@@ -179,6 +179,11 @@ def test_catalog_page_renders_storefront_from_registry(shell) -> None:
     assert 'href="/catalog"' in html  # sidebar entry
     assert 'id="catalog-cto"' in html
     assert 'id="catalog-cfo"' in html
+    assert "catalog-hero-media" in html  # hero: 70% cover over 30% text band
+    assert "catalog-card-media" in html  # square card: 2x2 quadrants
+    assert "catalog-card-name" in html
+    assert "catalog-card-details" in html
+    assert "catalog-card-meta" in html
     assert "ยังไม่มีรีวิว" in html  # honest empty rating, no invented stars
     assert "คะแนนเฉลี่ย" not in html
 
