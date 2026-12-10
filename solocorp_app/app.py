@@ -2198,8 +2198,9 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         """One tiny real completion through the same path a task uses.
 
         A probe that never calls the model cannot prove "ready to use", so
-        this sends a 16-token ping and reports latency, model and the error
-        verbatim. It is a button, never automatic.
+        this sends a short ping and reports latency, model and the error
+        verbatim. It is a button, never automatic. The output budget leaves
+        room for models with mandatory reasoning; it is still a one-word test.
         """
 
         from .llm import ProviderClient
@@ -2211,7 +2212,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 system_prompt=(
                     "You are a connection test. Reply with the single word: pong"
                 ),
-                max_tokens=16,
+                max_tokens=128,
             )
         except Exception as exc:  # noqa: BLE001 - the test button must never 500
             result = {
