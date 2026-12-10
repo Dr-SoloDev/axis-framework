@@ -44,6 +44,13 @@ from .automations import (
     run_forever as automations_run_forever,
     to_iso,
 )
+from .catalog import (
+    entries_from_runtime,
+    filter_entries,
+    get_entry,
+    job_options,
+    recommended_entries,
+)
 from .ceo_loop import redact_brief_for_api
 from .conversations import ConversationStore, participant_of
 from .cost import estimate_from_store, estimate_tokens
@@ -82,6 +89,12 @@ def _endpoint_preview(provider: str, base_url: str) -> str | None:
 NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
     {"key": "modules", "href": "/modules", "label": "Modules", "mobile_label": "MCP"},
+    {
+        "key": "catalog",
+        "href": "/catalog",
+        "label": "MCP Catalog",
+        "mobile_label": "ตลาด",
+    },
     {"key": "tasks", "href": "/tasks", "label": "Task History", "mobile_label": "งาน"},
     {"key": "automations", "href": "/automations", "label": "Automations"},
     {"key": "live", "href": "/live", "label": "Live"},
@@ -102,6 +115,7 @@ MOBILE_TABS = tuple(item for item in NAV_ITEMS if item["key"] in MOBILE_TAB_KEYS
 PAGE_LABELS: dict[str, str] = {
     "home": "หน้าแรก",
     "modules": "MCP",
+    "catalog": "ตลาด MCP",
     "tasks": "งาน",
     "automations": "ออโตเมชั่น",
     "live": "Live",
@@ -117,6 +131,7 @@ PAGE_LABELS: dict[str, str] = {
 #: bottom of the sidebar (``.settings-row`` in ``_sidebar.html``).
 SIDEBAR_LABELS: dict[str, str] = {
     "modules": "MCP tools",
+    "catalog": "ตลาด MCP",
     "tasks": "งาน",
     "automations": "ออโตเมชั่น",
     "live": "Live",
@@ -1643,6 +1658,40 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "catalog": catalog,
                 "tool_total": tool_total,
             },
+        )
+
+    # ------------------------------------------------------- MCP catalog (MVP)
+
+    @reads.get("/catalog", include_in_schema=False)
+    def catalog_page(request: Request, q: str = "", job: str = "all"):
+        entries = entries_from_runtime(runtime)
+        filtered = filter_entries(entries, query=q, job=job)
+        return _render(
+            request,
+            "catalog.html",
+            active_page="catalog",
+            extra={
+                "entries": filtered,
+                "hero": recommended_entries(entries),
+                "job_options": job_options(entries),
+                "query": str(q or ""),
+                "job": str(job or "all"),
+                "total_count": len(entries),
+            },
+        )
+
+    @reads.get("/catalog/{module_id}", include_in_schema=False)
+    def catalog_detail_page(request: Request, module_id: str):
+        entry = get_entry(entries_from_runtime(runtime), module_id)
+        if entry is None:
+            return JSONResponse(
+                {"detail": "MCP not found"}, status_code=status.HTTP_404_NOT_FOUND
+            )
+        return _render(
+            request,
+            "catalog_detail.html",
+            active_page="catalog",
+            extra={"entry": entry},
         )
 
     @writes.post("/modules/{module_id}/toggle", include_in_schema=False)
