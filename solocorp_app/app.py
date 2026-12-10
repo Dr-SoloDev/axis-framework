@@ -627,8 +627,10 @@ def _conversation_groups(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         groups.setdefault(label, []).append(entry)
 
     order = ("วันนี้", "เมื่อวาน", "7 วันก่อน")
+    # No per-group cap: the sidebar collapses to the first 7 items and the
+    # "show more" toggle reveals the rest (still bounded by entries[:60]).
     return [
-        {"label": label, "conversations": groups[label][:8]}
+        {"label": label, "conversations": groups[label]}
         for label in order
         if groups.get(label)
     ]

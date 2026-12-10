@@ -417,14 +417,71 @@
       );
     });
 
-  // ---- history search (sidebar exists on every page) --------------------
+  // ---- history list: first 7 visible, the rest behind "show more" -------
+  // One visibility pass owns both the collapse limit and the search filter:
+  // searching always searches everything (the limit only applies with an
+  // empty query), and group labels hide when all their items are hidden.
   var historySearch = document.getElementById("historySearch");
-  historySearch?.addEventListener("input", function () {
-    var q = historySearch.value.trim().toLowerCase();
-    document.querySelectorAll(".history-item").forEach(function (item) {
-      item.hidden = Boolean(q) && !item.textContent.toLowerCase().includes(q);
+  var historyList = document.getElementById("historyList");
+  var historyShowMore = document.getElementById("historyShowMore");
+  var HISTORY_LIMIT = 7;
+  var historyItems = Array.prototype.slice.call(
+    document.querySelectorAll(".history-item")
+  );
+  var historyExpanded = false;
+
+  function syncHistoryGroupLabels() {
+    document.querySelectorAll(".group-label").forEach(function (label) {
+      var node = label.nextElementSibling;
+      var anyVisible = false;
+      while (node && !node.classList.contains("group-label")) {
+        if (node.classList.contains("history-item") && !node.hidden) {
+          anyVisible = true;
+        }
+        node = node.nextElementSibling;
+      }
+      label.hidden = !anyVisible;
     });
+  }
+
+  function applyHistoryVisibility() {
+    var q = historySearch ? historySearch.value.trim().toLowerCase() : "";
+    historyItems.forEach(function (item, index) {
+      var matches = !q || item.textContent.toLowerCase().includes(q);
+      var withinLimit = historyExpanded || index < HISTORY_LIMIT || Boolean(q);
+      item.hidden = !(matches && withinLimit);
+    });
+    syncHistoryGroupLabels();
+  }
+
+  function syncHistoryButton() {
+    if (!historyShowMore) return;
+    var extra = Math.max(0, historyItems.length - HISTORY_LIMIT);
+    historyShowMore.textContent = historyExpanded
+      ? "แสดงน้อยลง"
+      : "แสดงเพิ่มเติม (อีก " + extra + " รายการ)";
+    historyShowMore.setAttribute("aria-expanded", String(historyExpanded));
+    historyShowMore.hidden = extra === 0;
+  }
+
+  // If the open room sits beyond the fold, start expanded so it stays visible.
+  if (
+    historyItems.findIndex(function (item) {
+      return item.classList.contains("active");
+    }) >= HISTORY_LIMIT
+  ) {
+    historyExpanded = true;
+  }
+  if (historyList && historyItems.length) {
+    applyHistoryVisibility();
+    syncHistoryButton();
+  }
+  historyShowMore?.addEventListener("click", function () {
+    historyExpanded = !historyExpanded;
+    applyHistoryVisibility();
+    syncHistoryButton();
   });
+  historySearch?.addEventListener("input", applyHistoryVisibility);
 
   // ---- right panel toggle (only pages that render a panel) --------------
   // One toggle per window: the topbar (or mobile header) button both opens

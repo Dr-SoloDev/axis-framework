@@ -17,14 +17,21 @@
         <span>ประวัติแชท</span>
       </div>
       <input class="history-search" id="historySearch" type="search" placeholder="ค้นหาประวัติแชท..." aria-label="ค้นหาประวัติแชท" />
+      {% set history_ns = namespace(count=0) %}
+      <div class="history-list" id="historyList">
       {% for group in shell.conversation_groups %}
         <div class="group-label">{{ group.label }}</div>
         {% for conversation in group.conversations %}
-          <a class="history-item{% if conversation.id == active_conversation_id %} active{% endif %}" href="/?c={{ conversation.id }}" title="{{ conversation.title }} · {{ conversation.updated_at | short_ts }}">{{ conversation.title }}</a>
+          {% set history_ns.count = history_ns.count + 1 %}
+          <a class="history-item{% if conversation.id == active_conversation_id %} active{% endif %}" data-history-index="{{ history_ns.count }}" href="/?c={{ conversation.id }}" title="{{ conversation.title }} · {{ conversation.updated_at | short_ts }}">{{ conversation.title }}</a>
         {% endfor %}
       {% else %}
         <div class="history-empty">ยังไม่มีประวัติแชท<br><a href="/">เริ่มแชทแรก</a></div>
       {% endfor %}
+      </div>
+      {% if history_ns.count > 7 %}
+      <button type="button" class="history-show-more" id="historyShowMore" aria-expanded="false" aria-controls="historyList" data-history-extra="{{ history_ns.count - 7 }}">แสดงเพิ่มเติม (อีก {{ history_ns.count - 7 }} รายการ)</button>
+      {% endif %}
     </div>
 
     <div class="settings">
