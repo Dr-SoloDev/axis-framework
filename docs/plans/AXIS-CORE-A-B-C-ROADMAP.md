@@ -28,16 +28,18 @@
 - Acceptance: rendered output, prompt contract, first interaction, legacy reads, routing unaffected,
   scoped + full tests, real browser, commit + PR + checkpoint.
 
-### Phase B — canonical external `SOUL.md` source  [in progress]
+### Phase B — canonical external `SOUL.md` source  [done]
+**Merged PR #207 · merge `58309e5` · CI 7/7 · checkpoint.**
 - Canonical source: `solocorp_app/prompts/AXIS-CORE-SOUL.md`
 - `AXIS_CORE_SYSTEM_PROMPT` reads that packaged Markdown; `build_system_prompt()` applies
   `{routes}` `{enabled}` `{connected}` `{provider}` `{model}` `.format(...)`; no divergent second copy.
-- Package-data `solocorp_app.prompts/*.md`.
+- Package-data `solocorp_app = [..., "prompts/*.md"]`.
 - Tests: source==rendered-source `.format`, all placeholders, no embedded duplicate,
   actual `pip wheel` + zip source check.
 - **Phase A checkpoint complete.** Separate PR; do not merge A+B.
 
-### Phase C — Confirm Brief execution gate  [in progress]
+### Phase C — Confirm Brief execution gate  [done]
+**Merged PR #208 · merge `0fcde65` · CI 7/7 · local full product test + real browser + checkpoint.**
 - `POST /chat/draft` validate + render exact `Confirm Brief`; no conversation/task/provider/tool/artifact before confirm.
 - `POST /chat/confirm` requires explicit `confirm=yes` + server-stored `draft_id`, `version`, `brief_sha256`.
 - Confirmation panel `Confirm / Edit / Cancel`; Edit creates new version + sha; Cancel discards.
