@@ -27,12 +27,11 @@
 
 ## 2. สิ่งที่อยู่ใน Rung 1 vs สิ่งที่ต้องรอ
 
-### ✅ Rung 1 ใช้ของที่มีอยู่ 12 โมดูลเท่านั้น
+### ✅ Rung 1 ใช้เฉพาะโมดูลที่มีในชุดติดตั้งหลัก — ไม่สร้างใหม่
 
-```
-solocorp · central-bus · content-creator · departments
-cto · product · legal · coo · cfo · sales · cmo · web3
-```
+- รายชื่อ + จำนวนโมดูลล่าสุด → [`docs/STATUS.md`](../STATUS.md) §Registry modules · §Operational departments
+- รายชื่อแบบเครื่องอ่านได้ → `config/module-registry.json`
+- *(ไม่ hard-code ตัวเลขในหน้านี้เพื่อไม่ให้ drift; truth source = `docs/STATUS.md` + registry)*
 
 **ห้ามเพิ่ม marketplace / catalog / third-party install ใน Rung 1**
 
@@ -103,7 +102,7 @@ cto · product · legal · coo · cfo · sales · cmo · web3
 
 | ลำดับ | Vertical | ความเสี่ยงกฎหมาย | เหตุผล |
 |:--:|:--|:--:|:--|
-| **1** | **Org operator** (persona §1) | 🟢 ต่ำ | ตรงกับ 12 โมดูลที่มีอยู่ · ไม่ต้องสร้างอะไรใหม่ |
+| **1** | **Org operator** (persona §1) | 🟢 ต่ำ | ตรงกับโมดูลที่มีในชุดติดตั้งหลัก · ไม่ต้องสร้างอะไรใหม่ · รายชื่อ/ตัวเลข → [`docs/STATUS.md`](../STATUS.md) |
 | **2** | **Science research assistant** | 🟢 ต่ำ | คุณค่าชัด · ไม่มีใบอนุญาต · ต่อยอดจาก Content/Research ได้ |
 | **3** | **Medical analysis assistant** | 🔴 สูง | อย./medical device + liability · **ต้องมี legal opinion ก่อน** |
 
