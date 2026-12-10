@@ -372,7 +372,7 @@ def test_chat_page_has_form_and_no_inline_script(shell):
     html = shell.client.get("/").text
 
     assert 'method="post"' in html
-    assert 'action="/chat"' in html
+    assert 'action="/chat/draft"' in html
     assert 'name="brief"' in html
     assert 'name="csrf_token"' in html
     assert "Not wired yet" not in html

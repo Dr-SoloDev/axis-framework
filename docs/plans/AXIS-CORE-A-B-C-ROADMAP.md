@@ -37,13 +37,19 @@
   actual `pip wheel` + zip source check.
 - **Phase A checkpoint complete.** Separate PR; do not merge A+B.
 
-### Phase C — Confirm Brief execution gate  [not started]
-- Add `draft → await confirmation → confirmed run`, confirmation/edit/cancel states + UI.
-- **No** provider/tool/task/artifact side effects before explicit confirmation.
-- Preserve current per-request submit path as explicitly confirmed intake or provide backwards-compatible route.
-- Tests prove nothing runs before confirm; required args; no duplicate execution; supported/unsupported routes;
-  disabled matching module; confirmation binds to exact brief version.
-- **Checkpoint Phase B/A + explicit product approval.** Separate PR.
+### Phase C — Confirm Brief execution gate  [in progress]
+- `POST /chat/draft` validate + render exact `Confirm Brief`; no conversation/task/provider/tool/artifact before confirm.
+- `POST /chat/confirm` requires explicit `confirm=yes` + server-stored `draft_id`, `version`, `brief_sha256`.
+- Confirmation panel `Confirm / Edit / Cancel`; Edit creates new version + sha; Cancel discards.
+- Server stores exact brief + conversation id; confirm ignores replacement brief; confirmation consumed atomically; replay cannot run twice.
+- Confirm forwards stored brief to original `submit_chat`; required args + routing remain original checks after confirm.
+- Home composer `/chat/draft`; **legacy `POST /chat` backwards-compatible explicitly confirmed intake**.
+- Confirmation `Objective / Scope / Next Steps`; no invented route checks before confirmation; Confirm ≠ publish.
+- Tests implemented for nothing runs before confirm; exact version/hash; edit; cancel; no duplicate; legacy;
+  existing + new conversation; no provider/tool/task/artifact side effects.
+- Additional regression coverage retained for required args; supported/unsupported routes; disabled matching module
+  in original routing + Phase A; Confirmation layer forwards only after explicit version confirm.
+- **Checkpoint Phase B + A complete; Owner locked A+B+C.** Separate PR.
 
 ### Phase D (optional follow-up) — workflow + handoff reliability  [not started]
 Content · CMO · Legal · CFO · COO · Central Bus · evidence · publish gate · cross-dept.

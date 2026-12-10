@@ -18,6 +18,8 @@ from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, FastAPI, Request, status
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -1413,6 +1415,247 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         if request.url.query:
             target += "?" + request.url.query
         return RedirectResponse(url=target, status_code=302)
+
+    def _brief_drafts() -> dict[str, dict[str, Any]]:
+        drafts = getattr(runtime, "brief_confirmations", None)
+        if drafts is None:
+            drafts = {}
+            runtime.brief_confirmations = drafts
+        return drafts
+
+    def _brief_conversation(conversation_id: str):
+        store = getattr(runtime, "conversations", None)
+        if store is None:
+            store = ConversationStore()
+            runtime.conversations = store
+        conversation = store.get(conversation_id) if conversation_id else None
+        return store, conversation
+
+    def _render_brief_stage(
+        request: Request,
+        *,
+        conversation,
+        conversation_id: str,
+        brief_confirm: dict[str, Any] | None = None,
+        chat_error: str | None = None,
+        status_code: int = status.HTTP_200_OK,
+    ):
+        context = _home_context(runtime)
+        context.update(
+            {
+                "conversation": conversation,
+                "active_conversation_id": conversation_id,
+                "panel_enabled": True,
+                "panel_open": False,
+                "panel": _panel_context(runtime, conversation, request),
+                "brief_confirm": brief_confirm,
+                "chat_error": chat_error,
+            }
+        )
+        return _render(
+            request,
+            "home.html",
+            active_page="home",
+            status_code=status_code,
+            extra=context,
+        )
+
+    def _invalid_brief(request: Request, conversation_id: str, message: str):
+        _, conversation = _brief_conversation(conversation_id)
+        return _render_brief_stage(
+            request,
+            conversation=conversation,
+            conversation_id=conversation_id,
+            chat_error=message,
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
+    @writes.post("/chat/draft", include_in_schema=False)
+    async def prepare_chat_draft(request: Request):
+        """Validate + summarize one exact brief; run nothing before confirmation."""
+        content_type = request.headers.get("content-type", "")
+        if "application/json" in content_type:
+            try:
+                data = await request.json()
+            except Exception:  # noqa: BLE001 - invalid form, not a 500
+                data = None
+            data = data if isinstance(data, dict) else {}
+            brief_raw: Any = data.get("brief", "")
+            conversation_raw: Any = data.get("conversation_id", "")
+            replace_draft_id = str(data.get("replace_draft_id") or "").strip()
+        else:
+            form = await request.form()
+            value = form.get("brief", "")
+            brief_raw = value if isinstance(value, str) else ""
+            conversation_value = form.get("conversation_id", "")
+            conversation_raw = (
+                conversation_value if isinstance(conversation_value, str) else ""
+            )
+            replace_value = form.get("replace_draft_id", "")
+            replace_draft_id = replace_value.strip() if isinstance(replace_value, str) else ""
+
+        trimmed = brief_raw.strip() if isinstance(brief_raw, str) else ""
+        conversation_id = (
+            conversation_raw.strip() if isinstance(conversation_raw, str) else ""
+        )
+        _, conversation = _brief_conversation(conversation_id)
+
+        if not trimmed or len(trimmed) > 2000:
+            return _invalid_brief(
+                request,
+                conversation_id,
+                "brief must be 1-2000 characters",
+            )
+
+        drafts = _brief_drafts()
+        replace = drafts.get(replace_draft_id) if replace_draft_id else None
+        try:
+            version = int(replace.get("version") or 0) + 1 if replace else 1
+        except (TypeError, ValueError):
+            version = 1
+        if replace_draft_id:
+            drafts.pop(replace_draft_id, None)
+
+        draft_id = uuid4().hex
+        confirmation = {
+            "draft_id": draft_id,
+            "version": version,
+            "brief": trimmed,
+            "brief_sha256": hashlib.sha256(trimmed.encode("utf-8")).hexdigest(),
+            "conversation_id": conversation_id,
+            # What is known without running routing/provider/tool checks:
+            "objective": trimmed,
+            "scope": (
+                "จะ route เฉพาะแผนก/tool ที่ match + supported + required args ครบ; "
+                "ไม่ match → ตอบตรง / no-route; ยังไม่ได้ตรวจแผนกก่อน confirm"
+            ),
+            "next_steps": [
+                "Confirm exact brief",
+                "AXIS Core dispatch → verified output + task status",
+                "Required args → ask; disabled matching module → auto-enable if implemented",
+                "Human review / Publish Gate แยกเมื่อจำเป็น",
+            ],
+        }
+        drafts[draft_id] = confirmation
+        return _render_brief_stage(
+            request,
+            conversation=conversation,
+            conversation_id=conversation_id,
+            brief_confirm=confirmation,
+        )
+
+    @writes.post("/chat/confirm", include_in_schema=False)
+    async def confirm_chat_draft(request: Request):
+        """Run only the exact server-stored brief + version after explicit confirm."""
+        form = await request.form()
+        draft_id_value = form.get("draft_id", "")
+        draft_id = draft_id_value.strip() if isinstance(draft_id_value, str) else ""
+        conversation_id_value = form.get("conversation_id", "")
+        conversation_id = (
+            conversation_id_value.strip()
+            if isinstance(conversation_id_value, str)
+            else ""
+        )
+        drafts = _brief_drafts()
+        draft = drafts.get(draft_id)
+        if draft is None:
+            return _invalid_brief(request, conversation_id, "confirmation expired or already used")
+
+        # Conversation id used in rendering comes from server-side draft, not a
+        # possibly edited hidden form field.
+        conversation_id = str(draft.get("conversation_id") or "").strip()
+        _, conversation = _brief_conversation(conversation_id)
+
+        if form.get("confirm") != "yes":
+            return _render_brief_stage(
+                request,
+                conversation=conversation,
+                conversation_id=conversation_id,
+                brief_confirm=draft,
+                chat_error="ต้องกด Confirm Brief อย่างชัดเจน",
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        version_raw = form.get("version", "")
+        version = version_raw.strip() if isinstance(version_raw, str) else ""
+        digest_raw = form.get("brief_sha256", "")
+        digest = digest_raw.strip() if isinstance(digest_raw, str) else ""
+        if version != str(draft.get("version")) or digest != draft.get("brief_sha256"):
+            return _render_brief_stage(
+                request,
+                conversation=conversation,
+                conversation_id=conversation_id,
+                brief_confirm=draft,
+                chat_error="confirmation version/hash does not match; edit + confirm again",
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        brief = str(draft.get("brief") or "").strip()
+        if not brief or len(brief) > 2000 or hashlib.sha256(
+            brief.encode("utf-8")
+        ).hexdigest() != draft.get("brief_sha256"):
+            drafts.pop(draft_id, None)
+            return _invalid_brief(request, conversation_id, "stored brief is invalid")
+
+        # Consume atomically before any side effect; duplicate/replayed confirm cannot run twice.
+        drafts.pop(draft_id, None)
+
+        accept = request.headers.get("accept", "")
+        encoded = urlencode(
+            {"brief": brief, "conversation_id": conversation_id}
+        ).encode("utf-8")
+        sent = False
+
+        async def receive():
+            nonlocal sent
+            if sent:
+                return {"type": "http.request", "body": b"", "more_body": False}
+            sent = True
+            return {"type": "http.request", "body": encoded, "more_body": False}
+
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": request.url.scheme,
+            "path": "/chat",
+            "raw_path": b"/chat",
+            "query_string": b"",
+            "root_path": "",
+            "headers": [
+                (b"content-type", b"application/x-www-form-urlencoded; charset=utf-8"),
+                (b"accept", accept.encode("latin-1", errors="replace")),
+            ],
+            "client": ("127.0.0.1", 0),
+            "server": request.scope.get("server") or ("127.0.0.1", 80),
+        }
+        forwarded = Request(scope, receive)
+        return await submit_chat(forwarded)
+
+    @writes.post("/chat/cancel", include_in_schema=False)
+    async def cancel_chat_draft(request: Request):
+        """Discard a pending brief; no conversation/task/provider/artifact created."""
+        form = await request.form()
+        draft_id_value = form.get("draft_id", "")
+        draft_id = draft_id_value.strip() if isinstance(draft_id_value, str) else ""
+        drafts = _brief_drafts()
+        draft = drafts.pop(draft_id, None)
+        conversation_id_value = form.get("conversation_id", "")
+        conversation_id = (
+            conversation_id_value.strip()
+            if isinstance(conversation_id_value, str)
+            else ""
+        )
+        if draft:
+            conversation_id = str(draft.get("conversation_id") or conversation_id).strip()
+        _, conversation = _brief_conversation(conversation_id)
+        return _render_brief_stage(
+            request,
+            conversation=conversation,
+            conversation_id=conversation_id,
+            brief_confirm=None,
+        )
 
     @writes.post("/chat", include_in_schema=False)
     async def submit_chat(request: Request):
