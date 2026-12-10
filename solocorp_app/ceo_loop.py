@@ -216,11 +216,19 @@ def no_artifact_error(module_id: str, tool_name: str) -> dict[str, str]:
     }
 
 
-SMALL_TALK_REPLY = "สวัสดีครับ Owner — ผม AXIS CEO พร้อมช่วยงานครับ"
+FIRST_INTERACTION_MESSAGE = """สวัสดีครับ ผมคือ AXIS Core — Chief Orchestrator ผู้ดูแลภาพรวมระบบและรับบรีฟงานหลัก
+วันนี้คุณต้องการสร้าง พัฒนา หรือจัดการเรื่องอะไรครับ?
+
+เล่ามาได้เลย หรือใช้กรอบสั้นๆ:
+• เป้าหมายหลัก (Objective): ต้องการทำอะไร หรือแก้ปัญหาเรื่องไหน
+• ผลลัพธ์ที่ต้องการ (Deliverable): อยากได้งานออกมาในรูปแบบใด
+• เงื่อนไขสำคัญ (Constraints): กรอบเวลา ขอบเขต งบประมาณ หรือข้อจำกัด"""
+
+SMALL_TALK_REPLY = FIRST_INTERACTION_MESSAGE
 
 #: CEO reply when nothing in the brief matches a department and no explicit
 #: Content request was made. Deterministic (no model, no task, no artifact).
-CEO_NO_ROUTE_LEAD = "ผม AXIS CEO ครับ — ไม่มีแผนกที่รับงานนี้"
+CEO_NO_ROUTE_LEAD = "ผม AXIS Core ครับ — ไม่มีแผนกที่รับงานนี้"
 CEO_NO_ROUTE_HINT = "ลองระบุแผนกหรือรายละเอียดงานเพิ่มเติมครับ"
 
 
@@ -378,7 +386,7 @@ def is_small_talk(brief: str) -> bool:
 
 
 #: CEO-level quick intents for the home-page shortcut buttons. These are
-#: answered by the AXIS CEO inside the app from local state only — they must
+#: answered by the AXIS Core inside the app from local state only — they must
 #: never create a task/artifact or call a department tool/provider. Matching
 #: is exact after stripping a small set of polite prefixes/suffixes, so a
 #: work brief with trailing content ("สรุปสถานะวันนี้เป็นโพสต์ LinkedIn")
@@ -471,7 +479,7 @@ def _ceo_quick_num(value: Any) -> str:
 
 
 def ceo_quick_reply(intent: str, stats: dict[str, Any] | None = None) -> str:
-    """Thai AXIS CEO reply for a quick intent from local stats (fail-soft).
+    """Thai AXIS Core reply for a quick intent from local stats (fail-soft).
 
     ``stats`` keys (all optional, missing → ``—``, never invented):
     ``modules_enabled``, ``modules_connected``, ``modules_total``,
@@ -489,18 +497,18 @@ def ceo_quick_reply(intent: str, stats: dict[str, Any] | None = None) -> str:
     tasks_line = f"งานทั้งหมด {tasks_total} · รอดำเนินการ {tasks_pending}"
     if intent == CEO_QUICK_INTENT_PENDING_TASKS:
         return (
-            "ผม AXIS CEO ครับ — งานค้างตอนนี้: "
+            "ผม AXIS Core ครับ — งานค้างตอนนี้: "
             f"{tasks_line} · {mcp_line} · งานค้างในคิว {queue_depth} ครับ "
             "ดูรายการงานได้ที่หน้า งาน (/tasks) ครับ"
         )
     if intent == CEO_QUICK_INTENT_MCP_CATALOG:
         return (
-            "ผม AXIS CEO ครับ — แคตตาล็อก MCP: "
+            "ผม AXIS Core ครับ — แคตตาล็อก MCP: "
             f"{mcp_line} · {tasks_line} · งานค้างในคิว {queue_depth} ครับ "
             "เปิดดูโมดูลและเครื่องมือทั้งหมดได้ที่หน้า MCP (/modules) ครับ"
         )
     return (
-        "ผม AXIS CEO ครับ — สรุปสถานะวันนี้: "
+        "ผม AXIS Core ครับ — สรุปสถานะวันนี้: "
         f"{mcp_line} · {tasks_line} · งานค้างในคิว {queue_depth} ครับ "
         "ดูรายละเอียดได้ที่หน้า MCP (/modules) และ งาน (/tasks) ครับ"
     )

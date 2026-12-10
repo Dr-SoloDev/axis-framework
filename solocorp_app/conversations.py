@@ -41,12 +41,12 @@ CONVERSATION_ID_RE = re.compile(r"^c-[a-f0-9]{12}$")
 TITLE_LIMIT = 40
 VALID_ROLES = frozenset({"user", "assistant"})
 
-#: Every conversation in the app is with the AXIS CEO. Departments only
+#: Every conversation in the app is with the AXIS Core. Departments only
 #: receive delegated work (task cards) — they are never the counterpart.
 #: Pre-existing records without ``participant`` fall back to this value on
 #: read (in memory only; the stored file/history is never rewritten).
 DEFAULT_PARTICIPANT = "axis-ceo"
-PARTICIPANT_LABELS = {DEFAULT_PARTICIPANT: "AXIS CEO"}
+PARTICIPANT_LABELS = {DEFAULT_PARTICIPANT: "AXIS Core"}
 
 
 def participant_of(record: dict[str, Any] | None) -> str:
@@ -122,7 +122,7 @@ class ConversationStore:
         turns = record.get("turns")
         if not isinstance(turns, list):
             record["turns"] = []
-        # Legacy rooms (created before participant existed) read as AXIS CEO
+        # Legacy rooms (created before participant existed) read as AXIS Core
         # conversations without rewriting the stored file or its turns.
         if (
             not isinstance(record.get("participant"), str)

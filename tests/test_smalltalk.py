@@ -199,7 +199,7 @@ def test_chat_post_greeting_creates_no_task(tmp_path: Path, monkeypatch) -> None
         assert "chat-task-card" not in thread
 
 
-# -- CEO quick intents: home shortcuts answered by AXIS CEO in-app ----------
+# -- CEO quick intents: home shortcuts answered by AXIS Core in-app ----------
 
 
 @pytest.mark.parametrize(
@@ -237,7 +237,7 @@ def test_ceo_quick_intent_rejects_work_with_trailing_content(brief: str) -> None
 
 def test_ceo_quick_reply_fails_soft_without_stats() -> None:
     reply = ceo_quick_reply("today_status", {})
-    assert "AXIS CEO" in reply
+    assert "AXIS Core" in reply
     assert "—" in reply
 
 
@@ -275,7 +275,7 @@ def test_ceo_quick_turns_create_no_task_and_call_no_department_tool(
     assert turn["provider"]["state"] == "ceo_quick"
     assert turn["provider"]["provider"] is None
     text = turn["provider"]["text"]
-    assert "AXIS CEO" in text
+    assert "AXIS Core" in text
     assert f"โมดูลเปิดใช้งาน {counts['enabled']}" in text
     assert f"เชื่อมต่อ {counts['connected']}/{counts['total']}" in text
     assert "งานทั้งหมด 2" in text
@@ -321,10 +321,10 @@ def test_chat_post_status_summary_answers_as_axis_ceo_without_task(
         assert response.status_code == 303
         assert response.headers["location"].startswith("/?c=c-")
         thread = client.get(response.headers["location"]).text
-        assert "สนทนากับ <strong>AXIS CEO</strong>" in thread
-        assert "(axis-ceo)" in thread
-        assert "ผม AXIS CEO" in thread
-        assert '<div class="turn-sender">AXIS CEO</div>' in thread
+        assert "สนทนากับ <strong>AXIS Core</strong>" in thread
+        assert "(Chief Orchestrator)" in thread
+        assert "ผม AXIS Core" in thread
+        assert '<div class="turn-sender">AXIS Core</div>' in thread
         # Grok-inspired plain-text answer: no avatar box, and the thread
         # carries the (initially hidden) scroll-to-latest button.
         assert "turn-avatar" not in thread
@@ -355,7 +355,7 @@ def test_chat_post_status_summary_json_returns_ceo_quick_reply(
         payload = response.json()
         assert payload["status"] == "ceo_quick_status:today_status"
         assert payload["participant"] == "axis-ceo"
-        assert "AXIS CEO" in payload["reply"]
+        assert "AXIS Core" in payload["reply"]
         assert payload["conversation_id"].startswith("c-")
         assert payload["conversation_url"].startswith("/?c=c-")
         assert "task_id" not in payload
@@ -569,8 +569,8 @@ def test_legacy_room_without_participant_still_opens_as_axis_ceo(
 
         thread = client.get(f"/?c={record['id']}").text
 
-        assert "สนทนากับ <strong>AXIS CEO</strong>" in thread
-        assert "(axis-ceo)" in thread
+        assert "สนทนากับ <strong>AXIS Core</strong>" in thread
+        assert "(Chief Orchestrator)" in thread
         assert "ข้อความเดิมในประวัติสนทนา" in thread
         # Opening the room must not rewrite the stored history file.
         on_disk = json.loads(path.read_text(encoding="utf-8"))

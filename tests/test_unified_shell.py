@@ -673,11 +673,11 @@ def test_assistant_answer_is_plain_text_without_avatar_or_frame() -> None:
     assert "border: 0" in assistant
     assert "border-radius: 0" in assistant
     # the coloured avatar box is gone from CSS and template; the small gray
-    # sender label remains so the answer still reads as AXIS CEO
+    # sender label remains so the answer still reads as AXIS Core
     assert ".turn-avatar" not in css
     template = (TEMPLATES / "home.html").read_text(encoding="utf-8")
     assert "turn-avatar" not in template
-    assert '<div class="turn-sender">AXIS CEO</div>' in template
+    assert '<div class="turn-sender">AXIS Core</div>' in template
     sender = _css_block(css, ".turn-sender")
     assert "color: var(--muted)" in sender
 
@@ -691,7 +691,7 @@ def test_thread_reading_column_is_the_narrow_768_column() -> None:
     assert "border-bottom: 1px solid var(--line-soft)" not in head
     template = (TEMPLATES / "home.html").read_text(encoding="utf-8")
     assert "thread-participant" in template
-    assert "สนทนากับ <strong>AXIS CEO</strong>" in template
+    assert "สนทนากับ <strong>AXIS Core</strong>" in template
 
 
 def test_room_head_floats_centered_without_eating_thread_height() -> None:

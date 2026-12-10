@@ -12,7 +12,7 @@
               <header class="thread-head">
                 <div>
                   <h1 title="{{ conversation.title }}">{{ conversation.title }}</h1>
-                  <p class="thread-participant">สนทนากับ <strong>AXIS CEO</strong> <span class="muted small">({{ conversation.participant or 'axis-ceo' }})</span></p>
+                  <p class="thread-participant">สนทนากับ <strong>AXIS Core</strong> <span class="muted small">(Chief Orchestrator)</span></p>
                   <p class="thread-meta muted small">{{ conversation.turns|length }} ข้อความ · เริ่ม {{ conversation.created_at | short_ts }}</p>
                 </div>
               </header>
@@ -21,7 +21,7 @@
                 {% for turn in conversation.turns %}
                 <div class="turn turn--{{ turn.role }}" data-task-id="{{ turn.task_id or '' }}">
                   <div class="turn-body">
-                    {% if turn.role == "assistant" %}<div class="turn-sender">AXIS CEO</div>{% endif %}
+                    {% if turn.role == "assistant" %}<div class="turn-sender">AXIS Core</div>{% endif %}
                     <div class="bubble">{{ turn.text }}</div>
                     <div class="turn-meta">
                       {{ turn.ts | short_ts }}
@@ -91,7 +91,9 @@
             <div class="hero">
               <div class="hero-mark">A</div>
               <h1>สวัสดีครับ Owner</h1>
-              <p>วันนี้อยากให้ AXIS CEO ช่วยอะไรครับ?</p>
+              <p class="hero-lead">ผมคือ <strong>AXIS Core</strong> — Chief Orchestrator ผู้ดูแลภาพรวมระบบและรับบรีฟงานหลัก</p>
+              <p>วันนี้คุณต้องการสร้าง พัฒนา หรือจัดการเรื่องอะไรครับ?</p>
+              <p class="muted small">เป้าหมายหลัก · ผลลัพธ์ที่ต้องการ · เงื่อนไขสำคัญ</p>
             </div>
 
             <section class="mobile-summary" aria-label="สรุปสถานะวันนี้">
