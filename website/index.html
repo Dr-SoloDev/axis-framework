@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="AXIS — Draft ยังไม่เผยแพร่ · Pre-release · Local-first · รันบนเครื่องของคุณ (127.0.0.1)">
+  <title>AXIS — Draft (ยังไม่เผยแพร่)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236A55D6'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='19' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+  <script>
+(function () {
+  'use strict';
+  var theme = 'light';
+  try {
+    var savedTheme = localStorage.getItem('axis.theme.v1');
+    if (savedTheme === 'light' || savedTheme === 'dark') { theme = savedTheme; }
+    else if (window.matchMedia('(prefers-color-scheme: dark)').matches) { theme = 'dark'; }
+  } catch (e) {
+    try { if (window.matchMedia('(prefers-color-scheme: dark)').matches) { theme = 'dark'; } } catch (e2) {}
+  }
+  var lang = 'th';
+  try {
+    var savedLang = localStorage.getItem('axis.lang.v1');
+    if (savedLang === 'th' || savedLang === 'en' || savedLang === 'zh') { lang = savedLang; }
+  } catch (e) {}
+  try { document.documentElement.dataset.theme = theme; } catch (e) {}
+  try { document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang; } catch (e) {}
+  try { document.documentElement.classList.add('js'); } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main" data-i18n="a11y.skipLink">ข้ามไปที่เนื้อหา</a>
+
+  <p class="draft-banner" data-i18n="draft.banner">Draft — ยังไม่เผยแพร่ · หน้านี้ดูบนเครื่องของคุณเท่านั้น (127.0.0.1) และยังไม่ใช่หน้าเว็บที่เผยแพร่จริง</p>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="AXIS — กลับไปด้านบนของหน้า" data-i18n-aria-label="brand.ariaBackToTop">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-text" data-i18n="nav.brand">AXIS</span>
+        <span class="badge badge--header" data-i18n="nav.badgePreRelease">Pre-release</span>
+      </a>
+      <nav class="site-nav" aria-label="เมนูหลัก" data-i18n-aria-label="nav.ariaMain">
+        <button type="button" class="nav-menu-button" aria-expanded="false" aria-controls="site-nav-list">
+          <span class="nav-menu-icon" aria-hidden="true">≡</span>
+          <span class="visually-hidden" data-i18n="nav.menuButtonSr">เมนูนำทาง</span>
+        </button>
+        <ul class="nav-list" id="site-nav-list">
+          <li><a class="nav-link" href="#what" aria-current="page" data-i18n="nav.what">AXIS คืออะไร</a></li>
+          <li><a class="nav-link" href="#how" data-i18n="nav.how">ทำงานอย่างไร</a></li>
+          <li><a class="nav-link" href="#who" data-i18n="nav.who">สำหรับใคร</a></li>
+          <li><a class="nav-link" href="#status" data-i18n="nav.status">สถานะปัจจุบัน</a></li>
+          <li><a class="nav-link" href="#faq" data-i18n="nav.faq">คำถามที่พบบ่อย</a></li>
+          <li><a class="nav-link" href="#get-started" data-i18n="nav.getStarted">เริ่มต้นใช้งาน</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="theme-toggle" data-i18n-aria-label="controls.themeToggleToDark" aria-label="สลับไปโหมดมืด">
+        <span class="theme-glyph" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="reading hero-inner">
+          <p class="axis-stage-word" aria-hidden="true">AXIS</p>
+          <p class="badge hero-pill" data-i18n="hero.pill">Pre-release · Local-first · รันบนเครื่องคุณ (127.0.0.1)</p>
+          <h1 id="hero-title" lang="en" data-i18n="hero.title">One Axis, Multiple Identities.</h1>
+          <p class="hero-lead" data-i18n="hero.lead">โปรแกรมบนเครื่องของคุณที่จำลอง “องค์กร” ของเอเจนต์ AI — บรีฟงานครั้งเดียว งานมีเจ้าของเป็นแผนก และส่งกลับมาเป็นไฟล์จริงที่ตรวจซ้ำได้</p>
+          <div class="hero-cta">
+            <a class="btn-primary" href="#get-started" data-i18n="hero.cta.primary">เริ่มต้นใช้งาน</a>
+            <a class="text-cta" href="#status" data-i18n="hero.cta.statusLink">อ่านสถานะจริงและข้อจำกัด</a>
+          </div>
+          <figure class="stage-panel">
+            <div class="stage-steps">
+              <div class="stage-step">
+                <span class="stage-step-number" aria-hidden="true">1</span>
+                <p class="stage-step-title" data-i18n="stage.step1.title">บรีฟงาน</p>
+                <p class="stage-step-text" data-i18n="stage.step1.text">บรีฟงานครั้งเดียว</p>
+              </div>
+              <span class="stage-arrow" aria-hidden="true">→</span>
+              <div class="stage-step">
+                <span class="stage-step-number" aria-hidden="true">2</span>
+                <p class="stage-step-title" data-i18n="stage.step2.title">ไฟล์จริง + SHA-256</p>
+                <p class="stage-step-text" data-i18n="stage.step2.text">คำสั่งจะคืนที่อยู่ไฟล์ (path) และค่า SHA-256 ของไฟล์ร่างแรก</p>
+              </div>
+              <span class="stage-arrow" aria-hidden="true">→</span>
+              <div class="stage-step">
+                <span class="stage-step-number" aria-hidden="true">3</span>
+                <p class="stage-step-title" data-i18n="stage.step3.title">ให้คนรีวิว</p>
+                <p class="stage-step-text" data-i18n="stage.step3.text">ไฟล์นี้เป็นโครงร่างที่ต้องให้คนเติม/รีวิวก่อนใช้ และระบุ <span class="stage-step-code">human_review_required: true</span></p>
+              </div>
+            </div>
+            <figcaption class="stage-caption" data-i18n="stage.figcaption">ตัวอย่างขั้นตอนการทำงานของ AXIS — ภาพประกอบ ไม่ใช่หน้าจอแอปจริงหรือผลการรันจริง</figcaption>
+          </figure>
+          <div class="codeblock hero-codeblock">
+            <pre><code><span class="code-prompt" aria-hidden="true">$</span> pipx install ./solocorp-0.1.0-py3-none-any.whl
+<span class="code-prompt" aria-hidden="true">$</span> solocorp</code></pre>
+            <button type="button" class="copy-button" aria-label="คัดลอกคำสั่ง" data-i18n-aria-label="copy.ariaCopy"><span aria-hidden="true">⧉</span></button>
+            <span class="sr-only copy-status" aria-live="polite"></span>
+          </div>
+          <p class="code-caption" data-i18n="hero.codeCaption">ดาวน์โหลด <code>solocorp-0.1.0-py3-none-any.whl</code> จาก Releases (v0.1.0-rung1) พร้อม <code>SHA256SUMS</code> ไว้ในโฟลเดอร์ปัจจุบัน และตรวจด้วย <code>sha256sum</code> เทียบ <code>SHA256SUMS</code> ก่อนติดตั้ง — ต้องมี Python 3.10+, <code>pipx</code> และอินเทอร์เน็ตตอนติดตั้ง (ดูขั้นตอนในส่วนเริ่มต้นใช้งาน)</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="what" aria-labelledby="what-title">
+      <div class="container">
+        <p class="eyebrow" data-i18n="what.eyebrow">ภาพรวม</p>
+        <h2 id="what-title" data-i18n="what.title">AXIS คืออะไร</h2>
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-number" aria-hidden="true">01</div>
+            <h3 data-i18n="what.card1.title">งานทุกชิ้นมีเจ้าของชัดเจน</h3>
+            <p class="card-text" data-i18n="what.card1.body">AXIS ออกแบบให้ทุกงานมีหัวหน้าแผนกเป็นเจ้าของผลลัพธ์ และผู้เชี่ยวชาญเป็นผู้ลงมือ การส่งต่องานมีโครงสร้างและบันทึกไว้ คำสั่งและสถานะวิ่งระหว่างหัวหน้าแผนก ส่วนไฟล์และข้อมูลวิ่งผ่าน Central Bus (ช่องทางกลางของระบบ)</p>
+          </article>
+          <article class="card">
+            <div class="card-number" aria-hidden="true">02</div>
+            <h3 data-i18n="what.card2.title">รันบนเครื่องคุณ ใช้ key ของคุณ</h3>
+            <p class="card-text" data-i18n="what.card2.body">แอปทำงานบนเครื่องของคุณเองและผูกกับ loopback เป็นค่าเริ่มต้น — ไม่ต้องพึ่งคลาวด์ของเราในการรันแอป คุณตั้งค่า provider (ผู้ให้บริการโมเดล AI) และใส่ API key ของคุณเองในหน้า Settings — แอปจะไม่สลับไปใช้โมเดลอื่นเองโดยที่คุณไม่ได้ตั้งค่าไว้</p>
+          </article>
+          <article class="card">
+            <div class="card-number" aria-hidden="true">03</div>
+            <h3 data-i18n="what.card3.title">ไม่พูดว่า “เสร็จ” ลอย ๆ เห็นต้นทุนและหลักฐานเองได้</h3>
+            <p class="card-text" data-i18n="what.card3.body">ก่อนรันงาน แอปรายงานต้นทุนประมาณการจากตารางราคาที่ตั้งไว้ให้ — ถ้าไม่รู้ราคา แอปจะแสดง <code>unknown</code> อย่างตรงไปตรงมา แทนการเดาตัวเลข และทุกงานส่งออก evidence bundle (ชุดไฟล์หลักฐาน: manifest, artifact, SHA-256, usage) ที่ตรวจความถูกต้องซ้ำได้ด้วย <code>verify.sh</code></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="how-title">
+      <div class="container">
+        <p class="eyebrow" data-i18n="how.eyebrow">วิธีทำงาน</p>
+        <h2 id="how-title" data-i18n="how.title">ทำงานอย่างไร</h2>
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-number" aria-hidden="true">1</span>
+            <h3 data-i18n="how.step1.title">ขั้นที่ 1 — เปิดแอปและเปิดโมดูลงานแรก</h3>
+            <p class="step-text" data-i18n="how.step1.body">เปิดแอปที่ <code>solocorp</code> แล้วไปที่หน้า Modules กดเปิดโมดูล <strong>Content Creator</strong> 1 คลิกก่อนเริ่มงานแรก ขั้นนี้ยังไม่ต้องใส่ key</p>
+          </li>
+          <li class="step-card">
+            <span class="step-number" aria-hidden="true">2</span>
+            <h3 data-i18n="how.step2.title">ขั้นที่ 2 — สั่งงานร่างแรก</h3>
+            <p class="step-text" data-i18n="how.step2.body">รันคำสั่งงานร่างแรก เช่น:</p>
+            <div class="codeblock step-codeblock">
+              <pre><code>solocorp draft --title "ทดสอบระบบครั้งแรก" --topic "อธิบายว่าทำไมทีมเล็กควรมีระบบจัดการงาน" --audience "เจ้าของธุรกิจ 10 คน"</code></pre>
+              <button type="button" class="copy-button" aria-label="คัดลอกคำสั่ง" data-i18n-aria-label="copy.ariaCopy"><span aria-hidden="true">⧉</span></button>
+              <span class="sr-only copy-status" aria-live="polite"></span>
+            </div>
+          </li>
+          <li class="step-card">
+            <span class="step-number" aria-hidden="true">3</span>
+            <h3 data-i18n="how.step3.title">ขั้นที่ 3 — รับไฟล์จริงและหลักฐาน แล้วให้คนรีวิว</h3>
+            <p class="step-text" data-i18n="how.step3.body">คำสั่งจะคืนที่อยู่ไฟล์ (path) และค่า SHA-256 ของไฟล์ร่างแรก เปิดไฟล์นั้นอ่านได้ทันที ไฟล์นี้เป็นโครงร่างที่ต้องให้คนเติม/รีวิวก่อนใช้ บางส่วนอาจยังเป็น placeholder ถ้ายังไม่ได้เปิดโมดูล Content Creator คำสั่งจะหยุดที่ exit 1 พร้อมคำแนะนำให้ไปเปิดที่หน้า MCP hub — เป็นพฤติกรรมที่ตั้งใจ ไม่ใช่ข้อผิดพลาด</p>
+          </li>
+          <li class="step-card">
+            <span class="step-number" aria-hidden="true">4</span>
+            <h3 data-i18n="how.step4.title">ขั้นที่ 4 — ใส่ key ของตัวเองเมื่อต้องการใช้ AI</h3>
+            <p class="step-text" data-i18n="how.step4.body">เมื่อต้องการให้โมเดล AI ทำงานต่อ ให้ไปที่หน้า Settings ใส่ provider / model และ API key ของคุณเอง ก่อนรันงานที่ต้องใช้โมเดล แอปจะแสดงต้นทุนประมาณการก่อน ถ้าไม่รู้จักราคา จะแสดง <code>unknown</code> แทนการเดาตัวเลข</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="who" aria-labelledby="who-title">
+      <div class="container">
+        <div class="reading">
+          <p class="eyebrow" data-i18n="who.eyebrow">เหมาะกับใคร</p>
+          <h2 id="who-title" data-i18n="who.title">สำหรับใคร</h2>
+
+          <div class="who-group">
+            <h3 class="who-group-title" data-i18n="who.fit.title">เหมาะกับตอนนี้</h3>
+            <ul class="who-list">
+              <li data-i18n="who.fit.item1"><span class="who-symbol who-symbol--ok" aria-hidden="true">✓</span>คนทำงานคนเดียวหรือทีมเล็กที่ใช้ AI agents อยู่แล้ว และอยากลองติดตั้ง AXIS บนเครื่องตัวเองตามขั้นตอนงานแรกในหน้านี้</li>
+              <li data-i18n="who.fit.item2"><span class="who-symbol who-symbol--ok" aria-hidden="true">✓</span>คนที่ต้องการใช้ provider และ API key ของตัวเอง และอยากเห็นต้นทุนประมาณการก่อนรันงานที่ต้องใช้โมเดล</li>
+              <li data-i18n="who.fit.item3"><span class="who-symbol who-symbol--ok" aria-hidden="true">✓</span>ผู้ใช้ MCP client ภายนอกที่สนใจใช้โมดูลของแผนกเพียงตัวเดียว — AXIS ออกแบบให้ department MCP (โมดูลของแผนกที่เชื่อมต่อผ่าน MCP) ใช้แยกผ่าน MCP client ภายนอกได้โดยไม่ต้องพึ่ง CEO/Core MCP โมดูลที่ต้องพึ่งพาอื่นจะประกาศไว้ และฟีเจอร์นั้นจะถูกปิดอย่างชัดเจนเมื่อไม่มีพึ่งพา</li>
+            </ul>
+          </div>
+
+          <div class="who-group">
+            <h3 class="who-group-title" data-i18n="who.notFit.title">ยังไม่เหมาะตอนนี้</h3>
+            <ul class="who-list">
+              <li data-i18n="who.notFit.item1"><span class="who-symbol who-symbol--bad" aria-hidden="true">✕</span>ผู้ที่ต้องการระบบบนคลาวด์/hosted สำหรับหลายผู้ใช้หรือทีมทันที — ปัจจุบันเป็น local-first สำหรับผู้ใช้คนเดียวบนเครื่องตัวเอง</li>
+              <li data-i18n="who.notFit.item2"><span class="who-symbol who-symbol--bad" aria-hidden="true">✕</span>ผู้ที่ต้องการชำระเงินหรือปลดล็อกแพ็กในตอนนี้ — ระบบชำระเงินยังไม่มีในขอบเขตปัจจุบัน</li>
+              <li data-i18n="who.notFit.item3"><span class="who-symbol who-symbol--bad" aria-hidden="true">✕</span>ผู้ที่คาดหวังสร้างภาพ/วิดีโอจริงจากในแอปตอนนี้ — ยังไม่เปิดในขั้นปัจจุบัน</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="status" aria-labelledby="status-title">
+      <div class="container">
+        <p class="eyebrow" data-i18n="status.eyebrow">สถานะจริง</p>
+        <h2 id="status-title" data-i18n="status.title">สถานะปัจจุบัน</h2>
+        <p class="section-lead" data-i18n="status.lead">อ่านสองกลุ่มนี้คู่กันก่อนติดตั้ง: สิ่งที่ทำแล้วตามเอกสารสถานะ กับสิ่งที่ยังไม่ผ่านหรือยังไม่มี</p>
+
+        <div class="status-grid">
+          <article class="status-panel">
+            <h3 class="status-panel-title status-panel-title--done" data-i18n="status.implemented.title"><span class="status-dot status-dot--done" aria-hidden="true"></span>ทำแล้ว (Implemented)</h3>
+            <ul class="status-list">
+              <li data-i18n="status.implemented.item1">AXIS มีแอป SoloCorp แบบ local-first ที่ implement แล้ว: หน้า home, chat, modules, tasks, settings และ live ในเครื่องของคุณเอง</li>
+              <li data-i18n="status.implemented.item2">เปิด/ปิดโมดูลแผนกและดูสถานะการเชื่อมต่อ/สุขภาพของแต่ละโมดูลได้จากหน้า Modules</li>
+              <li data-i18n="status.implemented.item3">คุณตั้งค่า provider และใส่ API key ของคุณเองในหน้า Settings — แอปจะไม่สลับไปใช้โมเดลอื่นเองโดยที่คุณไม่ได้ตั้งค่าไว้</li>
+              <li data-i18n="status.implemented.item4">เส้นทางการสั่งงานผ่าน CEO → สร้าง task → เรียกโมดูล → สถานะสุดท้าย ถูก implement ที่ระดับแอปและทดสอบแล้ว — การทดสอบระดับแอปใช้ fake MCP client (โปรแกรมจำลองฝั่งเชื่อมต่อโมดูลในการทดสอบ)</li>
+              <li data-i18n="status.implemented.item5">Content path ถูกทดสอบการทำงานจริงกับผู้ให้บริการรายเดียว (1 vendor) — ผู้ให้บริการที่ทดสอบคือ <code>maxplus.ai</code> / <code>deepseek-v4-flash</code></li>
+              <li data-i18n="status.implemented.item6">ก่อนรันงาน แอปรายงานต้นทุนประมาณการจากตารางราคาที่ตั้งไว้ให้ — ถ้าไม่รู้ราคา แอปจะแสดง <code>unknown</code> อย่างตรงไปตรงมา แทนการเดาตัวเลข</li>
+              <li data-i18n="status.implemented.item7">ทุกงานส่งออก evidence bundle (manifest, artifact, SHA-256, usage) และตรวจความถูกต้องซ้ำได้ด้วย <code>verify.sh</code></li>
+            </ul>
+          </article>
+
+          <article class="status-panel">
+            <h3 class="status-panel-title status-panel-title--pending" data-i18n="status.pending.title"><span class="status-dot status-dot--pending" aria-hidden="true"></span>ยังไม่ผ่าน / ยังไม่มี (Pending)</h3>
+            <ul class="status-list">
+              <li data-i18n="status.pending.item1">นี่คือซอฟต์แวร์ pre-release สำหรับผู้ใช้ช่วงทดลอง — เราระบุข้อจำกัดปัจจุบันอย่างเปิดเผยแทนคำรับประกัน</li>
+              <li data-i18n="status.pending.item2">การทดสอบกับผู้ใช้ภายนอก (E1) ยังไม่ผ่านเกณฑ์ — ยังไม่มีมนุษย์ภายนอกทดสอบ</li>
+              <li data-i18n="status.pending.item3">การรับรองอิสระของตัวแอปยังไม่ผ่าน — การมี operational run ไม่ใช่การรับรองอิสระ (app-shell D3/D4 ยังไม่ผ่าน)</li>
+              <li data-i18n="status.pending.item4">เส้นทางที่ทดสอบจริงใช้ผู้ให้บริการรายเดียว และเรียก endpoint แบบ <code>/chat/completions</code> — gateway ที่มีเฉพาะ <code>/responses</code> ยังไม่รองรับ จึงยังไม่รองรับ provider อื่นนอกเหนือเส้นทางที่ทดสอบจริง</li>
+              <li data-i18n="status.pending.item5">ยังไม่มีบริการโฮสต์สำหรับหลายผู้ใช้, ระบบชำระเงินหรือตลาดโมดูล, การใช้ทุกแผนกพร้อมใช้ในแอป, หรือกลุ่มงานอัตโนมัติเต็มรูปแบบ</li>
+              <li data-i18n="status.pending.item6">ยังไม่เปิดการสร้างภาพ/วิดีโอจริงจากในแอปในขั้นปัจจุบัน</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="get-started" aria-labelledby="get-started-title">
+      <div class="container">
+        <div class="reading">
+          <p class="eyebrow" data-i18n="getStarted.eyebrow">เริ่มติดตั้ง</p>
+          <h2 id="get-started-title" data-i18n="getStarted.title">เริ่มต้นใช้งาน</h2>
+
+          <div class="prose">
+            <p data-i18n="getStarted.intro">ต้องมี Python 3.10+, <code>pipx</code> และอินเทอร์เน็ตตอนติดตั้ง — ไม่ต้องใช้ OpenCode, repo, Docker, GPU หรือบัญชีผู้ใช้ ติดตั้งใหม่เปิดใช้เฉพาะ <code>solocorp</code>, <code>central-bus</code>, <code>cto</code> ให้เปิดโมดูล Content Creator ที่หน้า Modules 1 คลิกก่อนเริ่มงานแรก และใส่ provider key ของคุณเองภายหลัง</p>
+            <p data-i18n="getStarted.e1Line">การทดสอบกับผู้ใช้ภายนอก (E1) ยังไม่ผ่านเกณฑ์</p>
+          </div>
+
+          <p class="code-caption code-caption--lead" data-i18n="getStarted.codeLead">หลังดาวน์โหลดและเทียบ <code>SHA256SUMS</code> แล้วจึงรันชุดคำสั่งนี้:</p>
+          <div class="codeblock get-started-codeblock">
+            <pre><code><span class="code-prompt" aria-hidden="true">$</span> sha256sum solocorp-0.1.0-py3-none-any.whl
+<span class="code-prompt" aria-hidden="true">$</span> pipx install ./solocorp-0.1.0-py3-none-any.whl
+<span class="code-prompt" aria-hidden="true">$</span> solocorp</code></pre>
+            <button type="button" class="copy-button" aria-label="คัดลอกคำสั่ง" data-i18n-aria-label="copy.ariaCopy"><span aria-hidden="true">⧉</span></button>
+            <span class="sr-only copy-status" aria-live="polite"></span>
+          </div>
+
+          <ol class="get-started-steps">
+            <li>
+              <h3 data-i18n="getStarted.step1.title">ขั้นที่ 1 — เตรียมไฟล์แพ็กเกจและตรวจไฟล์ก่อนติดตั้ง</h3>
+              <p data-i18n="getStarted.step1.body">ดาวน์โหลด <code>solocorp-0.1.0-py3-none-any.whl</code> จาก Releases (v0.1.0-rung1) พร้อม <code>SHA256SUMS</code> ตรวจด้วย <code>sha256sum</code> ว่าไฟล์ตรงกับที่ประกาศไว้ — ห้ามแตกไฟล์ <code>.whl</code> เอง</p>
+            </li>
+            <li>
+              <h3 data-i18n="getStarted.step2.title">ขั้นที่ 2 — ติดตั้งและเปิดแอป</h3>
+              <p data-i18n="getStarted.step2.body">ติดตั้งด้วย <code>pipx install ./solocorp-0.1.0-py3-none-any.whl</code> แล้วรัน <code>solocorp</code> เพื่อเปิดแอปที่ <code>http://127.0.0.1:8766</code> (เฉพาะบนเครื่องของคุณ)</p>
+            </li>
+            <li>
+              <h3 data-i18n="getStarted.step3.title">ขั้นที่ 3 — เปิดโมดูล Content Creator ก่อนงานแรก</h3>
+              <p data-i18n="getStarted.step3.body">ไปที่หน้า Modules (<code>/modules</code>) กดเปิดการ์ด Content Creator (<code>content-creator</code>) 1 คลิก รอสวิตช์เปลี่ยนเป็นเชื่อมต่อแล้วก่อนสั่งงาน</p>
+            </li>
+            <li>
+              <h3 data-i18n="getStarted.step4.title">ขั้นที่ 4 — สั่งงานแรกให้ได้ไฟล์จริง</h3>
+              <p data-i18n="getStarted.step4.body">หลังเปิด Content Creator แล้ว คำสั่ง <code>solocorp draft</code> สร้างไฟล์ร่างแรกได้โดยยังไม่ต้องใช้ key และคืน path ของไฟล์พร้อมค่า SHA-256 — ถ้ายังไม่เปิดโมดูล คำสั่งจะหยุดที่ exit 1 พร้อมคำแนะนำไปหน้า MCP hub (เป็นพฤติกรรมที่ตั้งใจ ไม่ใช่ข้อผิดพลาด)</p>
+            </li>
+            <li>
+              <h3 data-i18n="getStarted.step5.title">ขั้นที่ 5 — ใส่ provider key ของตัวเองเมื่อต้องการใช้ AI</h3>
+              <p data-i18n="getStarted.step5.body">ไปที่หน้า Settings ใส่ provider ของคุณเองภายหลังเมื่อต้องการใช้ AI turn provider key ของคุณเก็บในเครื่องของคุณเองที่ <code>provider.credentials.json</code> (สิทธิ์ไฟล์ 0600) ไม่ผ่านเซิร์ฟเวอร์ของเรา</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="reading">
+          <h2 id="faq-title" data-i18n="faq.title">คำถามที่พบบ่อย</h2>
+
+          <div class="faq-list">
+            <details>
+              <summary data-i18n="faq.q1">ต้องมี account หรือเซิร์ฟเวอร์ของ AXIS ไหม</summary>
+              <div class="faq-answer"><p data-i18n="faq.a1">ไม่ต้อง โปรแกรมรันบนเครื่องของคุณเอง เปิดเฉพาะ <code>127.0.0.1</code> เป็นค่าเริ่มต้น และข้อมูลอยู่บนเครื่องของคุณ</p></div>
+            </details>
+            <details>
+              <summary data-i18n="faq.q2">ไฟล์ร่างแรกพร้อมนำไปเผยแพร่เลยไหม</summary>
+              <div class="faq-answer"><p data-i18n="faq.a2">ยังไม่พร้อม ไฟล์แรกเป็นโครงร่างที่ต้องให้คนเติม/รีวิวก่อนใช้ และผลลัพธ์ระบุ <code>human_review_required: true</code> บางส่วนในไฟล์อาจยังเป็น placeholder</p></div>
+            </details>
+            <details>
+              <summary data-i18n="faq.q3">AI ใช้ key ของใคร และ key ถูกเก็บที่ไหน</summary>
+              <div class="faq-answer"><p data-i18n="faq.a3">ใช้ key ของคุณเอง ใส่ที่หน้า Settings เมื่อต้องการใช้ AI turn provider key ของคุณเก็บในเครื่องของคุณเองที่ <code>provider.credentials.json</code> (สิทธิ์ไฟล์ 0600) ไม่ผ่านเซิร์ฟเวอร์ของเรา</p></div>
+            </details>
+            <details>
+              <summary data-i18n="faq.q4">AXIS เสร็จสมบูรณ์หรือได้รับการรับรองแล้วหรือยัง</summary>
+              <div class="faq-answer"><p data-i18n="faq.a4">ยัง รายการนี้ยังเป็น pre-release และต้องอ่านคู่กับส่วนสถานะปัจจุบัน: การทดสอบกับผู้ใช้ภายนอก (E1) ยังไม่ผ่านเกณฑ์ และการรับรองอิสระของตัวแอปยังไม่ผ่าน อ่านเอกสารสถานะฉบับเต็มใน repo (<code>docs/STATUS.md</code>) เพื่อดูข้อจำกัดทั้งหมด</p></div>
+            </details>
+            <details>
+              <summary data-i18n="faq.q5">ใช้โมดูลของแผนกเพียงตัวเดียวโดยไม่ลงทั้งระบบได้ไหม</summary>
+              <div class="faq-answer"><p data-i18n="faq.a5">AXIS ออกแบบให้ department MCP ใช้แยกผ่าน MCP client ภายนอกได้โดยไม่ต้องพึ่ง CEO/Core MCP — โมดูลที่ต้องพึ่งพาอื่นจะประกาศไว้ และฟีเจอร์นั้นจะถูกปิดอย่างชัดเจนเมื่อไม่มีพึ่งพา</p></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-final" aria-labelledby="cta-final-title">
+      <div class="container">
+        <div class="reading cta-inner">
+          <h2 id="cta-final-title" data-i18n="ctaFinal.title">เริ่มต้นใช้งาน</h2>
+          <p class="cta-text" data-i18n="ctaFinal.text">เปิดแอปที่ <code>solocorp</code> แล้วไปที่หน้า Modules กดเปิดโมดูล Content Creator 1 คลิกก่อนเริ่มงานแรก ขั้นนี้ยังไม่ต้องใส่ key</p>
+          <a class="btn-primary" href="#get-started" data-i18n="ctaFinal.button">เริ่มต้นใช้งาน</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <p class="footer-brand"><span class="brand-mark brand-mark--small" aria-hidden="true">A</span><strong data-i18n="footer.brand">AXIS</strong><span aria-hidden="true"> · </span><span data-i18n="footer.badgePreRelease">Pre-release</span></p>
+          <p class="footer-caption" data-i18n="footer.captionDraft">Draft — ยังไม่เผยแพร่</p>
+          <div class="footer-controls">
+            <div class="segmented segmented--footer" role="radiogroup" aria-label="ภาษา" data-i18n-aria-label="controls.langGroup">
+              <button type="button" role="radio" aria-checked="true" tabindex="0" lang="th" data-lang-choice="th" data-i18n="controls.langTh">ไทย</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" lang="en" data-lang-choice="en" data-i18n="controls.langEn">EN</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" lang="zh-Hans" data-lang-choice="zh" data-i18n="controls.langZh">中文</button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="นำทางท้ายหน้า" data-i18n-aria-label="footer.ariaNav">
+          <p class="footer-heading" data-i18n="footer.navHeading">นำทางในหน้า</p>
+          <ul class="footer-links">
+            <li><a href="#what" data-i18n="nav.what">AXIS คืออะไร</a></li>
+            <li><a href="#how" data-i18n="nav.how">ทำงานอย่างไร</a></li>
+            <li><a href="#who" data-i18n="nav.who">สำหรับใคร</a></li>
+            <li><a href="#status" data-i18n="nav.status">สถานะปัจจุบัน</a></li>
+            <li><a href="#get-started" data-i18n="nav.getStarted">เริ่มต้นใช้งาน</a></li>
+            <li><a href="#faq" data-i18n="nav.faq">คำถามที่พบบ่อย</a></li>
+          </ul>
+        </nav>
+
+        <div class="footer-docs">
+          <p class="footer-heading" data-i18n="footer.docsHeading">เอกสารต้นทางใน repo</p>
+          <ul class="footer-docs-list">
+            <li data-i18n="footer.doc1">สถานะปัจจุบันของระบบ (<code>docs/STATUS.md</code>)</li>
+            <li data-i18n="footer.doc2">ชุดส่งมอบสำหรับผู้ใช้ใหม่ (<code>docs/rung1/OUTSIDER-KIT.md</code>)</li>
+            <li data-i18n="footer.doc3">คู่มือเริ่มต้นใช้งาน (<code>QUICKSTART.md</code>)</li>
+            <li data-i18n="footer.doc4">ทิศทางผลิตภัณฑ์ (<code>docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md</code>)</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="footer-contact" data-i18n="footer.contact">นี่เป็นการเผยแพร่รอบแรก — ช่องทางติดต่อและข้อเสนอแนะจะประกาศพร้อมหน้าเว็บ (Owner ยืนยันภายหลัง)</p>
+    </div>
+  </footer>
+
+  <span class="sr-only" id="i18n-status" aria-live="polite"></span>
+  <script>
+  (function () {
+    'use strict';
+    var I18N = {
+ "th": {
+  "meta.title": "AXIS — Draft (ยังไม่เผยแพร่)",
+  "meta.description": "AXIS — Draft ยังไม่เผยแพร่ · Pre-release · Local-first · รันบนเครื่องของคุณ (127.0.0.1)",
+  "a11y.skipLink": "ข้ามไปที่เนื้อหา",
+  "draft.banner": "Draft — ยังไม่เผยแพร่ · หน้านี้ดูบนเครื่องของคุณเท่านั้น (127.0.0.1) และยังไม่ใช่หน้าเว็บที่เผยแพร่จริง",
+  "brand.ariaBackToTop": "AXIS — กลับไปด้านบนของหน้า",
+  "nav.ariaMain": "เมนูหลัก",
+  "nav.menuButtonSr": "เมนูนำทาง",
+  "copy.ariaCopy": "คัดลอกคำสั่ง",
+  "live.copied": "คัดลอกแล้ว",
+  "live.copyFallback": "คัดลอกอัตโนมัติไม่ได้ เลือกข้อความในบล็อกไว้ให้แล้ว",
+  "nav.brand": "AXIS",
+  "nav.badgePreRelease": "Pre-release",
+  "nav.what": "AXIS คืออะไร",
+  "nav.how": "ทำงานอย่างไร",
+  "nav.who": "สำหรับใคร",
+  "nav.status": "สถานะปัจจุบัน",
+  "nav.faq": "คำถามที่พบบ่อย",
+  "nav.getStarted": "เริ่มต้นใช้งาน",
+  "hero.pill": "Pre-release · Local-first · รันบนเครื่องคุณ (127.0.0.1)",
+  "hero.title": "One Axis, Multiple Identities.",
+  "hero.lead": "โปรแกรมบนเครื่องของคุณที่จำลอง “องค์กร” ของเอเจนต์ AI — บรีฟงานครั้งเดียว งานมีเจ้าของเป็นแผนก และส่งกลับมาเป็นไฟล์จริงที่ตรวจซ้ำได้",
+  "hero.cta.primary": "เริ่มต้นใช้งาน",
+  "hero.cta.statusLink": "อ่านสถานะจริงและข้อจำกัด",
+  "hero.codeCaption": "ดาวน์โหลด `solocorp-0.1.0-py3-none-any.whl` จาก Releases (v0.1.0-rung1) พร้อม `SHA256SUMS` ไว้ในโฟลเดอร์ปัจจุบัน และตรวจด้วย `sha256sum` เทียบ `SHA256SUMS` ก่อนติดตั้ง — ต้องมี Python 3.10+, `pipx` และอินเทอร์เน็ตตอนติดตั้ง (ดูขั้นตอนในส่วนเริ่มต้นใช้งาน)",
+  "stage.step1.title": "บรีฟงาน",
+  "stage.step1.text": "บรีฟงานครั้งเดียว",
+  "stage.step2.title": "ไฟล์จริง + SHA-256",
+  "stage.step2.text": "คำสั่งจะคืนที่อยู่ไฟล์ (path) และค่า SHA-256 ของไฟล์ร่างแรก",
+  "stage.step3.title": "ให้คนรีวิว",
+  "stage.step3.text": "ไฟล์นี้เป็นโครงร่างที่ต้องให้คนเติม/รีวิวก่อนใช้ และระบุ `human_review_required: true`",
+  "stage.figcaption": "ตัวอย่างขั้นตอนการทำงานของ AXIS — ภาพประกอบ ไม่ใช่หน้าจอแอปจริงหรือผลการรันจริง",
+  "what.eyebrow": "ภาพรวม",
+  "what.title": "AXIS คืออะไร",
+  "what.card1.title": "งานทุกชิ้นมีเจ้าของชัดเจน",
+  "what.card1.body": "AXIS ออกแบบให้ทุกงานมีหัวหน้าแผนกเป็นเจ้าของผลลัพธ์ และผู้เชี่ยวชาญเป็นผู้ลงมือ การส่งต่องานมีโครงสร้างและบันทึกไว้ คำสั่งและสถานะวิ่งระหว่างหัวหน้าแผนก ส่วนไฟล์และข้อมูลวิ่งผ่าน Central Bus (ช่องทางกลางของระบบ)",
+  "what.card2.title": "รันบนเครื่องคุณ ใช้ key ของคุณ",
+  "what.card2.body": "แอปทำงานบนเครื่องของคุณเองและผูกกับ loopback เป็นค่าเริ่มต้น — ไม่ต้องพึ่งคลาวด์ของเราในการรันแอป คุณตั้งค่า provider (ผู้ให้บริการโมเดล AI) และใส่ API key ของคุณเองในหน้า Settings — แอปจะไม่สลับไปใช้โมเดลอื่นเองโดยที่คุณไม่ได้ตั้งค่าไว้",
+  "what.card3.title": "ไม่พูดว่า “เสร็จ” ลอย ๆ เห็นต้นทุนและหลักฐานเองได้",
+  "what.card3.body": "ก่อนรันงาน แอปรายงานต้นทุนประมาณการจากตารางราคาที่ตั้งไว้ให้ — ถ้าไม่รู้ราคา แอปจะแสดง `unknown` อย่างตรงไปตรงมา แทนการเดาตัวเลข และทุกงานส่งออก evidence bundle (ชุดไฟล์หลักฐาน: manifest, artifact, SHA-256, usage) ที่ตรวจความถูกต้องซ้ำได้ด้วย `verify.sh`",
+  "how.eyebrow": "วิธีทำงาน",
+  "how.title": "ทำงานอย่างไร",
+  "how.step1.title": "ขั้นที่ 1 — เปิดแอปและเปิดโมดูลงานแรก",
+  "how.step1.body": "เปิดแอปที่ `solocorp` แล้วไปที่หน้า Modules กดเปิดโมดูล **Content Creator** 1 คลิกก่อนเริ่มงานแรก ขั้นนี้ยังไม่ต้องใส่ key",
+  "how.step2.title": "ขั้นที่ 2 — สั่งงานร่างแรก",
+  "how.step2.body": "รันคำสั่งงานร่างแรก เช่น:",
+  "how.step3.title": "ขั้นที่ 3 — รับไฟล์จริงและหลักฐาน แล้วให้คนรีวิว",
+  "how.step3.body": "คำสั่งจะคืนที่อยู่ไฟล์ (path) และค่า SHA-256 ของไฟล์ร่างแรก เปิดไฟล์นั้นอ่านได้ทันที ไฟล์นี้เป็นโครงร่างที่ต้องให้คนเติม/รีวิวก่อนใช้ บางส่วนอาจยังเป็น placeholder ถ้ายังไม่ได้เปิดโมดูล Content Creator คำสั่งจะหยุดที่ exit 1 พร้อมคำแนะนำให้ไปเปิดที่หน้า MCP hub — เป็นพฤติกรรมที่ตั้งใจ ไม่ใช่ข้อผิดพลาด",
+  "how.step4.title": "ขั้นที่ 4 — ใส่ key ของตัวเองเมื่อต้องการใช้ AI",
+  "how.step4.body": "เมื่อต้องการให้โมเดล AI ทำงานต่อ ให้ไปที่หน้า Settings ใส่ provider / model และ API key ของคุณเอง ก่อนรันงานที่ต้องใช้โมเดล แอปจะแสดงต้นทุนประมาณการก่อน ถ้าไม่รู้จักราคา จะแสดง `unknown` แทนการเดาตัวเลข",
+  "who.eyebrow": "เหมาะกับใคร",
+  "who.title": "สำหรับใคร",
+  "who.fit.title": "เหมาะกับตอนนี้",
+  "who.fit.item1": "คนทำงานคนเดียวหรือทีมเล็กที่ใช้ AI agents อยู่แล้ว และอยากลองติดตั้ง AXIS บนเครื่องตัวเองตามขั้นตอนงานแรกในหน้านี้",
+  "who.fit.item2": "คนที่ต้องการใช้ provider และ API key ของตัวเอง และอยากเห็นต้นทุนประมาณการก่อนรันงานที่ต้องใช้โมเดล",
+  "who.fit.item3": "ผู้ใช้ MCP client ภายนอกที่สนใจใช้โมดูลของแผนกเพียงตัวเดียว — AXIS ออกแบบให้ department MCP (โมดูลของแผนกที่เชื่อมต่อผ่าน MCP) ใช้แยกผ่าน MCP client ภายนอกได้โดยไม่ต้องพึ่ง CEO/Core MCP โมดูลที่ต้องพึ่งพาอื่นจะประกาศไว้ และฟีเจอร์นั้นจะถูกปิดอย่างชัดเจนเมื่อไม่มีพึ่งพา",
+  "who.notFit.title": "ยังไม่เหมาะตอนนี้",
+  "who.notFit.item1": "ผู้ที่ต้องการระบบบนคลาวด์/hosted สำหรับหลายผู้ใช้หรือทีมทันที — ปัจจุบันเป็น local-first สำหรับผู้ใช้คนเดียวบนเครื่องตัวเอง",
+  "who.notFit.item2": "ผู้ที่ต้องการชำระเงินหรือปลดล็อกแพ็กในตอนนี้ — ระบบชำระเงินยังไม่มีในขอบเขตปัจจุบัน",
+  "who.notFit.item3": "ผู้ที่คาดหวังสร้างภาพ/วิดีโอจริงจากในแอปตอนนี้ — ยังไม่เปิดในขั้นปัจจุบัน",
+  "status.eyebrow": "สถานะจริง",
+  "status.title": "สถานะปัจจุบัน",
+  "status.lead": "อ่านสองกลุ่มนี้คู่กันก่อนติดตั้ง: สิ่งที่ทำแล้วตามเอกสารสถานะ กับสิ่งที่ยังไม่ผ่านหรือยังไม่มี",
+  "status.implemented.title": "ทำแล้ว (Implemented)",
+  "status.implemented.item1": "AXIS มีแอป SoloCorp แบบ local-first ที่ implement แล้ว: หน้า home, chat, modules, tasks, settings และ live ในเครื่องของคุณเอง",
+  "status.implemented.item2": "เปิด/ปิดโมดูลแผนกและดูสถานะการเชื่อมต่อ/สุขภาพของแต่ละโมดูลได้จากหน้า Modules",
+  "status.implemented.item3": "คุณตั้งค่า provider และใส่ API key ของคุณเองในหน้า Settings — แอปจะไม่สลับไปใช้โมเดลอื่นเองโดยที่คุณไม่ได้ตั้งค่าไว้",
+  "status.implemented.item4": "เส้นทางการสั่งงานผ่าน CEO → สร้าง task → เรียกโมดูล → สถานะสุดท้าย ถูก implement ที่ระดับแอปและทดสอบแล้ว — การทดสอบระดับแอปใช้ fake MCP client (โปรแกรมจำลองฝั่งเชื่อมต่อโมดูลในการทดสอบ)",
+  "status.implemented.item5": "Content path ถูกทดสอบการทำงานจริงกับผู้ให้บริการรายเดียว (1 vendor) — ผู้ให้บริการที่ทดสอบคือ `maxplus.ai` / `deepseek-v4-flash`",
+  "status.implemented.item6": "ก่อนรันงาน แอปรายงานต้นทุนประมาณการจากตารางราคาที่ตั้งไว้ให้ — ถ้าไม่รู้ราคา แอปจะแสดง `unknown` อย่างตรงไปตรงมา แทนการเดาตัวเลข",
+  "status.implemented.item7": "ทุกงานส่งออก evidence bundle (manifest, artifact, SHA-256, usage) และตรวจความถูกต้องซ้ำได้ด้วย `verify.sh`",
+  "status.pending.title": "ยังไม่ผ่าน / ยังไม่มี (Pending)",
+  "status.pending.item1": "นี่คือซอฟต์แวร์ pre-release สำหรับผู้ใช้ช่วงทดลอง — เราระบุข้อจำกัดปัจจุบันอย่างเปิดเผยแทนคำรับประกัน",
+  "status.pending.item2": "การทดสอบกับผู้ใช้ภายนอก (E1) ยังไม่ผ่านเกณฑ์ — ยังไม่มีมนุษย์ภายนอกทดสอบ",
+  "status.pending.item3": "การรับรองอิสระของตัวแอปยังไม่ผ่าน — การมี operational run ไม่ใช่การรับรองอิสระ (app-shell D3/D4 ยังไม่ผ่าน)",
+  "status.pending.item4": "เส้นทางที่ทดสอบจริงใช้ผู้ให้บริการรายเดียว และเรียก endpoint แบบ `/chat/completions` — gateway ที่มีเฉพาะ `/responses` ยังไม่รองรับ จึงยังไม่รองรับ provider อื่นนอกเหนือเส้นทางที่ทดสอบจริง",
+  "status.pending.item5": "ยังไม่มีบริการโฮสต์สำหรับหลายผู้ใช้, ระบบชำระเงินหรือตลาดโมดูล, การใช้ทุกแผนกพร้อมใช้ในแอป, หรือกลุ่มงานอัตโนมัติเต็มรูปแบบ",
+  "status.pending.item6": "ยังไม่เปิดการสร้างภาพ/วิดีโอจริงจากในแอปในขั้นปัจจุบัน",
+  "getStarted.eyebrow": "เริ่มติดตั้ง",
+  "getStarted.title": "เริ่มต้นใช้งาน",
+  "getStarted.intro": "ต้องมี Python 3.10+, `pipx` และอินเทอร์เน็ตตอนติดตั้ง — ไม่ต้องใช้ OpenCode, repo, Docker, GPU หรือบัญชีผู้ใช้ ติดตั้งใหม่เปิดใช้เฉพาะ `solocorp`, `central-bus`, `cto` ให้เปิดโมดูล Content Creator ที่หน้า Modules 1 คลิกก่อนเริ่มงานแรก และใส่ provider key ของคุณเองภายหลัง",
+  "getStarted.e1Line": "การทดสอบกับผู้ใช้ภายนอก (E1) ยังไม่ผ่านเกณฑ์",
+  "getStarted.codeLead": "หลังดาวน์โหลดและเทียบ `SHA256SUMS` แล้วจึงรันชุดคำสั่งนี้:",
+  "getStarted.step1.title": "ขั้นที่ 1 — เตรียมไฟล์แพ็กเกจและตรวจไฟล์ก่อนติดตั้ง",
+  "getStarted.step1.body": "ดาวน์โหลด `solocorp-0.1.0-py3-none-any.whl` จาก Releases (v0.1.0-rung1) พร้อม `SHA256SUMS` ตรวจด้วย `sha256sum` ว่าไฟล์ตรงกับที่ประกาศไว้ — ห้ามแตกไฟล์ `.whl` เอง",
+  "getStarted.step2.title": "ขั้นที่ 2 — ติดตั้งและเปิดแอป",
+  "getStarted.step2.body": "ติดตั้งด้วย `pipx install ./solocorp-0.1.0-py3-none-any.whl` แล้วรัน `solocorp` เพื่อเปิดแอปที่ `http://127.0.0.1:8766` (เฉพาะบนเครื่องของคุณ)",
+  "getStarted.step3.title": "ขั้นที่ 3 — เปิดโมดูล Content Creator ก่อนงานแรก",
+  "getStarted.step3.body": "ไปที่หน้า Modules (`/modules`) กดเปิดการ์ด Content Creator (`content-creator`) 1 คลิก รอสวิตช์เปลี่ยนเป็นเชื่อมต่อแล้วก่อนสั่งงาน",
+  "getStarted.step4.title": "ขั้นที่ 4 — สั่งงานแรกให้ได้ไฟล์จริง",
+  "getStarted.step4.body": "หลังเปิด Content Creator แล้ว คำสั่ง `solocorp draft` สร้างไฟล์ร่างแรกได้โดยยังไม่ต้องใช้ key และคืน path ของไฟล์พร้อมค่า SHA-256 — ถ้ายังไม่เปิดโมดูล คำสั่งจะหยุดที่ exit 1 พร้อมคำแนะนำไปหน้า MCP hub (เป็นพฤติกรรมที่ตั้งใจ ไม่ใช่ข้อผิดพลาด)",
+  "getStarted.step5.title": "ขั้นที่ 5 — ใส่ provider key ของตัวเองเมื่อต้องการใช้ AI",
+  "getStarted.step5.body": "ไปที่หน้า Settings ใส่ provider ของคุณเองภายหลังเมื่อต้องการใช้ AI turn provider key ของคุณเก็บในเครื่องของคุณเองที่ `provider.credentials.json` (สิทธิ์ไฟล์ 0600) ไม่ผ่านเซิร์ฟเวอร์ของเรา",
+  "faq.title": "คำถามที่พบบ่อย",
+  "faq.q1": "ต้องมี account หรือเซิร์ฟเวอร์ของ AXIS ไหม",
+  "faq.a1": "ไม่ต้อง โปรแกรมรันบนเครื่องของคุณเอง เปิดเฉพาะ `127.0.0.1` เป็นค่าเริ่มต้น และข้อมูลอยู่บนเครื่องของคุณ",
+  "faq.q2": "ไฟล์ร่างแรกพร้อมนำไปเผยแพร่เลยไหม",
+  "faq.a2": "ยังไม่พร้อม ไฟล์แรกเป็นโครงร่างที่ต้องให้คนเติม/รีวิวก่อนใช้ และผลลัพธ์ระบุ `human_review_required: true` บางส่วนในไฟล์อาจยังเป็น placeholder",
+  "faq.q3": "AI ใช้ key ของใคร และ key ถูกเก็บที่ไหน",
+  "faq.a3": "ใช้ key ของคุณเอง ใส่ที่หน้า Settings เมื่อต้องการใช้ AI turn provider key ของคุณเก็บในเครื่องของคุณเองที่ `provider.credentials.json` (สิทธิ์ไฟล์ 0600) ไม่ผ่านเซิร์ฟเวอร์ของเรา",
+  "faq.q4": "AXIS เสร็จสมบูรณ์หรือได้รับการรับรองแล้วหรือยัง",
+  "faq.a4": "ยัง รายการนี้ยังเป็น pre-release และต้องอ่านคู่กับส่วนสถานะปัจจุบัน: การทดสอบกับผู้ใช้ภายนอก (E1) ยังไม่ผ่านเกณฑ์ และการรับรองอิสระของตัวแอปยังไม่ผ่าน อ่านเอกสารสถานะฉบับเต็มใน repo (`docs/STATUS.md`) เพื่อดูข้อจำกัดทั้งหมด",
+  "faq.q5": "ใช้โมดูลของแผนกเพียงตัวเดียวโดยไม่ลงทั้งระบบได้ไหม",
+  "faq.a5": "AXIS ออกแบบให้ department MCP ใช้แยกผ่าน MCP client ภายนอกได้โดยไม่ต้องพึ่ง CEO/Core MCP — โมดูลที่ต้องพึ่งพาอื่นจะประกาศไว้ และฟีเจอร์นั้นจะถูกปิดอย่างชัดเจนเมื่อไม่มีพึ่งพา",
+  "ctaFinal.title": "เริ่มต้นใช้งาน",
+  "ctaFinal.text": "เปิดแอปที่ `solocorp` แล้วไปที่หน้า Modules กดเปิดโมดูล Content Creator 1 คลิกก่อนเริ่มงานแรก ขั้นนี้ยังไม่ต้องใส่ key",
+  "ctaFinal.button": "เริ่มต้นใช้งาน",
+  "footer.brand": "AXIS",
+  "footer.badgePreRelease": "Pre-release",
+  "footer.captionDraft": "Draft — ยังไม่เผยแพร่",
+  "footer.ariaNav": "นำทางท้ายหน้า",
+  "footer.navHeading": "นำทางในหน้า",
+  "footer.docsHeading": "เอกสารต้นทางใน repo",
+  "footer.doc1": "สถานะปัจจุบันของระบบ (`docs/STATUS.md`)",
+  "footer.doc2": "ชุดส่งมอบสำหรับผู้ใช้ใหม่ (`docs/rung1/OUTSIDER-KIT.md`)",
+  "footer.doc3": "คู่มือเริ่มต้นใช้งาน (`QUICKSTART.md`)",
+  "footer.doc4": "ทิศทางผลิตภัณฑ์ (`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`)",
+  "footer.contact": "นี่เป็นการเผยแพร่รอบแรก — ช่องทางติดต่อและข้อเสนอแนะจะประกาศพร้อมหน้าเว็บ (Owner ยืนยันภายหลัง)",
+  "controls.theme.label": "ธีม",
+  "controls.theme.light": "สว่าง",
+  "controls.theme.dark": "มืด",
+  "controls.theme.auto": "ตามระบบ",
+  "controls.theme.aria": "สลับธีม",
+  "controls.language.label": "ภาษา",
+  "controls.language.th": "ไทย",
+  "controls.language.en": "English",
+  "controls.language.zh": "中文",
+  "controls.language.aria": "เลือกภาษา",
+  "controls.themeGroup": "ธีม",
+  "controls.themeLight": "สว่าง",
+  "controls.themeDark": "มืด",
+  "controls.langGroup": "ภาษา",
+  "controls.langTh": "ไทย",
+  "controls.langEn": "EN",
+  "controls.langZh": "中文",
+  "controls.themeAnnouncedLight": "โหมดสว่าง",
+  "controls.themeAnnouncedDark": "โหมดมืด",
+  "controls.langAnnouncedTh": "ภาษาไทย",
+  "controls.langAnnouncedEn": "English",
+  "controls.langAnnouncedZh": "中文",
+  "controls.themeToggleToDark": "สลับไปโหมดมืด",
+  "controls.themeToggleToLight": "สลับไปโหมดสว่าง"
+ },
+ "en": {
+  "meta.title": "AXIS — Draft (not yet published)",
+  "meta.description": "AXIS — Draft, not yet published · Pre-release · Local-first · Runs on your machine (127.0.0.1)",
+  "a11y.skipLink": "Skip to content",
+  "draft.banner": "Draft — not yet published · This page is viewable only on your machine (127.0.0.1) and is not yet a published web page",
+  "brand.ariaBackToTop": "AXIS — back to top of page",
+  "nav.ariaMain": "Main menu",
+  "nav.menuButtonSr": "Navigation menu",
+  "copy.ariaCopy": "Copy command",
+  "live.copied": "Copied",
+  "live.copyFallback": "Automatic copy failed. The text in the block is selected for you.",
+  "nav.brand": "AXIS",
+  "nav.badgePreRelease": "Pre-release",
+  "nav.what": "What is AXIS",
+  "nav.how": "How it works",
+  "nav.who": "Who",
+  "nav.status": "Status",
+  "nav.faq": "FAQ",
+  "nav.getStarted": "Get started",
+  "hero.pill": "Pre-release · Local-first · Runs on your machine (127.0.0.1)",
+  "hero.title": "One Axis, Multiple Identities.",
+  "hero.lead": "A program on your machine that simulates an “organization” of AI agents — brief a task once, a department owns the work, and a real, re-checkable file comes back.",
+  "hero.cta.primary": "Get started",
+  "hero.cta.statusLink": "Read the actual status and limitations",
+  "hero.codeCaption": "Download `solocorp-0.1.0-py3-none-any.whl` from Releases (v0.1.0-rung1) together with `SHA256SUMS` into the current folder, and check it with `sha256sum` against `SHA256SUMS` before installing — Python 3.10+, `pipx`, and an internet connection are required for installation (see the steps in Get started).",
+  "stage.step1.title": "Brief the task",
+  "stage.step1.text": "Brief the task once",
+  "stage.step2.title": "Real file + SHA-256",
+  "stage.step2.text": "The command returns the file path and the SHA-256 value of the first draft file.",
+  "stage.step3.title": "Send for human review",
+  "stage.step3.text": "This file is a scaffold that a person must complete/review before use, and it states `human_review_required: true`.",
+  "stage.figcaption": "Example of how AXIS works — illustration only, not a real app screen or a real run result.",
+  "what.eyebrow": "Overview",
+  "what.title": "What is AXIS",
+  "what.card1.title": "Every task has a clear owner",
+  "what.card1.body": "AXIS is designed so that a department head owns the outcome of every task and a specialist does the work. Handoffs are structured and recorded. Commands and status flow between department heads, while files and data flow through the Central Bus (the system's central channel).",
+  "what.card2.title": "Runs on your machine, uses your key",
+  "what.card2.body": "The app runs on your own machine and binds to loopback by default — it does not need our cloud to run the app. You set up the provider (AI model provider) and enter your own API key on the Settings page — the app will not switch to another model on its own if you have not configured it.",
+  "what.card3.title": "Does not just say “done” — you can see cost and evidence yourself",
+  "what.card3.body": "Before running a task, the app reports an estimated cost from the configured price table — if the price is unknown, the app honestly shows `unknown` instead of guessing a number, and every task exports an evidence bundle (manifest, artifact, SHA-256, usage) that can be re-verified with `verify.sh`.",
+  "how.eyebrow": "How it works",
+  "how.title": "How it works",
+  "how.step1.title": "Step 1 — Open the app and enable the first module",
+  "how.step1.body": "Open the app with `solocorp`, go to the Modules page, and click once to enable the **Content Creator** module before starting your first task. No key is needed at this step.",
+  "how.step2.title": "Step 2 — Run the first draft task",
+  "how.step2.body": "Run the first-draft command, for example:",
+  "how.step3.title": "Step 3 — Receive the real file and evidence, then have a person review it",
+  "how.step3.body": "The command returns the file path and the SHA-256 value of the first draft file. Open that file and read it right away. This file is a scaffold that a person must complete/review before use; some parts may still be placeholders. If the Content Creator module is not yet enabled, the command stops with exit 1 and guidance to enable it on the MCP hub page — this is intended behaviour, not an error.",
+  "how.step4.title": "Step 4 — Enter your own key when you want to use AI",
+  "how.step4.body": "When you want an AI model to continue working, go to the Settings page and enter your own provider / model and API key. Before running a task that uses a model, the app shows the estimated cost first; if the price is unknown, it shows `unknown` instead of guessing a number.",
+  "who.eyebrow": "Who it is for",
+  "who.title": "Who it is for",
+  "who.fit.title": "Suitable now",
+  "who.fit.item1": "Solo workers or small teams already using AI agents who want to try installing AXIS on their own machine following the first-task steps on this page.",
+  "who.fit.item2": "People who want to use their own provider and API key, and want to see the estimated cost before running a task that uses a model.",
+  "who.fit.item3": "Users of an external MCP client who want to use just one department module — AXIS is designed so that a department MCP (a department module connected via MCP) can be used separately through an external MCP client without depending on CEO/Core MCP. Modules that depend on others declare that dependency, and the feature is clearly disabled when the dependency is absent.",
+  "who.notFit.title": "Not suitable yet",
+  "who.notFit.item1": "People who want a cloud/hosted system for multiple users or a team right away — it is currently local-first, for a single user on their own machine.",
+  "who.notFit.item2": "People who want to pay or unlock a package now — there is no payment system in the current scope.",
+  "who.notFit.item3": "People who expect to generate real images/videos inside the app now — this is not yet enabled in the current stage.",
+  "status.eyebrow": "Actual status",
+  "status.title": "Current status",
+  "status.lead": "Read these two groups together before installing: what is done according to the status document, and what has not yet passed or does not yet exist.",
+  "status.implemented.title": "Implemented (Implemented)",
+  "status.implemented.item1": "AXIS has an implemented local-first SoloCorp app: the home, chat, modules, tasks, settings, and live pages on your own machine.",
+  "status.implemented.item2": "Enable/disable department modules and view each module's connection status/health from the Modules page.",
+  "status.implemented.item3": "You set up the provider and enter your own API key on the Settings page — the app will not switch to another model on its own if you have not configured it.",
+  "status.implemented.item4": "The task path CEO → create task → call module → final status is implemented at the app level and tested — the app-level test uses a fake MCP client (a simulated module-connection program used in testing).",
+  "status.implemented.item5": "The Content path was tested in real operation with a single provider (1 vendor) — the tested provider is `maxplus.ai` / `deepseek-v4-flash`.",
+  "status.implemented.item6": "Before running a task, the app reports an estimated cost from the configured price table — if the price is unknown, the app honestly shows `unknown` instead of guessing a number.",
+  "status.implemented.item7": "Every task exports an evidence bundle (manifest, artifact, SHA-256, usage) and can be re-verified with `verify.sh`.",
+  "status.pending.title": "Not yet passed / not yet available (Pending)",
+  "status.pending.item1": "This is pre-release software for trial users — we state current limitations openly instead of giving guarantees.",
+  "status.pending.item2": "External-user testing (E1) has not yet passed its criteria — no external human has tested it yet.",
+  "status.pending.item3": "Independent certification of the app has not yet passed — having an operational run is not independent certification (app-shell D3/D4 not yet passed).",
+  "status.pending.item4": "The actually tested path uses a single provider and calls the `/chat/completions` endpoint — a gateway that only has `/responses` is not yet supported, so providers other than the actually tested path are not yet supported.",
+  "status.pending.item5": "There is not yet a hosted service for multiple users, a payment system or module marketplace, use of all departments ready-to-use in the app, or a full-scale automation work pool.",
+  "status.pending.item6": "Generating real images/videos inside the app is not yet enabled in the current stage.",
+  "getStarted.eyebrow": "Start installation",
+  "getStarted.title": "Get started",
+  "getStarted.intro": "Python 3.10+, `pipx`, and an internet connection are required for installation — OpenCode, a repo, Docker, a GPU, and a user account are not required. A fresh install enables only `solocorp`, `central-bus`, and `cto`; click once on the Modules page to enable the Content Creator module before your first task, and enter your own provider key afterwards.",
+  "getStarted.e1Line": "External-user testing (E1) has not yet passed its criteria.",
+  "getStarted.codeLead": "After downloading and checking against `SHA256SUMS`, run this set of commands:",
+  "getStarted.step1.title": "Step 1 — Prepare the package file and check it before installing",
+  "getStarted.step1.body": "Download `solocorp-0.1.0-py3-none-any.whl` from Releases (v0.1.0-rung1) together with `SHA256SUMS`, and check with `sha256sum` that the file matches what is declared — do not unpack the `.whl` file yourself.",
+  "getStarted.step2.title": "Step 2 — Install and open the app",
+  "getStarted.step2.body": "Install with `pipx install ./solocorp-0.1.0-py3-none-any.whl`, then run `solocorp` to open the app at `http://127.0.0.1:8766` (on your machine only).",
+  "getStarted.step3.title": "Step 3 — Enable the Content Creator module before the first task",
+  "getStarted.step3.body": "Go to the Modules page (`/modules`) and click once to enable the Content Creator card (`content-creator`). Wait for the switch to show as connected before issuing a task.",
+  "getStarted.step4.title": "Step 4 — Run the first task to get a real file",
+  "getStarted.step4.body": "After enabling Content Creator, the `solocorp draft` command creates the first draft file without needing a key yet, and returns the file path together with its SHA-256 value — if the module is not yet enabled, the command stops with exit 1 and guidance to go to the MCP hub page (this is intended behaviour, not an error).",
+  "getStarted.step5.title": "Step 5 — Enter your own provider key when you want to use AI",
+  "getStarted.step5.body": "Go to the Settings page and enter your own provider later when you want to use AI. Your provider key is stored on your own machine at `provider.credentials.json` (file permissions 0600); it does not pass through our server.",
+  "faq.title": "Frequently asked questions",
+  "faq.q1": "Do I need an account or an AXIS server?",
+  "faq.a1": "No. The program runs on your own machine, binds only to `127.0.0.1` by default, and your data stays on your machine.",
+  "faq.q2": "Is the first draft file ready to publish right away?",
+  "faq.a2": "Not yet. The first file is a scaffold that a person must complete/review before use, and the result states `human_review_required: true`. Some parts of the file may still be placeholders.",
+  "faq.q3": "Whose key does the AI use, and where is the key stored?",
+  "faq.a3": "Your own key. Enter it on the Settings page when you want to use AI. Your provider key is stored on your own machine at `provider.credentials.json` (file permissions 0600); it does not pass through our server.",
+  "faq.q4": "Is AXIS complete or certified yet?",
+  "faq.a4": "Not yet. This is still pre-release and must be read together with the Current status section: external-user testing (E1) has not yet passed its criteria, and independent certification of the app has not yet passed. Read the full status document in the repo (`docs/STATUS.md`) for all limitations.",
+  "faq.q5": "Can I use just one department module without installing the whole system?",
+  "faq.a5": "AXIS is designed so that a department MCP can be used separately through an external MCP client without depending on CEO/Core MCP — modules that depend on others declare that dependency, and the feature is clearly disabled when the dependency is absent.",
+  "ctaFinal.title": "Get started",
+  "ctaFinal.text": "Open the app with `solocorp`, go to the Modules page, and click once to enable the Content Creator module before your first task. No key is needed at this step.",
+  "ctaFinal.button": "Get started",
+  "footer.brand": "AXIS",
+  "footer.badgePreRelease": "Pre-release",
+  "footer.captionDraft": "Draft — not yet published",
+  "footer.ariaNav": "Footer navigation",
+  "footer.navHeading": "On this page",
+  "footer.docsHeading": "Source documents in the repo",
+  "footer.doc1": "Current system status (`docs/STATUS.md`)",
+  "footer.doc2": "Delivery kit for new users (`docs/rung1/OUTSIDER-KIT.md`)",
+  "footer.doc3": "Getting-started guide (`QUICKSTART.md`)",
+  "footer.doc4": "Product direction (`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`)",
+  "footer.contact": "This is the first release round — contact and feedback channels will be announced together with the website (Owner to confirm later).",
+  "controls.theme.label": "Theme",
+  "controls.theme.light": "Light",
+  "controls.theme.dark": "Dark",
+  "controls.theme.auto": "System",
+  "controls.theme.aria": "Switch theme",
+  "controls.language.label": "Language",
+  "controls.language.th": "ไทย (Thai)",
+  "controls.language.en": "English",
+  "controls.language.zh": "Chinese (Simplified)",
+  "controls.language.aria": "Select language",
+  "controls.themeGroup": "Theme",
+  "controls.themeLight": "Light",
+  "controls.themeDark": "Dark",
+  "controls.langGroup": "Language",
+  "controls.langTh": "ไทย",
+  "controls.langEn": "EN",
+  "controls.langZh": "中文",
+  "controls.themeAnnouncedLight": "Light mode",
+  "controls.themeAnnouncedDark": "Dark mode",
+  "controls.langAnnouncedTh": "ไทย",
+  "controls.langAnnouncedEn": "English",
+  "controls.langAnnouncedZh": "中文",
+  "controls.themeToggleToDark": "Switch to dark mode",
+  "controls.themeToggleToLight": "Switch to light mode"
+ },
+ "zh": {
+  "meta.title": "AXIS — 草稿（尚未发布）",
+  "meta.description": "AXIS — 草稿，尚未发布 · 预发布 · 本地优先 · 在您的电脑上运行 (127.0.0.1)",
+  "a11y.skipLink": "跳转到内容",
+  "draft.banner": "草稿 — 尚未发布 · 本页仅可在您的电脑上查看 (127.0.0.1)，尚不是正式发布的网页",
+  "brand.ariaBackToTop": "AXIS — 返回页面顶部",
+  "nav.ariaMain": "主菜单",
+  "nav.menuButtonSr": "导航菜单",
+  "copy.ariaCopy": "复制命令",
+  "live.copied": "已复制",
+  "live.copyFallback": "无法自动复制。已为您选中代码块中的文本。",
+  "nav.brand": "AXIS",
+  "nav.badgePreRelease": "预发布",
+  "nav.what": "AXIS 是什么",
+  "nav.how": "如何工作",
+  "nav.who": "适用人群",
+  "nav.status": "状态",
+  "nav.faq": "常见问题",
+  "nav.getStarted": "入门指南",
+  "hero.pill": "预发布 · 本地优先 · 在您的电脑上运行 (127.0.0.1)",
+  "hero.title": "One Axis, Multiple Identities.",
+  "hero.lead": "在您电脑上运行的程序，它模拟 AI 智能体的“组织”——您只需简报一次任务，由部门负责该工作，并返回可复核的真实文件。",
+  "hero.cta.primary": "开始使用",
+  "hero.cta.statusLink": "查看实际状态与限制",
+  "hero.codeCaption": "从 Releases (v0.1.0-rung1) 下载 `solocorp-0.1.0-py3-none-any.whl` 和 `SHA256SUMS` 到当前文件夹，并在安装前用 `sha256sum` 对照 `SHA256SUMS` 校验——安装需要 Python 3.10+、`pipx` 和互联网连接（见“入门指南”中的步骤）。",
+  "stage.step1.title": "简报任务",
+  "stage.step1.text": "只需简报一次任务",
+  "stage.step2.title": "真实文件 + SHA-256",
+  "stage.step2.text": "该命令将返回文件路径以及第一个草稿文件的 SHA-256 值。",
+  "stage.step3.title": "交给人工审核",
+  "stage.step3.text": "此文件是框架稿，必须由人工补充/审核后才能使用，并标注 `human_review_required: true`。",
+  "stage.figcaption": "AXIS 工作流程示例——仅为示意图，不是真实的应用界面或真实运行结果。",
+  "what.eyebrow": "概览",
+  "what.title": "AXIS 是什么",
+  "what.card1.title": "每项任务都有明确负责人",
+  "what.card1.body": "AXIS 的设计是：每项工作由部门负责人对成果负责，由专家执行；交接有结构化记录。命令和状态在部门负责人之间流转，文件和数据则通过 Central Bus（系统的中央通道）流转。",
+  "what.card2.title": "在您的电脑上运行，使用您的密钥",
+  "what.card2.body": "该应用在您自己的电脑上运行，默认绑定到 loopback——运行该应用无需依赖我们的云。您在 Settings 页面设置 provider（AI 模型提供方）并输入您自己的 API key——除非您已设置，否则该应用不会自行切换到其他模型。",
+  "what.card3.title": "不空口说“完成”——您可以亲自查看成本与证据",
+  "what.card3.body": "运行任务前，该应用会根据已配置的价格表报告估算成本——如果不知道价格，该应用会如实显示 `unknown`，而不是猜一个数字；每项任务都会导出 evidence bundle（证据文件集：manifest、artifact、SHA-256、usage），可通过 `verify.sh` 再次验证其正确性。",
+  "how.eyebrow": "工作方式",
+  "how.title": "如何工作",
+  "how.step1.title": "第 1 步——打开应用并启用第一个模块",
+  "how.step1.body": "用 `solocorp` 打开应用，前往 Modules 页面，单击一次启用 **Content Creator** 模块，然后再开始您的第一项任务。此步骤尚不需要密钥。",
+  "how.step2.title": "第 2 步——下达第一份草稿任务",
+  "how.step2.body": "运行第一份草稿命令，例如：",
+  "how.step3.title": "第 3 步——接收真实文件与证据，再交给人工审核",
+  "how.step3.body": "该命令会返回文件路径和第一个草稿文件的 SHA-256 值。立即打开该文件阅读。此文件是框架稿，必须由人工补充/审核后才能使用，部分内容可能仍为 placeholder。如果尚未启用 Content Creator 模块，该命令会以 exit 1 停止，并提示您去 MCP hub 页面启用——这是预期的行为，不是错误。",
+  "how.step4.title": "第 4 步——需要使用 AI 时输入您自己的密钥",
+  "how.step4.body": "当您需要 AI 模型继续工作时，前往 Settings 页面输入您自己的 provider / model 和 API key。在运行需要使用模型的任务之前，该应用会先显示估算成本；如果不知道价格，则显示 `unknown`，而不是猜一个数字。",
+  "who.eyebrow": "适用人群",
+  "who.title": "适用人群",
+  "who.fit.title": "目前适合",
+  "who.fit.item1": "已经在使用的 AI agents 的个人工作者或小团队，并希望按照本页的第一个任务步骤，在自己的电脑上尝试安装 AXIS。",
+  "who.fit.item2": "希望使用自己的 provider 和 API key，并希望在运行需要使用模型的任务之前看到估算成本的人。",
+  "who.fit.item3": "希望只使用单个部门模块的外部 MCP client 用户——AXIS 的设计是：department MCP（通过 MCP 连接的部门模块）可通过外部 MCP client 单独使用，无需依赖 CEO/Core MCP。依赖其他模块的模块会予以声明，且在缺少依赖时该功能会被明确禁用。",
+  "who.notFit.title": "目前不适合",
+  "who.notFit.item1": "希望立即获得供多位用户或团队使用的云端/托管系统的人——目前它是本地优先的，仅供单个用户在自己的电脑上使用。",
+  "who.notFit.item2": "希望现在就付费或解锁套餐的人——当前范围内尚无支付系统。",
+  "who.notFit.item3": "希望现在就能在应用内生成真实图像/视频的人——当前阶段尚未启用此功能。",
+  "status.eyebrow": "实际状态",
+  "status.title": "当前状态",
+  "status.lead": "安装前请一并阅读这两组内容：根据状态文档已完成的内容，以及尚未通过或尚不存在的内容。",
+  "status.implemented.title": "已实现（Implemented）",
+  "status.implemented.item1": "AXIS 已实现本地优先的 SoloCorp 应用：您自己电脑上的 home、chat、modules、tasks、settings 和 live 页面。",
+  "status.implemented.item2": "可在 Modules 页面启用/停用部门模块，并查看每个模块的连接状态/健康状况。",
+  "status.implemented.item3": "您在 Settings 页面设置 provider 并输入您自己的 API key——除非您已设置，否则该应用不会自行切换到其他模型。",
+  "status.implemented.item4": "CEO → 创建 task → 调用模块 → 最终状态 这条任务路径已在应用层面实现并完成测试——应用层测试使用 fake MCP client（测试中模拟模块连接的程序）。",
+  "status.implemented.item5": "Content 路径已与单个提供方（1 vendor）进行真实运行测试——测试的提供方为 `maxplus.ai` / `deepseek-v4-flash`。",
+  "status.implemented.item6": "运行任务前，该应用会根据已配置的价格表报告估算成本——如果不知道价格，该应用会如实显示 `unknown`，而不是猜一个数字。",
+  "status.implemented.item7": "每项任务都会导出 evidence bundle（manifest、artifact、SHA-256、usage），并可通过 `verify.sh` 再次验证。",
+  "status.pending.title": "尚未通过 / 尚不存在（Pending）",
+  "status.pending.item1": "这是供试用用户使用的预发布软件——我们公开列明当前限制，而非作出保证。",
+  "status.pending.item2": "外部用户测试 (E1) 尚未通过其标准——尚无外部人员进行测试。",
+  "status.pending.item3": "该应用的独立认证尚未通过——有一次 operational run 并不等于独立认证（app-shell D3/D4 尚未通过）。",
+  "status.pending.item4": "真实测试路径使用单个提供方，并调用 `/chat/completions` 端点——仅有 `/responses` 的 gateway 尚不受支持，因此实际测试路径之外的其他 provider 尚不受支持。",
+  "status.pending.item5": "尚无面向多位用户的托管服务、支付系统或模块市场、应用内全部部门开箱即用的功能，也没有完整规模的自动化工作池。",
+  "status.pending.item6": "在应用内生成真实图像/视频的功能在当前阶段尚未启用。",
+  "getStarted.eyebrow": "开始安装",
+  "getStarted.title": "入门指南",
+  "getStarted.intro": "安装需要 Python 3.10+、`pipx` 和互联网连接——不需要 OpenCode、repo、Docker、GPU 或用户账户。全新安装仅启用 `solocorp`、`central-bus`、`cto`；请在 Modules 页面单击一次启用 Content Creator 模块，然后再开始第一项任务，之后再输入您自己的 provider key。",
+  "getStarted.e1Line": "外部用户测试 (E1) 尚未通过其标准。",
+  "getStarted.codeLead": "下载并对照 `SHA256SUMS` 校验后，再运行这组命令：",
+  "getStarted.step1.title": "第 1 步——准备软件包文件，并在安装前校验",
+  "getStarted.step1.body": "从 Releases (v0.1.0-rung1) 下载 `solocorp-0.1.0-py3-none-any.whl` 和 `SHA256SUMS`，用 `sha256sum` 校验文件是否与公布的一致——不要自行解压 `.whl` 文件。",
+  "getStarted.step2.title": "第 2 步——安装并打开应用",
+  "getStarted.step2.body": "使用 `pipx install ./solocorp-0.1.0-py3-none-any.whl` 安装，然后运行 `solocorp`，在 `http://127.0.0.1:8766` 打开应用（仅在您的电脑上）。",
+  "getStarted.step3.title": "第 3 步——在第一项任务前启用 Content Creator 模块",
+  "getStarted.step3.body": "前往 Modules 页面 (`/modules`)，单击一次启用 Content Creator 卡片 (`content-creator`)。在下达任务前，请等待开关变为已连接。",
+  "getStarted.step4.title": "第 4 步——下达第一项任务以获得真实文件",
+  "getStarted.step4.body": "启用 Content Creator 后，`solocorp draft` 命令无需密钥即可创建第一个草稿文件，并返回文件路径及其 SHA-256 值——如果尚未启用该模块，该命令会以 exit 1 停止，并提示前往 MCP hub 页面（这是预期的行为，不是错误）。",
+  "getStarted.step5.title": "第 5 步——需要使用 AI 时输入您自己的 provider key",
+  "getStarted.step5.body": "前往 Settings 页面，在需要使用 AI 时再输入您自己的 provider。您的 provider key 存储在您自己电脑上的 `provider.credentials.json`（文件权限 0600），不会经过我们的服务器。",
+  "faq.title": "常见问题",
+  "faq.q1": "我需要账户或 AXIS 服务器吗？",
+  "faq.a1": "不需要。该程序在您自己的电脑上运行，默认仅绑定 `127.0.0.1`，您的数据保存在您的电脑上。",
+  "faq.q2": "第一个草稿文件可以直接发布吗？",
+  "faq.a2": "还不能。第一个文件是框架稿，必须由人工补充/审核后才能使用，结果中标注了 `human_review_required: true`，文件中的部分内容可能仍为 placeholder。",
+  "faq.q3": "AI 使用谁的密钥，密钥存储在哪里？",
+  "faq.a3": "使用您自己的密钥。在需要使用 AI 时，在 Settings 页面输入。您的 provider key 存储在您自己电脑上的 `provider.credentials.json`（文件权限 0600），不会经过我们的服务器。",
+  "faq.q4": "AXIS 完成了吗？获得认证了吗？",
+  "faq.a4": "还没有。本版本仍为预发布，必须结合“当前状态”一节阅读：外部用户测试 (E1) 尚未通过其标准，该应用的独立认证尚未通过。请阅读 repo 中的完整状态文档 (`docs/STATUS.md`) 以了解全部限制。",
+  "faq.q5": "可以只使用单个部门模块而不安装整个系统吗？",
+  "faq.a5": "AXIS 的设计是：department MCP 可通过外部 MCP client 单独使用，无需依赖 CEO/Core MCP——依赖其他模块的模块会予以声明，且在缺少依赖时该功能会被明确禁用。",
+  "ctaFinal.title": "开始入门",
+  "ctaFinal.text": "用 `solocorp` 打开应用，前往 Modules 页面，单击一次启用 Content Creator 模块，然后再开始您的第一项任务。此步骤尚不需要密钥。",
+  "ctaFinal.button": "开始使用",
+  "footer.brand": "AXIS",
+  "footer.badgePreRelease": "预发布",
+  "footer.captionDraft": "草稿——尚未发布",
+  "footer.ariaNav": "页脚导航",
+  "footer.navHeading": "本页导航",
+  "footer.docsHeading": "repo 中的源文档",
+  "footer.doc1": "系统当前状态 (`docs/STATUS.md`)",
+  "footer.doc2": "面向新用户的交付套件 (`docs/rung1/OUTSIDER-KIT.md`)",
+  "footer.doc3": "入门指南 (`QUICKSTART.md`)",
+  "footer.doc4": "产品方向 (`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`)",
+  "footer.contact": "这是第一轮发布——联系方式和反馈渠道将随网站一同公布（Owner 待确认）。",
+  "controls.theme.label": "主题",
+  "controls.theme.light": "浅色",
+  "controls.theme.dark": "深色",
+  "controls.theme.auto": "跟随系统",
+  "controls.theme.aria": "切换主题",
+  "controls.language.label": "语言",
+  "controls.language.th": "泰语",
+  "controls.language.en": "英文（English）",
+  "controls.language.zh": "中文（简体）",
+  "controls.language.aria": "选择语言",
+  "controls.themeGroup": "主题",
+  "controls.themeLight": "浅色",
+  "controls.themeDark": "深色",
+  "controls.langGroup": "语言",
+  "controls.langTh": "ไทย",
+  "controls.langEn": "EN",
+  "controls.langZh": "中文",
+  "controls.themeAnnouncedLight": "浅色模式",
+  "controls.themeAnnouncedDark": "深色模式",
+  "controls.langAnnouncedTh": "ไทย",
+  "controls.langAnnouncedEn": "English",
+  "controls.langAnnouncedZh": "中文",
+  "controls.themeToggleToDark": "切换到深色模式",
+  "controls.themeToggleToLight": "切换到浅色模式"
+ }
+};
+    var currentLang = (function () {
+      var l = (document.documentElement.getAttribute('lang') || 'th').toLowerCase();
+      if (l.indexOf('en') === 0) { return 'en'; }
+      if (l.indexOf('zh') === 0) { return 'zh'; }
+      return 'th';
+    })();
+    function t(key) {
+      try {
+        var v = I18N[currentLang] && I18N[currentLang][key];
+        return typeof v === 'string' ? v : key;
+      } catch (e) { return key; }
+    }
+    function measureHeaderOffset() {
+      try {
+        var header = document.querySelector('.site-header');
+        if (header) { document.documentElement.style.setProperty('--header-offset', (header.offsetHeight + 16) + 'px'); }
+      } catch (e) {}
+    }
+    function requestMeasure() {
+      try {
+        if (typeof window.requestAnimationFrame === 'function') { window.requestAnimationFrame(measureHeaderOffset); }
+        else { measureHeaderOffset(); }
+      } catch (e) {}
+    }
+    function announceStatus(message) {
+      var el = document.getElementById('i18n-status');
+      if (!el) { return; }
+      try {
+        el.textContent = '';
+        window.setTimeout(function () { el.textContent = message; }, 50);
+      } catch (e) {}
+    }
+    function toHtml(value, inStage) {
+      var escaped = String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (inStage) {
+        return escaped.replace(/`([^`]+)`/g, '<span class="stage-step-code">$1</span>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      }
+      return escaped.replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }
+    function applyText(el, value) {
+      var hidden = null;
+      var inStage = false;
+      try { hidden = el.querySelector(':scope > [aria-hidden="true"]'); } catch (e) {}
+      try { inStage = !!(el.closest && el.closest('.stage-panel')); } catch (e) {}
+      if (hidden) { el.innerHTML = hidden.outerHTML + toHtml(value, inStage); }
+      else { el.innerHTML = toHtml(value, inStage); }
+    }
+    function updateThemeToggleLabel() {
+      try {
+        var btn = document.querySelector('.theme-toggle');
+        if (!btn) { return; }
+        var isDark = document.documentElement.dataset.theme === 'dark';
+        btn.setAttribute('aria-label', t(isDark ? 'controls.themeToggleToLight' : 'controls.themeToggleToDark'));
+      } catch (e) {}
+    }
+    function applyLang(lang) {
+      currentLang = lang;
+      try { document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang; } catch (e) {}
+      try { document.title = t('meta.title'); } catch (e) {}
+      try {
+        var meta = document.querySelector('meta[name="description"]');
+        if (meta) { meta.setAttribute('content', t('meta.description')); }
+      } catch (e) {}
+      try {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+          applyText(el, t(el.getAttribute('data-i18n')));
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria-label]'), function (el) {
+          el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label')));
+        });
+      } catch (e) {}
+      updateThemeToggleLabel();
+    }
+    try {
+      var navButton = document.querySelector('.nav-menu-button');
+      var navList = document.getElementById('site-nav-list');
+      var navMedia = window.matchMedia('(max-width: 900px)');
+      function setNavExpanded(expanded) {
+        if (!navButton || !navList) { return; }
+        navButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        navList.hidden = !expanded;
+        if ('inert' in navList) { navList.inert = !expanded; }
+        requestMeasure();
+      }
+      function syncNav() {
+        if (!navButton || !navList) { return; }
+        setNavExpanded(!navMedia.matches);
+        if (!navMedia.matches) { navButton.setAttribute('aria-expanded', 'false'); }
+      }
+      if (navButton && navList) {
+        navButton.addEventListener('click', function () {
+          setNavExpanded(navButton.getAttribute('aria-expanded') !== 'true');
+        });
+        navList.addEventListener('click', function (event) {
+          if (!navMedia.matches || !event.target || !event.target.closest) { return; }
+          var link = event.target.closest('a');
+          if (!link) { return; }
+          // ย้ายโฟกัสไปปลายทางก่อนปิดแผง กันโฟกัสหล่นไป <body> เมื่อแผงถูกซ่อน/inert
+          var href = link.getAttribute('href') || '';
+          if (href.charAt(0) === '#') {
+            var destination = document.getElementById(href.slice(1));
+            if (destination) {
+              if (!destination.hasAttribute('tabindex')) { destination.setAttribute('tabindex', '-1'); }
+              try { destination.focus({ preventScroll: true }); }
+              catch (err) { try { destination.focus(); } catch (err2) {} }
+            }
+          }
+          setNavExpanded(false);
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && navMedia.matches && navButton.getAttribute('aria-expanded') === 'true') {
+            setNavExpanded(false);
+            navButton.focus();
+          }
+        });
+        if (typeof navMedia.addEventListener === 'function') {
+          navMedia.addEventListener('change', syncNav);
+        } else if (typeof navMedia.addListener === 'function') {
+          navMedia.addListener(syncNav);
+        }
+        syncNav();
+      }
+    } catch (e) {}
+    try {
+      var copyButtons = document.querySelectorAll('.copy-button');
+      Array.prototype.forEach.call(copyButtons, function (button) {
+        button.addEventListener('click', function () {
+          var block = button.closest ? button.closest('.codeblock') : null;
+          if (!block) { return; }
+          var pre = block.querySelector('pre');
+          var status = block.querySelector('.copy-status');
+          if (!pre) { return; }
+          var text = (pre.textContent || '').split('\n').map(function (line) {
+            return line.replace(/^\s*\$\s+/, '').replace(/\s+$/, '');
+          }).join('\n').replace(/\n+$/, '');
+          function announce(message) {
+            if (!status) { return; }
+            status.textContent = '';
+            window.setTimeout(function () { status.textContent = message; }, 50);
+          }
+          function fallback() {
+            try {
+              var range = document.createRange();
+              range.selectNodeContents(pre);
+              var selection = window.getSelection();
+              if (selection) { selection.removeAllRanges(); selection.addRange(range); }
+            } catch (err) {}
+            announce(t('live.copyFallback'));
+          }
+          try {
+            if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              var writePromise = navigator.clipboard.writeText(text).then(function () { return 'ok'; }, function () { return 'error'; });
+              var timeoutPromise = new Promise(function (resolve) {
+                window.setTimeout(function () { resolve('timeout'); }, 1200);
+              });
+              Promise.race([writePromise, timeoutPromise]).then(function (result) {
+                if (result === 'ok') { announce(t('live.copied')); } else { fallback(); }
+              });
+            } else {
+              fallback();
+            }
+          } catch (err) {
+            fallback();
+          }
+        });
+      });
+    } catch (e) {}
+    try {
+      var themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+      var storedThemeChoice = null;
+      try {
+        var savedThemeValue = localStorage.getItem('axis.theme.v1');
+        if (savedThemeValue === 'light' || savedThemeValue === 'dark') { storedThemeChoice = savedThemeValue; }
+      } catch (e) {}
+      var userThemeChosen = !!storedThemeChoice;
+      function initSegmented(group, attr, onPick) {
+        if (!group) { return null; }
+        var buttons = Array.prototype.slice.call(group.querySelectorAll('button'));
+        function paint(selected) {
+          buttons.forEach(function (b) {
+            var on = b === selected;
+            b.setAttribute('aria-checked', on ? 'true' : 'false');
+            b.tabIndex = on ? 0 : -1;
+          });
+        }
+        function pick(btn, focusIt) {
+          paint(btn);
+          var value = btn.getAttribute(attr);
+          if (value) { onPick(value); }
+          if (focusIt) { try { btn.focus(); } catch (e) {} }
+        }
+        buttons.forEach(function (btn, idx) {
+          btn.addEventListener('click', function () { pick(btn, false); });
+          btn.addEventListener('keydown', function (ev) {
+            var target = null;
+            if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') { target = buttons[(idx + 1) % buttons.length]; }
+            else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') { target = buttons[(idx - 1 + buttons.length) % buttons.length]; }
+            else if (ev.key === 'Home') { target = buttons[0]; }
+            else if (ev.key === 'End') { target = buttons[buttons.length - 1]; }
+            if (target) { ev.preventDefault(); pick(target, true); }
+          });
+        });
+        return {
+          sync: function (value) {
+            var found = null;
+            buttons.forEach(function (b) { if (b.getAttribute(attr) === value) { found = b; } });
+            if (found) { paint(found); }
+          }
+        };
+      }
+      var langGroupEl = document.querySelector('[data-lang-choice]');
+      langGroupEl = langGroupEl && langGroupEl.closest ? langGroupEl.closest('.segmented') : null;
+      try {
+        var themeToggleBtn = document.querySelector('.theme-toggle');
+        if (themeToggleBtn) {
+          themeToggleBtn.addEventListener('click', function () {
+            var nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            userThemeChosen = true;
+            try { document.documentElement.dataset.theme = nextTheme; } catch (e) {}
+            try { localStorage.setItem('axis.theme.v1', nextTheme); } catch (e) {}
+            updateThemeToggleLabel();
+            announceStatus(t(nextTheme === 'dark' ? 'controls.themeAnnouncedDark' : 'controls.themeAnnouncedLight'));
+          });
+        }
+      } catch (e) {}
+      var langCtl = initSegmented(langGroupEl, 'data-lang-choice', function (value) {
+        applyLang(value);
+        try { localStorage.setItem('axis.lang.v1', value); } catch (e) {}
+        announceStatus(t(value === 'th' ? 'controls.langAnnouncedTh' : value === 'en' ? 'controls.langAnnouncedEn' : 'controls.langAnnouncedZh'));
+        requestMeasure();
+      });
+      try { if (langCtl) { langCtl.sync(currentLang); } } catch (e) {}
+      applyLang(currentLang);
+      function onSystemTheme(ev) {
+        if (userThemeChosen) { return; }
+        var value = ev.matches ? 'dark' : 'light';
+        try { document.documentElement.dataset.theme = value; } catch (e) {}
+        updateThemeToggleLabel();
+      }
+      try {
+        if (typeof themeMedia.addEventListener === 'function') { themeMedia.addEventListener('change', onSystemTheme); }
+        else if (typeof themeMedia.addListener === 'function') { themeMedia.addListener(onSystemTheme); }
+      } catch (e) {}
+    } catch (e) {}
+    try {
+      measureHeaderOffset();
+      var measureRaf = false;
+      window.addEventListener('resize', function () {
+        if (measureRaf) { return; }
+        measureRaf = true;
+        var run = function () { measureRaf = false; measureHeaderOffset(); };
+        if (typeof window.requestAnimationFrame === 'function') { window.requestAnimationFrame(run); }
+        else { run(); }
+      });
+    } catch (e) {}
+  })();
+  </script>
+</body>
+</html>

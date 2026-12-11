@@ -1750,3 +1750,21 @@ State tracking files: 0
 - ข้อกำหนดรอ implement: แจ้งเตือนก่อนลบ evidence 90 วัน (Q12) · automation ทบทวน `Axis.md` (Q7)
 - `docs/STATUS.md` snapshot ล้า · `brain/NEXT.md` ล้า (2026-12-01)
 - repo dirty ด้วย runtime data ที่ห้าม commit: `workspace/` `out/` `config/provider.json` `central_bus/content/llm-usage.jsonl` + content drafts/tasks + `bus/media/creator/**`
+
+## Session Addendum — 2026-12-11 (AXIS website draft v1→v5 — ปิดงานพักไว้ รอ Owner ตัดสินตอนเช้า)
+
+### ทำอะไร (คืนวันที่ 2026-12-11 — Owner สั่งพักงานเว็บ v1-v5 ให้ CEO จัดการที่เหลือและบันทึกสถานะ)
+
+- เว็บ AXIS เป็น **Draft v5 ภายในเครื่อง** (`website/` static ไม่ build, Option A) ผ่านตรวจครบทุกด้าน: Wave 3 เดิมเจอบั๊ก nav desktop (QA/A11y NO-GO) → แก้ → ตรวจซ้ำ GO-MINOR-FIXES · v2 Legal/A11y GO + QA GO-MINOR (ปิด doc) · v3 Legal GO / A11y GO-MINOR-FIXES / QA GO-MINOR-FIXES (waiver §3.4) · v4 ย้ายคอนโทรล Legal GO / A11y+QA GO-MINOR-FIXES · v5 ย้ายปุ่มธีมเข้าแถบเมนู QA GO-MINOR-FIXES (§6 PASS ครบ ไม่มี FAIL) / A11y GO-MINOR-FIXES (ไม่มีรายการแก้โค้ด) — **ไม่มี FAIL โค้ดเว็บเหลือ**
+- สีหลักปัจจุบัน = **ฟ้าโคบอลต์ตัดดำ** แทนม่วง (ดู AI ทั่วไป) และมิ้นต์ (ชนต้นแบบ Mausbot) ตามทิศ `COLOR-DIRECTION-V3.md` · คอนโทรลปัจจุบัน: ปุ่มธีมไอคอนเดี่ยวขวาสุดแถบเมนูหลัง "เริ่มต้นใช้งาน", ปุ่มภาษา ไทย/EN/中文 ใน Footer ใต้ Draft, ค่าเริ่มต้นไทย+ธีมตามระบบ จำค่า `axis.lang.v1`/`axis.theme.v1`
+- CEO ยอมรับ trade-off ลำดับ Tab มือถือ (ข้อสังเกต MINOR ของ A11y v5): ตาเห็นปุ่มธีมก่อน hamburger แต่ Tab ถึงหลังเมนูตาม DOM — ไม่แก้โค้ด (เข้าถึงครบ, แก้เสี่ยงถดถอยเกินประโยชน์ใน draft)
+- สถานะ repo: **ยังไม่ commit/push/publish** — detached HEAD (`589a9ae`, `git branch --show-current` ว่าง), untracked เฉพาะ `docs/website/` + `website/` (นับจริง 40 ไฟล์ก่อนไฟล์บันทึกปิดงาน: 37 docs + 3 web) · preview เซิร์ฟเวอร์เดิม pid 257588 ที่ `127.0.0.1:8000` ยังตอบ HTTP 200
+
+### รอ Owner ตัดสิน (L5 — ห้ามทำแทน)
+
+- **P1** ยืนยันไฟล์ Releases/`SHA256SUMS` + วันเผยแพร่ (wheel ไม่อยู่ใน worktree) · **P2** แก้เอกสารต้นทางขัดกัน R-03 (STATUS:22 vs README:55,344) + B-02 CTO D-level (STATUS vs Registry) + B-03 ตัวเลขนับ 22 vs README 21 · **P3** โฮสต์/โดเมน/ช่องทางติดต่อ/ถอด Draft markers · **Commit** (ต้องสร้าง branch ก่อน)
+- NOT VERIFIED ค้าง (ไม่นับเป็นผ่าน): SR จริงทุกตัว, Safari/Firefox, axe/Lighthouse, no-JS รันจริงรอบหลัง, zoom 200% โดยตรงรอบหลัง, first-frame, hover, favicon ยังม่วงเดิมรอรอบ asset
+
+### บันทึกปิดงานฉบับเต็ม
+
+- `docs/website/HANDOFF-STATUS.md` — สถานะ/วิธีเปิดดูตอนเช้า/บัญชีไฟล์พร้อม sha256/ตาราง verdict v1-v5/NOT VERIFIED/งานค้าง P1-P3+commit/ขั้นต่อไปตอนเช้า (ผู้บันทึก `@orchestrator-wut`, ผู้ตรวจ CEO — sha+tail ของ entry นี้กำกับในรายงานส่งมอบ)
