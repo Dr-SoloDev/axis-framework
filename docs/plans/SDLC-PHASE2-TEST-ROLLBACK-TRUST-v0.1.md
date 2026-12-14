@@ -79,9 +79,9 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 | T6 | SOP-04: "No QA sign-off = No deploy" และเกณฑ์ ≥80% / 70–79% / <70% | `sop/SOP-04-deploy.md:9–18, 50, 59–77, 122–133` | ✅ |
 | T7 | `qa_signoff_gate.py` มีจริงแต่ไม่ถูกเรียกโดย `/deploy` | ADR-029 X5 (`:32`) · `opencode.jsonc:585` | ✅ |
 | T8 | Evidence จาก QA sign-off มีเพียง 2 record (2026-07-20) | `bus/evidence/qa-signoff/auto-qa-pipeline-APPROVED-2026-07-20T10-42-*.json` | ✅ |
-| T9 | Locked-test mechanism: ไม่มี | ค้น `pytest.ini`/`conftest.py` ไม่พบ marker หรือ manifest | ✅ (ไม่พบ) |
-| T10 | Flaky policy: ไม่มี — มีเพียง `live` marker quarantine (2026-11-22) | `pytest.ini:6–7` | ✅ (ไม่พบนโยบาย flaky) |
-| T11 | Baseline ที่บันทึกอย่างเป็นทางการ: ไม่มี | ❓ ไม่พบไฟล์ baseline ใน `bus/evidence/`; ตัวเลขล่าสุดที่อ้างได้คือ ADR-029 X4: 25 ต.ค. coverage 75.3%, 948 tests ผ่าน | ❓ |
+| T9 | Locked-test mechanism: marker + manifest + guard + policy draft (2026-12-15) — ยังไม่มี locked test | `pytest.ini` · `tests/locked-tests.txt` (ว่าง) · `tests/test_test_policy.py` · `docs/plans/TEST-TRUST-POLICY-v1.0.md` | 🟡 |
+| T10 | Flaky policy: policy draft + marker `flaky` (owner/ticket/deadline) + guard 2026-12-15 — ยังไม่มีเทสต์ mark flaky | `pytest.ini` · `docs/plans/TEST-TRUST-POLICY-v1.0.md` | 🟡 |
+| T11 | Baseline เขียวบันทึกอย่างเป็นทางการแล้ว 2026-12-15 (CI run 49402868111 บน `2c966bd`) | `bus/evidence/2026-12-15/qa-baseline-2c966bd.json` — 79.0% central_bus · 2544 passed · 0 failed · 7 skipped · 3 deselected | ✅ |
 | T12 | Red→green มีช่องในเทมเพลตแต่ไม่มีกลไกบังคับ | `docs/templates/loop/plan.md:19–33` (ช่อง) — ไม่มี validator | ✅ |
 
 ### 2.2 ความขัดแย้งที่ยกธง (ไม่เลือกแทน Owner)
@@ -98,7 +98,7 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 
 - 🚩 **X4 (L5 → Owner):** ต้องเลือก 1 มาตรฐาน (ADR-029 เสนอ (ก) ปรับ `qa_signoff_gate` ใช้ config เดียวกับ CI หรือ (ข) ประกาศว่าด้าน QA ใช้เฉพาะ feature ที่ตั้ง target แล้ว) — **เอกสารนี้ไม่เลือกแทน** → **✅ Owner ตัดสิน 2026-12-08: ใช้ข้อ (ก)** — ยึด 9% เป็นพื้นบังคับก่อน แล้วค่อย ๆ ยกระดับทีละโมดูลผ่าน ADR เมื่อภาพรวมแข็งแรงขึ้น; วันนี้ยังไม่ต้องขึ้น 80%
 - 🚩 **X5 (L4 → CEO):** `/deploy` ข้ามขั้น QA sign-off ที่ SOP-04 บอกว่าบังคับ → **✅ CEO ตัดสิน 2026-12-08: `/deploy` ต้องเรียก QA gate ด้วยมาตรฐานเดียวกับ CI ไม่ให้ข้ามเงียบ ๆ** (CEO จะมอบงาน implement แยก)
-- ผลต่อระยะ 2: งานที่ **ไม่ขึ้นกับ threshold** (เช่น B1 ใน §4) เริ่มได้ แต่ **ห้ามประกาศ baseline "เขียว" อย่างเป็นทางการ** จนกว่าจะมีคำตัดสินหรือ interim ruling ที่อนุมัติแล้ว เพราะจะกลายเป็นหลักฐานของมาตรฐานที่ยังไม่ตกลง → **✅ X4 ตัดสินแล้ว 2026-12-08 (9% floor) ข้อห้ามนี้จึงยกเลิกเมื่อบันทึก baseline ครบ §2.3/§2.8 (EX-6 ยังต้องทำ)**; X5 implement แล้ว `23eedcc`
+- ผลต่อระยะ 2: งานที่ **ไม่ขึ้นกับ threshold** (เช่น B1 ใน §4) เริ่มได้ แต่ **ห้ามประกาศ baseline "เขียว" อย่างเป็นทางการ** จนกว่าจะมีคำตัดสินหรือ interim ruling ที่อนุมัติแล้ว เพราะจะกลายเป็นหลักฐานของมาตรฐานที่ยังไม่ตกลง → **✅ X4 ตัดสินแล้ว 2026-12-08 (9% floor) ข้อห้ามนี้จึงยกเลิกเมื่อบันทึก baseline ครบ §2.3/§2.8 (EX-6 บันทึก baseline แล้ว 2026-12-15)**; X5 implement แล้ว `23eedcc`
 
 ### 2.3 นิยาม baseline เขียว 🟡
 
@@ -117,7 +117,7 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 
 **ที่เก็บ:** `bus/evidence/` (ตาม `rules/06-certification.md` §6 · SOP-06) — ✅ ยืนยันตาม Q4 ที่ Owner ตัดสิน 2026-12-08: เก็บใน Central Bus ก่อน ยังไม่ผลักเข้า git ในระยะแรก และไม่ `git add -f` evidence bundle · **baseline ถูกทำให้เสียเมื่อ:** เปลี่ยน coverage scope/threshold/test selection → ต้องบันทึกใหม่และประกาศ
 
-❗ ไม่มี baseline เขียวที่บันทึกไว้ในรีโปวันนี้ (T11) — ตัวเลข 75.3%/948 tests เป็นจุดอ้างอิงเก่า ไม่ใช่ baseline ที่ใช้ตัดสินได้
+✅ **อัปเดต 2026-12-15:** baseline เขียวถูกบันทึกที่ `bus/evidence/2026-12-15/qa-baseline-2c966bd.json` (Central Bus ตาม Q4 — ไม่ได้ `git add -f`) จาก CI run `49402868111` บน `2c966bd` (latest green run on main ณ เวลาบันทึก; `d43d05e` CI แดงจาก docs_drift pre-existing ที่แก้ใน PR เดียวกัน) — 2544 passed · 0 failed · 7 skipped · 3 deselected (`live`) · 79.0% central_bus scope · เทียบ 9% CI floor · exit 0 ทั้ง 2 คำสั่ง · **รอ CTO/QA ตรวจรับ (EX-6)** · ตัวเลข 75.3%/948 tests (25 ต.ค.) เป็นจุดอ้างอิงเก่า
 
 ### 2.4 เทสต์ที่ lock แล้ว (locked tests) 🟡
 
@@ -130,7 +130,7 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 
 **ข้อควรระวัง:** ล็อกเฉพาะเทสต์ที่สำคัญต่อพฤติกรรมจริง (gate, security, handoff, queue) ไม่ใช่ทั้ง suite ไม่งั้นทุก PR จะติดข้ออ้างและทีมจะเลิกทำตาม
 
-**วันนี้:** ❓ ไม่มี locked test สักตัว (T9) — `live` marker (T10) เป็น quarantine ไม่ใช่ lock
+**อัปเดต 2026-12-15:** marker `locked` + `tests/locked-tests.txt` (format ครบ ยังว่าง) + guard test `tests/test_test_policy.py` + policy draft `docs/plans/TEST-TRUST-POLICY-v1.0.md` §5 มีรายการ locked candidates **รอ CEO/CTO อนุมัติ** — ยังไม่มี locked test สักตัว (T9) · `live` marker เป็น quarantine ไม่ใช่ lock · OQ1 (owner/ที่เก็บ manifest) ยังเปิด
 
 ### 2.5 กระบวนการ red→green 🟡
 
@@ -158,6 +158,8 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 | ห้าม | ลบทิ้ง · skip เงียบ ๆ · retry-until-green โดยไม่บันทึก · ลด tolerance โดยไม่มี spec |
 | ผลต่อ deploy | ถ้า flaky ครอบเส้นทางสำคัญ (deploy gate, security, handoff) → **เป็นตัว block** ไม่ใช่แค่หมายเหตุ |
 | Precedent | `live` marker ถูก quarantine ออกจาก CI gate 2026-11-22 (`pytest.ini:7`) ✅ — กลไก marker มีอยู่ แต่ยังไม่มีนโยบาย flaky จริง |
+
+**อัปเดต 2026-12-15:** marker `flaky` ลงทะเบียนใน `pytest.ini` + guard test บังคับ `owner=`/`ticket=`/`deadline=YYYY-MM-DD` — ยังไม่มีเทสต์ใด mark flaky (ไม่เดารายชื่อ) · policy draft: `docs/plans/TEST-TRUST-POLICY-v1.0.md`
 
 ### 2.7 ห้ามแก้เทสต์เพื่อกลบ (forbidden list) 🟡
 
@@ -190,8 +192,8 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 
 - [x] **X4 มีคำตัดสินหรือ interim ruling ที่ Owner/CEO อนุมัติ** → รู้ว่า "เขียว" มาตรฐานเดียวคืออะไร → **✅ ตัดสินแล้ว 2026-12-08 (Owner): ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR; วันนี้ยังไม่ขึ้น 80%**
 - [x] **X5 มีคำตัดสิน** ว่า `/deploy` จะผูก `qa_signoff_gate` หรือประกาศเลิกใช้ → **✅ ตัดสินแล้ว 2026-12-08 (CEO): `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI (งาน implement มอบแยก)**
-- [ ] baseline เขียวถูกบันทึกพร้อมหลักฐานครบ §2.8 (❓ ยังไม่มี)
-- [ ] locked-test policy (§2.4) + flaky policy (§2.6) + forbidden list (§2.7) ประกาศใช้
+- [x] baseline เขียวถูกบันทึกพร้อมหลักฐานครบ §2.8 → ✅ 2026-12-15: `bus/evidence/2026-12-15/qa-baseline-2c966bd.json` (CI run 49402868111, 79.0% central_bus · 2544 passed · 0 failed · exit 0) — รอ CTO/QA ตรวจรับ
+- [ ] locked-test policy (§2.4) + flaky policy (§2.6) + forbidden list (§2.7) ประกาศใช้ — 🟡 2026-12-15: infra (markers/manifest/guard) + policy draft `docs/plans/TEST-TRUST-POLICY-v1.0.md` ready; **รอ CTO/QA ประกาศใช้ + CEO/CTO อนุมัติ locked candidates**
 - [ ] red→green (§2.5) เป็นขั้นตอนบังคับใน `plan.md` และมีตัวอย่างจริง 1 ครั้ง
 - [ ] B1 (§4) มี regression test เขียนไว้แล้ว (ยังไม่ต้องแก้)
 
@@ -214,7 +216,9 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 |:----:|:----------------------|:-----------------:|:-------------|
 | **(ก)** config deploy | SOP-04 rollback = `git revert HEAD` + push (`SOP-04:112–118`) · `docs/runbooks/registry-schema-rollback.md` | ❌ ไม่มีบันทึกการซ้อม | ไม่มี artifact hash · ไม่มี health check หลัง revert · SOP-04 ใช้ `HEAD` ตรง ๆ (revert ผิด commit ได้ถ้า HEAD ไม่ใช่ deploy commit) |
 | **(ข)** MCP restart + reconnect | `scripts/restart-mcp.sh` (dry-run เป็นค่าเริ่มต้น) + `opencode api …/connect` | 🟡 มีขั้นตอนเขียนไว้ + incident จริง 2026-11-30 (MCP failed จนกว่าจะ reconnect — `docs/STATUS.md:104`) แต่ไม่ใช่การซ้อมเต็ม | ยังไม่มี runbook ไฟล์เดียวที่ step-by-step + verify ครบทุก server |
-| **(ค)** app/busd restart | busd = systemd user unit `solocorp-bus.service` (active, MainPID 1175, v0.6.2, health ok ณ 2026-12-08) · `scripts/start-services.sh` · `scripts/restart-solocorp.sh` · app = `python -m solocorp_app --port 8766` (pid 1052321, HTTP 200) | 🟡 มี restart จริง 1 ครั้งพร้อม health before/after (`bus/evidence/2026-11-23/deploy-wave1/DEPLOY-REPORT.md` §2: MainPID 1252→84796, health ready 2s, v0.6.0→0.6.2) — เป็นการ deploy ไม่ใช่ rollback | มีวิธี supervise/สตาร์ท 2 แบบซ้อนกัน (systemd vs nohup/pkill) · `restart-solocorp.sh` ตรวจ health ผิด endpoint (§4 B5) |
+| **(ค)** app/busd restart | busd = systemd user unit `solocorp-bus.service` (active, MainPID 1175, v0.6.2, health ok ณ 2026-12-08) · `scripts/start-services.sh` · `scripts/restart-solocorp.sh` · app = `python -m solocorp_app --port 8766` (pid 1052321, HTTP 200) | 🟡 มี restart จริง 1 ครั้งพร้อม health before/after (`bus/evidence/2026-11-23/deploy-wave1/DEPLOY-REPORT.md` §2: MainPID 1252→84796, health ready 2s, v0.6.0→0.6.2) — เป็นการ deploy ไม่ใช่ rollback | มีวิธี supervise/สตาร์ท 2 แบบซ้อนกัน (systemd vs nohup/pkill) · `restart-solocorp.sh` ผ่าน B5 fix แล้ว (`6994dac`; ดู §4 B5) — ยังต้องซ้อม systemd unit จริง |
+
+**Runbook ฉบับใช้งานจริง (2026-12-15 — EX-9):** §3.3 → `docs/runbooks/rollback-config-deploy.md` · §3.4 → `docs/runbooks/rollback-mcp-restart.md` · §3.5 → `docs/runbooks/rollback-app-busd-restart.md` (แต่ละไฟล์มี owner Q11, emergency authority Q2, prerequisites, steps, verification, rollback-of-rollback, RTO rehearsal 2026-12-08 และ limits ที่ยัง unrehearsed)
 
 ### 3.3 เส้นทาง (ก) — Config deploy rollback
 
@@ -241,7 +245,8 @@ git revert --no-edit <sha>
 
 # 3. validate ซ้ำ
 python3 scripts/validate-soul-profiles.py
-python3 scripts/export-codex-agents.py --validate-only
+python3 scripts/validate-opencode-config.py
+# (export-codex-agents.py ถูก archive 2026-11-22 → archive/multi-client/ รันจาก root ไม่ได้)
 
 # 4. ถ้า service อ่าน config → restart ตาม §3.4 หรือ §3.5 ตามชนิด
 # 5. verify
@@ -309,7 +314,7 @@ opencode api get "/api/mcp?location[directory]=$D"
 - busd = `solocorp-bus.service` (systemd user unit) active · MainPID `1175` · ExecStart `.venv/bin/python -m uvicorn central_bus.main:app --host 127.0.0.1 --port 8099` · health ok · version 0.6.2 · queue_pending 0 ✅
 - app = `python -m solocorp_app --port 8766` pid `1052321` · HTTP 200 ✅
 - มี WAL ของ DB จริง (`central_bus/bus.db-wal`, `cto.db-wal`, `unified_technical.db-wal`, …) ✅
-- มีวิธีสตาร์ทซ้อนกัน 3 แบบ: systemd unit (`docs/STATUS.md:104`) · `scripts/start-services.sh` (nohup) · `scripts/restart-solocorp.sh` (pkill)
+- มีวิธีสตาร์ทซ้อนกัน 3 แบบ: systemd unit (`docs/STATUS.md:104`) · `scripts/start-services.sh` (nohup) · `scripts/restart-solocorp.sh` (systemd unit ก่อน → fallback nohup; `pkill` เฉพาะ `--yes` — B5 fixed `6994dac`)
 
 **ข้อกำหนดเบื้องต้น:**
 1. **ระบุ supervisor ปัจจุบันก่อนทุกครั้ง:**
@@ -353,7 +358,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 **หลักฐานที่ต้องเก็บ:** health-before/after JSON · MainPID before/after · exit code ของ stop/start · log tail (`journalctl --user -u solocorp-bus` หรือ `/tmp/central_bus.log`) · RTO (วินาที)
 
 **ความเสี่ยง / สิ่งที่ห้ามทำ:**
-- ❌ **ห้ามใช้ `scripts/restart-solocorp.sh` เป็นหลักฐานสุขภาพ** — ตรวจ `/health` ซึ่งไม่มีจริง (busd มีเฉพาะ `/v1/health`: `central_bus/main.py:868`) และใช้ `pkill` โดยไม่ถาม (`restart-solocorp.sh:7–8, 14`) → ดู §4 B5
+- ✅ **อัปเดต 2026-12-15 — B5 fixed `6994dac`:** `scripts/restart-solocorp.sh` ใช้ `/v1/health` จริง · restart ผ่าน systemd unit `solocorp-bus` ก่อน · `pkill` เฉพาะเมื่อ `--yes` · wait ≤30s + exit code จริง · govctl/docker status only — ใช้เป็นวิธี restart busd ได้ แต่ยังต้องเก็บ health JSON/MainPID/RTO เอง และ script แตะเฉพาะ busd (ไม่ restart app `:8766`)
 - ❌ ห้ามลบ/คัดลอก/แก้ `*.db-wal`, `*.db-shm` ด้วยมือ
 - ❌ ห้าม `kill -9` เป็นทางแรก (WAL + งานที่กำลังเขียน เสี่ยงข้อมูลเสียหาย)
 - ❌ ห้าม restart ระหว่าง pipeline_executor กำลังประมวลผล task
@@ -388,7 +393,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | **B2** | `auto_qa_gate` ผ่านได้เมื่อถอด coverage ไม่ได้ | กลาง — เกณฑ์ coverage ถูกข้ามเงียบ | `auto_qa_gate.py:164–175` | ✅ ยืนยันจากโค้ด |
 | **B3** | Non-task message ถูก dequeue แล้วทิ้ง | ❓ ต้องยืนยันเจตนา | `pipeline_executor.py:46–53` · `central_bus/queue.py:121–143` | ✅ โค้ด · ❓ ผลกระทบ |
 | **B4** | Task หายเมื่อ `_dispatch` raise (เช่น timeout) | กลาง — งานถูก pop แล้วไม่มี retry/dead-letter | `pipeline_executor.py:48, 57, 89, 99` · `runner.py:30–33` · `queue.py:143` | ✅ ยืนยันจากโค้ด |
-| **B5** | `restart-solocorp.sh` ตรวจ health ผิด endpoint + `pkill` ไม่ถาม | กลาง (ops) | `restart-solocorp.sh:7–8, 14` · `central_bus/main.py:868` | ✅ ยืนยันจากโค้ด |
+| **B5** | `restart-solocorp.sh` ตรวจ health ผิด endpoint + `pkill` ไม่ถาม | กลาง (ops) | `restart-solocorp.sh:7–8, 14` · `central_bus/main.py:868` | 🟢 fixed `6994dac` (2026-12-08): systemd unit first · `/v1/health` · `pkill` only `--yes` · wait ≤30s + real exit code · test `tests/test_restart_solocorp_script.py` |
 
 ### 4.2 B1 — Verdict fail-open (บั๊กหลักที่ Owner brief ระบุ)
 
@@ -440,9 +445,10 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 - ไม่มี `try/except` ใน executor → `runner.py:30–33` บันทึก FAIL แล้ว re-raise แต่ message ถูก pop ไปแล้ว (`queue.py:143`) → ไม่มี retry/dead-letter
 - ผล: งานหายจากคิว พร้อม FAIL เพียงบรรทัดเดียว
 
-**B5 — `restart-solocorp.sh` ตรวจผิดและไม่ถาม** ✅
-- `restart-solocorp.sh:14`: curl `http://127.0.0.1:8099/health` — route นี้ไม่มี (busd มีเฉพาะ `/v1/health`: `central_bus/main.py:868`) และ `|| echo "busd check done …"` ทำให้ output ดูเหมือนผ่าน
-- `restart-solocorp.sh:7–8`: `pkill -f` โดยไม่ยืนยันก่อน
+**B5 — `restart-solocorp.sh` ตรวจผิดและไม่ถาม** 🟢 fixed `6994dac` (2026-12-08)
+- ของเดิม (ประวัติ): `restart-solocorp.sh:14`: curl `http://127.0.0.1:8099/health` — route นี้ไม่มี (busd มีเฉพาะ `/v1/health`: `central_bus/main.py:868`) และ `|| echo "busd check done …"` ทำให้ output ดูเหมือนผ่าน
+- ของเดิม (ประวัติ): `restart-solocorp.sh:7–8`: `pkill -f` โดยไม่ยืนยันก่อน
+- **แก้แล้ว:** commit `6994dac` — restart ผ่าน systemd user unit `solocorp-bus` ก่อน, fallback nohup, `pkill` เฉพาะเมื่อ `--yes` (ไม่ใส่ = exit 3), wait `/v1/health` ≤30s และคืน exit code จริง; มี regression test `tests/test_restart_solocorp_script.py`
 - ❌ ห้ามใช้สคริปต์นี้เป็นหลักฐานสุขภาพของ rollback (§3.5)
 
 ---
@@ -463,15 +469,15 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 |:-:|:------|:---------------|:-----:|:------|
 | EX-4 | **X4 มีคำตัดสิน/interim ruling** (มาตรฐาน coverage เดียว) | ADR-029 อัปเดตสถานะ | ✅ ตัดสินแล้ว 2026-12-08 (Owner): ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR; วันนี้ยังไม่ขึ้น 80% · ✅ implement 2026-12-15: ADR-029 addendum + `workers/qa_signoff_gate.py` + `sop/SOP-04-deploy.md` (9% floor) | ปิดแล้ว |
 | EX-5 | **X5 มีคำตัดสิน** (`/deploy` ผูก `qa_signoff_gate` หรือประกาศไม่ใช้) | ADR-029 + `opencode.jsonc` | ✅ ตัดสินแล้ว 2026-12-08 (CEO): `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI · ✅ implement `23eedcc` (`scripts/deploy-qa-gate.py` + `opencode.jsonc`) | ปิดแล้ว |
-| EX-6 | baseline เขียวถูกบันทึกพร้อมหลักฐาน §2.8 | `bus/evidence/<date>/qa-baseline-*.json` | ❓ | CTO/QA |
-| EX-7 | locked-test + flaky + forbidden list ประกาศใช้ | เอกสาร policy/ADR | 🟡 ยังเปิด · Q5 ✅ 2026-12-08 มีผลกับ security finding: CyberSec veto เฉพาะ High–Critical, ระดับกลางรายกรณี | CTO/QA |
+| EX-6 | baseline เขียวถูกบันทึกพร้อมหลักฐาน §2.8 | `bus/evidence/<date>/qa-baseline-*.json` | ✅ บันทึกแล้ว 2026-12-15: `bus/evidence/2026-12-15/qa-baseline-2c966bd.json` (sha256 `e0524720…`) — CI run `49402868111` บน main `2c966bd` (latest green run on main; `d43d05e` CI แดงจาก docs_drift pre-existing ที่แก้ใน PR นี้): 2544 passed · 0 failed · 7 skipped · 3 deselected (`live`) · coverage 79.0% (central_bus scope · เทียบ 9% CI floor · ±0.5% ตาม §2.8) · exit 0 ทั้ง 2 คำสั่ง · **รอ CTO/QA ตรวจรับ** | ปิดแล้ว (รอผู้ตรวจ) |
+| EX-7 | locked-test + flaky + forbidden list ประกาศใช้ | เอกสาร policy/ADR | 🟡 infra+policy draft 2026-12-15 (ยังรอประกาศใช้): `pytest.ini` markers `locked`/`flaky` · `tests/locked-tests.txt` (format ครบ, ว่าง) · `tests/test_test_policy.py` (guard) · `docs/plans/TEST-TRUST-POLICY-v1.0.md` · รอ CTO/QA ประกาศใช้ + CEO/CTO อนุมัติ locked candidates (policy §5) · OQ1 เปิด · Q5 ✅ 2026-12-08 | รอ CTO/QA (+CEO สำหรับ candidates) |
 | EX-8 | red→green บังคับใน `plan.md` + ตัวอย่างจริง 1 ครั้ง | log แดงก่อน/เขียวก่อน + PR | ❓ | Engineering/QA |
-| EX-9 | rollback runbook 3 เส้นอยู่ใน `docs/runbooks/` ตาม §3 | 3 ไฟล์ | ❓ | CTO (+Q11) |
+| EX-9 | rollback runbook 3 เส้นอยู่ใน `docs/runbooks/` ตาม §3 | 3 ไฟล์ | ✅ ครบ 3 ไฟล์ 2026-12-15: `docs/runbooks/rollback-config-deploy.md` · `docs/runbooks/rollback-mcp-restart.md` · `docs/runbooks/rollback-app-busd-restart.md` (owner Q11 · authority Q2 · RTO rehearsal 2026-12-08: A 654 ms · B 1448.7 ms · C busd 1049 ms / app 1058 ms · ระบุ limits ที่ยัง unrehearsed) · **รอ CTO/QA ตรวจรับ** | ปิดแล้ว (รอผู้ตรวจ) |
 | EX-10 | rehearsal ครบ 3 เส้นบนงานทดลอง พร้อม RTO + exit code + หลักฐาน state กลับได้ | `bus/evidence/` ต่อเส้น | 🟡 บางส่วน — 3/3 เส้นซ้อมใน isolated env 2026-12-08 (PASS ทั้ง 3; RTO: A rollback 654 ms · B kill→tool 1449 ms · C busd 1049 ms / app 1058 ms) หลักฐาน `bus/evidence/2026-12-08/rollback-rehearsal/` · ยังขาด: host reconnect จริง, systemd unit จริง, `git revert` บน tree จริง | CTO/QA |
 | EX-11 | เจ้าของ rollback path ต่อเส้นระบุชื่อได้ | Q11 ตอบ หรือ CEO มอบหมาย | ✅ Q11 ตัดสินแล้ว 2026-12-08 (Owner): CTO รับผิดชอบรวม · SRE นำ app/busd · DevOps นำ config/MCP · Incident Commander ประสานเมื่อเกิดเหตุ | Owner (ตอบแล้ว) · CTO รับต่อไป |
 | EX-12 | Q2 ตอบ (หรือ interim ruling) สำหรับส่วนฉุกเฉินของ runbook | บันทึกคำตัดสิน | ✅ ตัดสินแล้ว 2026-12-08 (Q2 = hybrid): CEO on-call สั่งได้เฉพาะเส้นทางที่ซ้อมแล้วและไม่ทำลายข้อมูล + แจ้ง Owner ทันที; กระทบข้อมูล/ย้อนไม่ได้ = Owner อนุมัติ; หลักฐานก่อน/หลัง + ผู้สั่งใน audit trail | Owner (ตอบแล้ว) |
 
-**กฎ:** ห้ามข้ามข้อ EX-4/EX-5 ไปประกาศ "เขียว" มาตรฐานเดียว (ทั้งคู่มีคำตัดสินแล้ว 2026-12-08) · ห้าม deploy เองก่อน EX-9–EX-12 (EX-11 และ EX-12 ตอบแล้ว 2026-12-08; EX-9/EX-10 ยังไม่ครบ) · เมื่อกลุ่ม B ครบ → จึงเริ่มทดสอบแบบครบลูปและประเมินผลด้วยหลักฐาน ไม่ใช่ความมั่นใจ
+**กฎ:** ห้ามข้ามข้อ EX-4/EX-5 ไปประกาศ "เขียว" มาตรฐานเดียว (ทั้งคู่มีคำตัดสินแล้ว 2026-12-08) · ห้าม deploy เองก่อน EX-9–EX-12 (EX-11 และ EX-12 ตอบแล้ว 2026-12-08; EX-9 ครบแล้ว 2026-12-15; EX-10 ยังบางส่วน) · เมื่อกลุ่ม B ครบ → จึงเริ่มทดสอบแบบครบลูปและประเมินผลด้วยหลักฐาน ไม่ใช่ความมั่นใจ
 
 ---
 
@@ -550,7 +556,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 - **Handoff contracts:** red→green (§2.5) · evidence bundle (§2.8, เก็บที่ Central Bus ตาม Q4 ✅) · rollback runbook 3 เส้น (§3.3–3.5) · emergency authority (Q2 ✅ hybrid: ซ้อมแล้ว+ไม่ทำลายข้อมูล CEO on-call สั่งได้ + แจ้ง Owner; กระทบข้อมูล = Owner อนุมัติ) · QA gate ที่ `/deploy` (X5 ✅ implement `23eedcc`) · เจ้าของ rollback path (Q11 ✅)
 - **Cleanup inventory:** หลักฐานใน `bus/evidence/` (retention 90 วันตาม Q12 ✅ · เครื่องมือรายงาน `scripts/evidence-retention.py` report-only 2026-12-15 — การลบจริงยังไม่เปิด) · `.coverage.json` (gitignored) · `bus/verdicts/*.jsonl` · log ชั่วคราว `/tmp/*.json` (ควรลบหลังใช้)
 - **คำตัดสินที่บันทึกแล้ว 2026-12-08:** X4 = 9% floor ก่อน ยกทีละโมดูลผ่าน ADR (ไม่ขึ้น 80% วันนี้) · X5 = `/deploy` เรียก QA gate มาตรฐานเดียวกับ CI (implement `23eedcc`) · Q1 = 30% ต้องเข้าแก้ไข / 50% วิกฤต เรียก Owner+CEO · Q3 = เพดานชั่วคราวก่อน เพดานจริงเมื่อใช้จริงจัง · Q5 = CyberSec veto เฉพาะ High–Critical · Q6 = ไม่ตั้ง bypass ล่วงหน้า · Q7 = CTO+CEO ทบทวน `Axis.md` รายเดือน (+automation รอ implement) · Q8 = เริ่มกับ SoloCorp App · Q9 = CEO ประเมิน small change path · Q10 = reviewer pool ตามข้อเสนอเดิม · Q11 = CTO รวม / SRE app-busd / DevOps config-MCP / IC ประสาน · Q12 = retention 90 วัน (+ report-only tool 2026-12-15)
-- **สถานะ implement 2026-12-15:** X4 ✅ (`workers/qa_signoff_gate.py` + `sop/SOP-04-deploy.md` = 9% floor) · X5 ✅ (`23eedcc`) · Q12 ✅ report-only tool `scripts/evidence-retention.py` + `docs/runbooks/EVIDENCE-RETENTION.md` · ADR-029 addendum 2026-12-15 · **ยังค้าง:** นโยบายลบจริง/การเข้าถึง Q12, automation ทบทวน `Axis.md` รายเดือน (Q7), สำเนา git (Q4)
+- **สถานะ implement 2026-12-15:** X4 ✅ (`workers/qa_signoff_gate.py` + `sop/SOP-04-deploy.md` = 9% floor) · X5 ✅ (`23eedcc`) · Q12 ✅ report-only tool `scripts/evidence-retention.py` + `docs/runbooks/EVIDENCE-RETENTION.md` · ADR-029 addendum 2026-12-15 · EX-6 ✅ baseline `bus/evidence/2026-12-15/qa-baseline-2c966bd.json` · EX-9 ✅ runbook 3 ไฟล์ใน `docs/runbooks/` · EX-7 🟡 policy draft + markers/manifest/guard (`docs/plans/TEST-TRUST-POLICY-v1.0.md`) รอ CTO/QA · **ยังค้าง:** นโยบายลบจริง/การเข้าถึง Q12, automation ทบทวน `Axis.md` รายเดือน (Q7), สำเนา git (Q4)
 - **Reality Checker:** ยังไม่ผ่าน (เอกสารยังไม่ถูกตรวจโดยผู้ตรวจอิสระ)
 
 ## Change Log
@@ -560,3 +566,4 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | v0.1 | 2026-12-08 | ฉบับแรก — ระยะ 2: test trust, rollback trust, ทะเบียนบั๊ก, เกณฑ์ออก (เอกสารเท่านั้น) | @workflow-architect |
 | v0.2 | 2026-12-08 | บันทึกคำตัดสิน Owner: **Q2 = hybrid** (rollback ฉุกเฉิน) และ **Q4 = Central Bus ก่อนในช่วงแรก** (audit trail JSONL append-only, ไม่ผลัก git, `bus/evidence/` ไม่ `git add -f`; retention/ย้าย git ภายหลังยังเปิด) — อัปเดต §2.3, §2.8, §3.6, EX-12, §6 และสรุป SPEC (เอกสารเท่านั้น) | @workflow-architect |
 | v0.3 | 2026-12-08 | บันทึกคำตัดสิน 2026-12-08 ครบชุด: **X4** (Owner: 9% floor ก่อน ยกทีละโมดูลผ่าน ADR), **X5** (CEO: `/deploy` เรียก QA gate มาตรฐานเดียวกับ CI), **Q1, Q3, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12** ตาม `SDLC-LOOP-FOUNDATION-v0.1.md` §11 · ข้อกำหนดรอ implement: ระบบแจ้งเตือนก่อนลบ evidence 90 วัน, automation ทบทวน `Axis.md` รายเดือน, `/deploy` ผูก QA gate, อัปเดต ADR-029 · ยังเปิด: รายละเอียดการเข้าถึง audit trail / สำเนา git, EX-7/EX-9/EX-10, OQ1–OQ5 บางส่วน — อัปเดต §2.2, §2.8, §2.9, §3.1, EX-4/EX-5/EX-7/EX-11, §6, §8 และสรุป SPEC (เอกสารเท่านั้น) | @workflow-architect |
+| v0.4 | 2026-12-15 | EX-6 baseline เขียวบันทึก (CI run 49402868111 บน `2c966bd`: 79.0% central_bus · 2544 passed · 0 failed · exit 0, `bus/evidence/2026-12-15/qa-baseline-2c966bd.json`; note `d43d05e` CI แดงจาก docs_drift pre-existing) · EX-9 runbook 3 เส้น (`docs/runbooks/rollback-{config-deploy,mcp-restart,app-busd-restart}.md`) · EX-7 infra+policy draft (`pytest.ini` markers `locked`/`flaky`, `tests/locked-tests.txt`, `tests/test_test_policy.py`, `docs/plans/TEST-TRUST-POLICY-v1.0.md`) รอ CTO/QA ประกาศใช้ + อนุมัติ candidates · อัปเดต §2.1 T9–T11, §2.3, §2.4, §2.6, §2.9, §3.2, EX-6/EX-7/EX-9, สรุป SPEC | Engineering |
