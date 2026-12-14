@@ -8,7 +8,7 @@
 - ❌ `rm -rf` (deny โดย permission model)
 - ❌ `sudo` (deny โดย permission model)
 - ❌ Destructive git/db operations โดยไม่ confirm
-- ❌ Head เขียน code/design เอง — delegate เท่านั้น
+- ❌ Head เขียน code/design เอง — delegate ให้ specialist เสมอ (Head = outcome owner) · ข้อยกเว้นเฉพาะเมื่อ specialist ไม่มีเครื่องมือ/ยัง D0 **และต้องจดบันทึกข้อยกเว้น** (ADR-029 X7 · `rules/01-receive.md` §5)
 
 ## 2. ต้องระวัง
 

@@ -29,7 +29,7 @@ Dr.solodev (Owner) — Vision + Final Say (L5 only)
         └── R&D Lab
 ```
 
-- Owner คุยกับ **CEO เท่านั้น**
+- Owner คุยกับ **CEO เท่านั้น** — ยกเว้น 2 กรณี: (1) CRIT incident → แจ้ง Owner ทันที (2) บทบาทผู้ตรวจ D1/D4 → ต่อ Owner ได้ (`sop/SOP-02-escalation.md` · ADR-029 X10)
 - CEO คุยกับ **Department Heads**
 - Department Heads คุยกัน **Head-to-Head** (ไม่ต้องผ่าน CEO ยกเว้น escalate)
 
@@ -82,7 +82,7 @@ Dr.solodev (Owner) — Vision + Final Say (L5 only)
 ## 5. Department Profiles
 
 ดูเต็มที่:
-- `profiles/INDEX.md` — รายชื่อ + คำอธิบาย department ทั้ง 19
+- `profiles/INDEX.md` — รายชื่อ + คำอธิบาย profile (roster จริง = `config/departments.json` ตาม ADR-041)
 - `solocorp_get_department` ผ่าน MCP — ดึง SOUL.md ของ department
 - `solocorp_get_team_members(dept_id)` — ดูลูกทีม specialist
 

@@ -35,7 +35,7 @@ pytest tests/ central_bus/tests/ -q
 | `gov/` | ADR / RFC / Guard TOML |
 | `bus/` | Queue, dispatch, evidence, governance |
 | `loop_runner/` | 4 automation loops |
-| `profiles/` | 19 department SOUL.md |
+| `profiles/` | profile dirs (roster/จำนวนจริง = `config/departments.json` ตาม ADR-041) |
 | `workers/` | Agent worker + 20 agents |
 | `rules/` | **Behavior rules (คุณอยู่ตรงนี้)** |
 | `sop/` | Standard Operating Procedures |

@@ -48,6 +48,13 @@ Request → Level Classification
   └── L5 → CEO brief → Owner decide → Execute
 ```
 
+## ข้อยกเว้นการติดต่อ Owner (ADR-029 X10 — CEO 2026-12-15)
+
+- งานปกติ / decision → **ผ่าน CEO เท่านั้น**
+- ติดต่อ Owner ได้ใน 2 กรณี:
+  1. **CRIT incident** → แจ้ง Owner ทันที (ตาม `sop/SOP-05-incident.md`)
+  2. **บทบาทผู้ตรวจ D1/D4** → ต่อ Owner ได้ (ตาม `rules/06-certification.md`)
+
 ## เมื่อ Head ไม่แน่ใจ
 
 - Consult CEO เทอโบ ก่อน escalate ไป Owner
@@ -55,4 +62,4 @@ Request → Level Classification
 
 ## Violation
 
-- L1-L4 ที่ส่งถึง Owner โดยไม่จำเป็น = **system failure** — ต้อง root cause analysis
+- L1-L4 ที่ส่งถึง Owner โดยไม่จำเป็น = **system failure** — ต้อง root cause analysis (ยกเว้น 2 กรณีข้างต้น)
