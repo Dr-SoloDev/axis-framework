@@ -106,8 +106,11 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: python3 scripts/validate-locked-diff.py --base "$BASE_SHA" --labels "$PR_LABELS"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LABELS="$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/labels" --jq 'map(.name) | join(",")')"
+          python3 scripts/validate-locked-diff.py --base "$BASE_SHA" --labels "$LABELS"
 
       # The local media renderer checks for a Thai font via fc-list before it
       # renders. ubuntu-latest does not ship Noto Sans Thai, so five renderer
