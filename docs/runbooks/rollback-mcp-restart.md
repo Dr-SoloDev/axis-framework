@@ -1,0 +1,99 @@
+# Rollback Runbook — Path B: MCP Restart + Reconnect
+
+> **SDLC ref:** `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §3.4 (EX-9 / EX-10)
+> **Owner:** DevOps lead (config/MCP) — CTO รับผิดชอบรวม · Incident Commander ประสานเมื่อเกิดเหตุ (Q11, 2026-12-08)
+> **Emergency authority:** ตาม Q2 (Owner 2026-12-08) — MCP reconnect/restart เป็นเส้นทางที่ไม่ทำลายข้อมูล; CEO on-call สั่งได้เองหลัง rehearsal แล้วแจ้ง Owner ทันที พร้อมหลักฐานก่อน/หลังและผู้สั่ง
+> **Rehearsal:** 2026-12-08 — PASS (isolated generation ผ่าน `ModuleHost`). หลักฐาน `bus/evidence/2026-12-08/rollback-rehearsal/path-b/`
+
+---
+
+## 1. When to use
+
+- MCP ตอบจากโค้ดเก่าหลังแก้โค้ด (`runtime.restart_required = true` / `runtime.status = "stale"`)
+- MCP process ตาย / host mark failed และไม่ reconnect เอง
+- หลัง rollback config/โค้ดแล้ว MCP ยังถือ generation เก่าอยู่
+- หลักการ: MCP โหลดโค้ดครั้งเดียวตอน startup — แก้ไฟล์แล้ว process เดิมไม่เห็น
+
+## 2. Prerequisites
+
+1. **รู้รายชื่อ server ที่ต้อง reconnect** (ตรวจตาม directory ที่กำลังทำงาน):
+   ```bash
+   D=$PWD
+   opencode api get "/api/mcp?location[directory]=$D"
+   ```
+   ตัวอย่าง server: `cto` · `departments` · `axis-status` · `central-bus` · `content-creator` (ดูของจริงจากคำสั่งข้างบน)
+2. **dry run ก่อนเสมอ** — `scripts/restart-mcp.sh` (default = report only ไม่อ่าน/ไม่ฆ่า)
+3. **ไม่มี tool call ค้าง / งาน MCP กำลังทำงาน** — generation เป็นของกลางกับ session อื่น
+4. **เข้าใจผลของ option** (`scripts/restart-mcp.sh --help`):
+   - `--stale-only` = เฉพาะ process ที่ 코드เก่ากว่า source ใน cwd ของตัวเอง
+   - `--kill-pids 123,456` = ฆ่าเฉพาะ pid ที่ระบุ (targeted)
+   - `--kill-dupe-sets` = server เดียวกันรันซ้ำใน realpath เดียวกัน → ฆ่าตัวเก่า เก็บตัวใหม่
+   - `--yes` = ฆ่า **ทุก** axis_mcp process (รวม session อื่น)
+5. **หลัง kill host ไม่ reconnect เอง** — ต้อง connect ทีละ server (ดู §3 ขั้น 3)
+
+## 3. Steps
+
+```bash
+D=$PWD
+
+# 1. dry run + บันทึกผล (read-only)
+scripts/restart-mcp.sh | tee /tmp/rb-b-dryrun.txt
+
+# 2. kill generation เก่า — เลือกแบบที่แคบที่สุดก่อน
+scripts/restart-mcp.sh --yes --stale-only
+#   หรือ scripts/restart-mcp.sh --kill-pids <pid,pid>
+#   หรือ scripts/restart-mcp.sh --yes   (ทุก generation — ระวัง session อื่น)
+
+# 3. reconnect ทุก server ที่ถูก kill (host ไม่ reconnect เอง)
+for s in cto departments axis-status central-bus content-creator; do
+  opencode api post "/api/experimental/mcp/$s/connect?location[directory]=$D"
+done
+opencode api get "/api/mcp?location[directory]=$D"
+
+# 4. verify runtime freshness — เรียก *_department_info() ของ server นั้น
+#    ต้องได้ runtime.restart_required = false และ runtime.status = "current"
+#    (กลไก: axis_mcp/runtime_freshness.py)
+
+# 5. tool call จริง 1 ครั้งต่อ server — ห้ามเชื่อแค่ process เริ่มใหม่
+```
+
+## 4. Verification (เกณฑ์สำเร็จ)
+
+- [ ] ทุก server ที่ต้องใช้ = `connected` (ไม่ใช่ `failed`)
+- [ ] `runtime.restart_required = false` / `status = "current"` (per-location)
+- [ ] tool call จริงตอบผลถูกต้องอย่างน้อย 1 ครั้ง/server
+- [ ] ไม่มี generation เก่าค้าง (`scripts/restart-mcp.sh` อีกรอบ = ไม่มี STALE / duplicate)
+- [ ] busd ไม่ถูกแตะ (`scripts/restart-mcp.sh` ไม่แตะ busd)
+- [ ] บันทึก **RTO ที่วัดจริง** + pid before/after + ผู้สั่งใน audit trail/evidence
+
+**RTO อ้างอิงจาก rehearsal 2026-12-08 (isolated generation):** kill→tool ใช้งานได้ **1448.7 ms** (kill→reconnect→tool call สำเร็จ; `restart_required=false`; pid เปลี่ยน; process เก่าหาย)
+
+## 5. If it goes wrong (rollback จุดพลาด)
+
+- **connect แล้วยัง `failed`** → ตรวจ log ของ server/process, ลอง connect ซ้ำทีละตัว; อย่าใช้ `--yes` ซ้ำระหว่างมีงานค้าง
+- **host ยังคืน tool เก่า** → ตรวจ `scripts/restart-mcp.sh` ว่ามี generation เก่าใน location เดียวกันอีกไหม (ดู DUPLICATE/location) แล้ว `--kill-dupe-sets` หรือ `--kill-pids` แบบ targeted
+- **kill ผิด/กระทบ session อื่น** → หยุด, แจ้ง CEO/IC, reconnect server ที่ 관련, บันทึก incident (SOP-05)
+- **MCP ยังพังหลัง restart** → ตรวจ code rollback (path A) หรือรายงาน blocked พร้อม log; อย่าแก้โค้ด/ลบ process แบบกว้าง
+- **ห้าม** ถือว่า process ใหม่ = สุขภาพดี — ต้องมี tool call จริง
+
+## 6. Evidence ที่ต้องเก็บ
+
+- dry-run output (`/tmp/rb-b-dryrun.txt` หรือ copy ใต้ `bus/evidence/<date>/`)
+- pid ที่ถูก kill + pid ใหม่ (before/after)
+- HTTP response ของ connect ทุกตัว + `/api/mcp` output หลัง reconnect
+- tool call output 1 ครั้ง/server + `runtime` payload (`restart_required`, `status`)
+- RTO (ms) · ผู้สั่ง/ผู้รัน · เวลา
+
+## 7. What NOT to do
+
+- ❌ ห้ามถือว่า kill แล้วจบ — host mark failed และ **ไม่ reconnect เอง** (`docs/STATUS.md`: incident 2026-11-30)
+- ❌ อย่า kill busd — `scripts/restart-mcp.sh` ไม่แตะ busd อยู่แล้ว และห้ามขยายผลไป kill busd
+- ❌ อย่ารัน `--yes` ระหว่างมีงานสำคัญของ session อื่นค้าง
+- ❌ อย่าเชื่อ "process เริ่มใหม่" เป็นหลักฐานสุขภาพ — ต้องมี tool call จริง
+- ❌ อย่าแตะ `.env`, secret, DB WAL/SHM
+
+## 8. Rehearsal status / limits (ซื่อสัตย์)
+
+- ✅ ซ้อมแล้ว 2026-12-08: isolated MCP generation (cfo_mcp ผ่าน `axis_mcp.module_host.ModuleHost` — lifecycle เดียวกับ app) → tool ทำงาน → kill → dead generation ไม่ตอบ → disconnect/connect generation ใหม่ → tool ทำงาน, `restart_required=false`, pid เปลี่ยน, cleanup ไม่มี process ค้าง — PASS, RTO 1448.7 ms
+- ❌ ยังไม่ได้ซ้อม: host-level `opencode api post .../connect` กับ live servers (จะต้องฆ่า generation จริงของ session) — กลไก step 3 ของ runbook นี้ยังเป็น **unrehearsed production step**
+- หลักฐาน: `bus/evidence/2026-12-08/rollback-rehearsal/README.md` + `path-b/` (script `scripts/path_b.py`, `path-b-summary.json`, `restart-mcp-dryrun.txt`)

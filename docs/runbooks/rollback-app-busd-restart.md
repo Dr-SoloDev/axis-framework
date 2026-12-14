@@ -1,0 +1,111 @@
+# Rollback Runbook — Path C: App / busd Restart
+
+> **SDLC ref:** `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §3.5 (EX-9 / EX-10)
+> **Owner:** SRE lead (app/busd) — CTO รับผิดชอบรวม · Incident Commander ประสานเมื่อเกิดเหตุ (Q11, 2026-12-08)
+> **Emergency authority:** ตาม Q2 (Owner 2026-12-08) — restart ที่ไม่ทำลายข้อมูล CEO on-call สั่งได้เองหลัง rehearsal แล้วแจ้ง Owner ทันที; rollback ที่กระทบข้อมูล/migration/การลบ ต้องรอ Owner อนุมัติ
+> **Rehearsal:** 2026-12-08 — PASS (isolated plain processes). หลักฐาน `bus/evidence/2026-12-08/rollback-rehearsal/path-c/`
+
+---
+
+## 1. When to use
+
+- busd/app ต้องโหลด config/โค้ดที่ rollback แล้ว หรือ process ตาย/ค้าง
+- app `:8766` หรือ busd `:8099` ไม่ตอบ health
+- หลังแก้ config ที่ต้อง restart process (MCP/server อ่าน code ตอน start)
+- **ไม่ใช่** วิธีแก้ข้อมูลเสียหาย/DB corrupt — ดู `docs/runbooks/registry-schema-rollback.md` และ SOP-05
+
+## 2. Prerequisites
+
+1. **ระบุ supervisor ปัจจุบันก่อนทุกครั้ง** — ห้ามเดา:
+   ```bash
+   systemctl --user show solocorp-bus.service -p MainPID -p ActiveState
+   ps -eo pid=,args= | grep -E "central_bus\.main:app|solocorp_app" | grep -v grep
+   ```
+   MainPID ตรงกับ process จริง = อยู่ใต้ systemd; ถ้าไม่ตรง = nohup (`scripts/start-services.sh`) — ใช้วิธีเดียว ห้ามผสม
+2. **บันทึก health ก่อน**: `curl -s http://127.0.0.1:8099/v1/health` (busd มีเฉพาะ route นี้ — **ไม่ใช่ `/health`**) และ app `http://127.0.0.1:8766/`
+3. **ไม่มีงาน queue กำลังรัน** — `pipeline_executor` อาจใช้เวลาเป็นนาที; ตรวจ `queue_pending` / log
+4. **รู้คำสั่งสตาร์ทจริง**: app = `python -m solocorp_app --port 8766`; busd = `.venv/bin/python -m uvicorn central_bus.main:app --host 127.0.0.1 --port 8099` หรือ `solocorp-bus.service`
+5. **ห้ามใช้ `scripts/restart-solocorp.sh`** เป็นหลักฐาน/วิธีหลัก — ตรวจ `/health` ผิด endpoint + `pkill` ไม่ถาม (§4 B5)
+
+## 3. Steps — กรณี busd อยู่ใต้ systemd
+
+```bash
+# 0. before
+curl -s http://127.0.0.1:8099/v1/health | tee /tmp/rb-c-busd-health-before.json
+systemctl --user show solocorp-bus.service -p MainPID -p ActiveState | tee /tmp/rb-c-busd-state-before.txt
+
+# 1. graceful stop
+systemctl --user stop solocorp-bus.service
+curl -s -m 2 http://127.0.0.1:8099/v1/health || echo "stopped as expected"
+
+# 2. start
+systemctl --user start solocorp-bus.service
+
+# 3. poll health ≤30s (precedent: ready ~2s)
+for i in $(seq 1 30); do curl -sf http://127.0.0.1:8099/v1/health && break; sleep 1; done
+
+# 4. verify
+systemctl --user show solocorp-bus.service -p MainPID        # ต้อง ≠ before
+curl -s http://127.0.0.1:8099/v1/health                     # status ok, version, rules_in_sync
+```
+
+### App (ถ้าต้อง restart ด้วย)
+
+```bash
+# 0. before
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8766/
+# 1. stop process ตามที่ตรวจพบ (graceful TERM ก่อน)
+# 2. start ด้วยคำสั่งจริง
+python -m solocorp_app --port 8766 &
+# 3. poll + verify
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8766/   # ต้อง 200
+curl -s http://127.0.0.1:8766/healthz | tee /tmp/rb-c-app-health-after.json
+```
+
+### กรณี busd เป็น nohup (ไม่ใช่ systemd)
+
+```bash
+kill -TERM <pid>          # graceful ก่อน — ห้าม kill -9 เป็นทางแรก
+bash scripts/start-services.sh
+curl -sf http://127.0.0.1:8099/v1/health
+```
+
+## 4. Verification (เกณฑ์สำเร็จ)
+
+- [ ] busd health `ok` ภายใน 30s · MainPID เปลี่ยน (≠ before) · `version` ถูกต้อง · `queue_pending` ไม่หายผิดปกติ
+- [ ] app `:8766` ตอบ 200 (ถ้า restart) และ `registry_valid: true` / module counts ตรงก่อน restart
+- [ ] state ใน DB ยังอยู่ (ถ้าเกี่ยวกับ fact/queue: อ่านค่าทดสอบซ้ำได้ค่าเดิม) — rehearsal ใช้ `POST /v1/facts` แล้วอ่านก่อน/หลัง restart = ค่าเดิม version เท่าเดิม
+- [ ] ไม่มี traceback ใหม่ใน busd/app log (`journalctl --user -u solocorp-bus` หรือ `/tmp/central_bus.log`)
+- [ ] บันทึก **RTO ที่วัดจริง** + MainPID before/after + ผู้สั่งใน audit trail/evidence
+
+**RTO อ้างอิงจาก rehearsal 2026-12-08 (isolated plain processes):** busd restart **1049 ms** · app restart **1058 ms**
+
+## 5. If it goes wrong (rollback จุดพลาด)
+
+- **health ไม่ขึ้นหลัง start** → ดู log tail (`journalctl --user -u solocorp-bus -n 50` / `/tmp/central_bus.log`), ตรวจว่ามี process ซ้อน (systemd + nohup) ยึด port อยู่ไหม → หยุดตัวซ้อน, start วิธีเดียว
+- **MainPID เท่าเดิม / คำสั่ง stop ไม่มีผล** → ตรวจ supervisor ผิดอีกครั้ง; อย่า `kill -9` เป็นทางแรก (WAL กำลังเขียน = เสี่ยงข้อมูลเสีย)
+- **app module state ไม่ตรงหลัง restart** → ตรวจ config (path A) + `ModuleRegistry().validate()`, อย่าแก้ registry state file มือ
+- **ข้อมูลหาย/queue_pending ผิดปกติ** → หยุดทันที, escalate IC/CEO/Owner, เก็บ evidence, ตาม SOP-05 (incident post-mortem)
+
+## 6. Evidence ที่ต้องเก็บ
+
+- health-before / health-after JSON (busd + app)
+- MainPID / pid before-after · supervisor state
+- exit code ของ stop/start · log tail
+- state persistence check (fact/module counts before-after)
+- RTO (ms) · ผู้สั่ง/ผู้รัน · เวลา
+
+## 7. What NOT to do
+
+- ❌ ห้ามใช้ `scripts/restart-solocorp.sh` เป็นวิธี/หลักฐานสุขภาพ — ตรวจ `/health` ผิด route และ `pkill` ไม่ถาม
+- ❌ ห้ามลบ/คัดลอก/แก้ `*.db-wal`, `*.db-shm` ด้วยมือ
+- ❌ ห้าม `kill -9` เป็นทางแรก
+- ❌ ห้าม restart ระหว่าง `pipeline_executor` กำลังประมวลผล task
+- ❌ ห้าม start ซ้ำสองวิธีพร้อมกัน (systemd + nohup) → แย่ง port 8099
+- ❌ อย่าแตะ `.env`, secret, MCP generations (คนละเส้น — ดู `rollback-mcp-restart.md`)
+
+## 8. Rehearsal status / limits (ซื่อสัตย์)
+
+- ✅ ซ้อมแล้ว 2026-12-08: busd 8793 + app 8791 บน isolated data root (`SOLOCORP_DATA_DIR`) — health ok → เขียน fact ผ่าน service → stop (graceful) → start → health ok, pid เปลี่ยน, fact ยังอยู่ค่า/version เดิม → app module counts เท่าเดิม — PASS, RTO busd 1049 ms / app 1058 ms
+- ❌ ยังไม่ได้ซ้อม: `systemctl --user stop/start solocorp-bus.service` บน unit จริง, app `:8766` จริง, real DB (`central_bus/bus.db`) — production step เหล่านี้ยังเป็น unrehearsed
+- หลักฐาน: `bus/evidence/2026-12-08/rollback-rehearsal/README.md` + `path-c/` (script `scripts/path_c.sh`)
