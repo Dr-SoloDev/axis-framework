@@ -80,6 +80,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Full history so the locked-tests diff gate can diff the PR base SHA.
+          fetch-depth: 0
 
       - name: Setup Python 3.12
         uses: actions/setup-python@v7
@@ -93,6 +96,18 @@ jobs:
           pip install pytest pytest-cov coverage pytest-asyncio
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f central_bus/requirements.txt ]; then pip install -r central_bus/requirements.txt; fi
+
+      # EX-7 / F-1: manifest ↔ @pytest.mark.locked ↔ collection must agree.
+      - name: Validate locked-tests manifest
+        run: python3 scripts/validate-locked-tests.py
+
+      # Changing a locked test requires label `test-change` + manifest update.
+      - name: Locked-tests diff gate (PR only)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: python3 scripts/validate-locked-diff.py --base "$BASE_SHA" --labels "$PR_LABELS"
 
       # The local media renderer checks for a Thai font via fc-list before it
       # renders. ubuntu-latest does not ship Noto Sans Thai, so five renderer

@@ -1,9 +1,9 @@
 # Test Trust Policy — locked / flaky / forbidden (v1.0)
 
-> **Status:** ✅ DECLARED / ACTIVE (2026-12-15) — CEO อนุมัติ (L4) 2026-12-15: ประกาศใช้ policy (EX-7) · locked candidates 7 รายการอนุมัติแล้ว → `tests/locked-tests.txt` · OQ1 = manifest `tests/locked-tests.txt` owner CTO/QA · **CI diff locked-manifest enforcement = follow-up (แยกงาน ยังไม่มีในรอบนี้)**
+> **Status:** ✅ DECLARED / ACTIVE (2026-12-15) — CEO อนุมัติ (L4) 2026-12-15: ประกาศใช้ policy (EX-7) · locked candidates 7 รายการอนุมัติแล้ว → `tests/locked-tests.txt` + `@pytest.mark.locked` ครบ 7 · OQ1 = manifest `tests/locked-tests.txt` owner CTO/QA · **CI enforcement implemented 2026-12-15** (manifest↔marker↔collection + PR diff gate `test-change`)
 > **Source (truth):** `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §2.4 (locked tests) · §2.6 (flaky) · §2.7 (forbidden list) · EX-7
 > **Related:** `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §6.1 · `pytest.ini` · `tests/locked-tests.txt` · `tests/test_test_policy.py`
-> **Scope:** policy + markers + manifest + guard tests เท่านั้น — locked tests 7 รายการใน manifest; ยังไม่มีเทสต์ถูก mark flaky; ไม่ได้แก้กฎเกินข้อความใน SDLC
+> **Scope:** policy + markers + manifest + guard tests + CI validation/diff gate — locked tests 7 รายการ (มี `@pytest.mark.locked` ใน source); ยังไม่มีเทสต์ถูก mark flaky; ไม่ได้แก้กฎเกินข้อความใน SDLC
 
 ---
 
@@ -25,9 +25,9 @@
 
 **สถานะวันนี้ (2026-12-15 — ACTIVE):**
 - ✅ marker + manifest + guard tests (`tests/test_test_policy.py`) ลงทะเบียนแล้ว
-- ✅ **locked tests 7 รายการ** อนุมัติโดย CEO 2026-12-15 และบันทึกใน `tests/locked-tests.txt` (`owner=cto-qa`, `date=2026-12-15`) — ดู §5
+- ✅ **locked tests 7 รายการ** อนุมัติโดย CEO 2026-12-15 บันทึกใน `tests/locked-tests.txt` (`owner=cto-qa`, `date=2026-12-15`) **และ mark `@pytest.mark.locked` ใน source ครบทั้ง 7** — ดู §5
 - ✅ **OQ1 resolved (CEO 2026-12-15):** manifest = `tests/locked-tests.txt` · owner = CTO/QA
-- 🟡 การบังคับใช้เชิงกลไก (CI diff locked manifest) = **follow-up แยกงาน** (ยังไม่มีในรอบนี้ ตาม §2.4)
+- ✅ การบังคับใช้เชิงกลไก: guard 2 ทาง (manifest ↔ `-m locked` ↔ collection) + CI `scripts/validate-locked-tests.py` + PR diff gate `scripts/validate-locked-diff.py` (2026-12-15)
 
 ## 2. Flaky test policy (§2.6)
 
@@ -59,13 +59,18 @@
 - `tests/test_test_policy.py` → guard tests:
   - marker `locked`/`flaky` ถูกประกาศใน `pytest.ini`
   - manifest ทุกบรรทัด parse ได้, nodeid ชี้ไฟล์ที่มีอยู่จริง, ไม่ซ้ำ
+  - **bidirectional:** manifest entries == tests collected ด้วย `pytest -m locked` (ทั้งสองทาง)
+  - **nodeid existence:** ทุก nodeid ใน manifest ต้องมีอยู่จริงใน pytest collection (ไม่มี dangling)
   - เทสต์ที่ mark `locked` ต้องปรากฏใน manifest
   - เทสต์ที่ mark `flaky` ต้องมี `owner`, `ticket`, `deadline` (YYYY-MM-DD)
-- CI enforcement ของ diff locked manifest = **follow-up แยกงาน** (ยังไม่มีในรอบนี้ ตาม §2.4)
+- **CI (`.github/workflows/ci.yml` → Tests + Coverage Gate):**
+  - step `Validate locked-tests manifest` → `python3 scripts/validate-locked-tests.py` (format + existence + bidirectional)
+  - step `Locked-tests diff gate (PR only)` → `python3 scripts/validate-locked-diff.py --base <base.sha> --labels <PR labels>` — fail ถ้า PR แก้ locked test file โดยไม่ติด label `test-change` **หรือ** ไม่แก้ `tests/locked-tests.txt` ใน PR เดียวกัน
+  - checkout ใช้ `fetch-depth: 0` เพื่อ diff กับ base SHA ได้
 
 ## 5. รายการ locked ที่อนุมัติแล้ว (CEO 2026-12-15) — 7 รายการ
 
-> CEO อนุมัติทั้ง 7 รายการ 2026-12-15 → บันทึกใน `tests/locked-tests.txt` (`owner=cto-qa`, `date=2026-12-15`) แล้ว · ไม่มีรายการอื่นที่รออนุมัติ · CI diff locked-manifest enforcement เป็น follow-up แยกงาน
+> CEO อนุมัติทั้ง 7 รายการ 2026-12-15 → บันทึกใน `tests/locked-tests.txt` (`owner=cto-qa`, `date=2026-12-15`) + `@pytest.mark.locked` ครบ 7 (2026-12-15) · ไม่มีรายการอื่นที่รออนุมัติ · CI enforcement implemented (validate + diff gate)
 
 | ข้อเสนอ nodeid | เหตุผล |
 |:---|:---|
@@ -83,3 +88,4 @@
 |:--------|:-----|:-------|:---|
 | v1.0-draft | 2026-12-15 | สร้าง policy draft จาก SDLC phase2 §2.4/2.6/2.7 + markers + empty manifest + guard tests; เสนอ locked candidates รอ CEO/CTO | Engineering |
 | v1.0 | 2026-12-15 | **DECLARED / ACTIVE** — CEO อนุมัติ (L4): ประกาศใช้ policy (EX-7), locked candidates 7 รายการ → `tests/locked-tests.txt` (`owner=cto-qa`), OQ1 = `tests/locked-tests.txt` owner CTO/QA; CI diff locked-manifest enforcement = follow-up แยกงาน | CEO / Engineering |
+| v1.0-enforced | 2026-12-15 | F-1: ใส่ `@pytest.mark.locked` ครบ 7; guard เพิ่ม bidirectional + nodeid existence; CI validate manifest + PR diff gate (`test-change` label + manifest update); `fetch-depth: 0` | Engineering |

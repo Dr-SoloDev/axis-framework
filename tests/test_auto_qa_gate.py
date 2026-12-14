@@ -6,6 +6,8 @@ See docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md §4.3 (B2).
 
 import sys
 
+import pytest
+
 import workers.auto_qa_gate as G
 
 
@@ -28,6 +30,7 @@ def _run_gate(monkeypatch, tmp_path, result, threshold=9):
     return G.main()
 
 
+@pytest.mark.locked
 def test_gate_fails_closed_when_coverage_missing(monkeypatch, tmp_path, capsys):
     rc = _run_gate(monkeypatch, tmp_path, _result(0, {}))
     out = capsys.readouterr().out

@@ -4,6 +4,7 @@
 # Blank lines and lines starting with '#' are ignored.
 # Changing a locked test requires: label `test-change` + reason + QA approval + spec version.
 # Owner: CTO/QA (OQ1 resolved by CEO 2026-12-15). Approved by CEO 2026-12-15 (7 entries).
+# Markers applied 2026-12-15: @pytest.mark.locked in source for all 7 entries (F-1).
 tests/test_qa_signoff_gate_floor.py::test_floor_matches_ci_and_deploy_wrapper | owner=cto-qa | date=2026-12-15 | reason=locked X4/ADR-029 single 9% coverage floor across CI, /deploy and qa_signoff_gate
 tests/test_qa_signoff_gate_floor.py::test_validation_rejects_below_floor | owner=cto-qa | date=2026-12-15 | reason=locked X4 fail-closed QA sign-off gate below 9% floor
 tests/test_deploy_qa_gate.py::TestGateInvocation::test_runs_the_exact_ci_invocation | owner=cto-qa | date=2026-12-15 | reason=locked X5 /deploy runs the exact CI QA gate invocation

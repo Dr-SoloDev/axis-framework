@@ -3,18 +3,22 @@
 Policy: docs/plans/TEST-TRUST-POLICY-v1.0.md (EX-7)
 - pytest.ini registers ``locked`` and ``flaky`` markers
 - tests/locked-tests.txt has a strict one-entry-per-line format
+- **bidirectional:** manifest entries == tests collected with ``-m locked``
+- every manifest nodeid exists in the real pytest collection (no dangling)
 - every ``@pytest.mark.locked`` test appears in the manifest
 - every ``@pytest.mark.flaky`` test carries owner / ticket / deadline
 
-No test is locked or marked flaky yet — the manifest is intentionally empty
-until CEO/CTO approve the proposed candidate list in the policy doc.
+7 locked tests are approved (CEO 2026-12-15) and marked in source.
 """
 
 from __future__ import annotations
 
 import ast
 import re
+import subprocess
+import sys
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -44,6 +48,43 @@ def _manifest_entries() -> list[dict[str, str]]:
         entry["reason"] = entry["reason"].strip()
         entries.append(entry)
     return entries
+
+
+@lru_cache(maxsize=None)
+def _collect_nodeids(marker_expr: str | None = None) -> frozenset[str]:
+    """Collect real pytest nodeids (optionally with a -m marker expression)."""
+    cmd = [
+        sys.executable,
+        "-m",
+        "pytest",
+        "tests/",
+        "--collect-only",
+        "-q",
+        "-o",
+        "addopts=",
+        "-p",
+        "no:cacheprovider",
+    ]
+    if marker_expr:
+        cmd += ["-m", marker_expr]
+    proc = subprocess.run(
+        cmd,
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=240,
+    )
+    assert proc.returncode == 0, (
+        f"pytest collection failed for marker={marker_expr!r}: "
+        f"{(proc.stdout or '')[-400:]} {(proc.stderr or '')[-400:]}"
+    )
+    ids = {
+        line.strip()
+        for line in proc.stdout.splitlines()
+        if "::" in line and line.strip().startswith("tests/")
+    }
+    assert ids, f"collection returned no nodeids for marker={marker_expr!r}"
+    return frozenset(ids)
 
 
 def _decorator_name(node: ast.AST) -> str:
@@ -143,6 +184,29 @@ def test_locked_marked_tests_must_be_in_manifest() -> None:
     )
 
 
+def test_manifest_and_locked_markers_are_bidirectional() -> None:
+    """Manifest entries must equal the tests collected by ``-m locked``."""
+    manifest_ids = {entry["nodeid"] for entry in _manifest_entries()}
+    collected_locked = set(_collect_nodeids("locked"))
+    missing_marker = sorted(manifest_ids - collected_locked)
+    not_in_manifest = sorted(collected_locked - manifest_ids)
+    assert not missing_marker, (
+        "manifest entries not collected with -m locked (missing @pytest.mark.locked "
+        f"or wrong nodeid): {missing_marker}"
+    )
+    assert not not_in_manifest, (
+        f"tests marked @pytest.mark.locked but not in manifest: {not_in_manifest}"
+    )
+
+
+def test_locked_manifest_nodeids_exist_in_collection() -> None:
+    """Every manifest nodeid must exist in the real pytest collection."""
+    manifest_ids = {entry["nodeid"] for entry in _manifest_entries()}
+    all_ids = set(_collect_nodeids(None))
+    dangling = sorted(manifest_ids - all_ids)
+    assert not dangling, f"dangling locked-tests.txt nodeids: {dangling}"
+
+
 def test_flaky_marked_tests_must_carry_owner_ticket_deadline() -> None:
     for nodeid, dec in _flaky_decorators():
         assert isinstance(dec, ast.Call), (
@@ -160,3 +224,53 @@ def test_flaky_marked_tests_must_carry_owner_ticket_deadline() -> None:
             date.fromisoformat(str(deadline))
         except ValueError as exc:
             pytest.fail(f"{nodeid}: bad flaky deadline {deadline!r} ({exc})")
+
+# ── Locked-tests diff gate (scripts/validate-locked-diff.py) ──────────────
+
+
+def _load_locked_diff():
+    import importlib.util
+
+    script = REPO_ROOT / "scripts" / "validate-locked-diff.py"
+    spec = importlib.util.spec_from_file_location("validate_locked_diff", script)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_diff_gate_allows_unrelated_changes() -> None:
+    mod = _load_locked_diff()
+    ok, msg = mod.evaluate_changes(
+        {"docs/STATUS.md"}, set(), {"tests/test_auto_qa_gate.py"}
+    )
+    assert ok and "no locked test file changed" in msg
+
+
+def test_diff_gate_requires_label_and_manifest_for_locked_test_change() -> None:
+    mod = _load_locked_diff()
+    locked = {"tests/test_auto_qa_gate.py"}
+    changed = {"tests/test_auto_qa_gate.py"}
+
+    ok, msg = mod.evaluate_changes(changed, set(), locked)
+    assert not ok
+    assert "test-change" in msg
+    assert "tests/locked-tests.txt" in msg
+
+    ok, msg = mod.evaluate_changes(changed, {"test-change"}, locked)
+    assert not ok and "tests/locked-tests.txt" in msg
+
+    ok, msg = mod.evaluate_changes(changed | {"tests/locked-tests.txt"}, set(), locked)
+    assert not ok and "test-change" in msg
+
+    ok, msg = mod.evaluate_changes(
+        changed | {"tests/locked-tests.txt"}, {"test-change"}, locked
+    )
+    assert ok and "allowed" in msg
+
+
+def test_diff_gate_reads_locked_files_from_manifest() -> None:
+    mod = _load_locked_diff()
+    locked = mod.locked_test_files()
+    assert "tests/test_auto_qa_gate.py" in locked
+    assert "tests/locked-tests.txt" not in locked
