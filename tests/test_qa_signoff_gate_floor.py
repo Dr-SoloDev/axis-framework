@@ -39,6 +39,7 @@ def test_coverage_floor_is_nine_percent() -> None:
     assert gate.CONDITIONAL_MIN_COVERAGE == 9
 
 
+@pytest.mark.locked
 def test_floor_matches_ci_and_deploy_wrapper() -> None:
     """The single standard must be the same value CI and /deploy run."""
     deploy = _load_deploy_gate()
@@ -61,6 +62,7 @@ def test_validation_accepts_at_and_above_floor() -> None:
         assert result == "APPROVED", coverage
 
 
+@pytest.mark.locked
 def test_validation_rejects_below_floor() -> None:
     result = gate._validate_signoff(
         {

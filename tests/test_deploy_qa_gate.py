@@ -45,6 +45,7 @@ def _fake_run(returncode: int, calls: list[tuple[list[str], str | None]]):
 
 
 class TestGateInvocation:
+    @pytest.mark.locked
     def test_runs_the_exact_ci_invocation(self, monkeypatch) -> None:
         calls: list[tuple[list[str], str | None]] = []
         monkeypatch.setattr(dqg.subprocess, "run", _fake_run(0, calls))
@@ -73,6 +74,7 @@ class TestGateInvocation:
 
 
 class TestStopOnFailure:
+    @pytest.mark.locked
     def test_failed_gate_returns_nonzero_unchanged(self, monkeypatch, capsys) -> None:
         monkeypatch.setattr(dqg.subprocess, "run", _fake_run(1, []))
 

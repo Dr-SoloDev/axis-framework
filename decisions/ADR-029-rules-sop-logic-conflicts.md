@@ -1,7 +1,7 @@
 # ADR-029: ความขัดแย้งของตรรกะใน `rules/` + `sop/` — 12 จุด หนึ่งเรื่องต้องมีหนึ่งมาตรฐาน
 
 **วันที่:** 2026-10-25
-**สถานะ:** Mostly accepted ✅ (2026-12-15) — X2, X3, X6–X10 ✅ CEO 2026-12-15 · X11, X12 ✅ CTO L3 (CEO adopt) 2026-12-15 · X4 ✅ Owner 2026-12-08 implemented · X5 ✅ CEO 2026-12-08 implemented · X1 ยังรอ Owner (L5) · rank อำนาจ ✅ CEO adopted 2026-12-15 (ดู [Addendum 2026-12-15](#addendum-2026-12-15--สถานะจริงรายข้อ-truthful-closure))
+**สถานะ:** Accepted ✅ (2026-12-15) — ครบ X1–X12: X1 ✅ Owner (L5) 2026-12-15 · X2, X3, X6–X10 ✅ CEO 2026-12-15 · X11, X12 ✅ CTO L3 (CEO adopt) 2026-12-15 · X4 ✅ Owner 2026-12-08 implemented · X5 ✅ CEO 2026-12-08 implemented · rank อำนาจ ✅ CEO adopted 2026-12-15 · Q12 a/e ✅ Owner (L5) 2026-12-15 (b/c/d CEO — ดู [Addendum 2026-12-15](#addendum-2026-12-15--สถานะจริงรายข้อ-truthful-closure))
 **Owner:** CEO เทอโบ (รวบรวม) → Dr.solodev (ตัดสินข้อที่แตะ org structure + quality baseline)
 **ที่มา:** Owner รายงานว่า "logic เดิมขัดแย้งกันจนไม่รู้จะเริ่มต่อยังไง" (25 ต.ค. 2569) — ทวนอ่าน `rules/01–06` + `sop/SOP-01–07` ทั้งหมดแล้วพบ 12 จุดที่สองฉบับ (หรือสองไฟล์) สั่งสิ่งต่างกันในเรื่องเดียว
 **เกี่ยวกับ:** ADR-016 (behavior-centric routing) · ADR-017 (@mention gate) · ADR-028 (mirror scoring แยกตามระดับ)
@@ -84,12 +84,12 @@
 ## Addendum 2026-12-15 — สถานะจริงรายข้อ (truthful closure)
 
 > **ที่มา:** governance closure ตามที่ Owner อนุมัติลุยต่อ 2026-12-15 · ตรวจที่ `origin/main` = `ff97023`
-> **แหล่งคำตัดสินที่มีอยู่จริง:** `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §11 (v0.3, 2026-12-08 — X4, X5, Q1–Q12) และ `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §2.2 (commit `047d828`, 2026-12-08)
+> **แหล่งคำตัดสินที่มีอยู่จริง:** `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §11 (v0.3, 2026-12-08 — X4, X5, Q1–Q12) และ `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §2.2 (commit `047d828`, 2026-12-08) · **CEO 2026-12-15:** X2, X3, X6–X10, Q12 b/c/d · **CTO L3 2026-12-15 (CEO adopt):** X11, X12 · **Owner (L5) 2026-12-15:** X1, Q12 a/e
 > **กติกา addendum:** บันทึกเฉพาะสิ่งที่เอกสาร/โค้ดมีอยู่จริง — ข้อที่ไม่มีคำตัดสินในเอกสาร = คงสถานะเปิดพร้อม owner ห้ามตัดสินแทน
 
 | # | สถานะ 2026-12-15 | คำตัดสิน / หลักฐาน | สิ่งที่ยังเปิด + owner |
 |:-:|:-----------------|:-------------------|:----------------------|
-| X1 | 🟡 ยังรอ Owner (L5) | COO ปรากฏใน `AGENTS.md` (L3 gatekeeper), `rules/02-work.md` hierarchy, `rules/01-receive.md` §3 route table และ `profiles/02-coo/SOUL.md` (commit `b7c2b84`) — แต่ยังไม่มีคำตัดสิน L5 บันทึกไว้ และ `sop/SOP-02-escalation.md` ยังไม่มีบทบาท COO ใน L1–L5 flow · **CEO 2026-12-15: ยังไม่ตัดสิน — รอ Owner L5** | **Owner (L5)** — ตัดสินว่า COO เป็น L3 gatekeeper ตาม AGENTS.md หรือไม่ แล้ว sync `SOP-02` |
+| X1 | ✅ Owner (L5) 2026-12-15 | COO (กิจ) = **L3 gatekeeper** ยืนยันตาม ADR-041 (`config/departments.json` roster) — sync `sop/SOP-02-escalation.md`: L2 → L3 COO gate → L4 CEO → L5 Owner, busd บังคับ handoff rules · COO ปรากฏใน `AGENTS.md`, `rules/02-work.md`, `rules/01-receive.md` §2–§3, `profiles/02-coo/SOUL.md` (commit `b7c2b84`) | ปิดแล้ว |
 | X2 | ✅ CEO 2026-12-15 | **sole source = `config/departments.json` (ADR-041)** — `rules/02-work.md` + `rules/05-env.md` เลิกฝังตัวเลข (อ้าง `config/departments.json` ตาม ADR-041) · `profiles/INDEX.md` intro ชี้ **10 operational departments** ตาม `config/departments.json` | ปิดแล้ว |
 | X3 | ✅ CEO 2026-12-15 | ประกาศ **3 แกน + ตาราง map** ใน `rules/01-receive.md` §1: Severity CRIT→P0 · HIGH→P1 · MED→P2 · LOW→P3; queue weight P0/P1→`high`, P2→`normal`, P3→`low`; Decision level L1–L5 แยกแกน · handoff priority ใช้ P-scale (JSON ซ้ำถูกลบตาม X12) · `sop/SOP-01-dispatch.md` + `sop/SOP-03-handoff.md` ถ้อยคำ queue ตรงแล้ว | ปิดแล้ว |
 | X4 | ✅ ตัดสินแล้ว (Owner 2026-12-08) · ✅ implement 2026-12-15 | Owner เลือกข้อ (ก): **ยึด 9% เป็นพื้นบังคับก่อน** ยกระดับทีละโมดูลผ่าน ADR; วันนี้ไม่ต้องขึ้น 80% (`SDLC-LOOP-FOUNDATION-v0.1.md` §11 v0.3 · `SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §2.2) · implement: `workers/qa_signoff_gate.py` (`COVERAGE_FLOOR = 9`, `MIN_COVERAGE = 9`) · `sop/SOP-04-deploy.md` (เกณฑ์ coverage 9%, ไม่มี conditional band 70–79%) · `tests/test_qa_signoff_gate_floor.py` + `tests/test-qa-signoff.py` | ปิดแล้ว — การยก threshold ต่อโมดูลต้องออก ADR ใหม่ (owner = CEO/CTO ตามข้อเสนอ) |
@@ -107,9 +107,9 @@
 - **X4, X5** — ตัดสินแล้ว 2026-12-08 (Owner / CEO; บันทึกใน `docs/plans/` commit `047d828`) และ implement แล้ว (`23eedcc` + PR #213)
 - **X2, X3, X6–X10** — ✅ CEO 2026-12-15 (L4): sync ตามไฟล์ที่ระบุในตารางด้านบน
 - **X11, X12** — ✅ CTO L3 (CEO adopt) 2026-12-15: แก้ตามไฟล์ในตารางด้านบน
-- **X1** — ยังรอ Owner (L5): ยังไม่ตัดสินว่า COO เป็น L3 gatekeeper ตาม AGENTS.md หรือไม่
+- **X1** — ✅ Owner (L5) 2026-12-15: COO (กิจ) = L3 gatekeeper confirm ตาม ADR-041 (`config/departments.json`) + sync `sop/SOP-02-escalation.md` (busd บังคับ handoff rules)
 - **Decision #1 — rank อำนาจ (รับเป็นนโยบาย 2026-12-15, CEO):** (1) สิ่งที่รันได้จริง (โค้ด / CI / ค่าในไฟล์ config) = ข้อเท็จจริง — rules/sop ห้ามเขียนเกินกว่าจะแก้โค้ดพร้อมกันใน changeset เดียว (2) **ADR ใหม่สุด > SOP > rules > command template > profile/memory**
-- **Q12 (Owner 2026-12-08: retention 90 วัน + แจ้งเตือน 7 วัน/1 วัน)** อยู่นอก X1–X12 — implement report-only tool `scripts/evidence-retention.py` + `docs/runbooks/EVIDENCE-RETENTION.md` (2026-12-15) · **CEO decisions 2026-12-15 (L4):** Q12b = `git rm` เมื่อ Owner อนุมัติ batch แรก + แยก cleanup untrack 616 ไฟล์เป็นเรื่องแยก (C) · Q12c = waiver JSON `bus/evidence/waivers/<date>-waiver.json` `{paths|dir, kept_by, decided_at, expires_at, reason}` · Q12d = daily report-only loop → แจ้ง inbox `__human__` เมื่อ warn_7d/1d > 0 เท่านั้น + ไฟล์ที่ใช้ mtime fallback (86 ไฟล์) ห้ามเป็น delete candidate · **Q12a/e ยังรอ Owner (L5)** · implementation c/d แยกงาน
+- **Q12 (Owner 2026-12-08: retention 90 วัน + แจ้งเตือน 7 วัน/1 วัน)** อยู่นอก X1–X12 — report-only tool `scripts/evidence-retention.py` + `docs/runbooks/EVIDENCE-RETENTION.md` (2026-12-15) · **CEO decisions 2026-12-15 (L4):** Q12b = `git rm` เมื่อ Owner อนุมัติ batch แรก + แยก cleanup untrack 616 ไฟล์เป็นเรื่องแยก (C) · Q12c = waiver JSON `bus/evidence/waivers/<date>-waiver.json` `{paths|dir, kept_by, decided_at, expires_at, reason}` (implemented 2026-12-15) · Q12d = daily report-only loop `loop_runner/loops/evidence_retention.py` → แจ้ง inbox `__human__` (count/bytes/ตัวอย่าง) + CEO digest เมื่อ warn_7d/1d > 0 เท่านั้น + ไฟล์ `mtime` fallback = `unknown-date` ห้ามเป็น delete candidate (implemented 2026-12-15) · **Owner (L5) 2026-12-15 — Q12a/e ✅:** Q12a = Owner อนุมัติเป็น batch จากรายงาน (`warn_7d`/`warn_1d`/`expired`), CEO execute `git rm` (ตาม Q12b) + แยก untrack 616 ไฟล์เป็นเรื่อง C · Q12e = open-read ใน repo · write append-only ผ่าน tooling · delete ต้องอนุมัติ (Owner batch) — ไม่มีคำถามค้าง Owner
 
 - `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` (§9.3, §11) · `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` (§2.2, EX-4/EX-5)
 - `workers/qa_signoff_gate.py` · `sop/SOP-04-deploy.md` · `scripts/deploy-qa-gate.py` · `opencode.jsonc` (`commands.deploy`)

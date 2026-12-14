@@ -46,7 +46,7 @@
 |:-----:|:-----|:-------|
 | **L5** | Vision, Org structure, Core product rewrite | ✅ **ถึง Owner** |
 | **L4** | Cross-dept strategy, budget ใหญ่, roadmap shift | CEO ตัดสิน → รายงาน |
-| **L3** | Cross-dept handoff, feature decision | Department Heads |
+| **L3** | Cross-dept handoff, feature decision | COO (L3 gatekeeper — ADR-041) / Department Heads |
 | **L2** | Daily ops, fix, bug, deploy | Specialist Agents |
 | **L1** | Routine, auto | Loop Runner / Auto-pilot |
 
