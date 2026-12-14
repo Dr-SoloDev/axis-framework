@@ -37,7 +37,7 @@
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **34** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **95** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
-| MCP servers (`opencode.jsonc` → `mcp.servers`) | **11** (10 enabled, `stealth-browser` disabled) |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **13** (12 enabled, `stealth-browser` disabled) |
 | Registry modules (`config/module-registry.json`) | **13** entries (10 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-15); the other 10 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **10** — CTO · Content · Product · Legal · COO · CFO · Sales · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **1** — Support |
@@ -124,7 +124,7 @@ The red-18 at `75a3d98` is closed as no-op at this HEAD.
 ✅ Re-verified (measured, not claimed):
 - `feat/sellbird-thai-dashboard` fully merged — `43459b0` is an ancestor of HEAD; `HEAD..feat` = 0 commits.
 - Registry enabled 3 = `solocorp` · `central-bus` · `cto` (matches DEFAULT; other 10 disabled).
-- Inventory counts via `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 11 (10 enabled, `stealth-browser` disabled) · commands 13.
+- Inventory counts via `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 13 (12 enabled, `stealth-browser` disabled) · commands 13.
 - busd process up — no-key probe returns `UNAUTHORIZED` (needs `X-API-Key`), curl exit 0; `bus/queue/` backends present (`high.jsonl` 2 lines, `normal.jsonl` 3 lines).
 
 🔴 Still pending / not verifiable in this worktree:
