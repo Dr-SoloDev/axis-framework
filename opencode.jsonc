@@ -562,6 +562,36 @@
           "execution": 60000
         },
         "description": "AXIS Status MCP — read-only unified 7-source status (schema axis.status/1); D1–D4 certified; never approves or publishes"
+      },
+      "legal-new": {
+        "type": "local",
+        "command": ["/home/drsolodev/axis-legal-mcp/.venv/bin/python3", "mcp_server.py"],
+        "cwd": "/home/drsolodev/axis-legal-mcp",
+        "environment": {
+          "LEGAL_MCP_WORKSPACE": "/tmp/opencode/legal-new-ws"
+        },
+        "disabled": false,
+        "timeout": {
+          "startup": 60000,
+          "catalog": 60000,
+          "execution": 60000
+        },
+        "description": "AXIS Legal NEW (Phase 2 pilot) — isolated workspace /tmp/opencode/legal-new-ws; pilot side-by-side smoke passed"
+      },
+      "sales-new": {
+        "type": "local",
+        "command": ["/home/drsolodev/axis-sales-mcp/.venv/bin/python3", "mcp_server.py"],
+        "cwd": "/home/drsolodev/axis-sales-mcp",
+        "environment": {
+          "SALES_MCP_WORKSPACE": "/tmp/opencode/sales-new-ws"
+        },
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS Sales NEW (Phase 2 pilot) — isolated workspace /tmp/opencode/sales-new-ws; pilot side-by-side smoke passed"
       }
     }
   },
