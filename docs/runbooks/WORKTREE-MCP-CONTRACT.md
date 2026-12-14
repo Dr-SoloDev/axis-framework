@@ -32,6 +32,19 @@ restart-mcp --yes: 12 stale → 6 current, 10 MCP green (verified 2026-11-18 21:
 2. **ทุก `opencode.json` / `opencode.jsonc` ต้องใช้ absolute python path** → `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` ห้าม `".venv/bin/python3"` หรือ `"./.venv/..."` แม้แต่จุดเดียว
 3. **`session-bootstrap.py` ต้องเขียว** → `.venv` check + config check ผ่านก่อนเริ่มงาน (fail = exit 2 + แดง)
 4. **Verify ก่อนส่งงาน** → `scripts/restart-mcp.sh` (dry-run) ต้อง `stale=0`, `opencode mcp list` ต้อง `10/10 connected`
+5. **ห้ามเปิด repo ผ่าน symlink alias** (`~/projects/...`) → OpenCode key MCP location ด้วย literal path string → alias = คนละ location → generation set ซ้ำ (ดู §2.5)
+
+## 2.5 Location identity — symlink alias = generation set ซ้ำ (2026-12-15)
+
+OpenCode spawn MCP **ต่อ "location" = directory** โดยเก็บ key เป็น literal path string (ไม่ normalize):
+
+- `/data/projects/Lab-solocorp-os2.4` และ `/home/drsolodev/projects/Lab-solocorp-os2.4` (symlink → path เดียวกัน, inode เดียวกัน) ได้ **คนละ location** → spawn `axis_mcp` ซ้ำอีกชุด (10 procs)
+- หลักฐาน 2026-12-15: 02:54 main repo ผ่าน `/data/...` (10 procs) · 02:38 `witty-otter` (8) · 03:18 `stellar-comet` (9 — content-creator แดง) · 03:22 main repo ผ่าน `~/projects/...` (10 ซ้ำ) — รวม 37 procs; Owner อนุมัติ kill ชุด 03:22 (PIDs 52023–52037)
+- `ps`/`/proc/<pid>/cwd` แสดง realpath เสมอ (literal path อ่านไม่ได้จาก proc) → สคริปต์ตรวจ duplicate ด้วย **(realpath, server module) ที่รันมากกว่า 1 ตัว** — ต่างจาก reconnect เดี่ยว (host respawn เฉพาะตัว) จึงไม่ false positive
+
+กฎ: เปิด/สร้าง/สั่งงานจาก **real path** เท่านั้น — `scripts/worktree-setup.sh` ปฏิเสธ path ที่ผ่าน symlink (exit 1) และ `session-bootstrap.py` แสดง ⚠️ advisory (`preflight.location`)
+ถ้าพบแล้ว → `scripts/restart-mcp.sh` (dry-run) จะเห็น `duplicate modules: N` + `⚠️ DUPLICATE: <realpath> :: -m axis_mcp.X ×2 (pids …)` → เก็บกวาดเฉพาะชุดด้วย `--kill-pids <csv>` หรือ `--kill-dupe-sets` (เก็บ instance ล่าสุดของแต่ละ module ไว้)
+ห้ามแก้ `opencode.db` เอง — ถ้าต้องลบ location ใน DB ให้รายงาน Owner
 
 ## 3. วิธีสร้าง worktree ที่ถูกต้อง
 
@@ -81,9 +94,13 @@ python scripts/session-bootstrap.py
 # → ต้องไม่มีบรรทัด "🔴 MCP PRE-FLIGHT FAIL"
 # exit code 0 = เขียว, exit 2 = แดง (pre-flight fail)
 
-# 4. MCP ต้อง current ไม่มี stale
+# 4. MCP ต้อง current ไม่มี stale (stale คิดจาก source tree ของ cwd แต่ละ proc)
 bash scripts/restart-mcp.sh
-# → generations: X   stale: 0   target: X   + "DRY RUN — nothing killed."
+# → generations: X   stale: 0   unknown: 0   locations: N   duplicate modules: 0
+# → "DRY RUN — nothing killed."
+# ถ้ามี duplicate: โชว์ "duplicate modules: N" + "⚠️ DUPLICATE: <realpath> :: -m axis_mcp.X ×2 (pids …)"
+bash scripts/restart-mcp.sh --kill-dupe-sets   # kill เฉพาะชุดเก่าซ้ำ (keep newest set)
+bash scripts/restart-mcp.sh --kill-pids 123,456  # หรือระบุ pid ตรงๆ (ไม่ต้อง --yes)
 
 # 5. MCP list ต้องเขียวครบ
 opencode mcp list
@@ -125,7 +142,9 @@ Diff: `axis_mcp/unified_technical/server.py` vs `axis_mcp/cto/server.py` = diffe
 |-----------|------------|--------|
 | `scripts/worktree-setup.sh` | สร้าง worktree | auto symlink + absolute check + bootstrap verify |
 | `scripts/session-bootstrap.py` | ทุก session start | pre-flight: `.venv` missing → 🔴 + exit 2; relative path → 🔴 + exit 2 |
-| `scripts/restart-mcp.sh` | ก่อน/หลัง แก้ MCP config | dry-run รายงาน stale/current; `--yes` kill stale generations |
+| `scripts/restart-mcp.sh` | ก่อน/หลัง แก้ MCP config | dry-run รายงาน stale/current **ต่อ location** + duplicate module instances; `--yes` / `--yes --stale-only` / `--kill-pids` / `--kill-dupe-sets` |
+| `scripts/worktree-setup.sh` | สร้าง worktree / `--fix-only` | ปฏิเสธ path ผ่าน symlink alias (exit 1) — กัน duplicate location |
+| `scripts/session-bootstrap.py` | ทุก session start | advisory ⚠️ `preflight.location` เมื่อเปิดผ่าน symlink alias |
 | `opencode.json(c)` absolute | config | กัน cwd mismatch ถาวร (ไม่ใช่ hotfix ชั่วคราว) |
 
 Hook แนะนำ (optional, ไม่บังคับเพราะ worktree ไม่มี `.git/hooks` แยก):
@@ -149,3 +168,15 @@ Hook แนะนำ (optional, ไม่บังคับเพราะ workt
 - `opencode.json` / `opencode.jsonc` — MCP servers `command` ต้อง absolute
 - ADR-017 — free-tier subagent gate (ไม่ใช่สาเหตุรอบนี้ แต่เกี่ยวข้องกับ MCP lifecycle)
 - `decisions/ADR-032-concat-host-2026-11-07.md` — ตัวอย่าง host-specific MCP caveat (เทียบเคียง)
+
+---
+
+## 9. Protocol pin — `"protocol": "2026-07-28"` (2026-12-15)
+
+**อาการ:** `mcp reconnect failed server=content-creator error="connection is serving the 2026-07-28 protocol; the initialize handshake is not accepted; the server supports 2026-07-28. Set \"protocol\" ..."` — เกิดเฉพาะ worktree location ที่ content_mcp start ช้า (stellar-comet 03:18); main repo/witty-otter ผ่านเพราะ start ทัน 5s
+
+**Root cause:** OpenCode v2.5.1 local MCP default `protocol: "auto"` → probe `server/discover` ด้วย timeout `min(ProbeTimeout 5000ms, startup)` → ถ้าไม่ตอบใน 5s จะถือว่า legacy แล้วส่ง `initialize` → `mcp==2.3.0` server รองรับเฉพาะ revision `2026-07-28` → ปฏิเสธ (`EraNegotiationFailed`) แล้วรายงานว่า server supports 2026-07-28 (ดู `opencode.log`: `Received a response for an unknown message ID: server-discover-probe-1` = คำตอบ probe มาหลัง timeout)
+
+**แก้:** ทุก local AXIS server ใน `opencode.jsonc` → `"protocol": "2026-07-28"` (pin — ไม่ probe, ไม่ fallback legacy) — guard test: `tests/test_mcp_protocol_pin.py`
+**หลักฐาน:** หลังเพิ่ม pin, host reload config location stellar-comet → 10/10 connected (content-creator tools=29, ไม่มี probe warning), เรียก `content_department_info` จริงได้, `runtime.status = current`
+**ทางเลือกที่ยังไม่ใช้:** `"pool": true` (local; แชร์ connection เดียวข้าม directory ที่ config เหมือนกัน — เฉพาะ 2026-07-28) — ต้องตัดสินเรื่อง cwd/workspace ต่อ location ก่อน (ยังไม่เปิด)

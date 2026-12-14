@@ -13,7 +13,7 @@ Notes:
     - ไฟล์ที่อ่านไม่ได้/เสีย → ข้าม + รายงานใน warnings ไม่ทำให้ bootstrap ล้ม
 """
 
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -415,11 +415,51 @@ def preflight_mcp_config() -> dict:
     }
 
 
+def preflight_location_path() -> dict:
+    """Advisory: is this session opened through a symlink alias?
+
+    OpenCode keys MCP processes by the literal directory string, so the same
+    repo opened through a symlink (e.g. ~/projects -> /data/projects) spawns a
+    second generation set for one realpath. Advisory only (never fails the
+    pre-flight): some hosts legitimately run from a symlinked temp path.
+    """
+    literal = Path(os.path.normpath(str(BASE)))
+    try:
+        real = literal.resolve()
+    except OSError as exc:
+        return {
+            "ok": True,
+            "status": "unknown",
+            "detail": f"resolve location ไม่ได้: {exc}",
+            "fix": "",
+        }
+    if str(literal) != str(real):
+        return {
+            "ok": True,
+            "status": "alias_path",
+            "detail": (
+                f"เปิดผ่าน path ที่เป็น symlink: {literal} → realpath {real} "
+                "— OpenCode จะ key MCP location ตาม literal path → generation set ซ้ำ"
+            ),
+            "fix": (
+                f"ใช้ real path: {real} — ตรวจ/เก็บกวาดด้วย "
+                "scripts/restart-mcp.sh (--kill-dupe-sets | --kill-pids)"
+            ),
+        }
+    return {
+        "ok": True,
+        "status": "ok",
+        "detail": f"location path ไม่ผ่าน symlink: {literal}",
+        "fix": "",
+    }
+
+
 def preflight_all() -> dict:
     v = preflight_venv()
     c = preflight_mcp_config()
+    loc = preflight_location_path()
     ok = v["ok"] and c["ok"]
-    return {"ok": ok, "venv": v, "mcp_config": c}
+    return {"ok": ok, "venv": v, "mcp_config": c, "location": loc}
 
 
 def bootstrap() -> dict:
@@ -504,6 +544,11 @@ def format_markdown(data: dict) -> str:
                     if part.get("fix"):
                         lines.append(f"       ↳ fix: {part.get('fix')}")
             lines.append(f"  📖 docs/runbooks/WORKTREE-MCP-CONTRACT.md §4")
+        loc = pf.get("location") or {}
+        if loc.get("status") == "alias_path":
+            lines.append(f"  ⚠️  location: {loc.get('detail', '')}")
+            if loc.get("fix"):
+                lines.append(f"       ↳ {loc.get('fix')}")
     lines += ["", f"## 📦 Git: {data['git']['branch']} — {data['git']['last_commit']}"]
     if data["git"]["dirty"]:
         lines.append("  ⚠️ dirty — มี uncommitted changes")
