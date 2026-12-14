@@ -1,7 +1,7 @@
 # SOP-04: Deploy - Profiles, Skills, Config
 
 **Owner:** Engineering (chang fool)
-**Version:** v2.0
+**Version:** v2.1 (2026-12-15 — align coverage floor with ADR-029 X4)
 **Applies to:** Engineering, QA, CEO
 
 ---
@@ -9,6 +9,11 @@
 ## QA Sign-off Gate (MANDATORY)
 
 > **No QA sign-off = No deploy**
+
+**Single coverage standard (ADR-029 X4 — Owner decision 2026-12-08):**
+coverage floor is **9%**, identical to CI (`workers/auto_qa_gate.py --threshold=9`).
+Raise the floor per module only via a new ADR; do not raise it silently.
+`/deploy` runs `scripts/deploy-qa-gate.py` (same CI gate invocation — X5, CEO 2026-12-08).
 
 Before every deploy, a QA sign-off gate record is required:
 - Feature name, tester name, date
@@ -33,7 +38,7 @@ python3 workers/qa_signoff_gate.py \
   --feature "<feature-name>" \
   --status APPROVED \
   --tester "<tester-name>" \
-  --coverage 80 \
+  --coverage 75 \
   --regression-pass
 ```
 
@@ -47,7 +52,7 @@ python3 workers/qa_signoff_gate.py \
 ```
 
 #### Checklist before sign-off
-- [ ] Test coverage >= 80%
+- [ ] Test coverage >= 9% (CI floor — ADR-029 X4)
 - [ ] Critical bugs = 0
 - [ ] High bugs = 0
 - [ ] All regression tests pass
@@ -59,7 +64,7 @@ python3 workers/qa_signoff_gate.py \
 #### Gate Blocks (auto REJECTED)
 | Condition | Threshold |
 |:-----------|:----------|
-| Test coverage | < 70% |
+| Test coverage | < 9% (CI floor) |
 | Critical bugs | > 0 |
 | High bugs | > 0 |
 | Regression pass | = false |
@@ -67,7 +72,7 @@ python3 workers/qa_signoff_gate.py \
 #### Conditional (requires documented conditions)
 | Condition | Threshold |
 |:-----------|:----------|
-| Test coverage | >= 70% but < 80% |
+| Test coverage | — (no conditional band — ADR-029 X4) |
 | Medium bugs | > 3 |
 | Low bugs | > 10 |
 
@@ -123,11 +128,13 @@ Notify CEO and relevant departments immediately.
 
 | Metric | APPROVED | CONDITIONAL | REJECTED |
 |:--------|:---------|:------------|:---------|
-| Test Coverage | >= 80% | >= 70% | < 70% |
+| Test Coverage | >= 9% | — | < 9% |
 | Critical Bugs | = 0 | = 0 | > 0 |
 | High Bugs | = 0 | = 0 | > 0 |
 | Medium Bugs | <= 3 | > 3 | - |
 | Low Bugs | <= 10 | > 10 | - |
 | Regression Pass | PASS | PASS | FAIL |
 
-> Note: CONDITIONAL requires documented conditions + timeline for resolution
+> Note: CONDITIONAL requires documented conditions + timeline for resolution.
+> Coverage floor 9% = same value as CI/`/deploy` gate (ADR-029 X4, Owner 2026-12-08);
+> raising it per module requires a new ADR.

@@ -40,6 +40,12 @@ from workers.qa_signoff_gate import (
 # ===== Fixtures ============================================
 
 
+@pytest.fixture(autouse=True)
+def _isolate_signoff_dir(tmp_path, monkeypatch):
+    """Keep sign-off artifacts inside tmp_path — never write into bus/evidence."""
+    monkeypatch.setattr("workers.qa_signoff_gate.SIGNOFF_DIR", tmp_path / "qa-signoff")
+
+
 @pytest.fixture
 def sample_test_results() -> dict:
     return {
@@ -69,10 +75,9 @@ def temp_test_file(sample_test_results) -> str:
 
 
 def test_min_thresholds_are_sane():
-    """Verify minimum thresholds are logically consistent."""
-    assert MIN_COVERAGE == 80, "APPROVED coverage threshold should be 80%"
-    assert CONDITIONAL_MIN_COVERAGE == 70, "CONDITIONAL coverage threshold should be 70%"
-    assert CONDITIONAL_MIN_COVERAGE < MIN_COVERAGE, "CONDITIONAL threshold must be lower than APPROVED"
+    """Verify minimum thresholds follow ADR-029 X4 (9% CI floor, no conditional band)."""
+    assert MIN_COVERAGE == 9, "APPROVED coverage floor should be the CI floor (9%)"
+    assert CONDITIONAL_MIN_COVERAGE == 9, "No separate conditional coverage band"
     assert MAX_CRITICAL == 0, "No critical bugs allowed"
     assert MAX_HIGH == 0, "No high bugs allowed"
     assert MAX_MEDIUM_CONDITIONAL >= 1, "Conditional medium bug threshold should exist"
@@ -162,9 +167,9 @@ class TestValidateSignoff:
         assert result == "APPROVED"
 
     def test_approve_at_threshold(self):
-        """80% coverage, 0 bugs, regression pass -> APPROVED."""
+        """9% coverage (CI floor), 0 bugs, regression pass -> APPROVED."""
         result = _validate_signoff({
-            "test_coverage": 80,
+            "test_coverage": 9,
             "critical_bugs": 0,
             "high_bugs": 0,
             "medium_bugs": 0,
@@ -173,8 +178,8 @@ class TestValidateSignoff:
         })
         assert result == "APPROVED"
 
-    def test_conditional_below_full_threshold(self):
-        """75% coverage -> CONDITIONAL."""
+    def test_approve_above_floor_no_conditional_band(self):
+        """75% coverage is >= 9% floor -> APPROVED (ADR-029 X4)."""
         result = _validate_signoff({
             "test_coverage": 75,
             "critical_bugs": 0,
@@ -183,7 +188,7 @@ class TestValidateSignoff:
             "low_bugs": 0,
             "regression_pass": True,
         })
-        assert result == "CONDITIONAL"
+        assert result == "APPROVED"
 
     def test_conditional_many_medium_bugs(self):
         """Medium bugs > 3 -> CONDITIONAL."""
@@ -234,9 +239,9 @@ class TestValidateSignoff:
         assert result == "REJECTED"
 
     def test_reject_low_coverage(self):
-        """Coverage < 70% -> REJECTED."""
+        """Coverage < 9% (CI floor) -> REJECTED."""
         result = _validate_signoff({
-            "test_coverage": 50,
+            "test_coverage": 8,
             "critical_bugs": 0,
             "high_bugs": 0,
             "medium_bugs": 0,
@@ -270,16 +275,16 @@ class TestValidateSignoff:
         assert result == "REJECTED"
 
     def test_approve_boundary_coverage(self):
-        """Coverage exactly at conditional boundary (70%) -> CONDITIONAL (since < 80)."""
+        """Coverage exactly at the floor (9%) -> APPROVED."""
         result = _validate_signoff({
-            "test_coverage": 70,
+            "test_coverage": 9,
             "critical_bugs": 0,
             "high_bugs": 0,
             "medium_bugs": 0,
             "low_bugs": 0,
             "regression_pass": True,
         })
-        assert result == "CONDITIONAL"
+        assert result == "APPROVED"
 
 
 # ===== Test: _save_signoff =================================
@@ -402,7 +407,7 @@ def test_run_signoff_auto_determine_reject():
     record = run_signoff(
         feature="auto-reject",
         tester="QA-Bot",
-        coverage=30,
+        coverage=5,
         regression_pass=True,
     )
     assert record["qa_signoff"]["status"] == "REJECTED"
@@ -452,10 +457,10 @@ def test_run_signoff_saves_evidence():
 
 
 def test_parse_args_minimal():
-    """Minimal required args."""
+    """Minimal required args — status defaults to None (auto-determine)."""
     args = parse_args(["--feature", "my-feature"])
     assert args.feature == "my-feature"
-    assert args.status == "REJECTED"  # default
+    assert args.status is None  # auto-determine from thresholds
     assert args.tester == "unknown"  # default
 
 

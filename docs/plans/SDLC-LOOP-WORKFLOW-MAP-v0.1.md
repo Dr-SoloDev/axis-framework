@@ -16,7 +16,7 @@
 หลักฐานสรุป:
 
 - `intent.md`, `Axis.md`, `agent.md` และ audit trail ของลูป **ยังไม่มี instance จริงสักไฟล์** — มีแต่เทมเพลต (grep `INT-20` เจอแค่เทมเพลตและเอกสาร Product)
-- coverage gate ขัดกันเอง 2 เกณฑ์ (CI ใช้ `--threshold=9`, SOP-04 ใช้ ≥80% + QA sign-off) — บันทึกไว้แล้วใน `decisions/ADR-029-rules-sop-logic-conflicts.md` X4/X5 แต่ยังไม่มีคำตัดสิน → **✅ ตัดสินแล้ว 2026-12-08:** X4 (Owner) = ยึด 9% เป็นพื้นบังคับก่อน ยกระดับทีละโมดูลผ่าน ADR; X5 (CEO) = `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI (รอ implement)
+- coverage gate ขัดกันเอง 2 เกณฑ์ (CI ใช้ `--threshold=9`, SOP-04 ใช้ ≥80% + QA sign-off) — บันทึกไว้แล้วใน `decisions/ADR-029-rules-sop-logic-conflicts.md` X4/X5 แต่ยังไม่มีคำตัดสิน → **✅ ตัดสินแล้ว 2026-12-08:** X4 (Owner) = ยึด 9% เป็นพื้นบังคับก่อน ยกระดับทีละโมดูลผ่าน ADR; X5 (CEO) = `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI (implement `23eedcc` แล้ว)
 - deploy ของจริงคือ `git push` + restart process ในเครื่อง ไม่มี staging/production แยก ไม่มี human approval ที่บันทึกได้ และ rollback ยังไม่เคย rehearsal (ไม่มีหลักฐาน rehearsal ใน repo นอกจากข้อเสนอในเอกสาร Product)
 - monitor มีของจริง (`bus/verdicts/*.jsonl`, watchdog model-health, `axis-status` MCP) แต่ไม่มี baseline/alert threshold และไม่เชื่อม incident → intent ใหม่
 - automation ที่มีอยู่ (loop_runner 6+ loops, pipeline_executor L4, agent worker, auto-orchestrator, mirror hook) **ยังไม่ผูกกับประตู G ใด** และ pipeline_executor currently นับ task ที่ล้มเหลวเป็น PASS ใน verdict log (ดู §6 G1)
@@ -152,7 +152,7 @@
 
 ### G5 (Test)
 - 🚩 **เกณฑ์ขัดกัน:** CI `/deploy` ใช้ `auto_qa_gate --threshold=9`; SOP-04 บังคับ QA sign-off ที่ ≥80% (CONDITIONAL 70–79%) — `ADR-029` X4 ระบุเป็น L5 รอ Owner → **✅ Owner ตัดสิน 2026-12-08: ยึด 9% เป็นพื้นบังคับก่อน ยกระดับทีละโมดูลผ่าน ADR; วันนี้ยังไม่ขึ้น 80%**
-- ❌ `qa_signoff_gate.py` มีจริงแต่ไม่ถูกเรียกใน `/deploy` (ADR-029 X5) และมีหลักฐานแค่ 2 record (2026-07-20) → **✅ CEO ตัดสิน 2026-12-08: `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI ไม่ข้ามเงียบ ๆ (รอ implement)**
+- ❌ `qa_signoff_gate.py` มีจริงแต่ไม่ถูกเรียกใน `/deploy` (ADR-029 X5) และมีหลักฐานแค่ 2 record (2026-07-20) → **✅ CEO ตัดสิน 2026-12-08: `/deploy` ต้องเรียก QA gate มาตรฐานเดียวกับ CI ไม่ข้ามเงียบ ๆ (implement `23eedcc` แล้ว)**
 - ❌ ไม่มีข้อบังคับ red→green และไม่มี locked-test policy / flaky quarantine
 - 🟡 CI test step เป็น `continue-on-error: true`; ด่านตัดสินจริงคือ auto_qa_gate ที่รัน pytest ซ้ำ (ยัง fail-closed ผ่านตัว gate)
 - ✅ CI matrix มี app-smoke 3 OS + config-lint strict
@@ -180,7 +180,7 @@
 ### ช่องว่างระดับระบบ (ไม่ใช่รายประตู)
 - ❌ ไม่มี audit trail ต่อ intent (`bus/evidence/sdlc-loop/` ไม่มีอยู่จริง)
 - ❌ ไม่มี per-intent cost ledger (มีแค่ daily cap `SOLOCORP_LLM_DAILY_*` ใน `workers/token_ledger.py`)
-- ❌ ไม่มี retention policy ของ evidence/verdicts (Q12 เปิดอยู่) → **✅ Q12 Owner ตัดสิน 2026-12-08: เก็บ 90 วัน + ระบบแจ้งเตือนก่อนลบ (7 วัน/1 วัน, จำนวน/ขนาด, เลือกเก็บต่อหรือลบ) — รอ implement; รายละเอียดการเข้าถึงยังเปิด ❓**
+- ❌ ไม่มี retention policy ของ evidence/verdicts (Q12 เปิดอยู่) → **✅ Q12 Owner ตัดสิน 2026-12-08: เก็บ 90 วัน + ระบบแจ้งเตือนก่อนลบ (7 วัน/1 วัน, จำนวน/ขนาด, เลือกเก็บต่อหรือลบ) — implement report-only tool 2026-12-15 (`scripts/evidence-retention.py`); การลบจริงยังเปิด ❓**
 - 🟡 automation 6+ ตัว (loop_runner, agent worker, auto-orchestrator, mirror hook, handoff confirm, CTO MCP qa/pipeline tools) ทำงานแยกกัน **ไม่มีจุดใดรู้จัก intent id**
 - ❌ ไม่มี workflow registry 4 มุมมองใน repo (เอกสารนี้เป็นเอกสารแมปใบแรก)
 
@@ -246,7 +246,7 @@ idea ──► chat/dispatch              idea ──► intent.md ──► spe
 | **Q5** | CyberSec veto หรือ advisory | 2, 4 | G5/G6 จะ block หรือไม่ block ไม่ชัด → ✅ Owner 2026-12-08: veto เฉพาะ High–Critical; ระดับกลางรายกรณีตามเกณฑ์ที่รับได้ |
 | **Q9** | ทุก intent ต้อง spec เต็มไหม | 4 | automate transition ไม่ได้เพราะ path ย่อไม่มีนิยาม → ✅ Owner 2026-12-08: CEO ประเมินรายใบ; งานเล็กมากข้ามได้ กระทบส่วนสำคัญใช้กระบวนการเต็ม |
 | **Q10** | Reviewer pool ที่ G6 | 4 | G6 ยังไม่มีคนให้หมุน → ✅ Owner 2026-12-08: ข้อเสนอเดิม (ไม่ใช่ผู้ทำ, หมุน CTO+QA+CyberSec, เสี่ยงสูง 2 คน); แผนกผู้ตรวจอิสระ = อนาคต |
-| Q1, Q3, Q7, Q12 | baseline / cost / memory cadence / retention | 5 | เลื่อนได้ถึงระยะ 5 โดยไม่block 1–4 → ✅ Owner 2026-12-08: Q1 = 30% ต้องแก้ไข / 50% วิกฤตเรียก Owner+CEO · Q3 = เพดานชั่วคราวก่อน เพดานจริงเมื่อใช้จริงจัง · Q7 = CTO+CEO ทบทวน `Axis.md` รายเดือน (+automation รอ implement) · Q12 = retention 90 วัน + แจ้งเตือนก่อนลบ (รอ implement; การเข้าถึงยังเปิด ❓) |
+| Q1, Q3, Q7, Q12 | baseline / cost / memory cadence / retention | 5 | เลื่อนได้ถึงระยะ 5 โดยไม่block 1–4 → ✅ Owner 2026-12-08: Q1 = 30% ต้องแก้ไข / 50% วิกฤตเรียก Owner+CEO · Q3 = เพดานชั่วคราวก่อน เพดานจริงเมื่อใช้จริงจัง · Q7 = CTO+CEO ทบทวน `Axis.md` รายเดือน (+automation รอ implement) · Q12 = retention 90 วัน + แจ้งเตือนก่อนลบ (report-only tool 2026-12-15; การลบจริง/การเข้าถึงยังเปิด ❓) |
 | Q6 | Hotfix bypass | 5 | เลื่อนได้ → ✅ Owner 2026-12-08: ไม่ตั้ง bypass ล่วงหน้า; ยกมาหารือเมื่อเกิดเหตุจริง |
 
 > หมายเหตุ Q11: roster วันนี้วาง NetEng และ specialist `sre`/`devops-automator`/`incident-response-commander` ไว้ในทีม CTO แล้ว (`config/departments.json`, `profiles/cto/cto.md`) — เป็นข้อเท็จจริงประกอบการตัดสิน ไม่ใช่คำตอบแทน Owner
@@ -293,5 +293,5 @@ idea ──► chat/dispatch              idea ──► intent.md ──► spe
 - **Steps:** 9 ประตู (G0–G8) เทียบกับ 6 เส้นทางจริง (A–F)
 - **Failure classes:** ครอบจริงบางส่วน — validation/concurrent/permanent มีหลักฐาน; partial ไม่มี; timeout มีแต่ไม่ fail-closed
 - **Handoff contracts:** 5 จุดหลัก — 2 มีสัญญาชัด (MCP→busd, loop→verdict), 1 ขัดกัน (`rules/01` vs SOP-03), 1 ไม่มีสัญญา (Head→Specialist), 1 fail-open (executor→CLI)
-- **Cleanup inventory:** `bus/evidence/` (ตามวัน), `bus/verdicts/` (JSONL รายวัน), `bus/queue` archive/dead_letter, `bus/projects/*/artifacts/`, `central_bus/content/` (gitignored) — เครื่องมือมี `scripts/purge-stale-queue.py`, `scripts/cleanup-test-residue.py`; retention policy ยังไม่มี → ✅ Q12 2026-12-08: นโยบาย retention = 90 วัน + แจ้งเตือนก่อนลบ (ยังรอ implement; การเข้าถึงยังเปิด ❓)
+- **Cleanup inventory:** `bus/evidence/` (ตามวัน), `bus/verdicts/` (JSONL รายวัน), `bus/queue` archive/dead_letter, `bus/projects/*/artifacts/`, `central_bus/content/` (gitignored) — เครื่องมือมี `scripts/purge-stale-queue.py`, `scripts/cleanup-test-residue.py`; retention policy ยังไม่มี → ✅ Q12 2026-12-08: นโยบาย retention = 90 วัน + แจ้งเตือนก่อนลบ (report-only tool 2026-12-15; การลบจริง/การเข้าถึงยังเปิด ❓)
 - **Reality Checker:** ยังไม่ผ่าน

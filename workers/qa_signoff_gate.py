@@ -12,7 +12,7 @@ Usage:
     python3 workers/qa_signoff_gate.py --feature "feature-name" --status REJECTED --coverage 65
 
 Minimum Thresholds (APPROVED):
-    - test_coverage >= 80%
+    - test_coverage >= 9% (single CI floor — ADR-029 X4, Owner 2026-12-08)
     - critical_bugs == 0
     - high_bugs == 0
     - regression_pass == True
@@ -44,8 +44,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SIGNOFF_DIR = PROJECT_ROOT / "bus" / "evidence" / "qa-signoff"
 
 # -- Minimum Thresholds -------------------------------------
-MIN_COVERAGE = 80  # %
-CONDITIONAL_MIN_COVERAGE = 70  # %
+# ADR-029 X4 (Owner 2026-12-08): 9% is the single coverage floor, identical to
+# CI (auto_qa_gate --threshold=9). Raise per module only via a new ADR.
+COVERAGE_FLOOR = 9  # %
+MIN_COVERAGE = COVERAGE_FLOOR  # APPROVED coverage floor (same as CI)
+CONDITIONAL_MIN_COVERAGE = COVERAGE_FLOOR  # compat alias; no conditional coverage band
 MAX_CRITICAL = 0
 MAX_HIGH = 0
 MAX_MEDIUM_CONDITIONAL = 3
@@ -119,9 +122,10 @@ def _validate_signoff(params: dict) -> str:
     # -- Hard blocks (REJECTED) -----------------------------
     reject_reasons = []
 
-    if coverage < CONDITIONAL_MIN_COVERAGE:
+    if coverage < COVERAGE_FLOOR:
         reject_reasons.append(
-            "Test coverage too low: %d%% < %d%%" % (coverage, CONDITIONAL_MIN_COVERAGE)
+            "Test coverage too low: %d%% < %d%% (CI floor — ADR-029 X4)"
+            % (coverage, COVERAGE_FLOOR)
         )
 
     if critical > MAX_CRITICAL:
@@ -142,12 +146,9 @@ def _validate_signoff(params: dict) -> str:
         return "REJECTED"
 
     # -- Conditional check ----------------------------------
+    # Coverage has no conditional band: >= COVERAGE_FLOOR passes the coverage
+    # criterion (ADR-029 X4); only bug counts can make a sign-off CONDITIONAL.
     conditional_reasons = []
-
-    if coverage < MIN_COVERAGE:
-        conditional_reasons.append(
-            "Coverage %d%% < %d%% threshold" % (coverage, MIN_COVERAGE)
-        )
 
     if medium > MAX_MEDIUM_CONDITIONAL:
         conditional_reasons.append(
@@ -171,7 +172,8 @@ def _validate_signoff(params: dict) -> str:
 def _save_signoff(record: dict) -> Path:
     """Save sign-off record to bus/evidence/qa-signoff/."""
     signoff_dir = _ensure_dir(SIGNOFF_DIR)
-    feature_slug = record["qa_signoff"]["feature"].replace(" ", "-").replace("/", "-")
+    feature = record.get("feature") or record["qa_signoff"].get("feature", "unknown")
+    feature_slug = str(feature).replace(" ", "-").replace("/", "-")
     date_str = record["qa_signoff"]["date"][:10]
     filename = "signoff-%s-%s.json" % (feature_slug, date_str)
     filepath = signoff_dir / filename
@@ -196,7 +198,7 @@ def _load_test_results_with_retry(path: str | None, max_retries: int = 3) -> dic
 
 def run_signoff(
     feature: str,
-    status: str = "REJECTED",
+    status: str | None = None,
     tester: str = "unknown",
     test_results_path: str | None = None,
     coverage: int | None = None,
@@ -330,8 +332,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--status",
         choices=["APPROVED", "REJECTED", "CONDITIONAL"],
-        default="REJECTED",
-        help="QA sign-off status (default: REJECTED)",
+        default=None,
+        help="QA sign-off status (default: auto-determine from thresholds)",
     )
     parser.add_argument(
         "--tester",

@@ -58,6 +58,12 @@
 > ใน manifest ที่ tracked — ห้ามอ้างว่า "อยู่ใน git" ถ้าไฟล์นั้นเป็น build artifact
 > ดู `docs/runbooks/CONTENT-LOCAL-MEDIA-RENDER.md`
 
+## Retention (Q12 — Owner decision 2026-12-08)
+
+- เก็บหลักฐาน **90 วัน** + แจ้งเตือนล่วงหน้า **7 วัน / 1 วัน** พร้อมจำนวน/ขนาด และให้เลือกเก็บต่อหรือลบ — **ห้ามลบเงียบ ๆ**
+- เครื่องมือรายงาน: `python3 scripts/evidence-retention.py` (report-only; `--format json` ตรวจซ้ำได้)
+- การลบจริงยังไม่เปิดใช้/ยังไม่มีอนุมัติ — ดูขั้นตอนและคำถามที่เปิดใน `docs/runbooks/EVIDENCE-RETENTION.md`
+
 ## Checklist
 
 - [ ] ผู้ตรวจ ≠ ผู้ทำ?

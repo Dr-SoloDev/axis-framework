@@ -6,12 +6,12 @@ Auto-QA Gate — SoloCorp OS Pipeline
 Gate จะ:
   - รัน pytest + coverage
   - อ่านผล coverage จาก .coverage.json
-  - เปรียบเทียบกับ threshold (default: 70%)
+  - เปรียบเทียบกับ threshold (default: 9% — CI floor, ADR-029 X4)
   - บันทึก evidence ไปยัง bus/evidence/
   - คืน exit code: 0=PASS, 1=FAIL
 
 Usage:
-    python3 workers/auto_qa_gate.py [--threshold=70] [--project-id=auto-qa-pipeline]
+    python3 workers/auto_qa_gate.py [--threshold=9] [--project-id=auto-qa-pipeline]
 
 SOP Ref: SOP-04 (Deploy) — ต้องผ่าน gate นี้ก่อน deploy
 """
@@ -28,7 +28,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
 EVIDENCE_DIR = REPO_ROOT / "bus" / "evidence"
-DEFAULT_THRESHOLD = 70  # percent
+DEFAULT_THRESHOLD = 9  # percent — single CI floor (ADR-029 X4, Owner 2026-12-08)
 
 
 def run_tests(test_path: str | None = None) -> dict:
