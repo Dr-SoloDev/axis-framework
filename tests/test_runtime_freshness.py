@@ -190,12 +190,17 @@ def test_process_start_epoch_for_child_is_recent():
 def test_process_start_epoch_ps_fallback_when_stat_unavailable(monkeypatch):
     if shutil.which("ps") is None:
         pytest.skip("ps not installed")
+    expected = runtime_freshness._proc_stat_start_epoch(os.getpid())
+    assert expected is not None
     monkeypatch.setattr(runtime_freshness, "_proc_stat_start_epoch", lambda pid: None)
 
     started = runtime_freshness.process_start_epoch(os.getpid())
 
     assert started is not None
-    assert abs(started - time.time()) < 30
+    # `ps -o etimes` reports whole elapsed seconds; the test process may already
+    # be minutes old inside the full suite, so compare with the real start time
+    # (stat field 22) — not with "now".
+    assert abs(started - expected) <= 2.5
 
 
 @pytestmark_linux
