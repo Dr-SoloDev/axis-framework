@@ -91,7 +91,7 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 | เกณฑ์ | ที่มา | ครอบอะไร |
 |:-----:|:------|:----------|
 | **9%** | CI gate (`ci.yml:121`) + `/deploy` (`opencode.jsonc:585`) | deploy ผ่านได้เกือบทุกเลข coverage |
-| **70%** | `auto_qa_gate.py:31` (default) + เส้น REJECT ของ SOP-04 (`SOP-04:59–65`) | ต่ำกว่านี้ = ไม่ deploy |
+| **70%** | `auto_qa_gate.py:31` (default เดิม) + เส้น REJECT ของ SOP-04 (`SOP-04:59–65`) | อัปเดต 2026-12-15: default ของ `auto_qa_gate.py` = **9%** ตาม X4/X5 แล้ว (ไม่เหลือ 70%) |
 | **80%** | SOP-04 QA sign-off APPROVED (`SOP-04:50, 126`) | ต่ำกว่านี้ = CONDITIONAL ต้องมีเอกสารเงื่อนไข + timeline |
 
 ผลคือ **การรันเดียวกันให้คำตอบต่างกัน**: ADR-029 X4 บันทึกผลรันจริง 25 ต.ค. ว่า coverage 75.3% (948 tests ผ่าน) → CI 🟢 PASS แต่ `qa_signoff_gate` ให้ได้แค่ **CONDITIONAL** (70–79%) ไม่ใช่ APPROVED

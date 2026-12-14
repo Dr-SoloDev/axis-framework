@@ -90,3 +90,7 @@ def test_extract_coverage_formats():
     # unreadable / empty
     assert G.extract_coverage_percent({}) is None
     assert G.extract_coverage_percent({"totals": "garbage"}) is None
+
+def test_default_threshold_is_ci_floor_nine():
+    """Default threshold must match the single 9% CI floor (ADR-029 X4)."""
+    assert G.DEFAULT_THRESHOLD == 9
