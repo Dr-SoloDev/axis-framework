@@ -490,7 +490,7 @@
         "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.sales_mcp"],
         "cwd": ".",
-        "disabled": false,
+        "disabled": true,
         "timeout": {
           "startup": 120000,
           "catalog": 120000,
