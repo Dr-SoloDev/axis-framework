@@ -1,8 +1,8 @@
 # SoloCorp OS — Current State (2026-12-15)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** detached HEAD at `3517901` (Merge PR #206 feat/i18n-round2, 2026-12-11), tree clean; verified 2026-12-15.
-**Previous snapshot:** `b6c896e` (PR #65 merged) — stale since 2026-11-30.
+**Snapshot:** `origin/main` at `ff97023` (Merge PR #210 fix/mcp-location-identity-pr, 2026-12-14T21:35:37Z); verified 2026-12-15.
+**Previous snapshot:** `3517901` (PR #206 feat/i18n-round2, 2026-12-11).
 **Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
@@ -103,6 +103,7 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 | Handoff auth | dept keys scoped: send as self · read own mailbox · ack only as recipient · SLA control/admin | `scripts/generate-dept-keys.py` · `central_bus/tests/test_handoff_auth.py` |
 | Agent worker cron | **disabled** (4,429 runs with 0 tasks vs 1 run with work); queue is served by `pipeline_executor` | re-enable by uncommenting the crontab line (backup: `~/.opencode/crontab-before-levelbc-20261130.txt`) |
 | Restarting MCPs | `scripts/restart-mcp.sh --yes` kills generations, but the **host marks them failed and does not reconnect by itself**; reconnect each server via `opencode api post "/api/experimental/mcp/<server>/connect?location[directory]=$PWD"` | 2026-11-30: after a kill, `axis-status`/`cto`/`departments`/`central-bus`/`content-creator` all showed `failed: MCP server process exited` until reconnected |
+| MCP freshness / restart (PR #210) | per-location freshness (each process measured against its own `cwd`) · location-aware restart · protocol pin in `opencode.jsonc` | `ff97023` (2026-12-14) · `axis_mcp/runtime_freshness.py` · `axis_mcp/status/sources.py` · `scripts/restart-mcp.sh` · `docs/runbooks/WORKTREE-MCP-CONTRACT.md` |
 
 ## 6. Verify
 
@@ -114,11 +115,11 @@ python3 scripts/check-model-health.py --verify-all # real inference (5 calls)
 python -m solocorp_app --port 8766   # open http://127.0.0.1:8766/
 ```
 
-**Last full run (2026-12-15 at `3517901`): 2520 passed, 2 skipped, 3 deselected, exit 0, 252.83s**
-(`python -m pytest tests/ central_bus/tests/ --tb=short --no-header -q`; collect was 2522/2525).
+**Last full run — CI run `49398737623` on `ff97023` (2026-12-14): success — Tests + Coverage Gate 2539 passed, 7 skipped, 3 deselected · Config Lint ✓ · App smoke ubuntu/windows/macos ✓ · CodeQL Analyze (actions) ✓.**
+(Previous local run 2026-12-15 at `3517901`: 2520 passed, 2 skipped, 3 deselected, exit 0, 252.83s.)
 The red-18 at `75a3d98` is closed as no-op at this HEAD.
 
-## 7. Delta re-verified 2026-12-15 (at `3517901`, detached HEAD, tree clean)
+## 7. Delta re-verified 2026-12-15 (at `ff97023`, `origin/main`, tree clean)
 
 ✅ Re-verified (measured, not claimed):
 - `feat/sellbird-thai-dashboard` fully merged — `43459b0` is an ancestor of HEAD; `HEAD..feat` = 0 commits.
@@ -127,7 +128,7 @@ The red-18 at `75a3d98` is closed as no-op at this HEAD.
 - busd process up — no-key probe returns `UNAUTHORIZED` (needs `X-API-Key`), curl exit 0; `bus/queue/` backends present (`high.jsonl` 2 lines, `normal.jsonl` 3 lines).
 
 🔴 Still pending / not verifiable in this worktree:
-- Phase-1 v5 approval record **absent** — no `*approval*.json` under `central_bus/content/` (`find` exit: only gate `.md` files); completion record says `approved_version=null`, `gate_passed=false`.
+- Phase-1 v5 approval record **present on `main`** — restored in `40cf3ca`: `central_bus/content/campaign-campaign_synth_phase1_20261107-approval-v5_20261107T031906146707Z.json` (`gate_passed=false`, 7 overrides; records approval only, does NOT publish).
 - Frozen-hash artifacts **absent** — `central_bus/content/local_media/` and `concat_renders/` do not exist here, so the Phase 1–3 SHAs in docs cannot be re-verified on this host.
 - Real-vendor E2E evidence `bus/evidence/2026-12-04/real-vendor-e2e/` **absent** here — the §1 "Verified (app path + CLI, 1 real vendor)" row is not re-verifiable in this worktree.
 - MCP freshness: `runtime.restart_required` must be checked via `scripts/restart-mcp.sh` before trusting a running MCP's answers (edits after MCP startup are invisible to the running process).
