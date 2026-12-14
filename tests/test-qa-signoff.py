@@ -457,10 +457,10 @@ def test_run_signoff_saves_evidence():
 
 
 def test_parse_args_minimal():
-    """Minimal required args."""
+    """Minimal required args — status defaults to None (auto-determine)."""
     args = parse_args(["--feature", "my-feature"])
     assert args.feature == "my-feature"
-    assert args.status == "REJECTED"  # default
+    assert args.status is None  # auto-determine from thresholds
     assert args.tester == "unknown"  # default
 
 

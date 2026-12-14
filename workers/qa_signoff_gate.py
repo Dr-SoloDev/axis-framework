@@ -332,8 +332,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--status",
         choices=["APPROVED", "REJECTED", "CONDITIONAL"],
-        default="REJECTED",
-        help="QA sign-off status (default: REJECTED)",
+        default=None,
+        help="QA sign-off status (default: auto-determine from thresholds)",
     )
     parser.add_argument(
         "--tester",
