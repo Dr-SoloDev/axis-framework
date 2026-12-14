@@ -26,6 +26,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ..runtime_freshness import process_start_epoch as _real_process_start_epoch
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PACKAGE_ROOT = PROJECT_ROOT / "axis_mcp"
 
@@ -47,8 +49,8 @@ STATUS_VALUES = ("ok", "degraded", "down", "unknown")
 PROBE_METHODS = {
     "busd": "GET http://127.0.0.1:8099/v1/health (X-API-Key header when set)",
     "cto": "process scan /proc + sqlite3 mode=ro central_bus/cto.db",
-    "content": "process scan /proc + read central_bus/content/ + derived restart_required",
-    "mcp_freshness": "/proc/<pid>/stat start vs newest axis_mcp/**/*.py mtime",
+    "content": "process scan /proc + read central_bus/content/ + derived restart_required (per-location freshness)",
+    "mcp_freshness": "/proc/<pid>/stat start vs newest axis_mcp/**/*.py mtime in the process cwd (per-location)",
     "git": "git rev-parse / branch --show-current / status --porcelain",
     "browse": "browse status --json (fallback: TCP 127.0.0.1:19988)",
     "codegraph": "read .codegraph/codegraph.db mode=ro",
@@ -84,32 +86,76 @@ def _iso(epoch: float | None) -> str | None:
     return datetime.fromtimestamp(epoch, timezone.utc).isoformat()
 
 
-def _boot_time() -> float:
-    with open("/proc/stat", encoding="ascii") as handle:
-        for line in handle:
-            if line.startswith("btime"):
-                return float(line.split()[1])
-    raise OSError("btime missing from /proc/stat")
-
-
 def _proc_start_epoch(pid: int) -> float | None:
-    """Return a process start time, preferring /proc/<pid>/stat field 22.
+    """Real start epoch of a process (stat field 22 + btime, ``ps etimes`` fallback).
 
-    The directory mtime of ``/proc/<pid>`` is the fallback: it is what
-    ``runtime_freshness.py`` reads for ``/proc/self``, but it moves when files
-    are added to the directory, so field 22 is the accurate source.
+    Delegates to ``axis_mcp.runtime_freshness.process_start_epoch`` so the
+    status probe and the MCP servers share one definition. The old
+    ``/proc/<pid>`` directory-mtime fallback is gone: the kernel bumps that
+    mtime while the process runs, which under-reports age and can mask a stale
+    process.
+    """
+
+    return _real_process_start_epoch(pid)
+
+
+def _proc_location(pid: int) -> str | None:
+    """Realpath of the process cwd — the checkout it imports ``axis_mcp`` from.
+
+    ``python -m axis_mcp.*`` puts cwd first on sys.path, so the source tree a
+    process actually loaded is ``<cwd>/axis_mcp``. ``/proc/<pid>/cwd`` is
+    already kernel-resolved (a symlink alias such as ``~/projects/...`` reads
+    back as its realpath), which is exactly the location identity we want.
     """
 
     try:
-        raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
-        fields = raw.rsplit(")", 1)[1].split()
-        ticks = os.sysconf("SC_CLK_TCK")
-        return _boot_time() + int(fields[19]) / ticks
-    except (OSError, ValueError, IndexError):
-        try:
-            return Path(f"/proc/{pid}").stat().st_mtime
-        except OSError:
-            return None
+        target = os.readlink(f"/proc/{pid}/cwd")
+    except OSError:
+        return None
+    if not target or target.startswith("("):
+        return None
+    return os.path.realpath(target)
+
+
+def _newest_source_in(location: str | None) -> tuple[float | None, str | None]:
+    """Newest ``<location>/axis_mcp/**/*.py`` mtime, or (None, None) when the
+    location has no ``axis_mcp/`` tree (freshness unknown, never stale)."""
+
+    if not location:
+        return (None, None)
+    package = Path(location) / "axis_mcp"
+    newest: tuple[float | None, str | None] = (None, None)
+    try:
+        if not package.is_dir():
+            return (None, None)
+        for path in package.rglob("*.py"):
+            if "__pycache__" in path.parts:
+                continue
+            try:
+                mtime = path.stat().st_mtime
+            except OSError:
+                continue
+            if newest[0] is None or mtime > newest[0]:
+                try:
+                    name = path.relative_to(Path(location)).as_posix()
+                except ValueError:
+                    name = path.name
+                newest = (mtime, name)
+    except OSError:
+        return (None, None)
+    return newest
+
+
+def freshness_state(process_started: float | None, newest_mtime: float | None) -> str:
+    """``current`` | ``stale`` | ``unknown``.
+
+    unknown = either fact is missing (e.g. the process location has no
+    ``axis_mcp/`` tree) — never counted as stale and never as fresh.
+    """
+
+    if process_started is None or newest_mtime is None:
+        return "unknown"
+    return "current" if is_fresh(process_started, newest_mtime) else "stale"
 
 
 def _mcp_processes() -> list[dict[str, Any]]:
@@ -148,6 +194,7 @@ def _mcp_processes() -> list[dict[str, Any]]:
                 "pid": pid,
                 "module": module,
                 "started_at": _proc_start_epoch(pid),
+                "location": _proc_location(pid),
             }
         )
     found.sort(key=lambda item: (item["started_at"] or 0.0, item["pid"]))
@@ -403,8 +450,32 @@ def probe_content() -> dict[str, Any]:
     processes = [
         p for p in _mcp_processes() if p["module"] == "axis_mcp.departments.content_mcp"
     ]
-    newest_mtime, newest_name = _newest_source()
     content_dir = PROJECT_ROOT / "central_bus" / "content"
+
+    # Per-location freshness: each content MCP process is measured against the
+    # axis_mcp/ tree of ITS OWN cwd (the checkout `python -m` imported), never
+    # against this status server's tree. A location without axis_mcp/ is
+    # unknown — not stale.
+    process_freshness: list[dict[str, Any]] = []
+    measured_sources: list[tuple[float, str | None]] = []
+    for process in processes:
+        location = process.get("location")
+        newest_mtime_i, newest_name_i = _newest_source_in(location)
+        state_i = freshness_state(process["started_at"], newest_mtime_i)
+        if newest_mtime_i is not None:
+            measured_sources.append((newest_mtime_i, newest_name_i))
+        process_freshness.append(
+            {
+                "pid": process["pid"],
+                "location": location,
+                "state": state_i,
+                "newest_source": newest_name_i,
+            }
+        )
+    if measured_sources:
+        _, newest_name = max(measured_sources, key=lambda item: item[0])
+    else:
+        newest_name = None
 
     artifacts = 0
     newest_artifact: str | None = None
@@ -430,11 +501,11 @@ def probe_content() -> dict[str, Any]:
                 f"central_bus/content could not be listed ({type(exc).__name__})"
             )
 
+    states = [entry["state"] for entry in process_freshness]
+    freshness_unknown = bool(states) and all(state == "unknown" for state in states)
     restart_required: bool | None = None
-    if processes:
-        restart_required = not all(
-            is_fresh(process["started_at"], newest_mtime) for process in processes
-        )
+    if states and not freshness_unknown:
+        restart_required = any(state == "stale" for state in states)
 
     detail: dict[str, Any] = {
         "process_running": bool(processes),
@@ -449,16 +520,18 @@ def probe_content() -> dict[str, Any]:
         ),
         "restart_required": restart_required,
         "newest_source": newest_name,
+        "processes": process_freshness,
         "freshness_method": (
-            "stale iff newest axis_mcp/**/*.py mtime > process start + 1s "
-            "(same predicate as runtime_freshness)"
+            "per-location: stale iff newest axis_mcp/**/*.py mtime under the "
+            "content MCP process's own cwd (realpath) > process start + 1s "
+            "(same predicate as runtime_freshness); no axis_mcp/ there = unknown"
         ),
     }
 
     if scan_error:
         detail["error"] = scan_error
         return _result("down", False, detail, f"{scan_error} — measurement failed")
-    if restart_required is None:
+    if not processes:
         return _result(
             "down",
             False,
@@ -466,13 +539,21 @@ def probe_content() -> dict[str, Any]:
             "content MCP process is not running — restart_required cannot be "
             "read; start it from the client to verify",
         )
+    if freshness_unknown:
+        return _result(
+            "unknown",
+            False,
+            detail,
+            "content MCP process location has no axis_mcp/ source tree — "
+            "restart_required cannot be measured",
+        )
     if restart_required:
         return _result(
             "degraded",
             False,
             detail,
-            "content MCP process is older than the newest axis_mcp source — "
-            "restart before trusting its answers",
+            "content MCP process is older than the axis_mcp source in its own "
+            "location — restart before trusting its answers",
         )
     if artifacts == 0:
         return _result(
@@ -485,24 +566,47 @@ def probe_content() -> dict[str, Any]:
 
 
 def probe_mcp_freshness() -> dict[str, Any]:
-    newest_mtime, newest_name = _newest_source()
+    processes = _mcp_processes()
+    location_sources: dict[str | None, tuple[float | None, str | None]] = {}
     rows = []
-    for process in _mcp_processes():
+    for process in processes:
+        location = process.get("location")
+        if location not in location_sources:
+            location_sources[location] = _newest_source_in(location)
+        newest_mtime_i, newest_name_i = location_sources[location]
+        state = freshness_state(process["started_at"], newest_mtime_i)
         rows.append(
             {
                 "pid": process["pid"],
                 "module": process["module"],
+                "location": location,
                 "started_at": _iso(process["started_at"]),
-                "fresh": is_fresh(process["started_at"], newest_mtime),
+                "state": state,
+                "fresh": state == "current",
+                "newest_source": newest_name_i,
+                "newest_source_at": _iso(newest_mtime_i),
             }
         )
-    stale = [row for row in rows if not row["fresh"]]
+    stale = [row for row in rows if row["state"] == "stale"]
+    unknown = [row for row in rows if row["state"] == "unknown"]
+    measured = [source for source in location_sources.values() if source[0] is not None]
+    if measured:
+        newest_mtime, newest_name = max(measured, key=lambda item: item[0])
+    else:
+        newest_mtime, newest_name = (None, None)
     detail = {
         "generations": len(rows),
         "stale_count": len(stale),
+        "unknown_count": len(unknown),
+        "locations": len(location_sources),
         "newest_source": newest_name,
         "newest_source_at": _iso(newest_mtime),
         "processes": rows,
+        "freshness_method": (
+            "per-location: stale iff newest axis_mcp/**/*.py mtime under the "
+            "process's own cwd (realpath) > process start + 1s; a location "
+            "without axis_mcp/ is unknown, never stale"
+        ),
     }
 
     if not rows:
@@ -513,8 +617,16 @@ def probe_mcp_freshness() -> dict[str, Any]:
             "degraded",
             False,
             detail,
-            f"{len(stale)} MCP process(es) older than {newest_name} — "
-            f"restart before trusting results ({names})",
+            f"{len(stale)} MCP process(es) older than the axis_mcp source in "
+            f"their own location — restart before trusting results ({names})",
+        )
+    if len(unknown) == len(rows):
+        return _result(
+            "unknown",
+            False,
+            detail,
+            "no MCP process location has an axis_mcp/ source tree — "
+            "freshness cannot be measured",
         )
     return _result("ok", True, detail, None)
 

@@ -9,6 +9,10 @@ tests pin the signal that makes that visible.
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -131,3 +135,113 @@ def test_real_freshness_on_this_process_is_answerable() -> None:
     assert result["status"] in {"current", "stale"}
     assert isinstance(result["restart_required"], bool)
     assert result["newest_source_at"] is not None
+
+
+# ── real start time (2026-12-15) ─────────────────────────────────────────────
+# The /proc/<pid> directory mtime is bumped by the kernel while the process
+# runs (seen 8 s after spawn), so it under-reports age and can mask a stale
+# process. Start time now comes from /proc/<pid>/stat field 22 + btime, with
+# `ps -o etimes` as the fallback — never the directory mtime.
+
+pytestmark_linux = pytest.mark.skipif(
+    not Path("/proc/self/stat").exists(),
+    reason="/proc is Linux-only",
+)
+
+
+@pytestmark_linux
+def test_process_start_epoch_reads_stat_field_22():
+    expected_btime = None
+    with open("/proc/stat", encoding="ascii") as handle:
+        for line in handle:
+            if line.startswith("btime"):
+                expected_btime = float(line.split()[1])
+                break
+    assert expected_btime is not None
+    raw = Path("/proc/self/stat").read_text(encoding="utf-8", errors="replace")
+    fields = raw.rsplit(")", 1)[1].split()
+    expected = expected_btime + int(fields[19]) / os.sysconf("SC_CLK_TCK")
+
+    got = runtime_freshness.process_start_epoch(os.getpid())
+
+    assert got is not None
+    assert abs(got - expected) < 0.05
+
+
+@pytestmark_linux
+def test_process_start_epoch_for_child_is_recent():
+    proc = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(30)"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        time.sleep(0.3)
+        started = runtime_freshness.process_start_epoch(proc.pid)
+        assert started is not None
+        assert abs(started - time.time()) < 15
+        assert runtime_freshness._process_start_epoch() is not None
+    finally:
+        proc.kill()
+        proc.wait(timeout=5)
+
+
+@pytestmark_linux
+def test_process_start_epoch_ps_fallback_when_stat_unavailable(monkeypatch):
+    if shutil.which("ps") is None:
+        pytest.skip("ps not installed")
+    monkeypatch.setattr(runtime_freshness, "_proc_stat_start_epoch", lambda pid: None)
+
+    started = runtime_freshness.process_start_epoch(os.getpid())
+
+    assert started is not None
+    assert abs(started - time.time()) < 30
+
+
+@pytestmark_linux
+def test_no_proc_dir_mtime_fallback(monkeypatch):
+    """Both real sources unavailable → None/unknown, never the drifting mtime."""
+
+    monkeypatch.setattr(runtime_freshness, "_proc_stat_start_epoch", lambda pid: None)
+    monkeypatch.setattr(runtime_freshness, "_ps_elapsed_start_epoch", lambda pid: None)
+
+    assert runtime_freshness.process_start_epoch(os.getpid()) is None
+    assert runtime_freshness._process_start_epoch() is None
+
+    result = runtime_freshness.freshness()
+    assert result["status"] == "unknown"
+    assert result["restart_required"] is False
+    assert "platform" in result["reason"]
+
+
+@pytestmark_linux
+def test_stale_detected_from_real_child_start_time(monkeypatch):
+    """Fail-closed: a child whose location source is newer than its start is stale."""
+    proc = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(30)"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        time.sleep(0.3)
+        started = runtime_freshness.process_start_epoch(proc.pid)
+        assert started is not None
+        monkeypatch.setattr(
+            runtime_freshness, "_process_start_epoch", lambda: started
+        )
+        monkeypatch.setattr(
+            runtime_freshness,
+            "_sources_by_mtime",
+            lambda: [
+                (
+                    started + 120,
+                    runtime_freshness.PACKAGE_ROOT / "fake_newer.py",
+                )
+            ],
+        )
+        result = runtime_freshness.freshness()
+        assert result["status"] == "stale"
+        assert result["restart_required"] is True
+    finally:
+        proc.kill()
+        proc.wait(timeout=5)

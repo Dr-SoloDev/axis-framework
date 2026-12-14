@@ -136,6 +136,12 @@ Critical `down`/`unknown` -> overall `down/red` ทันที (score ยัง
   critical/all-unknown มี warning เพิ่ม
 - Cache 10s: `meta.cache=fresh|cached`; `force=True` ข้าม cache; cache per process
 - `fresh`: `ok` ต้อง fresh; `ok`+warning หรือ `ok`+`fresh=false` -> `degraded`
+- **`mcp_freshness` / `content.restart_required` = per-location (2026-12-15):** each MCP
+  process is compared with the newest `axis_mcp/**/*.py` under **its own cwd realpath**
+  (`detail.processes[].location` / `.state` = `current|stale|unknown`); `unknown_count`
+  = locations without an `axis_mcp/` tree (never counted as stale, and not fresh either).
+  A freshly checked-out worktree therefore no longer marks processes in other locations
+  as stale (previously 18 false stale).
 
 ## 6. Troubleshooting (symptom -> cause -> action)
 
@@ -143,7 +149,8 @@ Critical `down`/`unknown` -> overall `down/red` ทันที (score ยัง
 |:--------|:------|:-------|
 | `busd=down`, `SOLOCORP_API_KEY missing` หรือ `HTTP 401/403` | ไม่มี/ผิด key | export key ใน shell (ห้ามพิมพ์) หรือถ้า `/v1/health` allowlist ก็ไม่ต้องใช้; เช็ค `curl -s http://127.0.0.1:8099/v1/health` |
 | live `overall` เป็น `down` (snapshot นี้ `63`) | busd 12.5 + content 7.5 + mcp_freshness 7.5 + browse 10 = 37.5 loss → 100−37.5=62.5→63; queue state เปลี่ยนได้ | เป็น contract arithmetic ไม่ใช่ crash; แก้ environment หรือรับค่าตามจริง |
-| `mcp_freshness=degraded`, `content restart_required` | MCP generation เก่ากว่า source ใหม่สุด | `bash scripts/restart-mcp.sh` (dry-run) -> `--yes` (หรือ `--yes --stale-only`); caveat: MCP catalog อาจหลุด ต้อง reconnect; host respawn เอง |
+| `mcp_freshness=degraded`, `content restart_required` | MCP process เก่ากว่าซอร์ส **ใน location ของตัวเอง** (realpath cwd) — ดู `detail.processes[]` ว่า pid/location ไหน `state=stale` | `bash scripts/restart-mcp.sh` (dry-run ต่อ location) -> `--kill-pids`/`--kill-dupe-sets` หรือ `--yes --stale-only` เฉพาะที่ stale; caveat: MCP catalog อาจหลุด ต้อง reconnect; host respawn เอง |
+| `mcp_freshness=unknown` | ทุก location ของ process ไม่มี `axis_mcp/` (เช่น process ไม่ได้รันจาก checkout) | freshness วัดไม่ได้ — ตรวจ `detail.processes[].location` ว่า process รันจาก path ที่ถูกต้องไหม (ไม่นับเป็น stale) |
 | `cto=down`, `missing_tables` | DB ขาด table | ตรวจ/restore `central_bus/cto.db` หรือ migration; อย่าสร้างมือโดยไม่ consult owner |
 | `cto=down`, `missing_columns` | table มีแต่ขาด column บังคับ | migrate/repair schema; ผลคือ 80/degraded |
 | `codegraph=degraded`, `index is empty`/`index has no edges` | index ว่าง/ไม่มี edges | `codegraph index` (หรือ `codegraph init` ถ้า `.codegraph/` หาย) แล้ว `codegraph status`; ผลคือ 98/healthy |
