@@ -1,8 +1,8 @@
 # SOP-02: Escalation — L1-L5 Decision Filter
 
-**Owner:** CEO เทอโบ (L1-L4), Owner (L5)  
-**Version:** v1.0  
-**Applies to:** All Department Heads → CEO → Owner
+**Owner:** CEO เทอโบ (L4), Owner (L5) · COO กิจ = L3 gatekeeper (Owner L5 อนุมัติ 2026-12-15 — ADR-041)  
+**Version:** v1.1  
+**Applies to:** All Department Heads → COO → CEO → Owner
 
 ## Core Principle
 
@@ -20,9 +20,12 @@ L2: Specialist Agent
   → Example: deploy, fix bug, routine task
   → Record ใน evidence เท่านั้น
 
-L3: Department Head
-  → หัวหน้าตัดสินใจ
-  → ถ้า < 3 departments → Head-to-Head โดยตรง
+L3: COO (กิจ) — L3 gatekeeper (L1–L3)
+  → daily ops / cross-dept handoff gate ตาม AGENTS.md + ADR-041
+  → roster จริง = config/departments.json (ADR-041) — COO เป็น 1 ใน operational departments
+  → L2 → L3 COO gate → L4 CEO → L5 Owner
+  → Department Heads execute/report ผ่าน COO
+  → busd บังคับ handoff rules (handoff auth/confirm) — ข้าม gate ไม่ได้
   → Report กลับ CEO: "ทำแล้ว" / "มี issue"
 
 L4: CEO (เทอโบ)
@@ -42,8 +45,8 @@ L5: Owner (Dr.solodev)
 ```
 Request → Level Classification
   ├── L1 → Auto-execute → Done
-  ├── L2 → Agent execute → Record evidence
-  ├── L3 → Head decide → Report to CEO
+  ├── L2 → Agent execute → Record evidence → L3 COO gate
+  ├── L3 → COO (กิจ) gatekeeper — L1–L3 daily ops/handoff gate (busd บังคับ handoff rules) → Report to CEO
   ├── L4 → CEO decide → Report to Owner (end)
   └── L5 → CEO brief → Owner decide → Execute
 ```
@@ -57,8 +60,9 @@ Request → Level Classification
 
 ## เมื่อ Head ไม่แน่ใจ
 
-- Consult CEO เทอโบ ก่อน escalate ไป Owner
-- CEO = gatekeeper L5 — Owner ต้องไม่โดน L1-L4 รบกวน
+- Consult COO (L3) / CEO เทอโบ ก่อน escalate ไป Owner
+- COO = gatekeeper L1–L3 (daily ops/handoff) · CEO = gatekeeper L4–L5 — Owner ต้องไม่โดน L1–L4 รบกวน
+- Owner L5 อนุมัติ 2026-12-15: COO (กิจ) = L3 gatekeeper confirm ตาม ADR-041 (`config/departments.json`) — ADR-029 X1
 
 ## Violation
 
