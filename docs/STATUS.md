@@ -1,7 +1,8 @@
-# SoloCorp OS — Current State (2026-11-30)
+# SoloCorp OS — Current State (2026-12-15)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** docs branch based on `origin/main` at `b6c896e` (PR #65 merged).
+**Snapshot:** detached HEAD at `3517901` (Merge PR #206 feat/i18n-round2, 2026-12-11), tree clean; verified 2026-12-15.
+**Previous snapshot:** `b6c896e` (PR #65 merged) — stale since 2026-11-30.
 **Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
@@ -33,11 +34,11 @@
 | Item | Count |
 |:--|:--:|
 | Profile directories | **22** (incl. `02-coo`, `cto`, `20-caio`) |
-| Canonical skills (`skills/@axis/**/SKILL.md`) | **25** |
-| OpenCode agent files (`.opencode/agents/*.md`) | **87** |
+| Canonical skills (`skills/@axis/**/SKILL.md`) | **34** |
+| OpenCode agent files (`.opencode/agents/*.md`) | **95** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
 | MCP servers (`opencode.jsonc` → `mcp.servers`) | **11** (10 enabled, `stealth-browser` disabled) |
-| Registry modules (`config/module-registry.json`) | **13** entries (10 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`); the other 10 start disabled and are enabled from the MCP hub |
+| Registry modules (`config/module-registry.json`) | **13** entries (10 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-15); the other 10 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **10** — CTO · Content · Product · Legal · COO · CFO · Sales · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **1** — Support |
 | Profile classification | **22/22** in `config/departments.json` (operational / function / planned / support) |
@@ -54,9 +55,9 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
 - `content-creator-sek` — D1 + D2 + D3
 - `product-produck` — D1 + D2 + D3
 - `legal-tulya` — D1 + D2 + D3
-- `cto` MCP — D2 (2026-11-30: 15/15 runtime checks via
-  `scripts/verify-runtime-proof.py --cto`; calls recorded in `cto.db:tool_calls`,
-  real pytest run + evidence sha256). D3 not claimed.
+- `cto` MCP — D1–D4 (D3 `scripts/d3_cto_eval.py` **33 PASS / 0 FAIL**, 2026-11-30;
+  D4 runbook `docs/runbooks/CTO-MCP.md` replayed by `Reality Checker` 4/4 exit 0;
+  `engineering_build_*` / `code_review` intentionally `not_implemented`).
 - `departments` MCP — D2 (2026-11-30: 21/21 departments answered over stdio via
   `scripts/verify-runtime-proof.py --departments`). D3 not claimed.
 - `coo` MCP — D1–D4 (2026-11-30: 27/27 D3, runbook replayed by `Reality Checker`;
@@ -113,7 +114,25 @@ python3 scripts/check-model-health.py --verify-all # real inference (5 calls)
 python -m solocorp_app --port 8766   # open http://127.0.0.1:8766/
 ```
 
-## 7. Related
+**Last full run (2026-12-15 at `3517901`): 2520 passed, 2 skipped, 3 deselected, exit 0, 252.83s**
+(`python -m pytest tests/ central_bus/tests/ --tb=short --no-header -q`; collect was 2522/2525).
+The red-18 at `75a3d98` is closed as no-op at this HEAD.
+
+## 7. Delta re-verified 2026-12-15 (at `3517901`, detached HEAD, tree clean)
+
+✅ Re-verified (measured, not claimed):
+- `feat/sellbird-thai-dashboard` fully merged — `43459b0` is an ancestor of HEAD; `HEAD..feat` = 0 commits.
+- Registry enabled 3 = `solocorp` · `central-bus` · `cto` (matches DEFAULT; other 10 disabled).
+- Inventory counts via `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 11 (10 enabled, `stealth-browser` disabled) · commands 13.
+- busd process up — no-key probe returns `UNAUTHORIZED` (needs `X-API-Key`), curl exit 0; `bus/queue/` backends present (`high.jsonl` 2 lines, `normal.jsonl` 3 lines).
+
+🔴 Still pending / not verifiable in this worktree:
+- Phase-1 v5 approval record **absent** — no `*approval*.json` under `central_bus/content/` (`find` exit: only gate `.md` files); completion record says `approved_version=null`, `gate_passed=false`.
+- Frozen-hash artifacts **absent** — `central_bus/content/local_media/` and `concat_renders/` do not exist here, so the Phase 1–3 SHAs in docs cannot be re-verified on this host.
+- Real-vendor E2E evidence `bus/evidence/2026-12-04/real-vendor-e2e/` **absent** here — the §1 "Verified (app path + CLI, 1 real vendor)" row is not re-verifiable in this worktree.
+- MCP freshness: `runtime.restart_required` must be checked via `scripts/restart-mcp.sh` before trusting a running MCP's answers (edits after MCP startup are invisible to the running process).
+
+## 8. Related
 
 - Product direction / MVP scope: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md)
 - Home design: [`docs/design/AXIS-HOME-DESIGN-v0.md`](design/AXIS-HOME-DESIGN-v0.md)
