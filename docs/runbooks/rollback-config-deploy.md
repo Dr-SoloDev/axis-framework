@@ -20,7 +20,7 @@
 2. **working tree ปลอดภัย** — ถ้า dirty หลายไฟล์จากคนอื่น ต้องแยก/รอก่อน ห้าม revert ข้าม diff ของผู้อื่น (ดู STOPPED precedent `bus/evidence/2026-11-23/deploy-wave1/STOPPED-report.md`)
 3. **backup ของ config** — `cp <config> <config>.rollback-bak` หรือ `.bak` ที่มีอยู่ก่อน config write (`docs/runbooks/registry-schema-rollback.md`)
 4. **รู้ว่า config อยู่ที่ไหนจริง** — repo `config/...` vs data root (`SOLOCORP_DATA_DIR` / `~/.solocorp/...`) — แก้ผิดที่ = ไม่มีผล
-5. **เครื่องมือ validate** — `python3 scripts/validate-soul-profiles.py`, `python3 scripts/export-codex-agents.py --validate-only` (ถ้าเกี่ยวกับ profiles), `ModuleRegistry().validate()` (ถ้า registry)
+5. **เครื่องมือ validate** — `python3 scripts/validate-soul-profiles.py` (profiles) · `python3 scripts/validate-opencode-config.py` (opencode config) · `ModuleRegistry().validate()` (registry) — หมายเหตุ: `export-codex-agents.py` ถูก archive ตั้งแต่ 2026-11-22 (`archive/multi-client/`; รันจาก repo root ไม่ได้เพราะ `ROOT` ชี้เข้า `archive/` และไม่มี `dist/codex`/`.codex`) → **ไม่ใช้ใน rollback นี้**
 
 ## 3. Steps
 
@@ -44,7 +44,8 @@ git revert --no-edit <bad-sha>
 
 # 3. validate ซ้ำ
 python3 scripts/validate-soul-profiles.py
-python3 scripts/export-codex-agents.py --validate-only
+python3 scripts/validate-opencode-config.py
+# (export-codex-agents.py ถูก archive 2026-11-22 — archive/multi-client/ ใช้จาก root ไม่ได้)
 # ถ้าเป็น registry:
 python -c "from axis_mcp.module_registry import ModuleRegistry as R; print(R().validate())"
 

@@ -25,7 +25,7 @@
 2. **บันทึก health ก่อน**: `curl -s http://127.0.0.1:8099/v1/health` (busd มีเฉพาะ route นี้ — **ไม่ใช่ `/health`**) และ app `http://127.0.0.1:8766/`
 3. **ไม่มีงาน queue กำลังรัน** — `pipeline_executor` อาจใช้เวลาเป็นนาที; ตรวจ `queue_pending` / log
 4. **รู้คำสั่งสตาร์ทจริง**: app = `python -m solocorp_app --port 8766`; busd = `.venv/bin/python -m uvicorn central_bus.main:app --host 127.0.0.1 --port 8099` หรือ `solocorp-bus.service`
-5. **ห้ามใช้ `scripts/restart-solocorp.sh`** เป็นหลักฐาน/วิธีหลัก — ตรวจ `/health` ผิด endpoint + `pkill` ไม่ถาม (§4 B5)
+5. **`scripts/restart-solocorp.sh` ใช้ได้ (B5 fixed `6994dac`, 2026-12-08):** restart busd ผ่าน systemd user unit `solocorp-bus` ก่อน → fallback nohup; `pkill` เฉพาะเมื่อส่ง `--yes` (ไม่ใส่ = exit 3 ไม่ฆ่า); wait `/v1/health` ≤30s และคืน exit code จริง; govctl/docker = status only · **ข้อจำกัด:** script แตะเฉพาะ busd (ไม่ restart app `:8766`) และ default repo `/data/projects/Lab-solocorp-os2.4` (override ได้ด้วย `SOLOCORP_REPO_DIR`) — ยังต้องเก็บ health/MainPID/RTO evidence เอง
 
 ## 3. Steps — กรณี busd อยู่ใต้ systemd
 
@@ -70,6 +70,10 @@ bash scripts/start-services.sh
 curl -sf http://127.0.0.1:8099/v1/health
 ```
 
+### ทางเลือกแบบ script (busd เท่านั้น — B5 fixed `6994dac`)
+
+`scripts/restart-solocorp.sh` ทำขั้น 0–4 ของ busd ให้อัตโนมัติ (systemd unit ก่อน → fallback nohup; `pkill` เฉพาะเมื่อ `--yes`; wait `/v1/health` ≤30s + exit code จริง) — ถ้าใช้ script นี้ **ยังต้องบันทึก health before/after, MainPID, RTO และ verify เอง**; script ไม่ restart app `:8766` และไม่แตะ MCP
+
 ## 4. Verification (เกณฑ์สำเร็จ)
 
 - [ ] busd health `ok` ภายใน 30s · MainPID เปลี่ยน (≠ before) · `version` ถูกต้อง · `queue_pending` ไม่หายผิดปกติ
@@ -97,7 +101,7 @@ curl -sf http://127.0.0.1:8099/v1/health
 
 ## 7. What NOT to do
 
-- ❌ ห้ามใช้ `scripts/restart-solocorp.sh` เป็นวิธี/หลักฐานสุขภาพ — ตรวจ `/health` ผิด route และ `pkill` ไม่ถาม
+- ⚠️ `scripts/restart-solocorp.sh` ผ่าน B5 fix แล้ว (`6994dac`) — ใช้เป็นวิธี restart busd ได้ แต่ **ไม่ใช่หลักฐานสุขภาพเดี่ยว**: ต้องมี health JSON หลัง restart, MainPID, RTO; ห้ามใช้กับ app `:8766` (script แตะเฉพาะ busd) และระวัง `SOLOCORP_REPO_DIR` default ชี้ `/data/projects/Lab-solocorp-os2.4`
 - ❌ ห้ามลบ/คัดลอก/แก้ `*.db-wal`, `*.db-shm` ด้วยมือ
 - ❌ ห้าม `kill -9` เป็นทางแรก
 - ❌ ห้าม restart ระหว่าง `pipeline_executor` กำลังประมวลผล task

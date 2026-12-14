@@ -216,7 +216,7 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 |:----:|:----------------------|:-----------------:|:-------------|
 | **(ก)** config deploy | SOP-04 rollback = `git revert HEAD` + push (`SOP-04:112–118`) · `docs/runbooks/registry-schema-rollback.md` | ❌ ไม่มีบันทึกการซ้อม | ไม่มี artifact hash · ไม่มี health check หลัง revert · SOP-04 ใช้ `HEAD` ตรง ๆ (revert ผิด commit ได้ถ้า HEAD ไม่ใช่ deploy commit) |
 | **(ข)** MCP restart + reconnect | `scripts/restart-mcp.sh` (dry-run เป็นค่าเริ่มต้น) + `opencode api …/connect` | 🟡 มีขั้นตอนเขียนไว้ + incident จริง 2026-11-30 (MCP failed จนกว่าจะ reconnect — `docs/STATUS.md:104`) แต่ไม่ใช่การซ้อมเต็ม | ยังไม่มี runbook ไฟล์เดียวที่ step-by-step + verify ครบทุก server |
-| **(ค)** app/busd restart | busd = systemd user unit `solocorp-bus.service` (active, MainPID 1175, v0.6.2, health ok ณ 2026-12-08) · `scripts/start-services.sh` · `scripts/restart-solocorp.sh` · app = `python -m solocorp_app --port 8766` (pid 1052321, HTTP 200) | 🟡 มี restart จริง 1 ครั้งพร้อม health before/after (`bus/evidence/2026-11-23/deploy-wave1/DEPLOY-REPORT.md` §2: MainPID 1252→84796, health ready 2s, v0.6.0→0.6.2) — เป็นการ deploy ไม่ใช่ rollback | มีวิธี supervise/สตาร์ท 2 แบบซ้อนกัน (systemd vs nohup/pkill) · `restart-solocorp.sh` ตรวจ health ผิด endpoint (§4 B5) |
+| **(ค)** app/busd restart | busd = systemd user unit `solocorp-bus.service` (active, MainPID 1175, v0.6.2, health ok ณ 2026-12-08) · `scripts/start-services.sh` · `scripts/restart-solocorp.sh` · app = `python -m solocorp_app --port 8766` (pid 1052321, HTTP 200) | 🟡 มี restart จริง 1 ครั้งพร้อม health before/after (`bus/evidence/2026-11-23/deploy-wave1/DEPLOY-REPORT.md` §2: MainPID 1252→84796, health ready 2s, v0.6.0→0.6.2) — เป็นการ deploy ไม่ใช่ rollback | มีวิธี supervise/สตาร์ท 2 แบบซ้อนกัน (systemd vs nohup/pkill) · `restart-solocorp.sh` ผ่าน B5 fix แล้ว (`6994dac`; ดู §4 B5) — ยังต้องซ้อม systemd unit จริง |
 
 **Runbook ฉบับใช้งานจริง (2026-12-15 — EX-9):** §3.3 → `docs/runbooks/rollback-config-deploy.md` · §3.4 → `docs/runbooks/rollback-mcp-restart.md` · §3.5 → `docs/runbooks/rollback-app-busd-restart.md` (แต่ละไฟล์มี owner Q11, emergency authority Q2, prerequisites, steps, verification, rollback-of-rollback, RTO rehearsal 2026-12-08 และ limits ที่ยัง unrehearsed)
 
@@ -245,7 +245,8 @@ git revert --no-edit <sha>
 
 # 3. validate ซ้ำ
 python3 scripts/validate-soul-profiles.py
-python3 scripts/export-codex-agents.py --validate-only
+python3 scripts/validate-opencode-config.py
+# (export-codex-agents.py ถูก archive 2026-11-22 → archive/multi-client/ รันจาก root ไม่ได้)
 
 # 4. ถ้า service อ่าน config → restart ตาม §3.4 หรือ §3.5 ตามชนิด
 # 5. verify
@@ -313,7 +314,7 @@ opencode api get "/api/mcp?location[directory]=$D"
 - busd = `solocorp-bus.service` (systemd user unit) active · MainPID `1175` · ExecStart `.venv/bin/python -m uvicorn central_bus.main:app --host 127.0.0.1 --port 8099` · health ok · version 0.6.2 · queue_pending 0 ✅
 - app = `python -m solocorp_app --port 8766` pid `1052321` · HTTP 200 ✅
 - มี WAL ของ DB จริง (`central_bus/bus.db-wal`, `cto.db-wal`, `unified_technical.db-wal`, …) ✅
-- มีวิธีสตาร์ทซ้อนกัน 3 แบบ: systemd unit (`docs/STATUS.md:104`) · `scripts/start-services.sh` (nohup) · `scripts/restart-solocorp.sh` (pkill)
+- มีวิธีสตาร์ทซ้อนกัน 3 แบบ: systemd unit (`docs/STATUS.md:104`) · `scripts/start-services.sh` (nohup) · `scripts/restart-solocorp.sh` (systemd unit ก่อน → fallback nohup; `pkill` เฉพาะ `--yes` — B5 fixed `6994dac`)
 
 **ข้อกำหนดเบื้องต้น:**
 1. **ระบุ supervisor ปัจจุบันก่อนทุกครั้ง:**
@@ -357,7 +358,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 **หลักฐานที่ต้องเก็บ:** health-before/after JSON · MainPID before/after · exit code ของ stop/start · log tail (`journalctl --user -u solocorp-bus` หรือ `/tmp/central_bus.log`) · RTO (วินาที)
 
 **ความเสี่ยง / สิ่งที่ห้ามทำ:**
-- ❌ **ห้ามใช้ `scripts/restart-solocorp.sh` เป็นหลักฐานสุขภาพ** — ตรวจ `/health` ซึ่งไม่มีจริง (busd มีเฉพาะ `/v1/health`: `central_bus/main.py:868`) และใช้ `pkill` โดยไม่ถาม (`restart-solocorp.sh:7–8, 14`) → ดู §4 B5
+- ✅ **อัปเดต 2026-12-15 — B5 fixed `6994dac`:** `scripts/restart-solocorp.sh` ใช้ `/v1/health` จริง · restart ผ่าน systemd unit `solocorp-bus` ก่อน · `pkill` เฉพาะเมื่อ `--yes` · wait ≤30s + exit code จริง · govctl/docker status only — ใช้เป็นวิธี restart busd ได้ แต่ยังต้องเก็บ health JSON/MainPID/RTO เอง และ script แตะเฉพาะ busd (ไม่ restart app `:8766`)
 - ❌ ห้ามลบ/คัดลอก/แก้ `*.db-wal`, `*.db-shm` ด้วยมือ
 - ❌ ห้าม `kill -9` เป็นทางแรก (WAL + งานที่กำลังเขียน เสี่ยงข้อมูลเสียหาย)
 - ❌ ห้าม restart ระหว่าง pipeline_executor กำลังประมวลผล task
@@ -392,7 +393,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | **B2** | `auto_qa_gate` ผ่านได้เมื่อถอด coverage ไม่ได้ | กลาง — เกณฑ์ coverage ถูกข้ามเงียบ | `auto_qa_gate.py:164–175` | ✅ ยืนยันจากโค้ด |
 | **B3** | Non-task message ถูก dequeue แล้วทิ้ง | ❓ ต้องยืนยันเจตนา | `pipeline_executor.py:46–53` · `central_bus/queue.py:121–143` | ✅ โค้ด · ❓ ผลกระทบ |
 | **B4** | Task หายเมื่อ `_dispatch` raise (เช่น timeout) | กลาง — งานถูก pop แล้วไม่มี retry/dead-letter | `pipeline_executor.py:48, 57, 89, 99` · `runner.py:30–33` · `queue.py:143` | ✅ ยืนยันจากโค้ด |
-| **B5** | `restart-solocorp.sh` ตรวจ health ผิด endpoint + `pkill` ไม่ถาม | กลาง (ops) | `restart-solocorp.sh:7–8, 14` · `central_bus/main.py:868` | ✅ ยืนยันจากโค้ด |
+| **B5** | `restart-solocorp.sh` ตรวจ health ผิด endpoint + `pkill` ไม่ถาม | กลาง (ops) | `restart-solocorp.sh:7–8, 14` · `central_bus/main.py:868` | 🟢 fixed `6994dac` (2026-12-08): systemd unit first · `/v1/health` · `pkill` only `--yes` · wait ≤30s + real exit code · test `tests/test_restart_solocorp_script.py` |
 
 ### 4.2 B1 — Verdict fail-open (บั๊กหลักที่ Owner brief ระบุ)
 
@@ -444,9 +445,10 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 - ไม่มี `try/except` ใน executor → `runner.py:30–33` บันทึก FAIL แล้ว re-raise แต่ message ถูก pop ไปแล้ว (`queue.py:143`) → ไม่มี retry/dead-letter
 - ผล: งานหายจากคิว พร้อม FAIL เพียงบรรทัดเดียว
 
-**B5 — `restart-solocorp.sh` ตรวจผิดและไม่ถาม** ✅
-- `restart-solocorp.sh:14`: curl `http://127.0.0.1:8099/health` — route นี้ไม่มี (busd มีเฉพาะ `/v1/health`: `central_bus/main.py:868`) และ `|| echo "busd check done …"` ทำให้ output ดูเหมือนผ่าน
-- `restart-solocorp.sh:7–8`: `pkill -f` โดยไม่ยืนยันก่อน
+**B5 — `restart-solocorp.sh` ตรวจผิดและไม่ถาม** 🟢 fixed `6994dac` (2026-12-08)
+- ของเดิม (ประวัติ): `restart-solocorp.sh:14`: curl `http://127.0.0.1:8099/health` — route นี้ไม่มี (busd มีเฉพาะ `/v1/health`: `central_bus/main.py:868`) และ `|| echo "busd check done …"` ทำให้ output ดูเหมือนผ่าน
+- ของเดิม (ประวัติ): `restart-solocorp.sh:7–8`: `pkill -f` โดยไม่ยืนยันก่อน
+- **แก้แล้ว:** commit `6994dac` — restart ผ่าน systemd user unit `solocorp-bus` ก่อน, fallback nohup, `pkill` เฉพาะเมื่อ `--yes` (ไม่ใส่ = exit 3), wait `/v1/health` ≤30s และคืน exit code จริง; มี regression test `tests/test_restart_solocorp_script.py`
 - ❌ ห้ามใช้สคริปต์นี้เป็นหลักฐานสุขภาพของ rollback (§3.5)
 
 ---
