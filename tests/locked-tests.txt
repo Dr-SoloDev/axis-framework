@@ -3,5 +3,11 @@
 #   <pytest nodeid> | owner=<name> | date=YYYY-MM-DD | reason=<short reason>
 # Blank lines and lines starting with '#' are ignored.
 # Changing a locked test requires: label `test-change` + reason + QA approval + spec version.
-# No entries yet: candidate list is proposed for CEO/CTO approval in
-# docs/plans/TEST-TRUST-POLICY-v1.0.md (§5). Do not add entries without approval.
+# Owner: CTO/QA (OQ1 resolved by CEO 2026-12-15). Approved by CEO 2026-12-15 (7 entries).
+tests/test_qa_signoff_gate_floor.py::test_floor_matches_ci_and_deploy_wrapper | owner=cto-qa | date=2026-12-15 | reason=locked X4/ADR-029 single 9% coverage floor across CI, /deploy and qa_signoff_gate
+tests/test_qa_signoff_gate_floor.py::test_validation_rejects_below_floor | owner=cto-qa | date=2026-12-15 | reason=locked X4 fail-closed QA sign-off gate below 9% floor
+tests/test_deploy_qa_gate.py::TestGateInvocation::test_runs_the_exact_ci_invocation | owner=cto-qa | date=2026-12-15 | reason=locked X5 /deploy runs the exact CI QA gate invocation
+tests/test_deploy_qa_gate.py::TestStopOnFailure::test_failed_gate_returns_nonzero_unchanged | owner=cto-qa | date=2026-12-15 | reason=locked X5 failing QA gate stops deploy with non-zero exit
+tests/test_evidence_retention.py::test_main_report_only_is_default_and_changes_nothing | owner=cto-qa | date=2026-12-15 | reason=locked Q12 report-only default never deletes silently
+tests/test_evidence_retention.py::test_delete_requires_confirm_flag | owner=cto-qa | date=2026-12-15 | reason=locked Q12 deletion requires explicit --confirm-delete
+tests/test_auto_qa_gate.py::test_gate_fails_closed_when_coverage_missing | owner=cto-qa | date=2026-12-15 | reason=locked B2 unreadable coverage fails closed (FAIL not PASS)
