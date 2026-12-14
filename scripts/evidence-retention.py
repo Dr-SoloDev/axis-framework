@@ -9,10 +9,17 @@ Owner decision (2026-12-08, recorded in
   can choose to keep or delete — **never delete silently**
 
 This tool is **report-only by default**. It scans files under the evidence root
-and classifies them into ``expired``, ``warn_7d``, ``warn_1d`` and ``active``.
+and classifies them into ``expired``, ``warn_7d``, ``warn_1d``, ``waived``,
+``unknown-date`` (mtime fallback — never deletable) and ``active``.
 Real deletion requires both ``--delete`` and ``--confirm-delete`` (explicit
 double opt-in), and has not been approved/run yet — see
 ``docs/runbooks/EVIDENCE-RETENTION.md``.
+
+Waivers (Q12c, CEO 2026-12-15): ``<root>/waivers/<YYYY-MM-DD>-waiver.json`` with
+``{paths|dir, kept_by, decided_at, expires_at, reason}``. An expired file
+covered by an active waiver becomes bucket ``waived`` until ``expires_at``;
+an expired waiver is reported and no longer covers files. Malformed waivers
+are fail-closed (exit 2).
 
 Age source order for each file:
 1. a ``YYYY-MM-DD`` directory segment in the path (repo convention
@@ -55,7 +62,13 @@ TIMESTAMP_KEYS = (
     "updated_at",
 )
 MAX_JSON_READ_BYTES = 1024 * 1024  # read at most 1 MiB of metadata
-BUCKETS = ("expired", "warn_7d", "warn_1d", "active")
+WAIVER_DIR_NAME = "waivers"
+WAIVER_FILENAME_RE = re.compile(r"^(?P<date>\d{4}-\d{2}-\d{2})-waiver\.json$")
+BUCKETS = ("expired", "warn_7d", "warn_1d", "waived", "unknown-date", "active")
+
+
+class WaiverError(ValueError):
+    """Malformed waiver record — fail-closed (never silently ignore)."""
 
 
 def parse_as_of(value: str | None) -> datetime:
@@ -179,7 +192,11 @@ def classify(days_left: float) -> str:
 
 def iter_files(root: Path) -> Iterator[Path]:
     """Yield regular files under ``root`` without following symlinks."""
+    waivers_dir = (root / WAIVER_DIR_NAME).resolve()
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        if Path(dirpath).resolve() == waivers_dir:
+            dirnames[:] = []
+            continue
         dirnames.sort()
         for name in sorted(filenames):
             path = Path(dirpath) / name
@@ -188,8 +205,109 @@ def iter_files(root: Path) -> Iterator[Path]:
             yield path
 
 
+def _require_str(obj: dict, key: str, header: str) -> str:
+    value = obj.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise WaiverError(f"{header}: '{key}' must be a non-empty string")
+    return value.strip()
+
+
+def _parse_waiver_timestamp(obj: dict, key: str, header: str) -> datetime:
+    value = obj.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise WaiverError(f"{header}: '{key}' must be a non-empty date/timestamp")
+    parsed = parse_timestamp_value(value)
+    if parsed is None:
+        raise WaiverError(f"{header}: '{key}' is not a valid date/timestamp: {value!r}")
+    return parsed
+
+
+def load_waivers(root: Path, as_of: datetime) -> dict[str, Any]:
+    """Load and validate ``<root>/waivers/<YYYY-MM-DD>-waiver.json`` files.
+
+    Fail-closed: any malformed file raises :class:`WaiverError`.
+    Returns ``{"active": [...], "expired": [...], "dir": ...}``.
+    """
+    waivers_dir = root / WAIVER_DIR_NAME
+    active: list[dict[str, Any]] = []
+    expired: list[dict[str, Any]] = []
+    if not waivers_dir.is_dir():
+        return {"active": active, "expired": expired, "dir": str(waivers_dir)}
+    for path in sorted(waivers_dir.iterdir()):
+        if path.is_dir() or not path.name.endswith(".json"):
+            continue
+        match = WAIVER_FILENAME_RE.match(path.name)
+        if not match:
+            raise WaiverError(
+                "waiver filename must be <YYYY-MM-DD>-waiver.json: " + path.name
+            )
+        try:
+            date.fromisoformat(match.group("date"))
+        except ValueError as exc:
+            raise WaiverError(f"invalid date in waiver filename: {path.name}") from exc
+        header = f"waivers/{path.name}"
+        try:
+            obj = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise WaiverError(f"{header}: invalid JSON ({exc})") from exc
+        if not isinstance(obj, dict):
+            raise WaiverError(f"{header}: top-level JSON must be an object")
+
+        paths = obj.get("paths")
+        directory = obj.get("dir")
+        if paths is None and directory is None:
+            raise WaiverError(f"{header}: requires 'paths' or 'dir'")
+        if paths is not None:
+            if not isinstance(paths, list) or not paths:
+                raise WaiverError(f"{header}: 'paths' must be a non-empty list")
+            if any(not isinstance(p, str) or not p.strip() for p in paths):
+                raise WaiverError(f"{header}: every entry in 'paths' must be a non-empty string")
+            paths = [p.strip() for p in paths]
+        if directory is not None:
+            if not isinstance(directory, str) or not directory.strip():
+                raise WaiverError(f"{header}: 'dir' must be a non-empty string")
+            directory = directory.strip()
+
+        kept_by = _require_str(obj, "kept_by", header)
+        reason = _require_str(obj, "reason", header)
+        decided_at = _parse_waiver_timestamp(obj, "decided_at", header)
+        expires_at = _parse_waiver_timestamp(obj, "expires_at", header)
+        if expires_at <= decided_at:
+            raise WaiverError(f"{header}: 'expires_at' must be after 'decided_at'")
+
+        record = {
+            "file": f"{WAIVER_DIR_NAME}/{path.name}",
+            "kept_by": kept_by,
+            "decided_at": decided_at.isoformat(),
+            "expires_at": expires_at.isoformat(),
+            "reason": reason,
+            "paths": paths,
+            "dir": directory,
+        }
+        if expires_at > as_of:
+            active.append(record)
+        else:
+            record["expired_at"] = expires_at.isoformat()
+            expired.append(record)
+    return {"active": active, "expired": expired, "dir": str(waivers_dir)}
+
+
+def _waiver_matches(record: dict[str, Any], rel_path: str) -> bool:
+    paths = record.get("paths")
+    if paths and rel_path in paths:
+        return True
+    directory = record.get("dir")
+    if directory:
+        d = directory.rstrip("/")
+        if rel_path == d or rel_path.startswith(d + "/"):
+            return True
+    return False
+
+
 def scan(root: Path, retention_days: int, as_of: datetime) -> dict[str, Any]:
     """Build the evidence retention report (read-only)."""
+    waivers = load_waivers(root, as_of)
+    active_waivers = waivers["active"]
     items: list[dict[str, Any]] = []
     for path in iter_files(root):
         try:
@@ -202,21 +320,31 @@ def scan(root: Path, retention_days: int, as_of: datetime) -> dict[str, Any]:
         days_left = seconds_left / 86400.0
         age_days = (as_of - ts).total_seconds() / 86400.0
         bucket = classify(days_left)
+        # Q12d: mtime fallback is unreliable (git checkout time) — never a
+        # delete candidate; report separately as unknown-date.
+        if source == "mtime":
+            bucket = "unknown-date"
         try:
             rel_path = str(path.relative_to(root))
         except ValueError:  # pragma: no cover - iter_files stays under root
             rel_path = str(path)
-        items.append(
-            {
-                "path": rel_path,
-                "size_bytes": size,
-                "bucket": bucket,
-                "age_days": round(age_days, 2),
-                "expires_at": expires_at.isoformat(),
-                "days_left": round(days_left, 2),
-                "timestamp_source": source,
-            }
-        )
+        item = {
+            "path": rel_path,
+            "size_bytes": size,
+            "bucket": bucket,
+            "age_days": round(age_days, 2),
+            "expires_at": expires_at.isoformat(),
+            "days_left": round(days_left, 2),
+            "timestamp_source": source,
+        }
+        if bucket == "expired":
+            for waiver in active_waivers:
+                if _waiver_matches(waiver, rel_path):
+                    item["bucket"] = "waived"
+                    item["waived_by"] = waiver["file"]
+                    item["waiver_expires_at"] = waiver["expires_at"]
+                    break
+        items.append(item)
 
     summary: dict[str, dict[str, int]] = {
         "total": {"count": len(items), "bytes": sum(i["size_bytes"] for i in items)}
@@ -233,11 +361,15 @@ def scan(root: Path, retention_days: int, as_of: datetime) -> dict[str, Any]:
         "root": str(root),
         "retention_days": retention_days,
         "as_of": as_of.isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "mode": "report-only",
+        "waivers": waivers,
         "policy": {
             "source": "docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md §11 Q12 (Owner 2026-12-08)",
             "warn_days": [WARN_7D_DAYS, WARN_1D_DAYS],
             "delete_default": "report-only (never deletes without --delete + --confirm-delete)",
+            "waivers": "bus/evidence/waivers/<YYYY-MM-DD>-waiver.json (Q12c)",
+            "unknown_date": "mtime fallback files are reported separately and are never delete candidates (Q12d)",
         },
         "summary": summary,
         "files": items,
@@ -273,18 +405,30 @@ def render_text(report: dict[str, Any], deleted: list[str] | None = None) -> str
         f"mode: {'delete' if deleted is not None else 'report-only (no files changed)'}",
         f"total: {summary['total']['count']} files / {summary['total']['bytes']} bytes",
     ]
+    waivers = report.get("waivers") or {}
+    if waivers.get("active") or waivers.get("expired"):
+        lines.append(
+            f"waivers: {len(waivers.get('active', []))} active · "
+            f"{len(waivers.get('expired', []))} expired"
+        )
+        for waiver in waivers.get("expired", []):
+            lines.append(
+                f"    ! expired waiver {waiver['file']} (expired {waiver['expires_at']})"
+            )
     for bucket in BUCKETS:
         info = summary[bucket]
-        lines.append(f"  {bucket}: {info['count']} files / {info['bytes']} bytes")
-        if bucket == "active":
+        label = "unknown-date (not deletable)" if bucket == "unknown-date" else bucket
+        lines.append(f"  {label}: {info['count']} files / {info['bytes']} bytes")
+        if bucket in ("active", "unknown-date"):
             continue
         for item in report["files"]:
             if item["bucket"] != bucket:
                 continue
+            waived = f", waived_by={item['waived_by']}" if item.get("waived_by") else ""
             lines.append(
                 f"    - {item['path']} ({item['size_bytes']} B, "
                 f"age {item['age_days']}d, expires {item['expires_at']}, "
-                f"source={item['timestamp_source']})"
+                f"source={item['timestamp_source']}{waived})"
             )
     if deleted is not None:
         lines.append(f"deleted: {len(deleted)} files")
@@ -359,7 +503,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    report = scan(root, args.retention_days, as_of)
+    try:
+        report = scan(root, args.retention_days, as_of)
+    except WaiverError as exc:
+        print(f"❌ waiver malformed: {exc}", file=sys.stderr)
+        return 2
     deleted: list[str] | None = None
     if args.delete and args.confirm_delete:
         expired_paths = [
