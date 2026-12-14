@@ -78,6 +78,22 @@ else
   TARGET="$ROOT"
 fi
 
+# --- 1b. symlink-alias guard ---
+# OpenCode keys MCP processes by the literal directory string. A path that
+# goes through a symlink (e.g. ~/projects -> /data/projects) is a second
+# location for the same repo → a duplicate MCP generation set (2026-12-15:
+# main repo opened via ~/projects got its own 10 processes on top of the
+# /data/projects set). Refuse instead of creating a second location.
+LITERAL_TARGET="$(cd "$TARGET" && pwd -L)"
+REAL_TARGET="$(cd "$TARGET" && pwd -P)"
+if [[ "$LITERAL_TARGET" != "$REAL_TARGET" ]]; then
+  echo "🔴 path goes through a symlink alias: $LITERAL_TARGET → $REAL_TARGET" >&2
+  echo "   OpenCode จะ key MCP location ตาม literal path → เกิด generation set ซ้ำกับ repo เดียวกัน" >&2
+  echo "   fix: ใช้ real path: $REAL_TARGET" >&2
+  echo "   (ดู docs/runbooks/WORKTREE-MCP-CONTRACT.md §2.5 — ตรวจ/เก็บกวาดด้วย scripts/restart-mcp.sh)" >&2
+  exit 1
+fi
+
 # --- 2. .venv symlink (absolute) ---
 VENV_LINK="$TARGET/.venv"
 

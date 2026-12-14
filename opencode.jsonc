@@ -414,6 +414,10 @@
   // 5. MCP Servers — Data Layer (per Owner agreement)
   // Central Bus: local stdio (MVP) — points to busd at 127.0.0.1:8099
   // CTO MCP (Phase 1): Architect + Engineering + QA in one process (C-Level, reports CEO)
+  // Every local axis_mcp server pins "protocol": "2026-07-28" — mcp==2.3.0
+  // speaks only that revision; OpenCode's default "auto" probe times out at 5s
+  // on slow worktree starts and falls back to legacy initialize -> reconnect
+  // fails (content-creator 2026-12-15). Guard: tests/test_mcp_protocol_pin.py
   // ------------------------------------------------------------
   "mcp": {
     "servers": {
@@ -431,6 +435,7 @@
       },
       "central-bus": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.bus_mcp"],
         "cwd": ".",
         "disabled": false,
@@ -443,6 +448,7 @@
       },
       "cto": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.cto.server"],
         "cwd": ".",
         "disabled": false,
@@ -455,6 +461,7 @@
       },
       "content-creator": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.content_mcp"],
         "cwd": ".",
         "disabled": false,
@@ -467,6 +474,7 @@
       },
       "departments": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.department_mcp"],
         "cwd": ".",
         "disabled": false,
@@ -479,6 +487,7 @@
       },
       "sales": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.sales_mcp"],
         "cwd": ".",
         "disabled": false,
@@ -491,6 +500,7 @@
       },
       "cmo": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.cmo_mcp"],
         "cwd": ".",
         "disabled": false,
@@ -503,6 +513,7 @@
       },
       "web3": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.web3_mcp"],
         "cwd": ".",
         "disabled": false,
@@ -515,6 +526,7 @@
       },
       "cfo": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.cfo_mcp"],
         "cwd": ".",
         "disabled": false,
@@ -527,6 +539,7 @@
       },
       "coo": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.coo"],
         "cwd": ".",
         "disabled": false,
@@ -539,6 +552,7 @@
       },
       "axis-status": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.status.server"],
         "cwd": ".",
         "disabled": false,

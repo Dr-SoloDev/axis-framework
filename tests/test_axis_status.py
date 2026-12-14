@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sqlite3
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -797,3 +799,182 @@ def test_git_probe_reads_repo_without_mutating():
     assert result["status"] in ("ok", "degraded")
     assert result["detail"]["head"]
     assert isinstance(result["detail"]["dirty_count"], int)
+
+
+# ── per-location MCP freshness (2026-12-15) ──────────────────────────────────
+# `python -m axis_mcp.*` imports axis_mcp from its cwd, so each MCP process
+# advertises the code in ITS OWN location. The status probe must compare the
+# process start against that location's axis_mcp/**/*.py — not the caller's
+# tree (which reported 18 false stale when a worktree was freshly checked out).
+
+
+def _loc_with_source(root: Path, name: str, mtime: float) -> Path:
+    loc = root / name
+    (loc / "axis_mcp").mkdir(parents=True)
+    src = loc / "axis_mcp" / "fake.py"
+    src.write_text("# fake\n", encoding="utf-8")
+    os.utime(src, (mtime, mtime))
+    return loc
+
+
+def _fake_mcp(pid: int, module: str, started_at: float, location: str | None) -> dict:
+    return {
+        "pid": pid,
+        "module": module,
+        "started_at": started_at,
+        "location": location,
+    }
+
+
+def test_mcp_freshness_is_per_location_now_caller_tree(tmp_path, monkeypatch):
+    now = time.time()
+    old_loc = _loc_with_source(tmp_path, "loc-current", now - 3600)
+    new_loc = _loc_with_source(tmp_path, "loc-stale", now + 60)
+    alias = tmp_path / "loc-current-alias"
+    alias.symlink_to(old_loc, target_is_directory=True)
+    no_axis = tmp_path / "loc-no-axis"
+    no_axis.mkdir()
+
+    # A fresh caller tree (what the old predicate compared against) must
+    # not matter: put a "newer than every process" source there.
+    caller = _loc_with_source(tmp_path, "caller", now + 120)
+    monkeypatch.setattr(sources, "PROJECT_ROOT", caller)
+    monkeypatch.setattr(sources, "PACKAGE_ROOT", caller / "axis_mcp")
+
+    processes = [
+        _fake_mcp(101, "axis_mcp.coo", now, str(old_loc)),
+        _fake_mcp(102, "axis_mcp.bus_mcp", now, str(alias)),  # symlink alias
+        _fake_mcp(103, "axis_mcp.departments.content_mcp", now, str(new_loc)),
+        _fake_mcp(104, "axis_mcp.status.server", now, str(no_axis)),
+    ]
+    monkeypatch.setattr(sources, "_mcp_processes", lambda: processes)
+
+    result = sources.probe_mcp_freshness()
+
+    assert result["status"] == "degraded"
+    assert result["fresh"] is False
+    assert result["detail"]["generations"] == 4
+    assert result["detail"]["stale_count"] == 1
+    assert result["detail"]["unknown_count"] == 1
+    by_pid = {row["pid"]: row for row in result["detail"]["processes"]}
+    assert by_pid[101]["state"] == "current" and by_pid[101]["fresh"] is True
+    assert by_pid[102]["state"] == "current"  # alias resolves to the same tree
+    assert by_pid[103]["state"] == "stale" and by_pid[103]["fresh"] is False
+    assert by_pid[104]["state"] == "unknown" and by_pid[104]["fresh"] is False
+    assert "per-location" in result["detail"]["freshness_method"]
+    assert "own location" in result["warning"]
+
+
+def test_mcp_freshness_all_locations_have_no_axis_tree_is_unknown(tmp_path, monkeypatch):
+    no_axis = tmp_path / "empty" / "loc"
+    no_axis.mkdir(parents=True)
+    monkeypatch.setattr(
+        sources,
+        "_mcp_processes",
+        lambda: [_fake_mcp(201, "axis_mcp.coo", time.time(), str(no_axis))],
+    )
+
+    result = sources.probe_mcp_freshness()
+
+    assert result["status"] == "unknown"
+    assert result["fresh"] is False
+    assert result["detail"]["stale_count"] == 0
+    assert result["detail"]["unknown_count"] == 1
+    assert "axis_mcp/ source tree" in result["warning"]
+
+
+def test_mcp_freshness_real_stale_process_is_still_caught(tmp_path, monkeypatch):
+    """Fail-closed: a process really older than its own source is STALE."""
+    now = time.time()
+    loc = _loc_with_source(tmp_path, "loc", now - 10)
+    os.utime(loc / "axis_mcp" / "fake.py", (now - 10, now - 10))
+    monkeypatch.setattr(
+        sources,
+        "_mcp_processes",
+        lambda: [_fake_mcp(301, "axis_mcp.cto.server", now - 60, str(loc))],
+    )
+
+    result = sources.probe_mcp_freshness()
+
+    assert result["status"] == "degraded"
+    assert result["detail"]["stale_count"] == 1
+    assert "axis_mcp.cto.server" in result["warning"]
+
+
+def test_content_restart_required_is_per_location(tmp_path, monkeypatch):
+    now = time.time()
+    content_dir = tmp_path / "central_bus" / "content"
+    content_dir.mkdir(parents=True)
+    (content_dir / "artifact.md").write_text("x", encoding="utf-8")
+    monkeypatch.setattr(sources, "PROJECT_ROOT", tmp_path)
+
+    current_loc = _loc_with_source(tmp_path, "loc-current", now - 3600)
+    alias = tmp_path / "loc-current-alias"
+    alias.symlink_to(current_loc, target_is_directory=True)
+    stale_loc = _loc_with_source(tmp_path, "loc-stale", now + 60)
+    no_axis = tmp_path / "loc-no-axis"
+    no_axis.mkdir()
+
+    def content_proc(pid: int, location: Path) -> dict:
+        return _fake_mcp(
+            pid, "axis_mcp.departments.content_mcp", now, str(location)
+        )
+
+    # current (via symlink alias) → restart_required False
+    monkeypatch.setattr(
+        sources, "_mcp_processes", lambda: [content_proc(1, alias)]
+    )
+    result = sources.probe_content()
+    assert result["status"] == "ok"
+    assert result["detail"]["restart_required"] is False
+    assert result["detail"]["processes"][0]["state"] == "current"
+
+    # stale in its own location → degraded / True (never masked by caller tree)
+    monkeypatch.setattr(
+        sources, "_mcp_processes", lambda: [content_proc(2, stale_loc)]
+    )
+    result = sources.probe_content()
+    assert result["status"] == "degraded"
+    assert result["detail"]["restart_required"] is True
+    assert "own location" in result["warning"]
+
+    # location without axis_mcp/ → unknown, not stale
+    monkeypatch.setattr(
+        sources, "_mcp_processes", lambda: [content_proc(3, no_axis)]
+    )
+    result = sources.probe_content()
+    assert result["status"] == "unknown"
+    assert result["detail"]["restart_required"] is None
+    assert "no axis_mcp/" in result["warning"]
+
+
+def test_freshness_state_unknown_never_counts_as_stale():
+    assert sources.freshness_state(None, 1000.0) == "unknown"
+    assert sources.freshness_state(1000.0, None) == "unknown"
+    assert sources.freshness_state(1000.0, 1001.0) == "current"
+    assert sources.freshness_state(1000.0, 1001.01) == "stale"
+    # is_fresh stays the boolean alias used by the legacy tolerance test
+    assert sources.is_fresh(1000.0, None) is False
+
+
+def test_proc_location_and_start_time_from_real_process(tmp_path):
+    real = tmp_path / "real"
+    (real / "axis_mcp").mkdir(parents=True)
+    alias = tmp_path / "alias"
+    alias.symlink_to(real, target_is_directory=True)
+    proc = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(30)"],
+        cwd=str(alias),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        time.sleep(0.3)
+        # /proc/<pid>/cwd is kernel-resolved → alias reads back as realpath
+        assert sources._proc_location(proc.pid) == os.path.realpath(real)
+        started = sources._proc_start_epoch(proc.pid)
+        assert started is not None
+        assert abs(started - time.time()) < 15
+    finally:
+        proc.kill()
+        proc.wait(timeout=5)

@@ -54,7 +54,7 @@
 | `busd` | 25 | ✅ | `GET http://127.0.0.1:8099/v1/health` + `X-API-Key` | status, queue pending/failed/dead, rules_in_sync, uptime, version |
 | `cto` | 20 | — | health probe / DB ที่ประกาศ | architect/engineering/qa, db, cache |
 | `content` | 15 | — | artifact/registry + runtime metadata | specialists, `restart_required`, module registry |
-| `mcp_freshness` | 15 | ✅ | `stat /proc/<pid>` + mtime ใต้ `axis_mcp/` | generations, fresh, `process_started_at` |
+| `mcp_freshness` | 15 | ✅ | `/proc/<pid>/stat` field 22 + mtime ใต้ `axis_mcp/` **ของ cwd แต่ละ process** (per-location, amended 2026-12-15) | generations, fresh/state, `process_started_at`, `location`, `unknown_count` |
 | `git` | 10 | — | `git rev-parse`, `git status --porcelain` | HEAD, branch, dirty count |
 | `browse` | 10 | — | `browse status --json` / relay endpoint | relay up, extension paired |
 | `codegraph` | 5 | — | `codegraph_status` / CLI | files, nodes, edges, size |
@@ -88,6 +88,11 @@
 
 - MCP fresh = `process_started_at > newest_source_mtime + 1s`
   (tolerance เดียวกับ `axis_mcp/runtime_freshness.py`)
+  — **per-location (amended 2026-12-15):** `newest_source_mtime` = newest `axis_mcp/**/*.py`
+  ใต้ realpath cwd ของ process นั้น (ที่ `python -m` import โค้ดจริง) ไม่ใช่ tree ของ caller;
+  location ที่ไม่มี `axis_mcp/` → `unknown` ไม่นับ stale
+- `process_started_at` = `/proc/<pid>/stat` field 22 + `btime` (fallback `ps -o etimes`);
+  **ห้ามใช้** mtime ของ directory `/proc/<pid>` (kernel bump ระหว่างรัน)
 - Content fresh = `runtime.restart_required == false`
 - `fresh=false` → warning: “process เก่ากว่าซอร์ส → restart ก่อนเชื่อผล”
 - ต้องทดสอบด้วยการแตะไฟล์ระหว่าง process รัน (D3)

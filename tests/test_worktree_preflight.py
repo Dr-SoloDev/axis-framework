@@ -138,6 +138,44 @@ def test_scripts_have_no_destructive_commands():
         assert not re.search(r"\brm\s", text), path
 
 
+def test_preflight_location_path_advisory_alias(main_repo, tmp_path):
+    """Alias path is surfaced as an advisory (ok stays True — never blocks)."""
+    alias = tmp_path / "alias-main"
+    alias.symlink_to(main_repo, target_is_directory=True)
+    sb = load_bootstrap(main_repo)
+    sb.BASE = alias
+    result = sb.preflight_location_path()
+    assert result["ok"] is True
+    assert result["status"] == "alias_path"
+    assert "symlink" in result["detail"]
+    assert "restart-mcp.sh" in result["fix"]
+
+
+def test_preflight_all_includes_location_advisory(main_repo):
+    sb = load_bootstrap(main_repo)
+    pf = sb.preflight_all()
+    assert "location" in pf
+    assert pf["location"]["ok"] is True
+
+
+@requires_host_venv
+def test_fix_only_through_symlink_alias_is_refused(main_repo, tmp_path):
+    """worktree-setup refuses a path that goes through a symlink alias."""
+    alias = tmp_path / "alias-main"
+    alias.symlink_to(main_repo, target_is_directory=True)
+    script = main_repo / "scripts" / "worktree-setup.sh"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(SETUP_SH, script)
+    proc = subprocess.run(
+        ["bash", str(alias / "scripts" / "worktree-setup.sh"), "--fix-only"],
+        capture_output=True,
+        text=True,
+    )
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == 1, out
+    assert "symlink alias" in out
+
+
 @requires_host_venv
 def test_fix_only_main_checkout_is_noop(main_repo):
     """--fix-only on a main checkout refuses to touch a working real .venv."""
