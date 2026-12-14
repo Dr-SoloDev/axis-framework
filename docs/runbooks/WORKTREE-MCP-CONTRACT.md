@@ -179,4 +179,4 @@ Hook แนะนำ (optional, ไม่บังคับเพราะ workt
 
 **แก้:** ทุก local AXIS server ใน `opencode.jsonc` → `"protocol": "2026-07-28"` (pin — ไม่ probe, ไม่ fallback legacy) — guard test: `tests/test_mcp_protocol_pin.py`
 **หลักฐาน:** หลังเพิ่ม pin, host reload config location stellar-comet → 10/10 connected (content-creator tools=29, ไม่มี probe warning), เรียก `content_department_info` จริงได้, `runtime.status = current`
-**ทางเลือกที่ยังไม่ใช้ (PARKED — ห้าม implement):** `"pool": true` (local; แชร์ connection เดียวข้าม directory ที่ config เหมือนกัน — เฉพาะ 2026-07-28) — Owner ขอ discuss หลัง PR 2026-12-15 เสร็จ; ต้องตัดสินเรื่อง cwd/workspace ต่อ location ก่อน
+**ทางเลือกที่ยังไม่ใช้ (PARKED — ห้าม implement):** `"pool": true` (local; แชร์ connection เดียวข้าม directory ที่ config เหมือนกัน — เฉพาะ 2026-07-28) — audit 2026-12-15: **NO-GO** สำหรับ 10 local `axis_mcp` servers (location-bound 10/10 + pool key รวม resolved cwd → ไม่แชร์ข้าม location อยู่แล้ว) — ดู [`docs/plans/POOL-AUDIT-D1.md`](../plans/POOL-AUDIT-D1.md)
