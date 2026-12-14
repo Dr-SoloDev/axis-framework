@@ -1,0 +1,7 @@
+# Locked tests manifest — tests that freeze agreed behavior (SDLC phase2 §2.4).
+# One entry per line:
+#   <pytest nodeid> | owner=<name> | date=YYYY-MM-DD | reason=<short reason>
+# Blank lines and lines starting with '#' are ignored.
+# Changing a locked test requires: label `test-change` + reason + QA approval + spec version.
+# No entries yet: candidate list is proposed for CEO/CTO approval in
+# docs/plans/TEST-TRUST-POLICY-v1.0.md (§5). Do not add entries without approval.
