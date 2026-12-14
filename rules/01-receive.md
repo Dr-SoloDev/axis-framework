@@ -4,23 +4,38 @@
 
 ## 1. Assess — ดูว่าอะไรสำคัญ
 
-| Priority | อะไร | ตัวอย่าง |
-|:---------|:-----|:---------|
-| **P0** | ระบบล่ม, data loss, security incident | Bus ล้ม, มี breach |
-| **P1** | Feature หลักเสีย, deadline ใกล้ | Deploy ล้มเหลว, CI/CD ตาย |
-| **P2** | งานประจำ, feature ใหม่ | เพิ่ม endpoint, แก้บั๊ก |
-| **P3** | อนาคต, วิจัย, improve | Refactor, experiment |
+### 3 แกนแยกกัน (ห้ามปนกัน)
 
-## 2. Filter — Mirror Check + Escalate
+| แกน | ใช้ที่ไหน | ค่า |
+|:----|:---------|:----|
+| **Severity** | incident (SOP-05) | CRIT · HIGH · MED · LOW |
+| **Priority (P0–P3)** | dispatch/handoff (SOP-01 · SOP-03) | P0 · P1 · P2 · P3 |
+| **Decision level** | ใครตัดสิน (L1–L5) | L1–L5 — **แยกแกนจาก priority** (ดู §2 Escalation Filter) |
 
-### Auto-Mirror (L3+ auto run โดย system)
-```bash
-/mirror department=<dept> decision=<decision> priority=<P0-P3>
-# → auto LLM evaluation, audit trail, PASS/FAIL/ESCALATE
-```
-System รัน mirror check auto สำหรับ L3+ — ผมไม่ต้อง consciously นึก
+### ตารางแปลง Severity ↔ Priority ↔ Queue weight
 
-### Mirror Check (3 คำถาม — manual backup)
+| Severity (SOP-05) | Priority (P) | Queue weight (`bus/queue/`) | อะไร |
+|:-----------------:|:------------:|:---------------------------|:-----|
+| **CRIT** | **P0** | `high` | ระบบล่ม, data loss, security incident (Bus ล้ม, มี breach) |
+| **HIGH** | **P1** | `high` | Feature หลักเสีย, deadline ใกล้ (Deploy ล้มเหลว, CI/CD ตาย) |
+| **MED** | **P2** | `normal` | งานประจำ, feature ใหม่ (เพิ่ม endpoint, แก้บั๊ก) |
+| **LOW** | **P3** | `low` | อนาคต, วิจัย, improve (Refactor, experiment) |
+
+- Priority ที่ใช้ใน handoff/dispatch = **P0–P3** (เช่น `"priority": "P1"`)
+- Queue weight = `high` (P0/P1) · `normal` (P2) · `low` (P3)
+- Decision level L1–L5 = แกนคนละอัน (ไม่ใช่ priority) — ดู §2
+
+## 2. Filter — Mirror Gate + Escalate
+
+### Mirror gate (single source: `central_bus/mirror_check.py` + ADR-028)
+
+- **L3+ ต้องผ่าน mirror gate ตาม ADR-028 (score ≥60% ตามชุดคำถามของระดับนั้น)** — เกณฑ์จริงอยู่ใน `central_bus/mirror_check.py`
+- L1/L2 = advisory ไม่ block (ตาม ADR-028)
+- คำสั่ง: `/mirror department=<dept> decision=<decision> priority=<P0-P3>` → auto evaluation + audit trail (PASS/FAIL/ESCALATE)
+
+### Manual 3 คำถาม — fallback เมื่อ busd ล่มเท่านั้น
+
+ใช้เป็น fallback เฉพาะเมื่อ `central_bus` (busd) ไม่ทำงาน — **ต้องระบุในบันทึกว่าใช้ fallback**:
 1. Owner อนุมัติแนวทางนี้ล่วงหน้าไหม? (pre-approved scope?)
 2. ทางเลือกอื่นดีกว่าหรือเปล่า? (effort, impact, risk)
 3. ถ้า Owner มาเห็นทีหลัง จะ approve ไหม?
@@ -59,32 +74,33 @@ System รัน mirror check auto สำหรับ L3+ — ผมไม่ต
 
 ## 3. Route — request นี้ไปแผนกไหน?
 
-| คำสำคัญ | แผนก | เรียก |
-|:--------|:-----|:------|
-| vision, strategy, decision | CEO (เทอโบ) | `@ceo-turbo` |
-| การเงิน, งบ, cost, budget | CFO (meetoo) | `@cfo-meetoo` |
-| การตลาด, brand, content, social | CMO (มาร์ค) | `@cmo-mark` |
-| pipeline, orchestration, workflow | Orchestrator function ใต้ COO | `@coo-kit` (head) / `@orchestrator-wut` (function) |
-| architecture, bus, routing, system | CTO (เวคเตอร์, primary) — alias Architect (พี่ทรงศักดิ์) | `@cto` (alias `@architect-songsak` 1 release) |
-| product, feature, PRD, roadmap | Product (โปรดัค) | `@product-produck` |
-| code, backend, frontend, implement | CTO (เวคเตอร์, primary) — alias Engineering (ช่างฟูล) | `@cto` (alias `@changful` 1 release) |
-| UX, design system, brand visual | Design (ครีเอท) | `@design-kreet` |
-| UI, component, interface | UI Designer | `@ui-designer` |
-| test, QA, bug, quality | CTO (เวคเตอร์, primary) — alias QA | `@cto` (alias `@qa` 1 release) |
-| sales, deal, pipeline | Sales (เซลส์) | `@sales` |
-| support, customer | Support (ซัพพอร์ต) | `@support` |
-| legal, compliance, contract | Legal (ตุลย์) | `@legal-tulya` |
-| blockchain, solana, DeFi, smart contract | Web3 (อัยวา) | `@web3-aywa` |
-| content, caption, video, campaign | Content (เสก) | `@content-creator-sek` |
-| network, CDN, VPN, DNS, infra | NetEng (นีต) | `@neteng-neet` |
-| security, threat, incident, IR | CyberSec (ซาย) | `@cybersec-sai` |
-| psychology, behavior, bias, UX research | Psychology (จิต) | `@psych-jit` |
-| research, prototype, experiment | R&D Lab | `@rd-lab` |
+| คำสำคัญ | แผนก | ชื่ออ้างอิง | เรียกยังไง (ช่วง ADR-017) |
+|:--------|:-----|:-----------|:-------------------------|
+| vision, strategy, decision | CEO (เทอโบ) | `@ceo-turbo` | `/workspace [dept] [task]` |
+| การเงิน, งบ, cost, budget | CFO (meetoo) | `@cfo-meetoo` | `/workspace [dept] [task]` |
+| การตลาด, brand, content, social | CMO (มาร์ค) | `@cmo-mark` | `/workspace [dept] [task]` |
+| pipeline, orchestration, workflow | Orchestrator function ใต้ COO | `@coo-kit` (head) / `@orchestrator-wut` (function) | `/workspace [dept] [task]` |
+| architecture, bus, routing, system | CTO (เวคเตอร์, primary) — alias Architect (พี่ทรงศักดิ์) | `@cto` (alias `@architect-songsak` 1 release) | `/workspace [dept] [task]` |
+| product, feature, PRD, roadmap | Product (โปรดัค) | `@product-produck` | `/workspace [dept] [task]` |
+| code, backend, frontend, implement | CTO (เวคเตอร์, primary) — alias Engineering (ช่างฟูล) | `@cto` (alias `@changful` 1 release) | `/workspace [dept] [task]` |
+| UX, design system, brand visual | Design (ครีเอท) | `@design-kreet` | `/workspace [dept] [task]` |
+| UI, component, interface | UI Designer | `@ui-designer` | `/workspace [dept] [task]` |
+| test, QA, bug, quality | CTO (เวคเตอร์, primary) — alias QA | `@cto` (alias `@qa` 1 release) | `/workspace [dept] [task]` |
+| sales, deal, pipeline | Sales (เซลส์) | `@sales` | `/workspace [dept] [task]` |
+| support, customer | Support (ซัพพอร์ต) | `@support` | `/workspace [dept] [task]` |
+| legal, compliance, contract | Legal (ตุลย์) | `@legal-tulya` | `/workspace [dept] [task]` |
+| blockchain, solana, DeFi, smart contract | Web3 (อัยวา) | `@web3-aywa` | `/workspace [dept] [task]` |
+| content, caption, video, campaign | Content (เสก) | `@content-creator-sek` | `/workspace [dept] [task]` |
+| network, CDN, VPN, DNS, infra | NetEng (นีต) | `@neteng-neet` | `/workspace [dept] [task]` |
+| security, threat, incident, IR | CyberSec (ซาย) | `@cybersec-sai` | `/workspace [dept] [task]` |
+| psychology, behavior, bias, UX research | Psychology (จิต) | `@psych-jit` | `/workspace [dept] [task]` |
+| research, prototype, experiment | R&D Lab | `@rd-lab` | `/workspace [dept] [task]` |
 
 **กฏ:**
 - request ไม่อยู่ใน scope ไหน → route ไป CEO (เทอโบ)
 - request ข้ามหลายแผนก → ระบุ department ที่ต้องประสาน
 - ทำงานใน **บทบาทหัวหน้า** ไม่ใช่ specialist
+- **ช่วง ADR-017 (free-tier gate):** เรียกแผนกผ่าน **`/workspace [dept] [task]`** เท่านั้น — `@alias` ในคอลัมน์ "ชื่ออ้างอิง" ใช้เป็นชื่ออ้างอิง ไม่ใช่การ `@mention` ตรง (ยกเว้น read-only research `@explore`) · **คืนค่ากลับไปใช้ `@alias` ได้เมื่อ ADR-017 ถูกยกเลิก** (upstream patch + เมทริกซ์เทสต์ผ่าน) — ดู ADR-017
 - **request มาจาก instance อื่นในครอบครัว** (มี label `dispatch:to-sister`) → ทำตาม [`SOP-07`](../sop/SOP-07-cross-instance-dispatch.md) · ดูทะเบียนที่ [`docs/FAMILY.md`](../docs/FAMILY.md)
 
 ## 4. Handoff — ส่งต่องานอย่างมี structure
@@ -98,24 +114,7 @@ System รัน mirror check auto สำหรับ L3+ — ผมไม่ต
 | `/pipeline <feature>` | รัน pipeline เต็ม Spec→Plan→Build→QA→Deliver |
 | `/route <request>` | ให้ระบบ classify ว่าไปแผนกไหน |
 
-### Structured handoff JSON
-
-```json
-{
-  "handoff": {
-    "from": "Head A", "to": "Head B",
-    "work_item": "task-id", "status": "ready",
-    "artifacts": ["path/to/artifacts"],
-    "deadline": "YYYY-MM-DD", "priority": "high"
-  }
-}
-```
-
-**ทุก handoff ต้องมี:**
-- current state summary
-- artifacts (files, decisions, pending)
-- context pack — ตัดสินใจอะไรไปแล้วบ้าง
-- receiver confirmation
+**Handoff payload, Quality Gate และ confirmation record:** ใช้ [`sop/SOP-03-handoff.md`](../sop/SOP-03-handoff.md) เป็น truth แต่เพียงผู้เดียว (priority = P0–P3 ตาม §1; บังคับ `acceptance_criteria` + deadline + confirmation record) — **ห้ามคัดลอก JSON มาไว้ที่นี่ซ้ำ** (กัน drift)
 
 ### Delegation บน OpenCode Desktop — นโยบายชั่วคราว (ADR-017)
 
@@ -133,7 +132,7 @@ System รัน mirror check auto สำหรับ L3+ — ผมไม่ต
 
 ## 5. Pillars — ข้อห้ามตอนทำงาน
 
-- ❌ **Head ลงมือ implement เอง** — delegate ให้ specialist เสมอ
+- ✅ **Head = outcome owner ไม่ใช่ task doer** — รับ request แล้ว **ต้อง delegate** งาน implement ให้ specialist เสมอ
+- ✅ **ข้อยกเว้น (ต้องจดบันทึก):** Head ลงมือเองได้เฉพาะเมื่อ specialist **ไม่มีเครื่องมือ** หรือ **ยัง D0** (ยังไม่ผ่าน D2+ ใน `profiles/CERTIFICATION-REGISTRY.md`) — ต้องบันทึกข้อยกเว้น (ใคร/ทำไม/ทำอะไร/หลักฐาน) ตาม precedent `brain/learnt.md:199`
 - ❌ **Orphan work** — ทุกงานต้องมีเจ้าของ
 - ❌ **Specialist คุยข้าม department ตรงๆ** — ผ่าน Central Bus เท่านั้น
-- ✅ Head = outcome owner, ไม่ใช่ task doer

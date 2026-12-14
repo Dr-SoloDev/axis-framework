@@ -25,6 +25,7 @@
     "artifacts": ["path/to/artifact1", "path/to/artifact2"],
     "pending": ["สิ่งที่ receiver ต้องทำ"],
     "decisions": [{"decision": "...", "rationale": "...", "by": "..."}],
+    "acceptance_criteria": ["เกณฑ์ที่วัดได้ 1", "เกณฑ์ที่วัดได้ 2"],
     "deadline": "YYYY-MM-DD",
     "priority": "P0 | P1 | P2 | P3",
     "context": "context pack หรือ reference"
@@ -32,9 +33,9 @@
 }
 ```
 
-### 3. Mirror Check
-- ถ้า L3+ → รัน Mirror Check ก่อนส่ง
-- Check: "Dr.solodev จะทำแบบนี้ไหม?"
+### 3. Mirror Gate
+- ถ้า L3+ → ผ่าน mirror gate ตาม ADR-028 (L3+ ≥60%) ก่อนส่ง — single source = `central_bus/mirror_check.py`
+- manual 3 คำถาม ("Dr.solodev จะทำแบบนี้ไหม?") = fallback เฉพาะเมื่อ busd ล่ม — ต้องระบุในบันทึก
 
 ### 4. Record
 - บันทึก handoff ใน `bus/dispatch/` หรือ `bus/queue/`
@@ -125,7 +126,7 @@ Sender                    Receiver              System
 - ❌ ไม่อนุญาตให้ handoff โดยไม่มี acceptance criteria
 - ❌ ไม่อนุญาตให้ handoff โดยไม่มี deadline
 - ❌ ไม่อนุญาตให้ department เริ่มทำงานถ้า handoff ยังไม่มี confirmation record
-- ✅ ทุก handoff ต้องระบุ priority
+- ✅ ทุก handoff ต้องระบุ priority (P0–P3; queue weight P0/P1→`high` · P2→`normal` · P3→`low` ตาม `rules/01-receive.md` §1)
 - ✅ ทุก handoff ต้องมี confirmation record (acknowledged) ก่อนเริ่ม execution
 
 ## Integration Scripts

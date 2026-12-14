@@ -1,9 +1,9 @@
-# Test Trust Policy — locked / flaky / forbidden (v1.0 draft)
+# Test Trust Policy — locked / flaky / forbidden (v1.0)
 
-> **Status:** 🟡 DRAFT v1.0 — infra implemented 2026-12-15; **รอ CTO/QA ประกาศใช้** (EX-7) และรอ CEO/CTO อนุมัติรายการ locked ที่เสนอ (§5)
+> **Status:** ✅ DECLARED / ACTIVE (2026-12-15) — CEO อนุมัติ (L4) 2026-12-15: ประกาศใช้ policy (EX-7) · locked candidates 7 รายการอนุมัติแล้ว → `tests/locked-tests.txt` · OQ1 = manifest `tests/locked-tests.txt` owner CTO/QA · **CI diff locked-manifest enforcement = follow-up (แยกงาน ยังไม่มีในรอบนี้)**
 > **Source (truth):** `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §2.4 (locked tests) · §2.6 (flaky) · §2.7 (forbidden list) · EX-7
 > **Related:** `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §6.1 · `pytest.ini` · `tests/locked-tests.txt` · `tests/test_test_policy.py`
-> **Scope:** policy + markers + manifest + guard tests เท่านั้น — ยังไม่มีเทสต์ใดถูก lock/flaky และไม่ได้แก้กฎเกินข้อความใน SDLC
+> **Scope:** policy + markers + manifest + guard tests เท่านั้น — locked tests 7 รายการใน manifest; ยังไม่มีเทสต์ถูก mark flaky; ไม่ได้แก้กฎเกินข้อความใน SDLC
 
 ---
 
@@ -23,11 +23,11 @@
 
 **ข้อควรระวัง (ตาม §2.4):** ล็อกเฉพาะเทสต์ที่สำคัญต่อพฤติกรรมจริง (gate, security, handoff, queue) ไม่ใช่ทั้ง suite
 
-**สถานะวันนี้ (2026-12-15):**
-- ✅ marker + manifest (ยังว่าง) + guard tests (`tests/test_test_policy.py`) ลงทะเบียนแล้ว
-- ❓ ยังไม่มี locked test สักตัว — รายการที่เสนออยู่ใน §5 ต้องให้ CEO/CTO อนุมัติก่อนเพิ่มเข้า manifest
-- ❓ OQ1 (ใครเป็นเจ้าของ manifest และเก็บที่ไหน `tests/` vs `bus/evidence/`) ยังเป็นคำถามเปิดของ CTO/QA — ตอนนี้ใช้เส้นทางที่ §2.4 เสนอ (`tests/locked-tests.txt`) จนกว่าจะมีคำตัดสิน
-- 🟡 การบังคับใช้เชิงกลไก (CI diff locked manifest) ยังเป็นงานโค้ดภายหลังตาม §2.4
+**สถานะวันนี้ (2026-12-15 — ACTIVE):**
+- ✅ marker + manifest + guard tests (`tests/test_test_policy.py`) ลงทะเบียนแล้ว
+- ✅ **locked tests 7 รายการ** อนุมัติโดย CEO 2026-12-15 และบันทึกใน `tests/locked-tests.txt` (`owner=cto-qa`, `date=2026-12-15`) — ดู §5
+- ✅ **OQ1 resolved (CEO 2026-12-15):** manifest = `tests/locked-tests.txt` · owner = CTO/QA
+- 🟡 การบังคับใช้เชิงกลไก (CI diff locked manifest) = **follow-up แยกงาน** (ยังไม่มีในรอบนี้ ตาม §2.4)
 
 ## 2. Flaky test policy (§2.6)
 
@@ -39,7 +39,7 @@
 | ผลต่อ deploy | ถ้า flaky ครอบเส้นทางสำคัญ (deploy gate, security, handoff) → **เป็นตัว block** ไม่ใช่แค่หมายเหตุ |
 | Precedent | `live` marker ถูก quarantine ออกจาก CI gate 2026-11-22 (`pytest.ini`) |
 
-**สถานะวันนี้:** marker `flaky` ลงทะเบียนใน `pytest.ini`; guard test บังคับว่า marker ต้องมี `owner`, `ticket`, `deadline` ทุกครั้งที่ใช้ · **ยังไม่มีเทสต์ใดถูก mark flaky** (ไม่เดารายชื่อ — ถ้าพบ flaky ให้เพิ่มพร้อม metadata ตามรูปแบบ)
+**สถานะวันนี้:** policy ACTIVE 2026-12-15; marker `flaky` ลงทะเบียนใน `pytest.ini`; guard test บังคับว่า marker ต้องมี `owner`, `ticket`, `deadline` ทุกครั้งที่ใช้ · **ยังไม่มีเทสต์ใดถูก mark flaky** (ไม่เดารายชื่อ — ถ้าพบ flaky ให้เพิ่มพร้อม metadata ตามรูปแบบ)
 
 ## 3. Forbidden list (§2.7)
 
@@ -61,11 +61,11 @@
   - manifest ทุกบรรทัด parse ได้, nodeid ชี้ไฟล์ที่มีอยู่จริง, ไม่ซ้ำ
   - เทสต์ที่ mark `locked` ต้องปรากฏใน manifest
   - เทสต์ที่ mark `flaky` ต้องมี `owner`, `ticket`, `deadline` (YYYY-MM-DD)
-- ยังไม่มี CI enforcement ของ diff locked manifest (ตาม §2.4 เป็นงานภายหลัง)
+- CI enforcement ของ diff locked manifest = **follow-up แยกงาน** (ยังไม่มีในรอบนี้ ตาม §2.4)
 
-## 5. ข้อเสนอรายการ locked (รอ CEO/CTO อนุมัติ — ยังไม่ lock)
+## 5. รายการ locked ที่อนุมัติแล้ว (CEO 2026-12-15) — 7 รายการ
 
-> ห้ามเพิ่มเข้า `tests/locked-tests.txt` จนกว่าจะอนุมัติ (ไม่เดาเอง)
+> CEO อนุมัติทั้ง 7 รายการ 2026-12-15 → บันทึกใน `tests/locked-tests.txt` (`owner=cto-qa`, `date=2026-12-15`) แล้ว · ไม่มีรายการอื่นที่รออนุมัติ · CI diff locked-manifest enforcement เป็น follow-up แยกงาน
 
 | ข้อเสนอ nodeid | เหตุผล |
 |:---|:---|
@@ -82,3 +82,4 @@
 | version | date | change | by |
 |:--------|:-----|:-------|:---|
 | v1.0-draft | 2026-12-15 | สร้าง policy draft จาก SDLC phase2 §2.4/2.6/2.7 + markers + empty manifest + guard tests; เสนอ locked candidates รอ CEO/CTO | Engineering |
+| v1.0 | 2026-12-15 | **DECLARED / ACTIVE** — CEO อนุมัติ (L4): ประกาศใช้ policy (EX-7), locked candidates 7 รายการ → `tests/locked-tests.txt` (`owner=cto-qa`), OQ1 = `tests/locked-tests.txt` owner CTO/QA; CI diff locked-manifest enforcement = follow-up แยกงาน | CEO / Engineering |

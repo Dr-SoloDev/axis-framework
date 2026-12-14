@@ -17,16 +17,13 @@ Auto-inject ทุกอย่างที่ต้องรู้ก่อน�
 
 หลังจาก `/bootstrap` → แล้วค่อยอ่าน `rules/INDEX.md` ถ้าต้องการ depth
 
-## 2. deja-vu (Auto Memory)
+## 2. ค้นความจำเก่า (Auto Memory)
 
-| ทำอะไร | คำสั่ง |
-|:-------|:-------|
-| ค้น context เก่า | `deja "คำค้น"` |
-| ดู session | `deja show <id>` |
-| กลับ session เก่า | `deja resume <id>` |
-| สถิติ | `deja stats` |
+```bash
+rg -n "<คำค้น>" brain/session-log.md brain/learnt.md
+```
 
-**สำคัญ:** ก่อนไล่บั๊ก → `deja` ก่อน — ปัญหานี้อาจเคยแก้ไปแล้ว
+**สำคัญ:** ก่อนไล่บั๊ก → ค้น `brain/session-log.md` + `brain/learnt.md` ก่อน — ปัญหานี้อาจเคยแก้ไปแล้ว (คำสั่งจริง; ไม่มี `deja` ในเครื่อง — ADR-029 X11)
 
 ## 3. Brain Files
 

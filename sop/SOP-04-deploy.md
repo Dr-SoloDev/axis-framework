@@ -1,6 +1,6 @@
 # SOP-04: Deploy - Profiles, Skills, Config
 
-**Owner:** Engineering (chang fool)
+**Owner:** Engineering (ช่างฟูล) — Head = outcome owner; delegate implementation ให้ specialist เสมอ (ข้อยกเว้นเฉพาะ specialist ไม่มีเครื่องมือ/ยัง D0 + จดบันทึก — ADR-029 X7)
 **Version:** v2.1 (2026-12-15 — align coverage floor with ADR-029 X4)
 **Applies to:** Engineering, QA, CEO
 

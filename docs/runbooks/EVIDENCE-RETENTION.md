@@ -2,14 +2,14 @@
 
 > **Policy source:** Owner decision 2026-12-08 — `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §11 Q12 (และ §9.3)
 > **Tool:** `scripts/evidence-retention.py` — implement 2026-12-15 (report-only)
-> **Status:** 🟡 รายงานได้แล้ว · ❌ ยังไม่มีนโยบาย/อนุมัติการลบจริง (ดู §5)
+> **Status:** 🟡 รายงานได้แล้ว (report-only) · CEO decisions 2026-12-15: Q12b/c/d (ดู §5 — implementation c/d แยกงาน) · Q12a/e ยังรอ Owner · ยังไม่มีการลบจริง
 
 ## 1. นโยบาย (Q12)
 
 - เก็บหลักฐานใต้ `bus/evidence/` **90 วัน** นับจากวันที่ของหลักฐาน
 - ก่อนถึงกำหนด **แจ้งเตือนล่วงหน้า 7 วัน และ 1 วัน** พร้อม **จำนวนไฟล์/ขนาด** และให้เลือก "เก็บต่อ" หรือ "ลบ"
 - **ห้ามลบเงียบ ๆ** — ไม่มี delete โดยไม่มี explicit confirmation
-- รายละเอียด "ใครเข้าถึงได้" ยังเป็นคำถามเปิด (Q12 ❓) — ยังไม่ตัดสินในเอกสารนี้
+- รายละเอียด "ใครเข้าถึงได้" ยังเป็นคำถามเปิด (Q12a/e ยังรอ Owner — ดู §5)
 
 ## 2. วิธีใช้ (report-only)
 
@@ -48,14 +48,15 @@ bucket:
 
 - `--delete` อย่างเดียว → ปฏิเสธ exit 2 (ต้องมี `--confirm-delete` ด้วยเสมอ)
 - `--delete --confirm-delete` ลบเฉพาะไฟล์ใน bucket `expired` ใต้ root (ไม่ตาม symlink, ไม่ลบโฟลเดอร์, ปฏิเสธ path นอก root)
-- **งานนี้ไม่รัน `--delete` กับ `bus/evidence/` จริง** — ปัจจุบัน `bus/evidence/` ถูก track ใน git (616 ไฟล์ ≈ 11 MB ณ `ff97023`, 2026-12-15) การลบจริงจึงกระทบ git working tree/history และต้องมีคำตัดสินก่อน
+- **งานนี้ไม่รัน `--delete` กับ `bus/evidence/` จริง** — ปัจจุบัน `bus/evidence/` ถูก track ใน git (616 ไฟล์ ≈ 11 MB ณ `ff97023`, 2026-12-15) · **CEO 2026-12-15 (Q12b):** ใช้ `git rm` เมื่อ Owner อนุมัติ batch แรก + แยก cleanup untrack 616 ไฟล์เป็นเรื่องแยก (C) — ยังไม่ดำเนินการในรอบนี้
 
-## 5. สิ่งที่ยังต้องให้ Owner/CEO ตัดสิน
+## 5. สถานะคำตัดสิน Q12 (CEO 2026-12-15, L4)
 
-1. **ใครมีอำนาจสั่งลบ** evidence ที่ `expired` (Owner / CEO on-call / ต้องมี 2 คน?)
-2. **ลบแบบไหน** — ลบออกจากดิสก์อย่างเดียว หรือ `git rm` (และจะให้มีสำเนา git ถาวรหรือไม่ — Q4 เรื่องสำเนา git ยังเปิด)
-3. **การเก็บต่อ (keep)** — ถ้าเลือกเก็บต่อ ต้องมีกลไก bump/waiver record รูปแบบไหน
-4. **ช่องทางแจ้งเตือน** — inbox `__human__` / CEO report / ไฟล์สรุปใน `bus/evidence/`
+- **Q12b — ลบแบบไหน:** `git rm` เมื่อ Owner อนุมัติ batch แรก + แยก cleanup untrack 616 ไฟล์เป็นเรื่องแยก (C)
+- **Q12c — การเก็บต่อ (waiver):** waiver JSON ที่ `bus/evidence/waivers/<date>-waiver.json` โครงสร้าง `{paths|dir, kept_by, decided_at, expires_at, reason}` — **implementation แยกงาน**
+- **Q12d — ช่องทางแจ้งเตือน:** daily report-only loop → แจ้ง inbox `__human__` เมื่อ `warn_7d`/`warn_1d` > 0 เท่านั้น + ไฟล์ที่ใช้ `mtime` fallback (86 ไฟล์) **ห้ามเป็น delete candidate** — **implementation แยกงาน**
+- **Q12a/e — ยังรอ Owner (L5)**
+- ยังไม่มีการลบจริงและยังไม่เปิด loop ในรอบนี้
 
 ## 6. Proposal — ผูกเป็น loop (ยังไม่เปิดใช้)
 
@@ -68,7 +69,7 @@ notify: CEO / inbox __human__ เฉพาะเมื่อ warn_7d > 0 หร�
 never: delete
 ```
 
-**สถานะ:** ยังไม่สร้าง/ไม่เปิดใช้ — รอ CEO/Owner อนุมัติ (ห้ามเปิดเอง)
+**สถานะ:** CEO 2026-12-15 อนุมัติ Q12d (daily report-only → inbox `__human__` เฉพาะเมื่อ warn_7d/1d > 0) — **implementation แยกงาน ยังไม่เปิดใช้/ยังไม่สร้างในรอบนี้** (ห้ามเปิดเอง)
 
 ## 7. อ้างอิง
 
