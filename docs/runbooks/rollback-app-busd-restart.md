@@ -82,7 +82,7 @@ curl -sf http://127.0.0.1:8099/v1/health
 - [ ] ไม่มี traceback ใหม่ใน busd/app log (`journalctl --user -u solocorp-bus` หรือ `/tmp/central_bus.log`)
 - [ ] บันทึก **RTO ที่วัดจริง** + MainPID before/after + ผู้สั่งใน audit trail/evidence
 
-**RTO อ้างอิงจาก rehearsal 2026-12-08 (isolated plain processes):** busd restart **1049 ms** · app restart **1058 ms**
+**RTO อ้างอิงจาก rehearsal 2026-12-08 (isolated plain processes):** busd restart **1049 ms** · app restart **1058 ms** · **rehearsal 2026-12-15 (systemd unit `solocorp-bus.service` จริง):** busd restart **1825 ms** (RTO health OK · exit 0 · MainPID 1191→201684 — ดู §8; app `:8766` real process ยังไม่ซ้อม)
 
 ## 5. If it goes wrong (rollback จุดพลาด)
 

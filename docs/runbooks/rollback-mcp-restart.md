@@ -66,7 +66,7 @@ opencode api get "/api/mcp?location[directory]=$D"
 - [ ] busd ไม่ถูกแตะ (`scripts/restart-mcp.sh` ไม่แตะ busd)
 - [ ] บันทึก **RTO ที่วัดจริง** + pid before/after + ผู้สั่งใน audit trail/evidence
 
-**RTO อ้างอิงจาก rehearsal 2026-12-08 (isolated generation):** kill→tool ใช้งานได้ **1448.7 ms** (kill→reconnect→tool call สำเร็จ; `restart_required=false`; pid เปลี่ยน; process เก่าหาย)
+**RTO อ้างอิงจาก rehearsal 2026-12-08 (isolated generation):** kill→tool ใช้งานได้ **1448.7 ms** (kill→reconnect→tool call สำเร็จ; `restart_required=false`; pid เปลี่ยน; process เก่าหาย) · **rehearsal 2026-12-15 (host real):** kill 1768 + connect 1445 = **3213 ms** (sum of kill+connect — ไม่ใช่ end-to-end RTO; tool call จริง PASS — ดู §8)
 
 ## 5. If it goes wrong (rollback จุดพลาด)
 
