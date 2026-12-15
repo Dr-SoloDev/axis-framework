@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-08T10:16:21+00:00",
+  "last_updated": "2026-12-15T02:25:00+00:00",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -890,6 +890,32 @@
         "sync docs/STATUS.md (snapshot 2026-11-30) และ brain/NEXT.md (RESUME CARD 2026-12-01 ล้า)",
         "repo dirty ด้วย runtime data ห้าม commit: workspace/ out/ config/provider.json central_bus/content/llm-usage.jsonl + content drafts/tasks + bus/media/creator/**"
       ]
+    },
+    {
+      "date": "2026-12-15",
+      "duration": "A red-suite verify → C STATUS/NEXT sync → B sellbird close → EX-6/7/9/10 CTO/QA sign-off → evidence durable → branch cleanup",
+      "summary": "ปิดงาน 3 ข้อตามลำดับ A → C → B · sync docs/STATUS.md + brain/NEXT.md (PR #221 af9aefc) · CTO/QA ตรวจรับ EX-6/7/9/10 PASS (PR #222 847eba6) · evidence 2026-12-15 ย้ายถาวร · local branches 73→17",
+      "key_decisions": [
+        "A = no-op: red-18 ปิดไปแล้ว (@75a3d98) — ยืนยัน suite เขียวที่ 4f003fd (local 2600 passed · CI 49429063260 2595 passed) ไม่แก้โค้ด",
+        "C: docs/STATUS.md snapshot → 4f003fd + §7 delta #217–#220 · brain/NEXT.md เขียนใหม่ (RESUME CARD 2026-12-15) · Reality Checker PASS (minor timestamp แก้ใน 87b1fd2)",
+        "B: feat/sellbird-thai-dashboard merged มาก่อนแล้ว (#183 358977e / #184 43459b0) · archive tag 0 ahead · ไม่มี branch เหลือ",
+        "Evidence 2026-12-15 ย้ายจาก /tmp/opencode → /data/projects/Lab-solocorp-os2.4/bus/evidence/2026-12-15/ (Q4 gitignored) · SHA256SUMS 63/63 OK · rollback 56/56 OK",
+        "CTO/QA sign-off (independent QA checker; maker=Engineering): EX-6/7/9/10 PASS — SDLC v0.8 · minors: EX-7 lock-diff gate PR-only · EX-6 baseline point-in-time · EX-10 path A/B no scripts (runbook §4 RTO fixed)",
+        "Branch cleanup: 73→17 (41 merged + 6 dup deleted · 8 archived to archive/* tags pushed · 7 ahead checked-out left · worktree prune 5)"
+      ],
+      "achievements": [
+        "PR #221 (af9aefc): docs/STATUS.md + brain/NEXT.md sync @4f003fd · checker PASS 14 claims",
+        "PR #222 (847eba6): CTO/QA sign-off EX-6/7/9/10 · sign-off md + PROVENANCE + SHA256SUMS · runbooks §4 RTO 2026-12-15",
+        "evidence durable 63 files (qa-baseline 4 · rollback-rehearsal 56 · sign-off · PROVENANCE · SHA256SUMS)",
+        "archive tags 8 pushed: docs-caio-d1-d3 · feat-axis-website-v5 · feat-caio-d1-starter · feat-cto-phase1-wave1 · feat-w1b-watchdog-fix · pilot-content-companion · review-117 · wip-pre-governance-drift"
+      ],
+      "pending_next": [
+        "EX-1 (CEO/CTO อ่าน 3 เอกสาร) · EX-2 (CTO ตรวจทะเบียน B1–B5) · EX-3 (B1 regression test) · EX-8 (red→green ผูก PR) — ยังเปิด",
+        "Q12 follow-up: นโยบายลบจริง/การเข้าถึง · Q7 automation ทบทวน Axis.md รายเดือน · Q4 สำเนา git ของ evidence",
+        "QA minor follow-ups: EX-7 lock-diff gate รันเฉพาะ PR (push to main ไม่ผ่าน label gate) · EX-6 baseline point-in-time (refresh ก่อนอ้าง 79.0% วันนี้) · EX-10 path A/B ไม่มี script แยก",
+        "branches เหลือ 17 = checked-out ทั้งหมด · 7 ahead ใน worktree อื่น (dirty): docs/outsider-audit-sync-20261213(12) feat/axis-green-100(4) feat/content-growth-phase1(3) fix/restore-sek-crea(2) fix/source-doc-conflicts(2) spike/p3-remotion-20261201(2) tmp/sync-e19c313(1)",
+        "Product: E1 outsider test · independent app-shell D3/D4 · Concat render proof · degraded publication NO-GO · provider coverage 1 vendor"
+      ]
     }
   ],
   "current_assessment": {
@@ -919,8 +945,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-08T10:16:21+00:00",
-  "latest_commit": "75a3d98",
+  "saved_at": "2026-12-15T02:25:00+00:00",
+  "latest_commit": "847eba6",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {

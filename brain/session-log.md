@@ -1750,3 +1750,39 @@ State tracking files: 0
 - ข้อกำหนดรอ implement: แจ้งเตือนก่อนลบ evidence 90 วัน (Q12) · automation ทบทวน `Axis.md` (Q7)
 - `docs/STATUS.md` snapshot ล้า · `brain/NEXT.md` ล้า (2026-12-01)
 - repo dirty ด้วย runtime data ที่ห้าม commit: `workspace/` `out/` `config/provider.json` `central_bus/content/llm-usage.jsonl` + content drafts/tasks + `bus/media/creator/**`
+
+## Session Auto-Summary — 2026-12-15 02:16 UTC
+
+### Git
+```
+847eba6 Merge pull request #222 from Dr-SoloDev/chore/cto-qa-signoff-20261215
+a58488e docs(governance): CTO/QA sign-off EX-6/7/9/10 PASS 2026-12-15 + evidence durable + runbook RTO sync
+af9aefc Merge pull request #221 from Dr-SoloDev/chore/status-sync-20261215-4f003fd
+87b1fd2 docs(status): fix b98222f timestamp 2026-12-14T23:57:34Z → 2026-12-15T06:57:33+07:00 (checker minor)
+b9883b8 docs(status): sync snapshot to 4f003fd 2026-12-15 — CI 2595 passed, PRs #217–#220, NEXT refreshed
+4f003fd Merge pu
+```
+Uncommitted: 0 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- 🔴 branch feat/sellbird-thai-dashboard: 14 commits local ยังไม่ push/merge (origin/main = 358977e = merge #183 ก่อนงานวันนี้) + brain commit อยู่บน branch นี้
+- 🔴 suite @75a3d98 แดง 18 ตัว (2391 passed): 15 จาก `solocorp draft` (content-creator disabled by default) + 1 registry drift (tracked 6 enabled vs DEFAULT_MODULES 3) + 1 docs/STATUS stale + 1 env (MCP generations ซ้ำ)
+- ตัดสิน: `solocorp draft` ต้องทำงานทันทีหลังติดตั้ง (คำสัญญา Rung-1) หรือแก้คำสัญญา/outsider kit — และคืน tracked registry ให้ตรง DEFAULT_MODULES + กัน runtime เขียนทับ tracked file
+- EX-1 (CEO/CTO อ่าน 3 เอกสาร) · EX-2 (CTO รับทะเบียน B1–B5) · EX-6 baseline เขียว · EX-7 locked-test/flaky policy · EX-8 red→green ผูก PR · EX-9 runbook rollback 3 เส้น · EX-10 host reconnect/systemd/git revert
+- ADR-029 ยัง Proposed — อัปเดตสถานะ X4/X5 · implement: แจ้งเตือนก่อนลบ evidence 90 วัน, automation ทบทวน Axis.md
+- sync docs/STATUS.md (snapshot 2026-11-30) และ brain/NEXT.md (RESUME CARD 2026-12-01 ล้า)
+- repo dirty ด้วย runtime data ห้าม commit: workspace/ out/ config/provider.json central_bus/content/llm-usage.jsonl + content drafts/tasks + bus/media/creator/**
+
+---
+
+### Addendum — 2026-12-15 (CEO)
+
+> Auto-Summary ด้านบนดึง Pending จาก `brain/ceo-memory.json` `sessions[-1]` **ณ ขณะนั้น = ของ 2026-12-08** (ยังไม่ทันอัปเดต) → รายการ Pending ด้านบน **ล้าสมัย** ให้ใช้ `sessions[-1]` (2026-12-15) แทน
+>
+> **ปิดแล้วใน session 2026-12-15:** A (suite เขียว @`4f003fd` — red-18 = no-op) · C (`docs/STATUS.md` + `brain/NEXT.md` sync — PR #221 `af9aefc`) · B (`feat/sellbird-thai-dashboard` merged #183/#184) · CTO/QA ตรวจรับ EX-6/7/9/10 PASS (PR #222 `847eba6`) · evidence 2026-12-15 ย้ายถาวรที่ `/data/projects/Lab-solocorp-os2.4/bus/evidence/2026-12-15/` (63/63 OK) · local branches 73→17
+>
+> **Pending จริง (2026-12-15):** EX-1/2/3/8 ยังเปิด · Q12/Q7/Q4 follow-up · QA minors (EX-7 lock-diff gate PR-only · EX-6 baseline point-in-time · EX-10 path A/B scripts) · 7 branches ahead ใน worktree อื่น
