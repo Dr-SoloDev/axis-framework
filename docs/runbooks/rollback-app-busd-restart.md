@@ -111,5 +111,6 @@ curl -sf http://127.0.0.1:8099/v1/health
 ## 8. Rehearsal status / limits (ซื่อสัตย์)
 
 - ✅ ซ้อมแล้ว 2026-12-08: busd 8793 + app 8791 บน isolated data root (`SOLOCORP_DATA_DIR`) — health ok → เขียน fact ผ่าน service → stop (graceful) → start → health ok, pid เปลี่ยน, fact ยังอยู่ค่า/version เดิม → app module counts เท่าเดิม — PASS, RTO busd 1049 ms / app 1058 ms
-- ❌ ยังไม่ได้ซ้อม: `systemctl --user stop/start solocorp-bus.service` บน unit จริง, app `:8766` จริง, real DB (`central_bus/bus.db`) — production step เหล่านี้ยังเป็น unrehearsed
-- หลักฐาน: `bus/evidence/2026-12-08/rollback-rehearsal/README.md` + `path-c/` (script `scripts/path_c.sh`)
+- ✅ **ซ้อมแล้ว 2026-12-15 — `solocorp-bus.service` systemd user unit จริง + real busd (`central_bus/bus.db`):** `bash scripts/restart-solocorp.sh --yes` (unit อยู่ใต้ systemd) → exit **0** · MainPID **1191 → 201684** (pid เปลี่ยน detected 227 ms, old pid หาย) · `/v1/health` ok หลัง restart **1825 ms** (RTO) · health before/after: `status ok`, `facts_count 255`, `queue_pending 0`, `version 0.6.2`, `rules_in_sync true` (uptime reset เป็น 1 ตามคาด) · journal: graceful stop → startup complete → uvicorn running, ไม่มี traceback/error · เงื่อนไขก่อนซ้อม: `queue_pending=0`, `loops_active=0`, ไม่มี loop_runner/executor รัน · หลักฐาน `bus/evidence/2026-12-15/rollback-rehearsal/path-c/` (script `scripts/path_c.sh`)
+- ❌ ยังไม่ได้ซ้อม: app `:8766` restart บน process จริง (ตอนซ้อม app ไม่ได้รัน — `curl :8766` = 000; isolated app 2026-12-08 ยังเป็นหลักฐานเดียว), restart ระหว่างมี queue task (ห้าม), DB/WAL recovery scenario
+- หลักฐาน: `bus/evidence/2026-12-08/rollback-rehearsal/README.md` + `path-c/` (script `scripts/path_c.sh`) · `bus/evidence/2026-12-15/rollback-rehearsal/README.md` + `path-c/`
