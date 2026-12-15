@@ -96,5 +96,6 @@ curl -s http://127.0.0.1:8099/v1/health         # status ok (ถ้า bus เ�
 ## 8. Rehearsal status / limits (ซื่อสัตย์)
 
 - ✅ ซ้อมแล้ว 2026-12-08: restore config ใน isolated data root + app เห็นค่าเดิม + health ok — PASS, RTO 654 ms
-- ❌ ยังไม่ได้ซ้อม: `git revert` บน tree จริง/dirty, real deploy commit, schema downgrade จริง (`registry-schema-rollback.md`)
-- หลักฐาน: `bus/evidence/2026-12-08/rollback-rehearsal/README.md` + `path-a/` (scripts `scripts/path_a.sh`)
+- ✅ **ซ้อมแล้ว 2026-12-15 — `git revert` บน git tree จริง:** worktree/branch ชั่วคราว (`rehearsal/git-revert-20261215` จาก `origin/main` `b98222f`, ไม่ใช่ `main`) → dummy change commit `8f3eed7` (เพิ่ม comment ใน `opencode.jsonc`) → `git revert --no-edit 8f3eed7` → commit `160970c` — **PASS**: exit code **0**, revert **17 ms**, sha256 `opencode.jsonc` กลับเท่า baseline (`a20aaae2…`), `git diff b98222f HEAD` ว่าง, `git status --short` ว่าง, `validate-opencode-config.py` exit 0 ก่อน/หลัง; ลบ worktree+branch หลังซ้อม · หลักฐาน `bus/evidence/2026-12-15/rollback-rehearsal/path-a/`
+- ❌ ยังไม่ได้ซ้อม: revert บน working tree ที่ **dirty** (มี diff ของผู้อื่น), real deploy commit ที่มีผลกับ service, schema downgrade จริง (`registry-schema-rollback.md`)
+- หลักฐาน: `bus/evidence/2026-12-08/rollback-rehearsal/README.md` + `path-a/` (scripts `scripts/path_a.sh`) · `bus/evidence/2026-12-15/rollback-rehearsal/README.md` + `path-a/`
