@@ -194,27 +194,12 @@ class TestCounts:
 class TestJsonlBackwardCompat:
     """These tests verify that existing JSONL functions still work."""
 
-    _saved_offsets: dict[str, int] = {}
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch, tmp_path):
+        import central_bus.queue as cq
 
-    def setup_method(self) -> None:
-        """Save current offsets and set them to end-of-file so test messages are read."""
-        from central_bus.queue import _read_offset, _write_offset, QUEUE_DIR
-        import os
-        for p in ("high", "normal", "low"):
-            path = QUEUE_DIR / f"{p}.jsonl"
-            line_count = 0
-            if path.exists():
-                with open(path) as f:
-                    line_count = sum(1 for _ in f)
-            self._saved_offsets[p] = _read_offset(p)
-            _write_offset(p, line_count)
-
-    def teardown_method(self) -> None:
-        """Restore saved offsets."""
-        from central_bus.queue import _read_offset, _write_offset
-        # Rewind the file to undo the test's dequeue
-        for p, offset in self._saved_offsets.items():
-            _write_offset(p, offset)
+        monkeypatch.setattr(cq, "QUEUE_DIR", tmp_path / "queue")
+        monkeypatch.setattr(cq, "DEAD_LETTER_DIR", tmp_path / "queue" / "dead_letter")
 
     def test_enqueue_dequeue(self) -> None:
         """Basic JSONL enqueue/dequeue."""
