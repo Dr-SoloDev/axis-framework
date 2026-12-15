@@ -129,6 +129,27 @@ def test_config_relative_path_flagged(main_repo):
     assert sb.preflight_mcp_config()["ok"] is True
 
 
+def test_config_absolute_foreign_venv_not_flagged(main_repo):
+    """Absolute path ไป venv ของ repo อื่นต้องผ่าน (ไม่ใช่ relative)."""
+    sb = load_bootstrap(main_repo)
+    cfg = main_repo / "opencode.jsonc"
+    cfg.write_text(
+        '{"mcp": {\n'
+        '  "legal-new": {"command": ["/home/someone/axis-legal-mcp/.venv/bin/python3", "mcp_server.py"]},\n'
+        '  "sales-new": {"command": ["/home/drsolodev/axis-sales-mcp/.venv/bin/python3", "mcp_server.py"]}\n'
+        "}}\n"
+    )
+    result = sb.preflight_mcp_config()
+    assert result["ok"] is True
+    assert result["status"] == "ok"
+
+    # relative form ที่มี prefix (ไม่ใช่ absolute) ยังต้องถูก flag
+    cfg.write_text(
+        '{"mcp": {"x": {"command": ["tools/x/.venv/bin/python3", "-m", "x"]}}}\n'
+    )
+    assert sb.preflight_mcp_config()["status"] == "relative_found"
+
+
 def test_scripts_have_no_destructive_commands():
     """Neither shipped script may suggest or contain a destructive command."""
     for path in (BOOTSTRAP, SETUP_SH):
