@@ -118,3 +118,83 @@ def test_malformed_waiver_fails_loop(tmp_path) -> None:
     _write(root / "waivers" / "2026-05-01-waiver.json", "{not json")
     with pytest.raises(RuntimeError, match="evidence-retention failed"):
         EvidenceRetentionLoop(root=str(root), as_of=AS_OF).run()
+
+# ── QA note N2: should_run() date-gate (≥06:00 + once/day) ──────────────────
+
+
+from datetime import date as real_date, datetime as real_datetime
+
+from loop_runner.loops import evidence_retention as er_mod
+
+
+def _freeze_clock(monkeypatch, now: real_datetime) -> None:
+    """Freeze module-local date/datetime without depending on wall-clock time."""
+
+    class _FakeDate:
+        @classmethod
+        def today(cls):
+            return now.date()
+
+    class _FakeDateTime:
+        @classmethod
+        def now(cls):
+            return now
+
+    monkeypatch.setattr(er_mod, "date", _FakeDate)
+    monkeypatch.setattr(er_mod, "datetime", _FakeDateTime)
+
+
+def _patch_last_run(monkeypatch, value) -> None:
+    monkeypatch.setattr(er_mod, "last_run", lambda loop_id: value)
+
+
+def test_should_run_false_before_six_am_when_never_run(monkeypatch) -> None:
+    """(a) ก่อน 06:00 และยังไม่เคยรัน → False."""
+    _freeze_clock(monkeypatch, real_datetime(2026, 12, 15, 5, 59, 59))
+    _patch_last_run(monkeypatch, None)
+
+    assert EvidenceRetentionLoop().should_run() is False
+
+
+def test_should_run_true_at_or_after_six_am_when_not_run_today(monkeypatch) -> None:
+    """(b) ≥06:00 และยังไม่เคยรันวันนี้ → True (06:00 boundary + midday)."""
+    for hour, minute in ((6, 0), (12, 30)):
+        _freeze_clock(monkeypatch, real_datetime(2026, 12, 15, hour, minute))
+        _patch_last_run(monkeypatch, None)
+        assert EvidenceRetentionLoop().should_run() is True, (hour, minute)
+
+
+def test_should_run_false_when_already_ran_today(monkeypatch) -> None:
+    """(c) รันวันนี้แล้ว → False แม้จะ ≥06:00."""
+    _freeze_clock(monkeypatch, real_datetime(2026, 12, 15, 9, 0))
+    _patch_last_run(monkeypatch, real_datetime(2026, 12, 15, 6, 30))
+
+    assert EvidenceRetentionLoop().should_run() is False
+
+
+def test_should_run_true_when_last_run_was_yesterday_after_six_am(monkeypatch) -> None:
+    """(d) รันเมื่อวาน + ≥06:00 → True (once per day resets on new date)."""
+    _freeze_clock(monkeypatch, real_datetime(2026, 12, 15, 7, 0))
+    _patch_last_run(monkeypatch, real_datetime(2026, 12, 14, 12, 0))
+
+    assert EvidenceRetentionLoop().should_run() is True
+
+
+def test_should_run_false_yesterday_run_but_before_six_am_today(monkeypatch) -> None:
+    """รันเมื่อวานแต่ยังไม่ถึง 06:00 วันนี้ → False (hour gate still applies)."""
+    _freeze_clock(monkeypatch, real_datetime(2026, 12, 15, 5, 0))
+    _patch_last_run(monkeypatch, real_datetime(2026, 12, 14, 12, 0))
+
+    assert EvidenceRetentionLoop().should_run() is False
+
+
+def test_should_run_does_not_touch_inbox_or_evidence(monkeypatch) -> None:
+    """should_run() is pure scheduling — no inbox/evidence side effects."""
+    _freeze_clock(monkeypatch, real_datetime(2026, 12, 15, 12, 0))
+    _patch_last_run(monkeypatch, None)
+    calls = []
+    monkeypatch.setattr(er_mod, "_send_inbox", lambda *a: calls.append(a) or True)
+    monkeypatch.setattr(er_mod, "_run_report", lambda *a, **k: calls.append(a) or {})
+
+    assert EvidenceRetentionLoop(root="/nonexistent").should_run() is True
+    assert calls == []
