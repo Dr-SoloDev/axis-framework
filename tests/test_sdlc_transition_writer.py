@@ -871,3 +871,115 @@ class TestSpecVersion:
         (d / "spec.md").unlink()
         proc = _run(["validate", "--intent-dir", str(d)])
         assert proc.returncode == 2
+
+
+class TestRecordCheck:
+    """AC-9: structured verifier record backs automated G5/G6 pass (P4-1)."""
+
+    def _setup(self, tmp_path: Path) -> Path:
+        d = _make_intent(tmp_path)
+        _with_bootstrap(d)
+        return d
+
+    def test_automated_pass_with_valid_structured_record_accepted(
+        self, tmp_path: Path
+    ) -> None:
+        d = self._setup(tmp_path)
+        proc = _append(d, _g5_entry(d), stdin=True)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+
+    @pytest.mark.parametrize("which", ["actor", "checker"])
+    def test_automated_pass_requires_non_null_records(
+        self, which: str, tmp_path: Path
+    ) -> None:
+        d = self._setup(tmp_path)
+        entry = _g5_entry(d)
+        if which == "actor":
+            entry["actor"]["record"] = None
+        else:
+            entry["checker"][0]["record"] = None
+        proc = _append(d, entry, stdin=True)
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+
+    @pytest.mark.parametrize("verdict", ["pass-with-notes", "needs-fix", "veto"])
+    def test_non_pass_record_verdict_does_not_back_pass(
+        self, verdict: str, tmp_path: Path
+    ) -> None:
+        d = self._setup(tmp_path)
+        entry = _g5_entry(d, qa_verdict=verdict)
+        proc = _append(d, entry, stdin=True)
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+
+    def test_record_verifier_role_must_be_checker_role(self, tmp_path: Path) -> None:
+        d = self._setup(tmp_path)
+        entry = _g5_entry(d)
+        rec_path = d / "records" / "g5-qa-verdict-2026-12-15.json"
+        rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        rec["verifier"] = {"id": "minimal-change-engineer", "role": "reviewer"}
+        rec_path.write_text(json.dumps(rec), encoding="utf-8")
+        entry["checker"][0]["record"]["sha256"] = _sha_file(rec_path)
+        proc = _append(d, entry, stdin=True)
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+
+    def test_verifier_eq_maker_rejected(self, tmp_path: Path) -> None:
+        d = self._setup(tmp_path)
+        entry = _g5_entry(d)
+        rec_path = d / "records" / "g5-qa-verdict-2026-12-15.json"
+        rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        rec["maker"] = {"id": "qa", "role": "qa"}
+        rec_path.write_text(json.dumps(rec), encoding="utf-8")
+        entry["checker"][0]["record"]["sha256"] = _sha_file(rec_path)
+        proc = _append(d, entry, stdin=True)
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            ("intent", "INT-20261215-00"),
+            ("gate", "G4"),
+            ("head_sha", "b" * 40),
+            ("spec_version", "v9.9"),
+        ],
+    )
+    def test_record_binding_mismatch_rejected(
+        self, field: str, value: str, tmp_path: Path
+    ) -> None:
+        d = self._setup(tmp_path)
+        entry = _g5_entry(d)
+        rec_path = d / "records" / "g5-qa-verdict-2026-12-15.json"
+        rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        rec[field] = value
+        rec_path.write_text(json.dumps(rec), encoding="utf-8")
+        entry["checker"][0]["record"]["sha256"] = _sha_file(rec_path)
+        proc = _append(d, entry, stdin=True)
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+
+    def test_checker_record_sha_mismatch_rejected(self, tmp_path: Path) -> None:
+        d = self._setup(tmp_path)
+        entry = _g5_entry(d)
+        entry["checker"][0]["record"]["sha256"] = "0" * 64
+        proc = _append(d, entry, stdin=True)
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+
+    def test_manual_bootstrap_null_and_md_records_allowed(self, tmp_path: Path) -> None:
+        d = self._setup(tmp_path)
+        proc = _run(["validate", "--intent-dir", str(d)])
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+
+        lines = _lines(d)
+        g3 = json.loads(lines[3])
+        md = _write(d / "logs" / "g3-review.md", "review notes\n")
+        g3["checker"][0]["record"] = {
+            "path": "logs/g3-review.md",
+            "sha256": _sha_file(md),
+        }
+        lines[3] = json.dumps(g3, ensure_ascii=False)
+        (d / "transitions.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        proc2 = _run(["validate", "--intent-dir", str(d)])
+        assert proc2.returncode == 0, proc2.stdout + proc2.stderr
+
+        g3["checker"][0]["record"]["sha256"] = "0" * 64
+        lines[3] = json.dumps(g3, ensure_ascii=False)
+        (d / "transitions.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        proc3 = _run(["validate", "--intent-dir", str(d)])
+        assert proc3.returncode == 1
