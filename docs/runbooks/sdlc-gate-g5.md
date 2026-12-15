@@ -2,7 +2,7 @@
 
 > **Intent:** INT-20261215-03 · **Spec:** v0.1 (approved 2026-12-15) · **Plan:** v0.1
 > **Authority:** `PHASE4-PLAN-v0.2-2026-12-15.md` §3 (G5 design) + §4 (definition of done) · `PHASE4-COO-REVIEW-2026-12-15.md` M1–M6 / I1–I7 · `docs/runbooks/SDLC-PHASE4-FOUNDATIONS.md` §10
-> **Status:** implemented (N=1) — `config/sdlc-loop.json` → `gates.G5.enabled` stays **false** until COO sign-off + a separate enabling commit (I4)
+> **Status:** **N=1 ENABLED (2026-12-15)** — COO-SIGNOFF `2026-12-15T09:06:30Z` (review sha256 `c15e696dd185c094975a41dc18dce75f0fe6ca9e8efa797bc889bfa3edc2451a`) · enabling commit `30e4b78ee4443e9a0fab187b912d011d25cf4826` · test-alignment `07a754b` · PR #233 merged `c07e4a71b6261f92d05b5bb39c6a5cf5d2c8768f` · `gates.G5.enabled=true` · register `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md`
 > **No auto-trigger / daemon / auto-merge / auto-deploy** — called explicitly by operator/QA via CLI (S6)
 
 ## 1. Contract — what the G5 gate checks (C1–C9)
@@ -224,9 +224,10 @@ Cross-link chain: transition pass entry → assessment report hash → `prior_at
 
 ## 11. Status / evidence
 
-- Implementation commit: see PR `feat/int-20261215-03-n1-g5-gate` — intent `INT-20261215-03` · spec v0.1.
+- **Status: N=1 / G5 ENABLED (2026-12-15).** COO-SIGNOFF `2026-12-15T09:06:30Z` · independent review `bus/evidence/sdlc-loop/phase4/G5/coo-review-2026-12-15.md` sha256 `c15e696dd185c094975a41dc18dce75f0fe6ca9e8efa797bc889bfa3edc2451a`.
+- Implementation: commits `773ad74` (red) → `e809d99` (green) → `a60e9e7` (docs/config) · enabling commit `30e4b78ee4443e9a0fab187b912d011d25cf4826` (`gates.G5.enabled: false → true`, only `config/sdlc-loop.json`) · test-alignment `07a754b6038b6f675bd4e6b290b872ea275b582c` · PR #233 merged as `c07e4a71b6261f92d05b5bb39c6a5cf5d2c8768f`.
+- **`gates.G5.enabled = true`** in `config/sdlc-loop.json` (G6/G7/G8 remain `false`).
+- Register: `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` — N=1 row + COO-SIGNOFF + ENABLED entry (append-only).
 - Hook tests: `tests/test_sdlc_gate_g5.py` (hermetic tmp fixtures, no network, no skips/xfails) — red→green logs + commit-order proof in `bus/evidence/sdlc-loop/phase4/G5/hook-tests/`.
-- Register draft: `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` (N=1 row prepared; **COO-SIGNOFF left blank for COO**).
-- **`gates.G5.enabled` stays false** in this PR — enabling commit happens only after COO sign-off.
 
 *INT-20261215-03 · spec v0.1 (approved 2026-12-15) · plan v0.1*
