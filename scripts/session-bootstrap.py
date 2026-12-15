@@ -374,6 +374,31 @@ def preflight_venv() -> dict:
     }
 
 
+_VENV_PY = ".venv/bin/python3"
+_TOKEN_DELIM = " \t\"'`,[]{}()=:"
+
+
+def _has_relative_venv_py(line: str) -> bool:
+    """True เมื่อ line มี `.venv/bin/python3` ที่ไม่ใช่ absolute path.
+
+    Absolute path ไป venv ของ repo อื่น (เช่น
+    `/home/x/other-mcp/.venv/bin/python3`) ใช้ได้จากทุก worktree → ผ่าน;
+    relative form (`".venv/bin/python3"`, `"tools/x/.venv/..."`) พังเมื่อ
+    session cwd ไม่ใช่ repo root → flag.
+    """
+    start = 0
+    while True:
+        pos = line.find(_VENV_PY, start)
+        if pos == -1:
+            return False
+        token_start = pos
+        while token_start > 0 and line[token_start - 1] not in _TOKEN_DELIM:
+            token_start -= 1
+        if not line[token_start:pos].startswith("/"):
+            return True
+        start = pos + len(_VENV_PY)
+
+
 def preflight_mcp_config() -> dict:
     """Check opencode.json(c) ไม่มี relative .venv/bin/python3 เหลือ."""
     issues: list[str] = []
@@ -391,13 +416,13 @@ def preflight_mcp_config() -> dict:
             issues.append(
                 f'{fname}: มี \'".venv/bin/python3"\' แบบ relative — ต้องเป็น "{CANONICAL_PY}"'
             )
-        # catch any bare .venv in command without absolute prefix
-        # count lines with command containing .venv but not canonical
+        # flag only relative .venv/bin/python3 tokens; absolute paths to any
+        # repo's venv (canonical or another repo's) are valid everywhere
         for i, line in enumerate(text.splitlines(), 1):
-            if ".venv/bin/python3" in line and str(CANONICAL_VENV) not in line:
-                # allow stealth-browser venv (tools/.../venv) — not counted
-                if "tools/stealth-browser-mcp" in line:
-                    continue
+            # allow stealth-browser venv (tools/.../venv) — not counted
+            if "tools/stealth-browser-mcp" in line:
+                continue
+            if _has_relative_venv_py(line):
                 issues.append(f"{fname}:{i}: relative .venv → {line.strip()[:90]}")
                 break
     if issues:
