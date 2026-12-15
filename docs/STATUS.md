@@ -86,6 +86,9 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 - CTO MCP **build** tools (`engineering_build_backend/frontend`, `engineering_code_review`)
   do not build or review anything: they return `not_implemented` with the real route.
   Only `engineering_register_artifact` (hashes an existing file) and `qa_*` are real.
+  `engineering_code_review` is declared **not used** (OQ-P4-4 B, 2026-12-15) and stays
+  `not_implemented` by decision; structured `review-record` v1
+  (`docs/templates/loop/review-record.md`) is the main path for verifier verdicts.
 - Independent app-shell D3/D4 certification.
 - Concat render proof (`render_campaign_with_concat` has never run on this host).
 - Degraded publication (NO-GO pending a D1 waiver + real degraded render).

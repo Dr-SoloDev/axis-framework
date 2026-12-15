@@ -165,6 +165,9 @@ git checkout -- bus/evidence/2026-11-30/d3-cto docs/certification/D3-cto-2026-11
 
 - `engineering_build_backend/frontend`, `engineering_code_review` **ไม่ implement**
   (คืน `not_implemented`) — ต้องใช้ coding agent แล้ว `engineering_register_artifact`
+- **Declared not used (OQ-P4-4 B, 2026-12-15):** `engineering_code_review` is **not used**
+  by decision — it stays `not_implemented` on purpose. Structured `review-record` v1
+  (`docs/templates/loop/review-record.md`) is the main path for verifier verdicts (SDLC Phase 4.0).
 - ไม่รับรอง concurrency/ordering (เคสวิ่งทีละตัว)
 - ไม่ใช่ gate อนุมัติ/deploy — เป็นข้อมูล + audit trail เท่านั้น
 - D4 นี้รับรองเฉพาะ **CTO MCP** ไม่ครอบ Content/Legal/Product/Departments

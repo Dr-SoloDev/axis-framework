@@ -819,6 +819,17 @@ def _validate_transition_entry(
                 }
             )
 
+    # P4-1 AC-9: automated G5/G6 pass must be backed by structured records
+    if verdict == "pass" and automation is not None and gate in ("G5", "G6"):
+        _check_automated_records(
+            entry,
+            gate=gate,
+            ctx=ctx,
+            intent_dir=intent_dir,
+            approved_spec_version=spec_version,
+            findings=findings,
+        )
+
     # note optional
     if "note" in entry and not isinstance(entry["note"], str):
         findings.append({"rule": "NOTE_INVALID", "detail": "note must be a string"})
@@ -1442,6 +1453,225 @@ def _validate_attempts_file(ctx: dict, intent_dir: Path) -> tuple[int, dict]:
     }
 
 
+RECORD_REQUIRED = (
+    "schema_version",
+    "intent",
+    "gate",
+    "verifier",
+    "maker",
+    "verdict",
+    "head_sha",
+    "spec_version",
+    "checked_at",
+    "findings",
+    "artifacts",
+)
+RECORD_OPTIONAL = ("severity_max", "unresolved_high_critical")
+RECORD_KNOWN = set(RECORD_REQUIRED) | set(RECORD_OPTIONAL)
+RECORD_VERDICTS = {"pass", "pass-with-notes", "needs-fix", "veto"}
+
+
+def _validate_record_doc(
+    rec,
+    *,
+    ctx: dict,
+    artifact_root: Path,
+    findings: list[dict],
+    label: str = "record",
+) -> bool:
+    """Validate review-record v1 (object form verifier/maker). Returns True if valid."""
+    start = len(findings)
+    if not isinstance(rec, dict):
+        findings.append({"rule": "RECORD_INVALID", "detail": f"{label}: must be a JSON object"})
+        return False
+    unknown = set(rec) - RECORD_KNOWN
+    if unknown:
+        findings.append(
+            {"rule": "RECORD_UNKNOWN_FIELD", "detail": f"{label}: unknown fields {sorted(unknown)}"}
+        )
+        return False
+    missing = [k for k in RECORD_REQUIRED if k not in rec]
+    if missing:
+        findings.append({"rule": "RECORD_MISSING_FIELD", "detail": f"{label}: missing {missing}"})
+        return False
+    if isinstance(rec["schema_version"], bool) or rec["schema_version"] != 1:
+        findings.append({"rule": "RECORD_SCHEMA_VERSION", "detail": f"{label}: schema_version must be 1"})
+        return False
+    if not isinstance(rec["intent"], str) or not INTENT_RE.match(rec["intent"]):
+        findings.append({"rule": "RECORD_INTENT", "detail": f"{label}: invalid intent"})
+        return False
+    if rec["gate"] not in GATE_MAP:
+        findings.append({"rule": "RECORD_GATE", "detail": f"{label}: unknown gate"})
+        return False
+    for key in ("verifier", "maker"):
+        party = rec[key]
+        if not isinstance(party, dict) or set(party) != {"id", "role"}:
+            findings.append(
+                {"rule": "RECORD_PARTY_INVALID", "detail": f"{label}: {key} must be {{id, role}}"}
+            )
+            return False
+        pid, prole = party["id"], party["role"]
+        if not isinstance(pid, str) or pid not in ctx["identities"]:
+            findings.append(
+                {"rule": "RECORD_IDENTITY_UNKNOWN", "detail": f"{label}: {key}.id unknown {pid!r}"}
+            )
+            return False
+        reg_role = ctx["identities"][pid]["role"]
+        if prole != reg_role:
+            findings.append(
+                {
+                    "rule": "RECORD_ROLE_MISMATCH",
+                    "detail": f"{label}: {key}.role {prole!r} != registry role {reg_role!r}",
+                }
+            )
+            return False
+    if rec["verifier"]["id"] == rec["maker"]["id"]:
+        findings.append({"rule": "RECORD_SELF_APPROVAL", "detail": f"{label}: verifier.id == maker.id"})
+    if rec["verdict"] not in RECORD_VERDICTS:
+        findings.append({"rule": "RECORD_VERDICT", "detail": f"{label}: invalid verdict {rec['verdict']!r}"})
+    if not isinstance(rec["head_sha"], str) or not HEAD_SHA_RE.match(rec["head_sha"]):
+        findings.append({"rule": "RECORD_HEAD_SHA", "detail": f"{label}: head_sha must be 40-hex lowercase"})
+    if not isinstance(rec["spec_version"], str) or not VERSION_RE.match(rec["spec_version"]):
+        findings.append({"rule": "RECORD_SPEC_VERSION", "detail": f"{label}: spec_version must be vX.Y"})
+    if _parse_ts(rec["checked_at"]) is None:
+        findings.append({"rule": "RECORD_CHECKED_AT", "detail": f"{label}: checked_at must be ISO-8601 UTC (Z)"})
+    fnd = rec["findings"]
+    if (
+        not isinstance(fnd, dict)
+        or not {"blocking", "non_blocking", "items"} <= set(fnd)
+        or set(fnd) - {"blocking", "non_blocking", "items"}
+    ):
+        findings.append(
+            {"rule": "RECORD_FINDINGS", "detail": f"{label}: findings must be {{blocking, non_blocking, items}}"}
+        )
+    else:
+        b, nb = fnd["blocking"], fnd["non_blocking"]
+        if isinstance(b, bool) or not isinstance(b, int):
+            findings.append({"rule": "RECORD_FINDINGS", "detail": f"{label}: findings.blocking must be int"})
+        if isinstance(nb, bool) or not isinstance(nb, int):
+            findings.append({"rule": "RECORD_FINDINGS", "detail": f"{label}: findings.non_blocking must be int"})
+        if not isinstance(fnd["items"], list):
+            findings.append({"rule": "RECORD_FINDINGS", "detail": f"{label}: findings.items must be list"})
+    arts = rec["artifacts"]
+    if not isinstance(arts, list):
+        findings.append({"rule": "RECORD_ARTIFACTS", "detail": f"{label}: artifacts must be an array"})
+    else:
+        for i, art in enumerate(arts):
+            check_pointer(
+                art,
+                intent_dir=artifact_root,
+                repo_root=REPO_ROOT,
+                label=f"{label}.artifacts[{i}]",
+                findings=findings,
+                allow_repo_prefix=True,
+            )
+    return len(findings) == start
+
+
+def _resolve_record_path(ptr, *, intent_dir: Path) -> Path | None:
+    tmp: list[dict] = []
+    return check_pointer(
+        ptr,
+        intent_dir=intent_dir,
+        repo_root=REPO_ROOT,
+        label="record",
+        findings=tmp,
+        allow_repo_prefix=False,
+    )
+
+
+def _check_automated_records(
+    entry: dict,
+    *,
+    gate: str,
+    ctx: dict,
+    intent_dir: Path,
+    approved_spec_version: str,
+    findings: list[dict],
+) -> None:
+    """P4-1 AC-9: automated G5/G6 pass backed by structured verifier records."""
+    _, checker_roles = _gate_role_lists(ctx, gate)
+    actor = entry.get("actor")
+    if isinstance(actor, dict) and actor.get("record") is None:
+        findings.append(
+            {"rule": "RECORD_REQUIRED", "detail": f"automated {gate} pass requires actor.record"}
+        )
+    checkers = entry.get("checker")
+    if not isinstance(checkers, list):
+        return
+    for i, c in enumerate(checkers):
+        if not isinstance(c, dict):
+            continue
+        if c.get("record") is None:
+            findings.append(
+                {"rule": "RECORD_REQUIRED", "detail": f"automated {gate} pass requires checker[{i}].record"}
+            )
+            continue
+        resolved = _resolve_record_path(c["record"], intent_dir=intent_dir)
+        if resolved is None:
+            continue
+        try:
+            rec = json.loads(resolved.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            findings.append(
+                {"rule": "RECORD_INVALID", "detail": f"checker[{i}].record unreadable/invalid JSON: {exc}"}
+            )
+            continue
+        before = len(findings)
+        _validate_record_doc(
+            rec,
+            ctx=ctx,
+            artifact_root=intent_dir,
+            findings=findings,
+            label=f"checker[{i}].record",
+        )
+        if len(findings) != before:
+            continue
+        verifier = rec["verifier"]
+        allowed = checker_roles or []
+        if verifier["role"] not in allowed:
+            findings.append(
+                {
+                    "rule": "RECORD_VERIFIER_ROLE",
+                    "detail": f"checker[{i}] verifier.role {verifier['role']!r} not in checker_roles[{gate}]={allowed}",
+                }
+            )
+            continue
+        if verifier["role"] != c.get("role"):
+            findings.append(
+                {"rule": "RECORD_VERIFIER_ROLE", "detail": f"checker[{i}] verifier.role != checker.role"}
+            )
+            continue
+        if isinstance(c.get("id"), str) and verifier["id"] != c.get("id"):
+            findings.append(
+                {"rule": "RECORD_VERIFIER_ID", "detail": f"checker[{i}] verifier.id != checker.id"}
+            )
+            continue
+        if rec["verdict"] != "pass":
+            findings.append(
+                {
+                    "rule": "RECORD_VERDICT_NOT_PASS",
+                    "detail": f"checker[{i}] record verdict {rec['verdict']!r} cannot back a pass transition",
+                }
+            )
+            continue
+        refs = entry.get("refs") if isinstance(entry.get("refs"), dict) else {}
+        expected = {
+            "intent": entry.get("intent"),
+            "gate": gate,
+            "head_sha": refs.get("head"),
+            "spec_version": approved_spec_version,
+        }
+        for key, expected_value in expected.items():
+            if rec.get(key) != expected_value:
+                findings.append(
+                    {
+                        "rule": "RECORD_BINDING",
+                        "detail": f"checker[{i}].record {key}={rec.get(key)!r} != expected {expected_value!r}",
+                    }
+                )
+
+
 # ── commands ───────────────────────────────────────────────────────────
 
 
@@ -1663,6 +1893,24 @@ def cmd_append_attempt(args) -> int:
     )
 
 
+def cmd_validate_record(args) -> int:
+    ctx = load_context(args.config)
+    file_path = Path(args.file)
+    if not file_path.is_file():
+        raise ConfigError(f"record file not found: {file_path}")
+    try:
+        rec = json.loads(file_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ConfigError(f"record unreadable/invalid JSON: {exc}")
+    artifact_root = (
+        file_path.parent.parent if file_path.parent.name == "records" else file_path.parent
+    )
+    findings: list[dict] = []
+    _validate_record_doc(rec, ctx=ctx, artifact_root=artifact_root, findings=findings)
+    ok = not findings
+    return _emit({"ok": ok, "findings": findings}, 0 if ok else 1)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sdlc-transition.py",
@@ -1693,6 +1941,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_val_a.add_argument("--intent-dir", required=True)
 
+    p_rec = sub.add_parser("validate-record", help="validate a review-record v1 JSON file")
+    p_rec.add_argument("--file", required=True)
+
     return parser
 
 
@@ -1706,6 +1957,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_append_attempt(args)
         if args.command == "validate":
             return cmd_validate(args)
+        if args.command == "validate-record":
+            return cmd_validate_record(args)
         if args.command == "validate-attempts":
             return cmd_validate_attempts(args)
         raise ConfigError(f"unknown command {args.command!r}")
