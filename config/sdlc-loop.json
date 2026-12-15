@@ -18,6 +18,17 @@
         "Config Lint (skills / agents / permissions)",
         "App smoke (ubuntu-latest)",
         "CodeQL"
+      ],
+      "required_evidence": [
+        "spec.md",
+        "plan.md",
+        "SHA256SUMS.txt",
+        "qa_verdict_record",
+        "security_record",
+        "red_log",
+        "green_log",
+        "ci_facts",
+        "pr_commit_ref"
       ]
     },
     "G6": {"enabled": false},
