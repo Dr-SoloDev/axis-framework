@@ -37,6 +37,27 @@
 }
 ```
 
+**G5 QA record — red→green (optional; required by `scripts/sdlc-gate.py g5` — INT-20261215-03):**
+
+```json
+{
+  "red": {
+    "commit": "<40-hex lowercase>",
+    "command": "<command that failed>",
+    "log": {"path": "logs/g5-red.log", "sha256": "<64-hex>"},
+    "exit_code": 1
+  },
+  "green": {
+    "commit": "<40-hex lowercase>",
+    "log": {"path": "logs/g5-green.log", "sha256": "<64-hex>"},
+    "exit_code": 0
+  }
+}
+```
+
+- `red.exit_code` must be non-zero · `green.exit_code` must be 0 · `red.commit` must be an ancestor of `green.commit` and `head_sha` (checked by the gate against git).
+- Writer validates shape + log pointer integrity; the G5 gate enforces the red/green semantics + git ancestry.
+
 ## 3. กฎที่ validator ตรวจ
 
 - `schema_version` = 1 · `intent` = `INT-\d{8}-\d{2}` · `gate` ∈ G0–G8 · `verdict` ∈ `{pass, pass-with-notes, needs-fix, veto}`

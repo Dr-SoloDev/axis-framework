@@ -12,12 +12,23 @@
     "G3": {"enabled": false},
     "G4": {"enabled": false},
     "G5": {
-      "enabled": false,
+      "enabled": true,
       "required_checks": [
         "Tests + Coverage Gate",
         "Config Lint (skills / agents / permissions)",
         "App smoke (ubuntu-latest)",
         "CodeQL"
+      ],
+      "required_evidence": [
+        "spec.md",
+        "plan.md",
+        "SHA256SUMS.txt",
+        "qa_verdict_record",
+        "security_record",
+        "red_log",
+        "green_log",
+        "ci_facts",
+        "pr_commit_ref"
       ]
     },
     "G6": {"enabled": false},

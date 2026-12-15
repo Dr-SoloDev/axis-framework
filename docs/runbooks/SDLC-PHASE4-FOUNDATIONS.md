@@ -97,7 +97,7 @@ python3 scripts/sdlc-transition.py validate-record --file <record.json>         
 
 ## 10. Deferred contracts → N=1 intent (explicit — CTO C2)
 
-N=1 gate (`scripts/sdlc-gate.py g5` — ยังไม่ implement ใน intent นี้) **ต้อง** ทำตาม contract:
+N=1 gate (`scripts/sdlc-gate.py g5` — implement แล้วใน intent `INT-20261215-03` · runbook `docs/runbooks/sdlc-gate-g5.md` · `gates.G5.enabled` ยัง false จน COO sign-off) **ต้อง** ทำตาม contract:
 
 1. **I2 — pinned sha self-check:** gate ตรวจ pinned sha ของ `scripts/sdlc-gate.py` + `scripts/sdlc-transition.py` เทียบ `docs/runbooks/rehearsal-manifest.json` ก่อนทำงาน — ไม่ตรง/หาย → exit 2 (config missing/disabled/pinned mismatch = runtime precondition failure · ไม่ถือเป็น evaluation · ไม่เขียน attempt)
 2. **I6 — facts binding:** facts ต้องผูก `head_sha` · `pr` · `state` (open) · `base_ref` (main) · `app_id` ของ check · `command` · `timestamp` · `collected_by`; gate ตรวจ PR ยัง open / base main / head == `--head`

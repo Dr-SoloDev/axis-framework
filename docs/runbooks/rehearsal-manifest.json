@@ -65,9 +65,15 @@
   ],
   "automation": [
     {
+      "id": "sdlc-gate",
+      "script": "scripts/sdlc-gate.py",
+      "sha256": "9909eab95d0d67cb3d43746127f6ff90a48901f55c46c8bf35bdd8aade7da096",
+      "evidence_ref": "bus/evidence/sdlc-loop/phase4/G5/hook-tests/"
+    },
+    {
       "id": "sdlc-transition",
       "script": "scripts/sdlc-transition.py",
-      "sha256": "d1bf52b63e0f2030b351a41d67c27295c8423641b16373416a3f09ff41a97f6f",
+      "sha256": "0e08e464b994f1e56227b852d1f1d21e151e669f448fa888b62f26654b85b3c9",
       "evidence_ref": "bus/evidence/sdlc-loop/phase4/p4-6-writer/hook-tests/"
     },
     {

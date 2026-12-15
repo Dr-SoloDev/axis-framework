@@ -805,7 +805,8 @@ class TestConfig:
             "CodeQL",
         ]
         for gate in ("G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"):
-            assert cfg["gates"][gate]["enabled"] is False
+            # N=1 / G5 enabled 2026-12-15 (COO sign-off; INT-20261215-03 enabling commit 30e4b78)
+            assert cfg["gates"][gate]["enabled"] is (gate == "G5")
             roles = cfg["gate_roles"][gate]
             assert roles["maker_roles"]
             assert roles["checker_roles"]
