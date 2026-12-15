@@ -1838,3 +1838,29 @@ State tracking files: 0
 - Follow-ups ตาม `brain/NEXT.md` (hermeticity · EX-7/EX-6/EX-10 · OQ4/OQ5 · Q12/Q7/Q4 · E1 outsider test ฯลฯ)
 
 **หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261215-01/` · `INT-20261215-02/` · `phase4/` (plan v0.1/v0.2 · COO review · CEO decision · REGISTER) · `bus/evidence/2026-12-15/` (Phase 2 evidence + SHA256SUMS 71/71)
+
+## Session Auto-Summary — 2026-12-15 07:07 UTC
+
+### Git
+```
+e77ccd0 Merge pull request #231 from Dr-SoloDev/chore/brain-session-20261215-phase4
+fe08ce1 docs(brain): session 2026-12-15 (2) — Phase 2→3→4.0 closed, PR #224–#230, next N=1 G5 automation
+9f8a63a Merge pull request #230 from Dr-SoloDev/feat/int-20261215-02-phase4-foundations
+57b9920 docs(sdlc): sync STATUS MCP enabled count 12→11 after main 735b7da (PR #230 CI fix) — INT-20261215-02
+347c2e1 Merge origin/main (b2c84cd) into feat/int-20261215-02-phase4-foundations
+00e52c7 docs(sdlc): Phase 4.0 fo
+```
+Uncommitted: 0 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- N=1 — automate G5 gate (INT-20261215-03): sdlc-gate.py g5 + hook tests red→green + M1 gate-side + I2 pinned sha self-check + I6 facts binding + I3 required-check equality + I4 register/COO sign-off → enable gates.G5
+- N ลำดับ G5→G4→G6→G3→G2 (ห้าม G7/G8)
+- Follow-up: hermeticity ของ tests อื่น (bus/queue residue จาก full suite) · EX-7 push-to-main gate · EX-6 baseline refresh · EX-10 path A/B scripts · OQ4 RTO · OQ5 coverage (Owner) · app :8766 rehearsal ก่อน Phase 5
+- Q12 delete policy/access · Q7 Axis.md monthly automation · Q4 evidence git copy
+- Product: E1 outsider test (ยังไม่มี outsider) · app-shell D3/D4 · Concat render proof · provider coverage
+
+---
