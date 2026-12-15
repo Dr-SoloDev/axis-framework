@@ -24,7 +24,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -498,6 +498,7 @@ def _validate_transition_entry(
     intent_name: str,
     spec_version: str,
     findings: list[dict],
+    eval_date: date,
 ) -> None:
     if not isinstance(entry, dict):
         findings.append(
@@ -662,13 +663,14 @@ def _validate_transition_entry(
                     }
                 )
 
-    # approval: shape deferred to P4-2; must be null or object
-    if entry["approval"] is not None and not isinstance(entry["approval"], dict):
-        findings.append(
-            {
-                "rule": "APPROVAL_INVALID",
-                "detail": "approval must be null or a waiver object",
-            }
+    if entry["approval"] is not None:
+        _validate_approval(
+            entry["approval"],
+            gate=gate,
+            ctx=ctx,
+            intent_dir=intent_dir,
+            findings=findings,
+            eval_date=eval_date,
         )
 
     # automation
@@ -822,6 +824,17 @@ def _validate_transition_entry(
     # P4-1 AC-9: automated G5/G6 pass must be backed by structured records
     if verdict == "pass" and automation is not None and gate in ("G5", "G6"):
         _check_automated_records(
+            entry,
+            gate=gate,
+            ctx=ctx,
+            intent_dir=intent_dir,
+            approved_spec_version=spec_version,
+            findings=findings,
+        )
+
+    # P4-2 AC-12/13: security_record enforcement for required gates (verdict pass only)
+    if verdict == "pass" and gate in ctx["security_gates"]:
+        _check_security_record(
             entry,
             gate=gate,
             ctx=ctx,
@@ -1329,6 +1342,7 @@ def _validate_transitions_bytes(
     data: bytes,
     *,
     attempts_present: bool,
+    eval_date: date | None = None,
 ) -> tuple[int, dict]:
     """Validate transitions JSONL bytes. Raises ConfigError on unreadable/corrupt."""
     raw_entries = _parse_jsonl_bytes(data, "transitions.jsonl")
@@ -1345,6 +1359,8 @@ def _validate_transitions_bytes(
             "entries": len(raw_entries),
         }
     spec_version = read_approved_spec_version(intent_dir)
+    if eval_date is None:
+        eval_date = datetime.now(timezone.utc).date()
     intent_name = intent_dir.name
     findings: list[dict] = []
     entries_meta: list[dict] = []
@@ -1358,6 +1374,7 @@ def _validate_transitions_bytes(
             intent_name=intent_name,
             spec_version=spec_version,
             findings=line_findings,
+            eval_date=eval_date,
         )
         if isinstance(obj, dict):
             rec = _parse_ts(obj.get("recorded_at"))
@@ -1467,6 +1484,7 @@ RECORD_REQUIRED = (
     "artifacts",
 )
 RECORD_OPTIONAL = ("severity_max", "unresolved_high_critical")
+SEVERITY_MAX = {"none", "low", "medium", "high", "critical"}
 RECORD_KNOWN = set(RECORD_REQUIRED) | set(RECORD_OPTIONAL)
 RECORD_VERDICTS = {"pass", "pass-with-notes", "needs-fix", "veto"}
 
@@ -1564,6 +1582,25 @@ def _validate_record_doc(
                 label=f"{label}.artifacts[{i}]",
                 findings=findings,
                 allow_repo_prefix=True,
+            )
+    is_cybersec = rec.get("verifier", {}).get("role") == "cybersec"
+    if is_cybersec or "severity_max" in rec:
+        smax = rec.get("severity_max")
+        if smax not in SEVERITY_MAX:
+            findings.append(
+                {
+                    "rule": "RECORD_SEVERITY_MAX",
+                    "detail": f"{label}: severity_max must be one of {sorted(SEVERITY_MAX)}",
+                }
+            )
+    if is_cybersec or "unresolved_high_critical" in rec:
+        uhc = rec.get("unresolved_high_critical")
+        if isinstance(uhc, bool) or not isinstance(uhc, int) or uhc < 0:
+            findings.append(
+                {
+                    "rule": "RECORD_UNRESOLVED",
+                    "detail": f"{label}: unresolved_high_critical must be int ({label})",
+                }
             )
     return len(findings) == start
 
@@ -1672,6 +1709,212 @@ def _check_automated_records(
                 )
 
 
+WAIVER_KEYS = {"type", "approver", "reason", "expires_at", "scope", "ref"}
+
+
+def _validate_approval(
+    approval,
+    *,
+    gate: str,
+    ctx: dict,
+    intent_dir: Path,
+    findings: list[dict],
+    eval_date: date,
+) -> None:
+    if not isinstance(approval, dict):
+        findings.append(
+            {"rule": "WAIVER_INVALID", "detail": "approval must be null or a waiver object"}
+        )
+        return
+    if set(approval) != WAIVER_KEYS:
+        findings.append(
+            {
+                "rule": "WAIVER_INVALID",
+                "detail": "waiver must have exactly type, approver, reason, expires_at, scope, ref",
+            }
+        )
+        return
+    if approval["type"] != "waiver":
+        findings.append({"rule": "WAIVER_INVALID", "detail": "waiver.type must be 'waiver'"})
+    canonical, role = resolve_identity(ctx, approval["approver"])
+    if canonical is None:
+        findings.append(
+            {
+                "rule": "WAIVER_APPROVER_INVALID",
+                "detail": f"unknown approver {approval['approver']!r}",
+            }
+        )
+    elif gate in ctx["security_gates"] and role != "owner":
+        findings.append(
+            {
+                "rule": "WAIVER_NOT_OWNER",
+                "detail": f"security waiver approver must have role owner (got {role!r})",
+            }
+        )
+    for key in ("reason", "scope"):
+        if not isinstance(approval[key], str) or not approval[key].strip():
+            findings.append(
+                {"rule": "WAIVER_INVALID", "detail": f"waiver.{key} must be a non-empty string"}
+            )
+    expires = approval["expires_at"]
+    if not isinstance(expires, str) or not DATE_RE.match(expires):
+        findings.append(
+            {"rule": "WAIVER_EXPIRES_INVALID", "detail": "waiver.expires_at must be YYYY-MM-DD"}
+        )
+    else:
+        try:
+            exp = date.fromisoformat(expires)
+        except ValueError:
+            findings.append(
+                {"rule": "WAIVER_EXPIRES_INVALID", "detail": "waiver.expires_at is not a valid date"}
+            )
+        else:
+            if exp < eval_date:
+                findings.append(
+                    {
+                        "rule": "WAIVER_EXPIRED",
+                        "detail": f"waiver expired at {expires} (evaluation date {eval_date.isoformat()})",
+                    }
+                )
+    check_pointer(
+        approval["ref"],
+        intent_dir=intent_dir,
+        repo_root=REPO_ROOT,
+        label="approval.ref",
+        findings=findings,
+        allow_repo_prefix=False,
+    )
+
+
+def _check_security_record(
+    entry: dict,
+    *,
+    gate: str,
+    ctx: dict,
+    intent_dir: Path,
+    approved_spec_version: str,
+    findings: list[dict],
+) -> None:
+    """P4-2 AC-12/13: security_record required on G5/G6 pass, freshness binding, veto block."""
+    sec = entry.get("security_record")
+    if sec is None:
+        findings.append(
+            {
+                "rule": "SECURITY_RECORD_REQUIRED",
+                "detail": f"{gate} pass requires a security_record pointer",
+            }
+        )
+        return
+    tmp: list[dict] = []
+    resolved = check_pointer(
+        sec,
+        intent_dir=intent_dir,
+        repo_root=REPO_ROOT,
+        label="security_record",
+        findings=tmp,
+        allow_repo_prefix=False,
+    )
+    if resolved is None:
+        for f in tmp:
+            findings.append(
+                {
+                    "rule": f"SECURITY_RECORD_{f.get('rule', 'INVALID')}",
+                    "detail": f.get("detail", ""),
+                }
+            )
+        return
+    try:
+        rec = json.loads(resolved.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        findings.append(
+            {
+                "rule": "SECURITY_RECORD_INVALID",
+                "detail": f"security record unreadable/invalid JSON: {exc}",
+            }
+        )
+        return
+    before = len(findings)
+    _validate_record_doc(
+        rec, ctx=ctx, artifact_root=intent_dir, findings=findings, label="security_record"
+    )
+    if len(findings) != before:
+        return
+    if rec["verifier"]["role"] != "cybersec":
+        findings.append(
+            {
+                "rule": "SECURITY_RECORD_ROLE",
+                "detail": "security record verifier.role must be cybersec",
+            }
+        )
+        return
+    refs = entry.get("refs") if isinstance(entry.get("refs"), dict) else {}
+    expected = {
+        "intent": entry.get("intent"),
+        "gate": gate,
+        "head_sha": refs.get("head"),
+        "spec_version": approved_spec_version,
+    }
+    binding_ok = True
+    for key, val in expected.items():
+        if rec.get(key) != val:
+            binding_ok = False
+            findings.append(
+                {
+                    "rule": "SECURITY_RECORD_BINDING",
+                    "detail": f"security_record {key}={rec.get(key)!r} != expected {val!r}",
+                }
+            )
+    if not binding_ok:
+        return
+    verdict = rec["verdict"]
+    unresolved = rec["unresolved_high_critical"]
+    if verdict == "pass" and unresolved == 0:
+        return
+    if entry.get("approval") is not None:
+        return  # waiver path (approval validated separately; invalid waiver yields other findings)
+    if verdict == "veto":
+        findings.append(
+            {
+                "rule": "SECURITY_VETO_BLOCKED",
+                "detail": "CyberSec veto blocks pass without an Owner waiver",
+            }
+        )
+    elif unresolved > 0:
+        findings.append(
+            {
+                "rule": "SECURITY_UNRESOLVED_HIGH_CRITICAL",
+                "detail": f"unresolved_high_critical={unresolved} blocks pass without an Owner waiver",
+            }
+        )
+    else:
+        findings.append(
+            {
+                "rule": "SECURITY_RECORD_NOT_PASS",
+                "detail": f"security record verdict {verdict!r} cannot back a pass",
+            }
+        )
+
+
+def _evaluation_date(args) -> date:
+    """Waiver evaluation date; --now is test/harness only (env gate, fail-closed)."""
+    now_raw = getattr(args, "now", None)
+    if now_raw is None:
+        return datetime.now(timezone.utc).date()
+    if os.environ.get("SOLOCORP_SDLC_TEST_ONLY") != "1":
+        raise ConfigError(
+            "--now is test/harness only — set SOLOCORP_SDLC_TEST_ONLY=1 for tests"
+        )
+    try:
+        if DATE_RE.match(now_raw):
+            return date.fromisoformat(now_raw)
+        ts = _parse_ts(now_raw)
+        if ts is None:
+            raise ValueError(now_raw)
+        return ts.date()
+    except ValueError:
+        raise ConfigError(f"--now must be YYYY-MM-DD or ISO-8601 UTC (got {now_raw!r})")
+
+
 # ── commands ───────────────────────────────────────────────────────────
 
 
@@ -1740,8 +1983,9 @@ def cmd_validate(args) -> int:
         data = tpath.read_bytes()
     except OSError as exc:
         raise ConfigError(f"transitions.jsonl unreadable: {exc}")
+    eval_date = _evaluation_date(args)
     code, result = _validate_transitions_bytes(
-        ctx, intent_dir, data, attempts_present=True
+        ctx, intent_dir, data, attempts_present=True, eval_date=eval_date
     )
     return _emit(result, code)
 
@@ -1795,6 +2039,7 @@ def cmd_append(args) -> int:
     entry = _canonicalize_entry_ids(ctx, raw_entry)
     entry["recorded_at"] = _fmt_ts(_now_utc())
     spec_version = read_approved_spec_version(intent_dir)
+    eval_date = _evaluation_date(args)
 
     def decide(existing: bytes):
         raw_entries = _parse_jsonl_bytes(existing, "transitions.jsonl")
@@ -1815,7 +2060,7 @@ def cmd_append(args) -> int:
         line_bytes = json.dumps(entry, ensure_ascii=False).encode("utf-8")
         candidate_bytes = existing + line_bytes + b"\n"
         code, result = _validate_transitions_bytes(
-            ctx, intent_dir, candidate_bytes, attempts_present=True
+            ctx, intent_dir, candidate_bytes, attempts_present=True, eval_date=eval_date
         )
         extra: list[dict] = []
         if entry.get("recorded_by") != "writer":
@@ -1924,6 +2169,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_append.add_argument(
         "--entry", required=True, help="JSON file path or - for stdin"
     )
+    p_append.add_argument(
+        "--now", default=None, help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)"
+    )
 
     p_attempt = sub.add_parser(
         "append-attempt", help="append a schema v1 attempt entry"
@@ -1935,6 +2183,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_val = sub.add_parser("validate", help="validate transitions.jsonl (+ attempts)")
     p_val.add_argument("--intent-dir", required=True)
+    p_val.add_argument("--now", default=None, help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)")
 
     p_val_a = sub.add_parser(
         "validate-attempts", help="validate automation/gate-attempts.jsonl"
@@ -1943,6 +2192,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_rec = sub.add_parser("validate-record", help="validate a review-record v1 JSON file")
     p_rec.add_argument("--file", required=True)
+    p_rec.add_argument("--now", default=None, help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)")
 
     return parser
 
