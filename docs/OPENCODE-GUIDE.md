@@ -6,10 +6,14 @@
 ## สำหรับคน (Human quickstart)
 
 ```bash
-git clone https://github.com/Dr-SoloDev/Lab-solocorp-os2.4.git
-cd Lab-solocorp-os2.4
+git clone https://github.com/Dr-SoloDev/axis-framework.git
+cd axis-framework
 opencode "@ceo-turbo สวัสดี"
 ```
+
+> ⚠️ **บนเครื่องใหม่ (ยังไม่ได้ทดสอบบนเครื่องนอก · 2026-12-15):** `opencode.jsonc` ฝัง absolute path เฉพาะเครื่องทีม AXIS ไว้ 12 รายการ — 10 MCP servers ชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` และ 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` / `/home/drsolodev/axis-sales-mcp`
+> → **MCP servers จะไม่สตาร์ทบนเครื่องคุณ** จนกว่าจะแก้ path เป็นของตัวเอง + สร้าง `.venv` + ติดตั้ง dependencies
+> · **ใช้ได้ทันที:** อ่าน `rules/` `profiles/` `docs/` + คุยกับ CEO agent (OpenCode + model ของคุณเอง) · รายละเอียด: [`docs/rung1/OUTSIDER-KIT.md`](rung1/OUTSIDER-KIT.md) «เริ่มตรงไหนก่อน»
 
 1. คุยกับ **CEO เทอโบ** ก่อนเสมอ — บอกงานภาษาคนได้เลย
 2. งานใหญ่ → CEO จะแตกงานแล้วเปิด **ห้องแยกให้แต่ละแผนก** (ดูหัวข้อ multi-chat)
