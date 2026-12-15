@@ -28,6 +28,8 @@
 | **axis-on-opencode 05-daily-ops** (docs) | **✅ ผ่าน** | ☐ | ☐ | ☐ | D1 `docs/axis-on-opencode/05-daily-ops.md` (25 บรรทัด, 5/5, no-code) · checker `pipeline-auditor` PASS 7/7 · commit `e9c1da5` | **ผ่าน D1 (15 ธ.ค. 2569)** — loop CEO auto-approve |
 | **axis-on-opencode 06-restart-troubleshoot** (docs) | **✅ ผ่าน** | ☐ | ☐ | ☐ | D1 `docs/axis-on-opencode/06-restart-troubleshoot.md` (25 บรรทัด, 5/5, no-code) · checker `pipeline-auditor` PASS · commit `55cac37` | **ผ่าน D1 (15 ธ.ค. 2569)** — loop CEO auto-approve |
 | **axis-on-opencode 07-faq** (docs) | **✅ ผ่าน** | ☐ | ☐ | ☐ | D1 `docs/axis-on-opencode/07-faq.md` (25 บรรทัด, 5/5, no-code) · checker `pipeline-auditor` PASS · commit `9aba1be` | **ผ่าน D1 (15 ธ.ค. 2569)** — loop CEO auto-approve |
+| **axis-on-opencode D2** (verify) | — | **✅ ผ่าน** | ☐ | ☐ | D2 `scripts/verify-axis-on-opencode-d2.py` (97 บรรทัด read/grep/run) · 6/6 exit 0 · checker rerun PASS · commit `18318ad` | **ผ่าน D2 (15 ธ.ค. 2569)** — loop |
+| **axis-on-opencode D3** (eval) | — | — | **✅ ผ่าน** | ☐ | D3 `docs/certification/D3-axis-on-opencode-2026-12-15.md` 20 งาน 19/20 (FAIL ข้อ 19 hash ไม่ต่อตรงแต่เนื้อหาครบ honest) · checker rerun PASS ทุกหลักฐานผูก | **ผ่าน D3 (15 ธ.ค. 2569)** — loop |
 | ทุก Department Head + Specialist ที่เหลือ | ☐ | ☐ | ☐ | ☐ | — | ยังไม่ผ่านด่านใด — ห้ามรับงาน execution จริงโดยไม่มีแผน D2 แนบในงาน · **แม่แบบที่ใช้ได้: content-creator-sek และ team-mcp-builder (D1+D2)** |
 
 ## ขอบเขตที่ content-creator-sek รอการยืนยัน (ยังไม่อนุญาตเต็มขอบเขต)
