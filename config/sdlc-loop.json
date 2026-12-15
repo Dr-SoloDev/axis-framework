@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "identities_file": "config/sdlc-identities.json",
+  "rehearsal_manifest": "docs/runbooks/rehearsal-manifest.json",
+  "security": {
+    "required_gates": ["G5", "G6"]
+  },
+  "gates": {
+    "G0": {"enabled": false},
+    "G1": {"enabled": false},
+    "G2": {"enabled": false},
+    "G3": {"enabled": false},
+    "G4": {"enabled": false},
+    "G5": {
+      "enabled": false,
+      "required_checks": [
+        "Tests + Coverage Gate",
+        "Config Lint (skills / agents / permissions)",
+        "App smoke (ubuntu-latest)",
+        "CodeQL"
+      ]
+    },
+    "G6": {"enabled": false},
+    "G7": {"enabled": false},
+    "G8": {"enabled": false}
+  },
+  "gate_roles": {
+    "G0": {"maker_roles": ["ceo", "owner"], "checker_roles": ["product"]},
+    "G1": {"maker_roles": ["ceo"], "checker_roles": ["product"]},
+    "G2": {"maker_roles": ["product"], "checker_roles": ["cto", "cybersec", "ceo"]},
+    "G3": {"maker_roles": ["engineering"], "checker_roles": ["product", "cto"]},
+    "G4": {"maker_roles": ["engineering"], "checker_roles": ["qa"]},
+    "G5": {"maker_roles": ["engineering"], "checker_roles": ["qa"]},
+    "G6": {"maker_roles": ["qa"], "checker_roles": ["reviewer", "cybersec"]},
+    "G7": {"maker_roles": ["devops-sre"], "checker_roles": ["owner", "ceo", "qa"]},
+    "G8": {"maker_roles": ["sre-monitor"], "checker_roles": ["ceo", "owner"]}
+  }
+}

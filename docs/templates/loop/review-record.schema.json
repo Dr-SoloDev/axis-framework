@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solocorp.local/schemas/sdlc/review-record-v1.json",
+  "title": "SDLC review-record v1",
+  "description": "Structured verifier verdict record (P4-1). Object form: verifier {id, role}, maker {id, role}. Security records (verifier.role == cybersec) additionally require severity_max and unresolved_high_critical.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "intent",
+    "gate",
+    "verifier",
+    "maker",
+    "verdict",
+    "head_sha",
+    "spec_version",
+    "checked_at",
+    "findings",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "intent": { "type": "string", "pattern": "^INT-\\d{8}-\\d{2}$" },
+    "gate": {
+      "type": "string",
+      "enum": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"]
+    },
+    "verifier": { "$ref": "#/$defs/party" },
+    "maker": { "$ref": "#/$defs/party" },
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "pass-with-notes", "needs-fix", "veto"]
+    },
+    "head_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "spec_version": { "type": "string", "pattern": "^v\\d+\\.\\d+$" },
+    "checked_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blocking", "non_blocking", "items"],
+      "properties": {
+        "blocking": { "type": "integer", "minimum": 0 },
+        "non_blocking": { "type": "integer", "minimum": 0 },
+        "items": { "type": "array" }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ptr" }
+    },
+    "severity_max": {
+      "type": "string",
+      "enum": ["none", "low", "medium", "high", "critical"]
+    },
+    "unresolved_high_critical": { "type": "integer", "minimum": 0 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "verifier": { "properties": { "role": { "const": "cybersec" } } } },
+        "required": ["verifier"]
+      },
+      "then": {
+        "required": ["severity_max", "unresolved_high_critical"]
+      }
+    }
+  ],
+  "$defs": {
+    "party": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role"],
+      "properties": {
+        "id": { "type": "string" },
+        "role": { "type": "string" }
+      }
+    },
+    "ptr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

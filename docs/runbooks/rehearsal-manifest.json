@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-15",
+  "policy": "docs/runbooks/ROLLBACK-REHEARSAL-POLICY.md",
+  "routes": [
+    {
+      "id": "config-deploy",
+      "runbook": "docs/runbooks/rollback-config-deploy.md",
+      "runbook_sha256": "4e89e5f4278831f7c5f647d591ffb38f7767137948dbb3804115dcb237bba83a",
+      "scripts": [
+        {
+          "path": "scripts/validate-soul-profiles.py",
+          "sha256": "bf31b07154868cf76a267cf23c2ac7657579c7dff2f3b0e005c8c0877664aad3"
+        },
+        {
+          "path": "scripts/validate-opencode-config.py",
+          "sha256": "588310b85b6e3d0bef1896fde7e4d956c0e652b05afd791ce904a06afb32e096"
+        }
+      ],
+      "rehearsal_date": "2026-12-15",
+      "evidence_dir": "bus/evidence/2026-12-15/rollback-rehearsal/path-a/",
+      "rto_ms": 17,
+      "unrehearsed": [],
+      "notes": "revert-only RTO 17 ms (real git tree rehearsal 2026-12-15); isolated restore 2026-12-08 RTO 654 ms"
+    },
+    {
+      "id": "mcp-restart",
+      "runbook": "docs/runbooks/rollback-mcp-restart.md",
+      "runbook_sha256": "a29597451640d40dd1ea117295c0978d8c3a7d788f2040753e3cf9932c1180cb",
+      "scripts": [
+        {
+          "path": "scripts/restart-mcp.sh",
+          "sha256": "c51a3c4937fe7a58f2d82627226555c768dc0fd735c7905c470508dd6cd3bc83"
+        }
+      ],
+      "rehearsal_date": "2026-12-15",
+      "evidence_dir": "bus/evidence/2026-12-15/rollback-rehearsal/path-b/",
+      "rto_ms": 3213,
+      "unrehearsed": [],
+      "notes": "3213 ms = kill 1768 + connect 1445 (sum — not end-to-end RTO; host-level reconnect rehearsal 2026-12-15)"
+    },
+    {
+      "id": "app-busd-restart",
+      "runbook": "docs/runbooks/rollback-app-busd-restart.md",
+      "runbook_sha256": "144a89f8fc78b790d44fb3f0576143dcbf7a162174e7c4a98dd48b5edd100e60",
+      "scripts": [
+        {
+          "path": "scripts/restart-solocorp.sh",
+          "sha256": "fd35391296d047db82f99bd44ddb2816cd22c6968341cf0f73cd1cc55ea36b6c"
+        },
+        {
+          "path": "scripts/start-services.sh",
+          "sha256": "7c16d988354016052c53d315425a87341051b3ae1ee1d5e17b0f2a09833752b6"
+        }
+      ],
+      "rehearsal_date": "2026-12-15",
+      "evidence_dir": "bus/evidence/2026-12-15/rollback-rehearsal/path-c/",
+      "rto_ms": 1825,
+      "unrehearsed": [
+        "app :8766 real-process restart (EX-10) — rehearse before Phase 5",
+        "systemd user unit solocorp-bus.service (outside repo — not hash-pinned; verify at rehearsal)"
+      ],
+      "notes": "systemd solocorp-bus.service real restart 2026-12-15: MainPID 1191 -> 201684, RTO health OK 1825 ms"
+    }
+  ],
+  "automation": [
+    {
+      "id": "sdlc-transition",
+      "script": "scripts/sdlc-transition.py",
+      "sha256": "d1bf52b63e0f2030b351a41d67c27295c8423641b16373416a3f09ff41a97f6f",
+      "evidence_ref": "bus/evidence/sdlc-loop/phase4/p4-6-writer/hook-tests/"
+    },
+    {
+      "id": "validate-security-veto-label",
+      "script": "scripts/validate-security-veto-label.py",
+      "sha256": "29ed8826310a0559fe6245832dae888444e0c208dc1f1c7b7391614e5bc466af",
+      "evidence_ref": "bus/evidence/sdlc-loop/phase4/p4-2-veto/hook-tests/"
+    },
+    {
+      "id": "validate-pr-intent",
+      "script": "scripts/validate-pr-intent.py",
+      "sha256": "9c959bf0a77f17e065b918d098472e879211f1432e98607404884b1838a59e50",
+      "evidence_ref": "bus/evidence/sdlc-loop/phase4/p4-3-pr-intent/hook-tests/"
+    },
+    {
+      "id": "validate-rehearsal-freshness",
+      "script": "scripts/validate-rehearsal-freshness.py",
+      "sha256": "4294decf8c50cf12426e7a8d978b1dd5bc669765915cf693492306cbf5ffbcc2",
+      "evidence_ref": "bus/evidence/sdlc-loop/phase4/p4-5-rehearsal/hook-tests/"
+    }
+  ],
+  "unrehearsed": [
+    "app :8766 real-process restart (EX-10) — rehearse before Phase 5 (OQ-P4-8)"
+  ]
+}

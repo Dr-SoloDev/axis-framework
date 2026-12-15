@@ -156,3 +156,99 @@ jobs:
         run: |
           echo "::error::❌ Auto-QA Gate FAILED — Coverage below threshold or tests failed"
           exit 1
+
+  # ────────────────────────────────────────────────────────────────────────
+  # Security Veto Label Check — P4-2 (AC-14) · INT-20261215-02
+  #
+  # PR-only guard: blocks when the PR carries the `security-veto` label
+  # (Q5 veto). Label is advisory + structured record is the source of truth.
+  # M2: job-level `if:` — ci.yml also triggers on push: [main] where the
+  # pull_request payload/BASE_SHA/PR_NUMBER are empty.
+  # F3: run the validator from the base SHA copy when it exists (base-first),
+  # falling back to the PR head copy only for the bootstrap PR.
+  # O1/F4: least-privilege permissions; labels API lives under Issues API.
+  # ────────────────────────────────────────────────────────────────────────
+  security-veto-label-check:
+    name: "Security Veto Label Check"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check security-veto label
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SCRIPT="scripts/validate-security-veto-label.py"
+          RUNNER="$SCRIPT"
+          if git cat-file -e "${BASE_SHA}:${SCRIPT}" 2>/dev/null; then
+            BASE_COPY="$(mktemp)"
+            git show "${BASE_SHA}:${SCRIPT}" > "$BASE_COPY"
+            RUNNER="$BASE_COPY"
+            echo "validator source: base SHA ${BASE_SHA} (F3 base-first)"
+          else
+            echo "validator source: PR head (bootstrap — base SHA has no ${SCRIPT})"
+          fi
+          LABELS="$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/labels" --jq 'map(.name) | join(",")')"
+          python3 "$RUNNER" --labels "$LABELS"
+
+  # ────────────────────────────────────────────────────────────────────────
+  # PR Intent / Spec Check — P4-3 (AC-18) · INT-20261215-02
+  #
+  # PR-only guard: title/body must carry INT-YYYYMMDD-NN + vX.Y
+  # (FOUNDATION §2.3 #1). Exemptions: dependabot/** head ref, label no-intent.
+  # M2: job-level `if:` — ci.yml also triggers on push: [main].
+  # F3: base-first validator copy (fallback to head only for bootstrap PR).
+  # O1/F4: least-privilege permissions for the PR/event payload.
+  # ────────────────────────────────────────────────────────────────────────
+  pr-intent-check:
+    name: "PR Intent / Spec Check"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check PR intent id + spec version
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT_PATH: ${{ github.event_path }}
+        run: |
+          set -euo pipefail
+          SCRIPT="scripts/validate-pr-intent.py"
+          RUNNER="$SCRIPT"
+          if git cat-file -e "${BASE_SHA}:${SCRIPT}" 2>/dev/null; then
+            BASE_COPY="$(mktemp)"
+            git show "${BASE_SHA}:${SCRIPT}" > "$BASE_COPY"
+            RUNNER="$BASE_COPY"
+            echo "validator source: base SHA ${BASE_SHA} (F3 base-first)"
+          else
+            echo "validator source: PR head (bootstrap — base SHA has no ${SCRIPT})"
+          fi
+          python3 "$RUNNER" --event-path "$EVENT_PATH"

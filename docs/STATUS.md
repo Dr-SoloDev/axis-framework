@@ -37,7 +37,7 @@
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **34** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **95** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
-| MCP servers (`opencode.jsonc` → `mcp.servers`) | **13** (12 enabled, `stealth-browser` disabled) |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **13** (11 enabled, `sales` + `stealth-browser` disabled) |
 | Registry modules (`config/module-registry.json`) | **13** entries (10 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-15); the other 10 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **10** — CTO · Content · Product · Legal · COO · CFO · Sales · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **1** — Support |
@@ -86,6 +86,9 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 - CTO MCP **build** tools (`engineering_build_backend/frontend`, `engineering_code_review`)
   do not build or review anything: they return `not_implemented` with the real route.
   Only `engineering_register_artifact` (hashes an existing file) and `qa_*` are real.
+  `engineering_code_review` is declared **not used** (OQ-P4-4 B, 2026-12-15) and stays
+  `not_implemented` by decision; structured `review-record` v1
+  (`docs/templates/loop/review-record.md`) is the main path for verifier verdicts.
 - Independent app-shell D3/D4 certification.
 - Concat render proof (`render_campaign_with_concat` has never run on this host).
 - Degraded publication (NO-GO pending a D1 waiver + real degraded render).
@@ -129,7 +132,7 @@ The red-18 at `75a3d98` is closed as no-op at this HEAD.
 - **EX-6** baseline recorded · **EX-9** 3 rollback runbooks · **EX-7** Test Trust Policy **ACTIVE** + 7 locked tests enforced in CI (manifest↔marker guard + PR diff gate requires label `test-change`) (#214 · #216 F-1).
 - **Q12** evidence retention: waivers (Q12c) + daily report-only loop (Q12d, no deletes) (#213 · #216).
 - **Pool audit** (`"pool": true`): **NO-GO** for the 10 local `axis_mcp` servers (#212).
-- Inventory §2 reflects 13 MCP servers (12 enabled; `legal-new` + `sales-new` side-by-side) (#214 `7166a12`).
+- Inventory §2 reflects 13 MCP servers (11 enabled; `legal-new` + `sales-new` side-by-side) (#214 `7166a12`; old `sales` disabled in main `735b7da`).
 
 ✅ Since `b98222f` (PRs #217–#220, 2026-12-15):
 - **#217** `test(loop)` — `evidence_retention.should_run` date-gate covered (`tests/test_evidence_retention_loop.py`).
@@ -139,7 +142,7 @@ The red-18 at `75a3d98` is closed as no-op at this HEAD.
 ✅ Re-verified (measured, not claimed):
 - `feat/sellbird-thai-dashboard` fully merged — `43459b0` (merge #184) is an ancestor of HEAD; archive tag `archive/sellbird-thai-dashboard` has 0 commits ahead of HEAD; no local/remote branch by that name remains.
 - Registry enabled 3 = `solocorp` · `central-bus` · `cto` (matches DEFAULT; other 10 disabled).
-- Inventory counts via `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 13 (12 enabled, `stealth-browser` disabled) · commands 13.
+- Inventory counts via `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 13 (11 enabled, `sales` + `stealth-browser` disabled) · commands 13.
 - `scripts/validate-opencode-config.py` → `result: OK` (permission-lint 7 grants · 136 permission rules · deploy-qa-gate threshold 9).
 - Local full suite 2026-12-15 at `4f003fd`: 2600 passed, 2 skipped, 3 deselected (306.37s, exit 0; `tests/ central_bus/tests/`).
 - busd process up — `/v1/health` 200; no-key `/v1/facts` returns 401 `UNAUTHORIZED`; `bus/queue/` backends present (`high.jsonl` 2 lines, `normal.jsonl` 4 lines — runtime, gitignored).
