@@ -183,6 +183,12 @@ def _append_attempt(d: Path, entry: dict):
     )
 
 
+def _append_transition(d: Path, entry: dict):
+    return _run(
+        ["append", "--intent-dir", str(d), "--entry", "-"], stdin=json.dumps(entry)
+    )
+
+
 def _attempts_file(d: Path) -> Path:
     return d / "automation" / "gate-attempts.jsonl"
 
@@ -410,7 +416,7 @@ class TestCrossLink:
         )
         log_sha = _sha_file(af)
         entry = self._pass_entry_with_attempt(d, attempt_sha, log_sha)
-        proc = _append(d, entry)
+        proc = _append_transition(d, entry)
         assert proc.returncode == 0, proc.stdout + proc.stderr
         val = _run(["validate", "--intent-dir", str(d)])
         assert val.returncode == 0, val.stdout + val.stderr
@@ -436,7 +442,7 @@ class TestCrossLink:
         else:
             entry = self._pass_entry_with_attempt(d, attempt_sha, "f" * 64)
         before = (d / "transitions.jsonl").read_bytes()
-        proc = _append(d, entry)
+        proc = _append_transition(d, entry)
         assert proc.returncode == 1, f"{bad}: {proc.stdout} {proc.stderr}"
         assert (d / "transitions.jsonl").read_bytes() == before
 
@@ -453,7 +459,7 @@ class TestFailClosed:
         )
         log_sha = _sha_file(af)
         entry = TestCrossLink()._pass_entry_with_attempt(d, attempt_sha, log_sha)
-        assert _append(d, entry).returncode == 0
+        assert _append_transition(d, entry).returncode == 0
         af.unlink()
         proc = _run(["validate", "--intent-dir", str(d)])
         assert proc.returncode == 2

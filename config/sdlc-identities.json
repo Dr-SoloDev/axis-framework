@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "identities": {
+    "engineering-changful": {
+      "role": "engineering",
+      "aliases": ["@changful", "engineering", "07-engineering"]
+    },
+    "qa": {
+      "role": "qa",
+      "aliases": ["qa-team", "@qa", "10-qa"]
+    },
+    "cybersec-sai": {
+      "role": "cybersec",
+      "aliases": ["@cybersec-sai", "17-cybersec"]
+    },
+    "architect-songsak": {
+      "role": "cto",
+      "aliases": ["cto", "@architect-songsak", "05-architect"]
+    },
+    "product-produck": {
+      "role": "product",
+      "aliases": ["@product-produck", "product"]
+    },
+    "ceo-tebo": {
+      "role": "ceo",
+      "aliases": ["ceo-turbo", "axis-ceo"]
+    },
+    "owner-dr-solodev": {
+      "role": "owner",
+      "aliases": ["owner", "dr.solodev"]
+    },
+    "minimal-change-engineer": {
+      "role": "reviewer",
+      "aliases": ["@minimal-change-engineer"]
+    },
+    "devops-automator": {
+      "role": "devops-sre",
+      "aliases": ["devops-sre", "@devops-automator"]
+    },
+    "sre": {
+      "role": "sre-monitor",
+      "aliases": ["sre-monitor", "@sre"]
+    }
+  }
+}

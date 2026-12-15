@@ -361,6 +361,8 @@ class TestRejections:
         elif name == "gate_from_to_mismatch":
             entry["from"] = "build"
             entry["to"] = "test"
+        elif name == "sequence_gap":
+            pass  # bootstrap reduced to G0..G3 (cursor=build); G5 from=test is a gap
         elif name == "role_mismatch":
             entry["actor"]["role"] = "qa"
         elif name == "unknown_identity":
@@ -811,7 +813,7 @@ class TestConfig:
             "maker_roles": ["engineering"],
             "checker_roles": ["qa"],
         }
-        assert "qa" in cfg["gate_roles"]["G6"]["checker_roles"]
+        assert cfg["gate_roles"]["G6"]["checker_roles"] == ["reviewer", "cybersec"]
         assert "engineering" in cfg["gate_roles"]["G4"]["maker_roles"]
         assert cfg["security"]["required_gates"] == ["G5", "G6"]
 
