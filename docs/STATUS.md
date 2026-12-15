@@ -1,8 +1,8 @@
 # SoloCorp OS — Current State (2026-12-15)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** `origin/main` at `ff97023` (Merge PR #210 fix/mcp-location-identity-pr, 2026-12-14T21:35:37Z); verified 2026-12-15.
-**Previous snapshot:** `3517901` (PR #206 feat/i18n-round2, 2026-12-11).
+**Snapshot:** `origin/main` at `b98222f` (Merge PR #216 feat/governance-wave2, 2026-12-14T23:57:34Z); verified 2026-12-15.
+**Previous snapshot:** `ff97023` (PR #210 fix/mcp-location-identity-pr, 2026-12-14).
 **Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
@@ -104,6 +104,8 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 | Agent worker cron | **disabled** (4,429 runs with 0 tasks vs 1 run with work); queue is served by `pipeline_executor` | re-enable by uncommenting the crontab line (backup: `~/.opencode/crontab-before-levelbc-20261130.txt`) |
 | Restarting MCPs | `scripts/restart-mcp.sh --yes` kills generations, but the **host marks them failed and does not reconnect by itself**; reconnect each server via `opencode api post "/api/experimental/mcp/<server>/connect?location[directory]=$PWD"` | 2026-11-30: after a kill, `axis-status`/`cto`/`departments`/`central-bus`/`content-creator` all showed `failed: MCP server process exited` until reconnected |
 | MCP freshness / restart (PR #210) | per-location freshness (each process measured against its own `cwd`) · location-aware restart · protocol pin in `opencode.jsonc` | `ff97023` (2026-12-14) · `axis_mcp/runtime_freshness.py` · `axis_mcp/status/sources.py` · `scripts/restart-mcp.sh` · `docs/runbooks/WORKTREE-MCP-CONTRACT.md` |
+| Evidence retention (Q12, 2026-12-15) | 90-day retention · report-only warn 7d/1d · **no deletes without Owner batch approval** (Q12a/e Owner · b/c/d CEO) · daily loop notifies `__human__` only on warnings | `scripts/evidence-retention.py` · `loop_runner/loops/evidence_retention.py` · `docs/runbooks/EVIDENCE-RETENTION.md` |
+| MCP pooling (`"pool": true`) | **NO-GO** for the 10 local `axis_mcp` servers (10/10 location-bound; pool key includes resolved cwd) — PR #212 | `docs/plans/POOL-AUDIT-D1.md` · `scripts/pool-audit-evidence.py` |
 
 ## 6. Verify
 
@@ -115,11 +117,19 @@ python3 scripts/check-model-health.py --verify-all # real inference (5 calls)
 python -m solocorp_app --port 8766   # open http://127.0.0.1:8766/
 ```
 
-**Last full run — CI run `49398737623` on `ff97023` (2026-12-14): success — Tests + Coverage Gate 2539 passed, 7 skipped, 3 deselected · Config Lint ✓ · App smoke ubuntu/windows/macos ✓ · CodeQL Analyze (actions) ✓.**
-(Previous local run 2026-12-15 at `3517901`: 2520 passed, 2 skipped, 3 deselected, exit 0, 252.83s.)
+**Last full run — CI run `49424468580` on `b98222f` (2026-12-15): success — Tests + Coverage Gate 2589 passed, 7 skipped, 3 deselected · Config Lint ✓ · App smoke ubuntu/windows/macos ✓ · CodeQL ✓ (run `49424468402`).**
+(Previous CI run `49398737623` on `ff97023`: 2539 passed, 7 skipped, 3 deselected. Local run 2026-12-15 at `3517901`: 2520 passed, 2 skipped, 3 deselected, exit 0, 252.83s.)
 The red-18 at `75a3d98` is closed as no-op at this HEAD.
 
-## 7. Delta re-verified 2026-12-15 (at `ff97023`, `origin/main`, tree clean)
+## 7. Delta re-verified 2026-12-15 (at `b98222f`, `origin/main`, tree clean)
+
+✅ Governance + QA wave since `ff97023` (PRs #212–#216, 2026-12-15):
+- **ADR-029 Accepted** — X1–X12 closed with authority rank + addendum 2026-12-15 (#213 · #215).
+- **X1** COO L3 gatekeeper recorded in `rules/01-receive.md`; rules/SOP synced X2/X3/X6–X12 (#215 · #216).
+- **EX-6** baseline recorded · **EX-9** 3 rollback runbooks · **EX-7** Test Trust Policy **ACTIVE** + 7 locked tests enforced in CI (manifest↔marker guard + PR diff gate requires label `test-change`) (#214 · #216 F-1).
+- **Q12** evidence retention: waivers (Q12c) + daily report-only loop (Q12d, no deletes) (#213 · #216).
+- **Pool audit** (`"pool": true`): **NO-GO** for the 10 local `axis_mcp` servers (#212).
+- Inventory §2 reflects 13 MCP servers (12 enabled; `legal-new` + `sales-new` side-by-side) (#214 `7166a12`).
 
 ✅ Re-verified (measured, not claimed):
 - `feat/sellbird-thai-dashboard` fully merged — `43459b0` is an ancestor of HEAD; `HEAD..feat` = 0 commits.
