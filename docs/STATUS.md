@@ -2,7 +2,7 @@
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
 **Snapshot:** `origin/main` at `4f003fd` (Merge PR #220 docs/ex10-wording-fix, 2026-12-15T07:26:28+07:00); verified 2026-12-15.
-**Previous snapshot:** `b98222f` (PR #216 feat/governance-wave2, 2026-12-14T23:57:34Z).
+**Previous snapshot:** `b98222f` (PR #216 feat/governance-wave2, 2026-12-15T06:57:33+07:00).
 **Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
