@@ -11,10 +11,11 @@
 
 > เลือกได้ว่าจะเริ่มที่ **OpenCode** หรือ **App ของเรา** — ลองทั้งคู่ก็ได้ · ไม่มีค่าใช้จ่ายจากเรา
 
-### ทาง OpenCode — สนามที่พร้อมกว่า (ทีม AXIS ใช้ทำงานจริงเป็นประจำ)
+### ทาง OpenCode — สนามที่พร้อมกว่า (ทีม AXIS ใช้ทำงานจริงเป็นประจำ · explorer track)
 
 OpenCode คือโปรแกรมที่ทีม AXIS เปิด repo นี้แล้วคุยกับ CEO agent ได้เลย — เป็น **แม่แบบ** ของ SoloCorp App (แอปตั้งเป้าให้เทียบเท่าหรือดีกว่า)
 ถ้าคุณอยากลอง "สนามที่มีความพร้อมกว่าตอนนี้" → **เริ่มทางนี้**
+> **สถานะการนับผล:** OpenCode path = **explorer track** — บันทึกผลเชิงคุณภาพ (ทำได้/ติดอะไร/เวลา/ใช้ AI ช่วยไหม) · **ไม่นับ M1–M6 และไม่ปิด E1** (E1 วัดที่ App path เท่านั้น)
 
 ```bash
 git clone https://github.com/Dr-SoloDev/axis-framework.git
@@ -29,7 +30,7 @@ opencode "@ceo-turbo สวัสดี"
 
 ### ทาง App (SoloCorp App) — ตึกของเราที่ยังไม่เสร็จ (pre-alpha)
 
-App คือแอปในเครื่องจาก wheel `solocorp-0.1.0` — เอกสารนี้พาทำทีละขั้นที่ **ข้อ 3–9** และเป็นทางที่เกณฑ์ M1–M6 (ข้อ 12) เขียนผูกไว้
+App คือแอปในเครื่องจาก wheel `solocorp-0.1.0` — เอกสารนี้พาทำทีละขั้นที่ **ข้อ 3–9** และเป็น **path เดียวที่ E1 วัด** (M1–M6 ข้อ 12) — E1 ปิดได้เมื่อมนุษย์ชั้น A ผ่าน M1–M6 บน App path เท่านั้น
 
 - **สถานะ: pre-alpha · ยังอยู่ระหว่างพัฒนา** — อย่าคาดหวังความครบเหมือนโปรแกรมที่ขายแล้ว
 - **ได้อะไร:** ติดตั้งเอง → เปิด Content Creator 1 คลิก → `solocorp draft` ได้ไฟล์ `.md` จริง + sha256 (ไม่ต้องใช้ key) → ใส่ key เอง → `solocorp evidence` + `verify.sh`
@@ -294,7 +295,7 @@ pipx uninstall solocorp
 
 > เกณฑ์ว่าใครนับเป็น "คนนอก" → [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md)
 >
-> **2026-12-15:** มีข้อเสนอ (ยังไม่มีผล — รอ CEO อนุมัติ) ให้บันทึก **path ที่ลอง** (App / OpenCode / ทั้งคู่) และรองรับ AI ผู้ช่วยส่วนตัว — ดู [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) §9
+> **2026-12-15 (อนุมัติโดย CEO):** บันทึก **path ที่ลอง** (App / OpenCode / ทั้งคู่) ใน [`FEEDBACK-FORM.md`](FEEDBACK-FORM.md) ข้อ 0.1 · รองรับ AI ผู้ช่วยส่วนตัว · **E1 verdict ใช้ App path เท่านั้น** — OpenCode = explorer track (ไม่นับ M1–M6 / ไม่ปิด E1) · รายละเอียด: [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) §9
 
 ---
 

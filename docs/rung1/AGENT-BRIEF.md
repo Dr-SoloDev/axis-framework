@@ -1,8 +1,8 @@
 # AGENT BRIEF — สำหรับ AI ผู้ช่วยส่วนตัวของผู้ทดลอง AXIS (Rung 1)
 
 > **วิธีใช้ (สำหรับมนุษย์):** ส่ง/วางไฟล์นี้ให้ AI ผู้ช่วยส่วนตัวของคุณ (ChatGPT / Claude / Gemini / อื่น ๆ) ก่อนเริ่มลอง AXIS — มันจะช่วยอ่าน [`OUTSIDER-KIT.md`](OUTSIDER-KIT.md) และ [`FEEDBACK-FORM.md`](FEEDBACK-FORM.md) ให้คุณ
-> **ไม่ผิดกฎ:** การใช้ AI ผู้ช่วยส่วนตัวไม่ผิด D1–D6 และไม่ตัดสิทธิ์ E1 (D5 กันเฉพาะ AI agent/automation ของเรา) — แต่ผลทดสอบยังวัดที่ประสบการณ์จริงของคุณ
-> **สถานะเอกสาร:** 2026-12-15 · คู่กับ `OUTSIDER-KIT.md` · `FEEDBACK-FORM.md`
+> **ไม่ผิดกฎ:** การใช้ AI ผู้ช่วยส่วนตัวไม่ผิด D1–D6 และไม่ตัดสิทธิ์ E1 (D5 กันเฉพาะ AI agent/automation ของเรา) · **การถาม AI ผู้ช่วยของตัวเองไม่นับเป็นคำถามใน M2** (M2 นับเฉพาะคำถามที่ถามทีม AXIS/คนอื่น) — แต่ผลทดสอบยังวัดที่ประสบการณ์จริงของคุณ บน **App path** (E1 วัด App path เท่านั้น · OpenCode = explorer track)
+> **สถานะเอกสาร:** 2026-12-15 · คู่กับ `OUTSIDER-KIT.md` · `FEEDBACK-FORM.md` · §9 ของ `E1-OUTSIDER-CRITERIA.md` อนุมัติโดย CEO 2026-12-15
 
 ---
 
@@ -34,13 +34,15 @@
 - **AXIS** = ระบบปฏิบัติการองค์กรสำหรับ AI agents: repo `github.com/Dr-SoloDev/axis-framework` มี rules / profiles (แผนก) / docs และ config ให้เปิดใน OpenCode แล้วคุยกับ CEO agent ได้
 - **SoloCorp App** = แอปในเครื่อง (local-first, wheel `solocorp-0.1.0`) ที่ตั้งเป้าเป็นทางเข้าใช้งานสำหรับคนทั่วไป — เป็นแม่แบบต่อจาก OpenCode (OpenCode คือสนามที่ทีม AXIS ใช้ทำงานจริง)
 - **สิ่งที่เราขอจากผู้ใช้:** ลอง 1 งาน (~15 นาที) แล้วเล่าว่าติดตรงไหน — ไม่ต้องสวย ไม่ต้องเก่ง ไม่ต้องแก้เอง
-- **สิ่งที่เราวัด (E1):** ผู้ใช้เป็นมนุษย์ชั้น A (ไม่ใช่นักพัฒนา · เคยใช้ terminal พอคัดลอกคำสั่งได้ · มี/หา API key ได้เอง) ทำตามเอกสารได้โดยถาม ≤1 ครั้ง — ดู [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md)
+- **สิ่งที่เราวัด (E1):** ผู้ใช้เป็นมนุษย์ชั้น A (ไม่ใช่นักพัฒนา · เคยใช้ terminal พอคัดลอกคำสั่งได้ · มี/หา API key ได้เอง) ทำตามเอกสารได้โดยถาม ≤1 ครั้ง — **วัดบน App path เท่านั้น** (M1–M6) · **OpenCode path = explorer track** (บันทึกเชิงคุณภาพ ไม่นับ M1–M6 ไม่ปิด E1) · ถาม AI ผู้ช่วยของตัวเองไม่นับใน M2 — ดู [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) §5 + §9
 
 ---
 
 ## 2. มี 2 ทาง — ผู้ใช้ต้องเลือก (หรือลองทั้งคู่)
 
-### ทาง OpenCode — สนามที่พร้อมกว่า (ยังไม่ได้ทดสอบบนเครื่องนอก)
+### ทาง OpenCode — สนามที่พร้อมกว่า (ยังไม่ได้ทดสอบบนเครื่องนอก · explorer track)
+
+> **การนับผล:** explorer track — บันทึกผลเชิงคุณภาพ (ทำได้/ติดอะไร/เวลา/ใช้ AI ช่วยไหม) · **ไม่นับ M1–M6 และไม่ปิด E1**
 
 ```bash
 git clone https://github.com/Dr-SoloDev/axis-framework.git
@@ -56,7 +58,9 @@ opencode "@ceo-turbo สวัสดี"
 - **ข้อเท็จจริงที่ต้องพูดตรง:** บนเครื่องคนนอกที่ clone ใหม่ **MCP servers จะไม่สตาร์ท** จนกว่าจะแก้ path — นี่คือข้อจำกัดที่รู้อยู่ ไม่ใช่สิ่งที่ผู้ใช้ทำผิด
 - **ยังไม่ได้ทดสอบบนเครื่องนอก** — เอกสาร/hand-off ใด ๆ ต้องคงเครื่องหมายนี้จนกว่าจะมีหลักฐานรันจริงบนเครื่องคนนอก
 
-### ทาง App (SoloCorp App) — pre-alpha ยังไม่เสร็จ ("ตึกของเรายังไม่เสร็จ")
+### ทาง App (SoloCorp App) — pre-alpha ยังไม่เสร็จ ("ตึกของเรายังไม่เสร็จ") · path ที่ E1 วัด
+
+> **การนับผล:** E1 ปิดได้เมื่อมนุษย์ชั้น A ผ่าน M1–M6 บน **App path เท่านั้น** · ถ้าลองทั้งคู่ บันทึก M1–M6 แยกตาม path
 
 - ขั้นตอนติดตั้ง/ลองอยู่ใน [`OUTSIDER-KIT.md`](OUTSIDER-KIT.md) ข้อ 3–9 (wheel จาก GitHub Releases tag `v0.1.0-rung1`: `solocorp-0.1.0-py3-none-any.whl` + `SHA256SUMS`)
 - สิ่งที่ทำได้วันนี้: ติดตั้งเอง → `solocorp` → เปิด Content Creator 1 คลิกที่ `/modules` → `solocorp draft …` ได้ไฟล์ `.md` จริง + sha256 (ขั้นนี้ไม่ต้องใช้ key) → ใส่ provider/key ของผู้ใช้เองที่ `/settings` → `solocorp evidence` + `verify.sh`
@@ -85,7 +89,7 @@ opencode "@ceo-turbo สวัสดี"
 ## 4. ช่วยกรอก FEEDBACK-FORM.md (ตามจริงเท่านั้น)
 
 - ข้อ 0.1: **path ที่ลอง** (App / OpenCode / ทั้งคู่) · **ใช้ AI assistant ของตัวเองช่วยไหม** (ไม่ใช้ / ช่วยอ่านอย่างเดียว / อ่านและลงมือ) · **ติดตรงไหน**
-- ตัวเลขที่สำคัญที่สุด: เวลาถึงไฟล์แรก (นาที) · จำนวนครั้งที่ต้องถามคนอื่น (0 / 1 / 2 / 3+)
+- ตัวเลขที่สำคัญที่สุด: เวลาถึงไฟล์แรก (นาที) · จำนวนครั้งที่ต้องถามคนอื่น (0 / 1 / 2 / 3+) — **การถาม AI ผู้ช่วยของคุณเองไม่นับในข้อนี้** แต่ยังบันทึกในข้อ 0.1 ตามจริง
 - ถามผู้ใช้ก่อนเติมข้อใดก็ตามที่คุณไม่รู้จริง — อย่าเดาแทนเขา
 - ส่งคำตอบกลับให้ Owner ตามที่ฟอร์มบอก — ข้อมูลนี้ใช้ปรับ Rung 1 ไม่ใช่การประเมินผู้ใช้
 
@@ -97,7 +101,7 @@ opencode "@ceo-turbo สวัสดี"
 |:--|:--|
 | คู่มือผู้ใช้ (มนุษย์) | [`OUTSIDER-KIT.md`](OUTSIDER-KIT.md) |
 | ฟอร์มตอบกลับ | [`FEEDBACK-FORM.md`](FEEDBACK-FORM.md) |
-| เกณฑ์คนนอก/E1 | [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) (§9 = ข้อเสนอ dual-track รอ CEO อนุมัติ) |
+| เกณฑ์คนนอก/E1 | [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) (§9 = อนุมัติโดย CEO 2026-12-15 · E1=App path · OpenCode=explorer track) |
 | findings ล่าสุด | [`FINDINGS-2026-12-04.md`](FINDINGS-2026-12-04.md) |
 | ทาง OpenCode | [`docs/OPENCODE-GUIDE.md`](../OPENCODE-GUIDE.md) · `README.md` |
 | clone URL | `https://github.com/Dr-SoloDev/axis-framework.git` |
