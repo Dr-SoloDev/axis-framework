@@ -1,8 +1,8 @@
 # SoloCorp OS — Current State (2026-12-15)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** `origin/main` at `b98222f` (Merge PR #216 feat/governance-wave2, 2026-12-14T23:57:34Z); verified 2026-12-15.
-**Previous snapshot:** `ff97023` (PR #210 fix/mcp-location-identity-pr, 2026-12-14).
+**Snapshot:** `origin/main` at `4f003fd` (Merge PR #220 docs/ex10-wording-fix, 2026-12-15T07:26:28+07:00); verified 2026-12-15.
+**Previous snapshot:** `b98222f` (PR #216 feat/governance-wave2, 2026-12-14T23:57:34Z).
 **Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
@@ -117,11 +117,11 @@ python3 scripts/check-model-health.py --verify-all # real inference (5 calls)
 python -m solocorp_app --port 8766   # open http://127.0.0.1:8766/
 ```
 
-**Last full run — CI run `49424468580` on `b98222f` (2026-12-15): success — Tests + Coverage Gate 2589 passed, 7 skipped, 3 deselected · Config Lint ✓ · App smoke ubuntu/windows/macos ✓ · CodeQL ✓ (run `49424468402`).**
-(Previous CI run `49398737623` on `ff97023`: 2539 passed, 7 skipped, 3 deselected. Local run 2026-12-15 at `3517901`: 2520 passed, 2 skipped, 3 deselected, exit 0, 252.83s.)
+**Last full run — CI run `49429063260` on `4f003fd` (2026-12-15): success — Tests + Coverage Gate 2595 passed, 7 skipped, 3 deselected · Config Lint ✓ · App smoke ubuntu/windows/macos ✓ · CodeQL Analyze (actions) ✓ (job `152149111378`).**
+(Previous CI run `49424468580` on `b98222f`: 2589 passed, 7 skipped, 3 deselected. Local run 2026-12-15 at `4f003fd`: 2600 passed, 2 skipped, 3 deselected, exit 0, 306.37s.)
 The red-18 at `75a3d98` is closed as no-op at this HEAD.
 
-## 7. Delta re-verified 2026-12-15 (at `b98222f`, `origin/main`, tree clean)
+## 7. Delta re-verified 2026-12-15 (at `4f003fd`, `origin/main`, tree clean)
 
 ✅ Governance + QA wave since `ff97023` (PRs #212–#216, 2026-12-15):
 - **ADR-029 Accepted** — X1–X12 closed with authority rank + addendum 2026-12-15 (#213 · #215).
@@ -131,13 +131,23 @@ The red-18 at `75a3d98` is closed as no-op at this HEAD.
 - **Pool audit** (`"pool": true`): **NO-GO** for the 10 local `axis_mcp` servers (#212).
 - Inventory §2 reflects 13 MCP servers (12 enabled; `legal-new` + `sales-new` side-by-side) (#214 `7166a12`).
 
+✅ Since `b98222f` (PRs #217–#220, 2026-12-15):
+- **#217** `test(loop)` — `evidence_retention.should_run` date-gate covered (`tests/test_evidence_retention_loop.py`).
+- **#218** docs(status) sync snapshot to `b98222f`.
+- **#219 / #220** **EX-10 rehearsal complete on real paths** — `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` v0.7 + 3 rollback runbooks §8: (A) `git revert` on a real temp worktree/branch (17 ms, exit 0) · (B) host-level reconnect via `opencode api …/connect` on a temp location (kill 1768 ms + connect 1445 ms = 3213 ms; real `axis_status` tool call PASS) · (C) systemd unit `solocorp-bus.service` via `scripts/restart-solocorp.sh --yes` (MainPID 1191→201684, RTO health 1825 ms, exit 0). #220 corrects Path-B RTO wording (sum of kill+connect, not wall clock) + host runtime location note (QA N1/N2).
+
 ✅ Re-verified (measured, not claimed):
-- `feat/sellbird-thai-dashboard` fully merged — `43459b0` is an ancestor of HEAD; `HEAD..feat` = 0 commits.
+- `feat/sellbird-thai-dashboard` fully merged — `43459b0` (merge #184) is an ancestor of HEAD; archive tag `archive/sellbird-thai-dashboard` has 0 commits ahead of HEAD; no local/remote branch by that name remains.
 - Registry enabled 3 = `solocorp` · `central-bus` · `cto` (matches DEFAULT; other 10 disabled).
 - Inventory counts via `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 13 (12 enabled, `stealth-browser` disabled) · commands 13.
-- busd process up — no-key probe returns `UNAUTHORIZED` (needs `X-API-Key`), curl exit 0; `bus/queue/` backends present (`high.jsonl` 2 lines, `normal.jsonl` 3 lines).
+- `scripts/validate-opencode-config.py` → `result: OK` (permission-lint 7 grants · 136 permission rules · deploy-qa-gate threshold 9).
+- Local full suite 2026-12-15 at `4f003fd`: 2600 passed, 2 skipped, 3 deselected (306.37s, exit 0; `tests/ central_bus/tests/`).
+- busd process up — `/v1/health` 200; no-key `/v1/facts` returns 401 `UNAUTHORIZED`; `bus/queue/` backends present (`high.jsonl` 2 lines, `normal.jsonl` 4 lines — runtime, gitignored).
 
 🔴 Still pending / not verifiable in this worktree:
+- SDLC phase-2 gates still open (`docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §5): **EX-1** (CEO/CTO read 3 docs) · **EX-2** (CTO signs B1–B5 registry) · **EX-3** (B1 regression test) · **EX-8** (red→green example in `plan.md` + 1 real PR). EX-6/7/9/10 are implemented but **await CTO/QA checker sign-off**; EX-10 still leaves real-process `:8766` app restart unrehearsed.
+- Q12 follow-ups still open (per SDLC doc): actual-delete policy/access · monthly `Axis.md` review automation (Q7) · git copy of evidence (Q4).
+- 2026-12-15 evidence (`qa-baseline-2c966bd.json`, `rollback-rehearsal/`) is **gitignored (Q4)** and not in this worktree — present only under `/tmp/opencode/{adr029,ex10}/bus/evidence/2026-12-15/` (tmp = at risk).
 - Phase-1 v5 approval record **present on `main`** — restored in `40cf3ca`: `central_bus/content/campaign-campaign_synth_phase1_20261107-approval-v5_20261107T031906146707Z.json` (`gate_passed=false`, 7 overrides; records approval only, does NOT publish).
 - Frozen-hash artifacts **absent** — `central_bus/content/local_media/` and `concat_renders/` do not exist here, so the Phase 1–3 SHAs in docs cannot be re-verified on this host.
 - Real-vendor E2E evidence `bus/evidence/2026-12-04/real-vendor-e2e/` **absent** here — the §1 "Verified (app path + CLI, 1 real vendor)" row is not re-verifiable in this worktree.
