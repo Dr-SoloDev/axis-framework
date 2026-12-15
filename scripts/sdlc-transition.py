@@ -1483,10 +1483,88 @@ RECORD_REQUIRED = (
     "findings",
     "artifacts",
 )
-RECORD_OPTIONAL = ("severity_max", "unresolved_high_critical")
+RECORD_OPTIONAL = ("severity_max", "unresolved_high_critical", "red", "green")
 SEVERITY_MAX = {"none", "low", "medium", "high", "critical"}
 RECORD_KNOWN = set(RECORD_REQUIRED) | set(RECORD_OPTIONAL)
 RECORD_VERDICTS = {"pass", "pass-with-notes", "needs-fix", "veto"}
+
+
+def _validate_red_green_record(
+    rec: dict,
+    *,
+    artifact_root: Path,
+    findings: list[dict],
+    label: str,
+) -> None:
+    """Shape-validate optional G5 QA-record red/green blocks (N=1).
+
+    INT-20261215-03: QA verdict records at G5 carry `red` (exit_code != 0) and
+    `green` (exit_code == 0) commits + log pointers. Exit-code semantics are
+    enforced by the G5 gate; the writer validates shape + log pointer integrity.
+    """
+    for key, required, optional in (
+        ("red", {"commit", "command", "log", "exit_code"}, set()),
+        ("green", {"commit", "log", "exit_code"}, {"command"}),
+    ):
+        if key not in rec:
+            continue
+        block = rec[key]
+        if not isinstance(block, dict):
+            findings.append(
+                {"rule": "RECORD_RED_GREEN", "detail": f"{label}.{key} must be an object"}
+            )
+            continue
+        keys = set(block)
+        if not required <= keys or keys - required - optional:
+            findings.append(
+                {
+                    "rule": "RECORD_RED_GREEN",
+                    "detail": f"{label}.{key} fields must be {sorted(required | optional)} (got {sorted(keys)})",
+                }
+            )
+            continue
+        commit = block.get("commit")
+        if not isinstance(commit, str) or not HEAD_SHA_RE.match(commit):
+            findings.append(
+                {
+                    "rule": "RECORD_RED_GREEN_COMMIT",
+                    "detail": f"{label}.{key}.commit must be 40-hex lowercase",
+                }
+            )
+        exit_code = block.get("exit_code")
+        if isinstance(exit_code, bool) or not isinstance(exit_code, int):
+            findings.append(
+                {
+                    "rule": "RECORD_RED_GREEN_EXIT",
+                    "detail": f"{label}.{key}.exit_code must be int",
+                }
+            )
+        if "command" in block and (
+            not isinstance(block["command"], str) or not block["command"].strip()
+        ):
+            findings.append(
+                {
+                    "rule": "RECORD_RED_GREEN_COMMAND",
+                    "detail": f"{label}.{key}.command must be a non-empty string",
+                }
+            )
+        log_ptr = block.get("log")
+        if not isinstance(log_ptr, dict) or set(log_ptr) != {"path", "sha256"}:
+            findings.append(
+                {
+                    "rule": "RECORD_RED_GREEN_LOG",
+                    "detail": f"{label}.{key}.log must be an object with exactly {{path, sha256}}",
+                }
+            )
+            continue
+        check_pointer(
+            log_ptr,
+            intent_dir=artifact_root,
+            repo_root=REPO_ROOT,
+            label=f"{label}.{key}.log",
+            findings=findings,
+            allow_repo_prefix=False,
+        )
 
 
 def _validate_record_doc(
@@ -1583,6 +1661,9 @@ def _validate_record_doc(
                 findings=findings,
                 allow_repo_prefix=True,
             )
+    _validate_red_green_record(
+        rec, artifact_root=artifact_root, findings=findings, label=label
+    )
     is_cybersec = rec.get("verifier", {}).get("role") == "cybersec"
     if is_cybersec or "severity_max" in rec:
         smax = rec.get("severity_max")

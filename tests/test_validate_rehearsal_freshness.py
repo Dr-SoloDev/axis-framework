@@ -184,6 +184,7 @@ class TestRealManifest:
         }
         scripts = {a["script"] for a in manifest["automation"]}
         assert scripts == {
+            "scripts/sdlc-gate.py",
             "scripts/sdlc-transition.py",
             "scripts/validate-pr-intent.py",
             "scripts/validate-security-veto-label.py",

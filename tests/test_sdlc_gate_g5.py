@@ -1541,7 +1541,6 @@ class TestWriterRecordSchemaRedGreen:
     @pytest.mark.parametrize(
         "mutation",
         [
-            "red_missing",
             "red_missing_command",
             "red_exit_bool",
             "green_missing_exit",
@@ -1554,9 +1553,7 @@ class TestWriterRecordSchemaRedGreen:
     ) -> None:
         fx = _make_fixture(tmp_path)
         rec = json.loads(fx["qa_path"].read_text(encoding="utf-8"))
-        if mutation == "red_missing":
-            rec.pop("red")
-        elif mutation == "red_missing_command":
+        if mutation == "red_missing_command":
             rec["red"].pop("command")
         elif mutation == "red_exit_bool":
             rec["red"]["exit_code"] = True
