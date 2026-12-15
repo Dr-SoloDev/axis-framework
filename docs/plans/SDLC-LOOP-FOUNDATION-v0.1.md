@@ -116,7 +116,7 @@ Owner ต้องการเปลี่ยน SDLC จากเส้นต�
 |:---------|:-------------------------|:--------|:--------|:--------|
 | `intent.md` | ระบุ (1) อยากได้อะไร (2) ทำไมตอนนี้ (3) ติดอะไร (4) success signal ที่วัดได้ ≥1 (5) ขอบเขต/ไม่ทำอะไร (6) owner + sponsor (7) ไม่มีคำถาม blocking ที่ไม่มีเจ้าของ | CEO | Product | `docs/templates/loop/intent.md` |
 | `spec.md` | (1) เป้าหมาย/ไม่ใช่เป้าหมาย (2) acceptance criteria ทุกข้อทดสอบได้ (3) threat model + data classification (4) brand/UX ที่กระทบ (5) dependency/ข้อจำกัด (6) ธงทุกข้อมีสถานะ + ผู้อนุมัติ (7) version + Change Log | Product | CTO + CyberSec (+CEO) | `docs/templates/loop/spec.md` |
-| `plan.md` | (1) อ้าง spec version (2) ไฟล์ที่แตะเป็นตาราง (3) test plan: เทสต์ที่จะเขียน **ก่อน** fix + เทสต์ที่จะ lock (4) security impact (5) rollback/migration (6) ลำดับงาน (7) Deviation Log | Engineering | Product + CTO | `docs/templates/loop/plan.md` |
+| `plan.md` | (1) อ้าง spec version (2) ไฟล์ที่แตะเป็นตาราง (3) test plan: เทสต์ที่จะเขียน **ก่อน** fix + เทสต์ที่จะ lock (4) security impact (5) rollback/migration (6) ลำดับงาน (7) Deviation Log (8) หลักฐาน red→green ครบ: คำสั่ง + log/ผลรัน+exit code + commit ก่อน fix (fail) และหลัง fix (ผ่าน) + PR (ไม่งั้นไม่ผ่าน G3) | Engineering | Product + CTO | `docs/templates/loop/plan.md` |
 | `Axis.md` / `agent.md` | entry มี: id, วันที่, ผู้บันทึก, หลักฐาน, กฎที่เสนอ, ขอบเขต, สถานะ, วันทบทวน | หัวหน้าแผนก | หัวหน้าแผนก (ทบทวน) | `docs/templates/loop/axis-memory.md` |
 
 > **Q9 ✅ Owner ตัดสิน 2026-12-08:** CEO ประเมินและกำหนดเป็นรายงานเป็นรายใบ — งานเล็กมากที่เปลี่ยนนิดหน่อยข้าม spec เต็มได้ แต่ถ้ากระทบส่วนสำคัญต้องใช้กระบวนการเต็ม (ผู้ทำประเมินเองไม่ได้)
