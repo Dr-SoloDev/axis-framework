@@ -156,3 +156,49 @@ class TestDocsDeclaration:
             assert "engineering_code_review" in text, rel
             assert "not used" in text.lower(), rel
             assert "review-record" in text, rel
+
+
+class TestSecurityRecord:
+    """AC-11: security record = review-record v1 with verifier.role == cybersec + required fields."""
+
+    def _sec_record(self, intent_dir: Path) -> dict:
+        rec = _valid_record(intent_dir)
+        rec["verifier"] = {"id": "cybersec-sai", "role": "cybersec"}
+        rec["severity_max"] = "low"
+        rec["unresolved_high_critical"] = 0
+        return rec
+
+    def test_valid_security_record_passes(self, tmp_path: Path) -> None:
+        intent_dir = tmp_path / INTENT
+        path = _write_record(
+            tmp_path, self._sec_record(intent_dir), name="g5-cybersec-2026-12-15.json"
+        )
+        proc = _run(["validate-record", "--file", str(path)])
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+
+    @pytest.mark.parametrize(
+        "mutate",
+        [
+            "missing_severity_max",
+            "missing_unresolved",
+            "bad_severity_max",
+            "negative_unresolved",
+            "str_unresolved",
+        ],
+    )
+    def test_invalid_security_record_rejected(self, mutate: str, tmp_path: Path) -> None:
+        intent_dir = tmp_path / INTENT
+        rec = self._sec_record(intent_dir)
+        if mutate == "missing_severity_max":
+            rec.pop("severity_max")
+        elif mutate == "missing_unresolved":
+            rec.pop("unresolved_high_critical")
+        elif mutate == "bad_severity_max":
+            rec["severity_max"] = "extreme"
+        elif mutate == "negative_unresolved":
+            rec["unresolved_high_critical"] = -1
+        elif mutate == "str_unresolved":
+            rec["unresolved_high_critical"] = "0"
+        path = _write_record(tmp_path, rec, name="g5-cybersec-2026-12-15.json")
+        proc = _run(["validate-record", "--file", str(path)])
+        assert proc.returncode == 1, f"{mutate}: {proc.stdout} {proc.stderr}"

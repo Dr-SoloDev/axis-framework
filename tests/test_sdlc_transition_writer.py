@@ -983,3 +983,338 @@ class TestRecordCheck:
         (d / "transitions.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
         proc3 = _run(["validate", "--intent-dir", str(d)])
         assert proc3.returncode == 1
+
+
+def _waiver(d: Path, **overrides) -> dict:
+    ref = _write(d / "records" / "waiver-owner-2026-12-15.md", "owner waiver\n")
+    w = {
+        "type": "waiver",
+        "approver": "owner-dr-solodev",
+        "reason": "accepted risk by Owner",
+        "expires_at": "2099-12-31",
+        "scope": "G5 security veto",
+        "ref": {
+            "path": "records/waiver-owner-2026-12-15.md",
+            "sha256": _sha_file(ref),
+        },
+    }
+    w.update(overrides)
+    return w
+
+
+class TestSecurityVeto:
+    """AC-12 / AC-13: veto blocks unless valid Owner waiver; security_record binding (P4-2)."""
+
+    def _setup(self, tmp_path: Path) -> Path:
+        d = _make_intent(tmp_path)
+        _with_bootstrap(d)
+        return d
+
+    class TestBlocks:
+        def test_missing_security_record_null_rejected(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d)
+            entry["security_record"] = None
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        def test_missing_security_record_key_rejected(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d)
+            entry.pop("security_record")
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        def test_security_record_file_missing_rejected(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d)
+            entry["security_record"] = {
+                "path": "records/nope-cybersec.json",
+                "sha256": "a" * 64,
+            }
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        def test_security_record_sha_mismatch_rejected(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d)
+            entry["security_record"]["sha256"] = "0" * 64
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        def test_security_record_invalid_json_rejected(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d)
+            bad = _write(d / "records" / "bad-cybersec.json", "{not json")
+            entry["security_record"] = {
+                "path": "records/bad-cybersec.json",
+                "sha256": _sha_file(bad),
+            }
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        def test_security_record_wrong_role_rejected(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d)
+            entry["security_record"] = dict(entry["checker"][0]["record"])
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        @pytest.mark.parametrize(
+            "field,value",
+            [
+                ("intent", "INT-20261215-00"),
+                ("gate", "G4"),
+                ("head_sha", "b" * 40),
+                ("spec_version", "v9.9"),
+            ],
+        )
+        def test_security_record_stale_binding_rejected(
+            self, field: str, value: str, tmp_path: Path
+        ) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d)
+            sec_path = d / "records" / "g5-cybersec-2026-12-15.json"
+            rec = json.loads(sec_path.read_text(encoding="utf-8"))
+            rec[field] = value
+            sec_path.write_text(json.dumps(rec), encoding="utf-8")
+            entry["security_record"]["sha256"] = _sha_file(sec_path)
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        def test_veto_verdict_blocks(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d, sec_verdict="veto")
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        def test_unresolved_high_critical_blocks(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d, unresolved=2)
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+        def test_validate_rejects_existing_entry_missing_security_record(
+            self, tmp_path: Path
+        ) -> None:
+            d = _make_intent(tmp_path)
+            _with_bootstrap(d)
+            entry = _g5_entry(d)
+            entry.update(
+                {
+                    "automation": None,
+                    "recorded_by": "manual-bootstrap",
+                    "security_record": None,
+                    "actor": {"id": "engineering-changful", "role": "engineering", "record": None},
+                    "checker": [{"id": "qa", "role": "qa", "record": None}],
+                }
+            )
+            (d / "transitions.jsonl").write_text(
+                "\n".join(_lines(d) + [json.dumps(entry)]) + "\n", encoding="utf-8"
+            )
+            proc = _run(["validate", "--intent-dir", str(d)])
+            assert proc.returncode == 1
+
+    class TestAllows:
+        def test_valid_security_record_allows_pass(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            proc = _append(d, _g5_entry(d), stdin=True)
+            assert proc.returncode == 0, proc.stdout + proc.stderr
+
+        def test_veto_with_valid_owner_waiver_allowed(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d, sec_verdict="veto")
+            entry["approval"] = _waiver(d)
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 0, proc.stdout + proc.stderr
+
+        def test_unresolved_with_valid_owner_waiver_allowed(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            entry = _g5_entry(d, unresolved=1)
+            entry["approval"] = _waiver(d)
+            proc = _append(d, entry, stdin=True)
+            assert proc.returncode == 0, proc.stdout + proc.stderr
+
+        def test_superseded_does_not_require_security_record(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            assert _append(d, _g5_entry(d), stdin=True).returncode == 0
+            g5_sha = _line_sha(_lines(d)[5])
+            sup = _g5_entry(d)
+            sup.update(
+                {
+                    "ts": "2026-01-03T00:00:00Z",
+                    "verdict": "superseded",
+                    "security_record": None,
+                    "automation": None,
+                    "actor": {"id": "engineering-changful", "role": "engineering", "record": None},
+                    "checker": [{"id": "qa", "role": "qa", "record": None}],
+                    "supersedes": {"sha256": g5_sha},
+                }
+            )
+            proc = _append(d, sup, stdin=True)
+            assert proc.returncode == 0, proc.stdout + proc.stderr
+
+        def _g6_entry(self, d: Path, sec_verdict: str = "pass") -> dict:
+            reviewer = _base_record(
+                gate="G6",
+                verifier=("minimal-change-engineer", "reviewer"),
+                maker=("qa", "qa"),
+                verdict="pass",
+            )
+            reviewer_path = _write(
+                d / "records" / "g6-reviewer-2026-12-15.json",
+                json.dumps(reviewer),
+            )
+            cybersec = _base_record(
+                gate="G6",
+                verifier=("cybersec-sai", "cybersec"),
+                maker=("qa", "qa"),
+                verdict=sec_verdict,
+                extra={"severity_max": "none", "unresolved_high_critical": 0},
+            )
+            cybersec_path = _write(
+                d / "records" / "g6-cybersec-2026-12-15.json",
+                json.dumps(cybersec),
+            )
+            qa_note = _write(d / "records" / "g6-qa-note.md", "qa evidence\n")
+            return {
+                "schema_version": 1,
+                "ts": "2026-01-05T00:00:00Z",
+                "intent": INTENT,
+                "gate": "G6",
+                "from": "review",
+                "to": "deploy",
+                "verdict": "pass",
+                "actor": {
+                    "id": "qa",
+                    "role": "qa",
+                    "record": {"path": "records/g6-qa-note.md", "sha256": _sha_file(qa_note)},
+                },
+                "checker": [
+                    {
+                        "id": "minimal-change-engineer",
+                        "role": "reviewer",
+                        "record": {
+                            "path": "records/g6-reviewer-2026-12-15.json",
+                            "sha256": _sha_file(reviewer_path),
+                        },
+                    },
+                    {
+                        "id": "cybersec-sai",
+                        "role": "cybersec",
+                        "record": {
+                            "path": "records/g6-cybersec-2026-12-15.json",
+                            "sha256": _sha_file(cybersec_path),
+                        },
+                    },
+                ],
+                "security_record": {
+                    "path": "records/g6-cybersec-2026-12-15.json",
+                    "sha256": _sha_file(cybersec_path),
+                },
+                "artifacts": [
+                    {"path": "logs/red.log", "sha256": _sha_file(d / "logs" / "red.log")}
+                ],
+                "refs": {"pr": 230, "head": HEAD, "ci_run": 0},
+                "approval": None,
+                "automation": {
+                    "name": "sdlc-gate-g6",
+                    "version": "0.1.0",
+                    "script_sha256": SCRIPT_SHA,
+                    "invoked_by": "qa",
+                    "attempts_log_sha256": None,
+                },
+                "recorded_by": "writer",
+                "prior_attempts": [],
+                "supersedes": None,
+            }
+
+        def test_g6_pass_valid_accepted(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            assert _append(d, _g5_entry(d), stdin=True).returncode == 0
+            proc = _append(d, self._g6_entry(d), stdin=True)
+            assert proc.returncode == 0, proc.stdout + proc.stderr
+
+        def test_g6_veto_blocks(self, tmp_path: Path) -> None:
+            d = TestSecurityVeto()._setup(tmp_path)
+            assert _append(d, _g5_entry(d), stdin=True).returncode == 0
+            proc = _append(d, self._g6_entry(d, sec_verdict="veto"), stdin=True)
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+
+
+class TestWaiver:
+    """AC-11: waiver shape, expiry, Owner-only for security waivers (P4-2)."""
+
+    def _base(self, tmp_path: Path):
+        d = _make_intent(tmp_path)
+        _with_bootstrap(d)
+        return d, _g5_entry(d, sec_verdict="veto")
+
+    def test_valid_waiver_allows_veto(self, tmp_path: Path) -> None:
+        d, entry = self._base(tmp_path)
+        entry["approval"] = _waiver(d)
+        proc = _append(d, entry, stdin=True)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+
+    @pytest.mark.parametrize(
+        "mutate",
+        [
+            "missing_approver",
+            "missing_reason",
+            "missing_expires_at",
+            "missing_scope",
+            "missing_ref",
+            "wrong_type",
+            "approver_not_owner",
+            "approver_unknown",
+            "bad_expires_format",
+            "expired",
+            "ref_sha_mismatch",
+            "ref_missing_file",
+        ],
+    )
+    def test_invalid_waiver_rejected(self, mutate: str, tmp_path: Path) -> None:
+        d, entry = self._base(tmp_path)
+        w = _waiver(d)
+        if mutate.startswith("missing_"):
+            key = {
+                "missing_approver": "approver",
+                "missing_reason": "reason",
+                "missing_expires_at": "expires_at",
+                "missing_scope": "scope",
+                "missing_ref": "ref",
+            }[mutate]
+            w.pop(key)
+        elif mutate == "wrong_type":
+            w["type"] = "exception"
+        elif mutate == "approver_not_owner":
+            w["approver"] = "ceo-tebo"
+        elif mutate == "approver_unknown":
+            w["approver"] = "nobody"
+        elif mutate == "bad_expires_format":
+            w["expires_at"] = "31/12/2099"
+        elif mutate == "expired":
+            w["expires_at"] = "2020-01-01"
+        elif mutate == "ref_sha_mismatch":
+            w["ref"]["sha256"] = "0" * 64
+        elif mutate == "ref_missing_file":
+            w["ref"]["path"] = "records/nope-waiver.md"
+        entry["approval"] = w
+        proc = _append(d, entry, stdin=True)
+        assert proc.returncode == 1, f"{mutate}: {proc.stdout} {proc.stderr}"
+
+    def test_now_injectable_is_test_only(self, tmp_path: Path) -> None:
+        d, entry = self._base(tmp_path)
+        w = _waiver(d)
+        w["expires_at"] = "2020-01-01"
+        entry["approval"] = w
+        p = _write(tmp_path / "entry-waiver.json", json.dumps(entry))
+        proc = _run(
+            ["append", "--intent-dir", str(d), "--entry", str(p), "--now", "2019-01-01"]
+        )
+        assert proc.returncode == 2
+        proc2 = _run(
+            ["append", "--intent-dir", str(d), "--entry", str(p), "--now", "2019-01-01"],
+            env={"SOLOCORP_SDLC_TEST_ONLY": "1"},
+        )
+        assert proc2.returncode == 0, proc2.stdout + proc2.stderr
