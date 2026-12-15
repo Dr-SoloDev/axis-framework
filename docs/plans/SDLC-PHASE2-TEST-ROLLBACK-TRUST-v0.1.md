@@ -195,7 +195,7 @@ Owner สั่งลำดับไว้ว่า: **ทำเอกสาร�
 - [x] baseline เขียวถูกบันทึกพร้อมหลักฐานครบ §2.8 → ✅ 2026-12-15: `bus/evidence/2026-12-15/qa-baseline-2c966bd.json` (CI run 49402868111, 79.0% central_bus · 2544 passed · 0 failed · exit 0) — ✅ CTO/QA ตรวจรับ 2026-12-15
 - [x] locked-test policy (§2.4) + flaky policy (§2.6) + forbidden list (§2.7) ประกาศใช้ → ✅ 2026-12-15: policy **ACTIVE** (`docs/plans/TEST-TRUST-POLICY-v1.0.md`), locked 7 รายการใน `tests/locked-tests.txt` (CEO 2026-12-15), OQ1 resolved; CI diff locked-manifest enforcement = follow-up แยกงาน
 - [ ] red→green (§2.5) เป็นขั้นตอนบังคับใน `plan.md` และมีตัวอย่างจริง 1 ครั้ง
-- [ ] B1 (§4) มี regression test เขียนไว้แล้ว (ยังไม่ต้องแก้)
+- [x] B1 (§4) มี regression test เขียนไว้แล้ว (ยังไม่ต้องแก้) → ✅ 2026-12-15: `tests/test_pipeline_executor_verdict.py` (branch `test/b1-verdict-fail-open-red`, commit `789ce32`) · red บน pre-fix `358977e` = 9 failed / 6 passed exit 1 · green บน HEAD (`db32287`) = 15 passed exit 0 · log `bus/evidence/2026-12-15/ex3-b1-red-test-log-2026-12-15.txt` · QA verify PASS (`qa-verify-ex1-ex2-ex3-2026-12-15.md`)
 
 > งานแก้บั๊ก B1–B5 เริ่มได้เมื่อเอกสารครบและ CTO รับทะเบียน (§5 กลุ่ม A) แต่ **การทดสอบแบบครบลูป** รอเกณฑ์ใน §5 กลุ่ม B ทั้งหมด
 
@@ -389,11 +389,13 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 
 | ID | ชื่อ | อันตรายต่อลูป | หลักฐาน | สถานะ |
 |:--:|:-----|:-------------:|:--------|:-----:|
-| **B1** | Verdict fail-open ของ `pipeline_executor` | สูง — ลูปจะ "ผ่าน" งานที่ล้มเหลว | `pipeline_executor.py:58, 62, 93–105` · `runner.py:27–28` · `verdict_log.py:49–57` | ✅ ยืนยันจากโค้ด · ❓ ยังไม่พบ instance ใน log |
-| **B2** | `auto_qa_gate` ผ่านได้เมื่อถอด coverage ไม่ได้ | กลาง — เกณฑ์ coverage ถูกข้ามเงียบ | `auto_qa_gate.py:164–175` | ✅ ยืนยันจากโค้ด |
-| **B3** | Non-task message ถูก dequeue แล้วทิ้ง | ❓ ต้องยืนยันเจตนา | `pipeline_executor.py:46–53` · `central_bus/queue.py:121–143` | ✅ โค้ด · ❓ ผลกระทบ |
-| **B4** | Task หายเมื่อ `_dispatch` raise (เช่น timeout) | กลาง — งานถูก pop แล้วไม่มี retry/dead-letter | `pipeline_executor.py:48, 57, 89, 99` · `runner.py:30–33` · `queue.py:143` | ✅ ยืนยันจากโค้ด |
-| **B5** | `restart-solocorp.sh` ตรวจ health ผิด endpoint + `pkill` ไม่ถาม | กลาง (ops) | `restart-solocorp.sh:7–8, 14` · `central_bus/main.py:868` | 🟢 fixed `6994dac` (2026-12-08): systemd unit first · `/v1/health` · `pkill` only `--yes` · wait ≤30s + real exit code · test `tests/test_restart_solocorp_script.py` |
+| **B1** | Verdict fail-open ของ `pipeline_executor` | สูง — ลูปจะ "ผ่าน" งานที่ล้มเหลว | `pipeline_executor.py:58, 62, 93–105` · `runner.py:27–28` · `verdict_log.py:49–57` | 🟢 fixed `c55c065` (2026-12-08) · CTO ตรวจรับ 2026-12-15 (EX-2): `pipeline_executor.py:110-151,161-234` · `runner.py:26-32` · `verdict_log.py:49-64` · `tests/test_pipeline_executor.py:65-159` · `tests/test_verdict_log.py:80-103` |
+| **B2** | `auto_qa_gate` ผ่านได้เมื่อถอด coverage ไม่ได้ | กลาง — เกณฑ์ coverage ถูกข้ามเงียบ | `auto_qa_gate.py:164–175` | 🟢 fixed `c55c065` (2026-12-08) — fail-closed (CTO decision 2026-12-15) · `auto_qa_gate.py:180-191` · `tests/test_auto_qa_gate.py:33-47` (locked) · default threshold 9 = `08d09a9` |
+| **B3** | Non-task message ถูก dequeue แล้วทิ้ง | ❓ ต้องยืนยันเจตนา | `pipeline_executor.py:46–53` · `central_bus/queue.py:121–143` | 🟢 fixed `6994dac` (2026-12-08) — filter/park intent (CTO OQ3 2026-12-15) · `pipeline_executor.py:57-108,153-159` · `queue.py:201-239` · `tests/test_pipeline_executor.py:226-264` · `central_bus/tests/test_queue.py:254-...` |
+| **B4** | Task หายเมื่อ `_dispatch` raise (เช่น timeout) | กลาง — งานถูก pop แล้วไม่มี retry/dead-letter | `pipeline_executor.py:48, 57, 89, 99` · `runner.py:30–33` · `queue.py:143` | 🟢 fixed `6994dac` (2026-12-08) · `pipeline_executor.py:110-124` · `queue.py:242-258` · `tests/test_pipeline_executor.py:267-316` · `central_bus/tests/test_queue.py:263-288` |
+| **B5** | `restart-solocorp.sh` ตรวจ health ผิด endpoint + `pkill` ไม่ถาม | กลาง (ops) | `restart-solocorp.sh:7–8, 14` · `central_bus/main.py:868` | 🟢 fixed `6994dac` (2026-12-08): systemd unit first · `/v1/health` · `pkill` only `--yes` · wait ≤30s + real exit code · test `tests/test_restart_solocorp_script.py` · CTO ตรวจรับ 2026-12-15 (EX-2) |
+
+> **อัปเดต 2026-12-15 (CTO EX-2):** B1–B4 ถูกแก้ในโค้ดแล้วที่ `c55c065`/`6994dac` (2026-12-08) หลังเอกสารร่าง — §4.1 ด้านบน (ฉบับร่าง) บันทึกสถานะ ณ HEAD `4b0fc69`; คอลัมน์สถานะถูกอัปเดตเป็น 🟢 fixed ตาม CTO EX-2 แล้ว; หลักฐานการตรวจ: `bus/evidence/2026-12-15/ex2-cto-registry-signoff-2026-12-15.md`
 
 ### 4.2 B1 — Verdict fail-open (บั๊กหลักที่ Owner brief ระบุ)
 
@@ -433,12 +435,16 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 **B2 — `auto_qa_gate` ผ่านได้โดยไม่มีตัวเลข coverage** ✅
 - `auto_qa_gate.py:164–175`: ถ้า `coverage_pct is None` → `passed = result["returncode"] == 0` (ไม่เทียบ threshold) เกิดได้เมื่อ `.coverage.json` ไม่มี/parse ไม่ได้
 - หมายเหตุ: coverage scope = `central_bus` เท่านั้น (`pytest.ini:4`) → เลข 9% ไม่ได้วัดทั้ง repo
-- ❓ ต้องตัดสินว่า fallback นี้ตั้งใจหรือควร FAIL-closed — ยังไม่ตัดสินในเอกสารนี้
+- ❓ ต้องตัดสินว่า fallback นี้ตั้งใจหรือควร FAIL-closed — ยังไม่ตัดสินในเอกสารนี้ → ✅ resolved 2026-12-15 (CTO EX-2): fail-closed
 
-**B3 — Non-task message ถูก dequeue แล้วทิ้ง** ✅ (โค้ด) / ❓ (เจตนา)
+> **CTO decision 2026-12-15 (EX-2):** B2 = **fail-closed** — coverage `None`/parse ไม่ได้ → FAIL (exit 1) ไม่มี documented-behavior exception (implement `c55c065`, `workers/auto_qa_gate.py:180-191`; locked test `tests/test_auto_qa_gate.py:33-40`)
+
+**B3 — Non-task message ถูก dequeue แล้วทิ้ง** ✅ (โค้ด) / ❓ (เจตนา) → ✅ resolved 2026-12-15 (CTO EX-2): filter + preserve
 - `pipeline_executor.py:46–53`: dequeue แล้วถ้า `type != 'task'` หรือ description ว่าง → `continue` โดยไม่ requeue
 - `queue.dequeue` เขียน offset ไปแล้ว (`central_bus/queue.py:121–143`) → message หายจากคิว
-- ถ้า HANDOFF/GOVERNANCE ใช้คิวไฟล์เดียวกันจริง = ข้อมูลหาย ต้องยืนยันกับ Engineering
+- ถ้า HANDOFF/GOVERNANCE ใช้คิวไฟล์เดียวกันจริง = ข้อมูลหาย ต้องยืนยันกับ Engineering → ✅ ยืนยันแล้ว 2026-12-15 (CTO EX-2): `webhook_receiver` enqueue `type="HANDOFF"` เข้า JSONL queue เดียวกัน (`central_bus/webhook_receiver.py:16,67,149,205`) — ข้อมูล HANDOFF หายจริงก่อน fix
+
+> **CTO decision 2026-12-15 (EX-2, OQ3):** เจตนา = **filter + preserve (ไม่ requeue)** — non-task ไม่ถูก consume; ถ้าบล็อก task → park ที่ `bus/queue/parked.jsonl` (implement `6994dac`) · impact ยืนยันแล้ว: `webhook_receiver` enqueue HANDOFF เข้า JSONL queue เดียวกัน (`central_bus/webhook_receiver.py:16,67,149,205`)
 
 **B4 — Task หายเมื่อ `_dispatch` raise** ✅
 - `pipeline_executor.py:48` dequeue → `:57` `_dispatch` → timeout ที่ `:89` (300s) หรือ `:99` (120s) raise `TimeoutExpired`
@@ -459,9 +465,11 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 
 | # | เกณฑ์ | หลักฐานขั้นต่ำ | สถานะ | รอใคร |
 |:-:|:------|:---------------|:-----:|:------|
-| EX-1 | เอกสารครบ 3 ฉบับ (FOUNDATION · WORKFLOW MAP · เอกสารนี้) ผ่านการอ่านของ CEO/CTO | ลิงก์ 3 ไฟล์ + ความเห็น | 🟡 | CEO/CTO |
-| EX-2 | ทะเบียน B1–B5 ผ่านการตรวจของ CTO มีลำดับแก้ + เจ้าของ | §4 + CTO อนุมัติ | 🟡 | CTO |
-| EX-3 | B1 มี regression test เขียนไว้ (fail ก่อนแก้) | ไฟล์เทสต์ + log แดง | ❓ | Engineering/QA |
+| EX-1 | เอกสารครบ 3 ฉบับ (FOUNDATION · WORKFLOW MAP · เอกสารนี้) ผ่านการอ่านของ CEO/CTO | ลิงก์ 3 ไฟล์ + ความเห็น | ✅ ปิดแล้ว 2026-12-15: CEO + CTO อ่านครบ 3 ฉบับ (`bus/evidence/2026-12-15/ex1-ceo-read-3-docs-2026-12-15.md` · `ex1-cto-read-3-docs-2026-12-15.md`) + QA verify PASS (`qa-verify-ex1-ex2-ex3-2026-12-15.md`) | ปิดแล้ว (CEO/CTO) |
+| EX-2 | ทะเบียน B1–B5 ผ่านการตรวจของ CTO มีลำดับแก้ + เจ้าของ | §4 + CTO อนุมัติ | ✅ CTO sign-off 2026-12-15 — `bus/evidence/2026-12-15/ex2-cto-registry-signoff-2026-12-15.md` + QA verify PASS (`qa-verify-ex1-ex2-ex3-2026-12-15.md`) | ปิดแล้ว (CTO) |
+| EX-3 | B1 มี regression test เขียนไว้ (fail ก่อนแก้) | ไฟล์เทสต์ + log แดง | ✅ ปิดแล้ว 2026-12-15: tests `tests/test_pipeline_executor_verdict.py` (branch `test/b1-verdict-fail-open-red`, commit `789ce32`) · red บน pre-fix `358977e` = 9 failed / 6 passed exit 1 · green บน HEAD (`db32287`) = 15 passed exit 0 · log `bus/evidence/2026-12-15/ex3-b1-red-test-log-2026-12-15.txt` · QA verify PASS (`qa-verify-ex1-ex2-ex3-2026-12-15.md`) | ปิดแล้ว (QA ตรวจรับ) |
+
+> **QA verify 2026-12-15 (EX-1/EX-2/EX-3 PASS):** `bus/evidence/2026-12-15/qa-verify-ex1-ex2-ex3-2026-12-15.md` (sha256 `f4b7e5cb3d74d77f64b8e505cfa91376054ac37df824607012ecaff3f29a1d80`) — independent QA checker, maker ≠ checker · EX-1 เอกสาร 3/3 sha256 ตรง · EX-2 ancestry 3 commits + 53 passed exit 0 · EX-3 green 15 passed exit 0 / red 9 failed 6 passed exit 1 บน `358977e` · **ไม่ครอบคลุม EX-8**
 
 ### กลุ่ม B — เกณฑ์เริ่มทดสอบแบบครบลูป (เมื่อ "2 ทาง" เคลียร์)
 
@@ -519,7 +527,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | A2 | production ของ AXIS = เครื่องนี้ (local-first) ไม่มี staging/prod แยก | สืบทอดจาก `SDLC-LOOP-WORKFLOW-MAP-v0.1.md` A2 · `scripts/start-services.sh` · ไม่พบ deployment workflow |
 | A3 | busd อยู่ใต้ `solocorp-bus.service` ณ วันนี้ | ตรวจ 2026-12-08: `MainPID=1175`, `ActiveState=active`, health ok (อ่านอย่างเดียว) — ❓ อาจเปลี่ยนได้ runbook จึงต้องตรวจก่อนทุกครั้ง |
 | A4 | สถานะ branch protection ของ GitHub ไม่ทราบ | ค้น repo ไม่พบ → ❓ ไม่มีหลักฐาน |
-| A5 | เอกสาร SDLC ทั้ง 3 ฉบับยังไม่ commit | `git status` แสดง `?? docs/plans/SDLC-*.md` |
+| A5 | ~~เอกสาร SDLC ทั้ง 3 ฉบับยังไม่ commit~~ → docs ถูก commit แล้ว (`8d60e73`, 2026-12-08) | `git status` แสดง `?? docs/plans/SDLC-*.md` (ณ 2026-12-08) → อัปเดต 2026-12-15: `git log --oneline -- docs/plans/SDLC-*.md` → `8d60e73` |
 | A6 | งานนี้เพิ่มไฟล์เดียว (`docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md`) ไม่แตะ working tree เดิม | `git status` ก่อน/หลัง |
 
 ## 8. Open questions ของเอกสารนี้ (ไม่ใช่ของ Owner)
@@ -527,8 +535,8 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | # | คำถาม | ใครตอบ | สถานะ |
 |:-:|:------|:-------|:-----:|
 | OQ1 | ใครเป็นเจ้าของ locked-test manifest และเก็บที่ไหน (`tests/` vs `bus/evidence/`) | CTO/QA | ✅ resolved (CEO 2026-12-15): `tests/locked-tests.txt` · owner CTO/QA |
-| OQ2 | B1 แก้ด้วยทางใด: executor คืน marker ล้ม (⚠️/❌) หรือ raise แล้วให้ runner จัดการ FAIL | CTO | เปิด |
-| OQ3 | B3 เจตนาคือกรองทิ้งหรือ requeue | Engineering/CTO | เปิด |
+| OQ2 | B1 แก้ด้วยทางใด: executor คืน marker ล้ม (⚠️/❌) หรือ raise แล้วให้ runner จัดการ FAIL | CTO | ✅ resolved 2026-12-15 (CTO, EX-2): executor คืน marker ล้ม (⚠️ header + ❌ ต่อรายการ) เป็นกลไกหลัก — ไม่ raise เป็นกลไกหลัก; ชั้นบังคับครบ = executor marker + infer_verdict ERROR→FAIL + runner success=(verdict != "FAIL") |
+| OQ3 | B3 เจตนาคือกรองทิ้งหรือ requeue | Engineering/CTO | ✅ resolved 2026-12-15 (CTO, EX-2): filter + preserve (ไม่ requeue) — ไม่ consume ถ้าไม่มี runnable ตามหลัง; park (`bus/queue/parked.jsonl`) เมื่อบล็อก task |
 | OQ4 | RTO ขั้นต่ำที่ยอมรับได้ต่อ rollback path (ยังไม่มีตัวเลขใน repo) | CTO + Owner | เปิด — เจ้าของคำตอบคือ CTO ตาม Q11 ✅; ตัวเลขยังไม่มี |
 | OQ5 | Coverage scope ควรเป็น `central_bus` ต่อหรือทั้ง repo (กระทบ baseline) | Owner (เกี่ยว X4) | เปิดบางส่วน — X4 ✅ 2026-12-08: ยึด 9% เป็นพื้นก่อน ยกทีละโมดูลผ่าน ADR; ยังไม่มี target ต่อโมดูล |
 
@@ -584,3 +592,4 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8766/   # ต้อง 2
 | v0.6 | 2026-12-15 | EX-7 F-1 enforced: `@pytest.mark.locked` ครบ 7 tests; guard เพิ่ม bidirectional (manifest ↔ `-m locked` ↔ collection) + nodeid existence; CI step validate manifest + PR diff gate (`test-change` label + manifest update); `/m locked --collect-only` = 7 | Engineering |
 | v0.7 | 2026-12-15 | **EX-10 ครบทั้ง 3 เส้น (ปิดช่องว่าง 2026-12-08):** (A) `git revert` บน temp worktree/branch จริง — PASS 17 ms · (B) host-level `opencode api …/connect` บน temp location ชั่วคราว — kill→connected 3213 ms (connect 1445 ms), tool call จริง `axis_status` ผ่าน host PASS, cleanup procs 29 (10/10/9) · (C) `solocorp-bus.service` systemd unit จริงผ่าน `scripts/restart-solocorp.sh --yes` — MainPID 1191→201684, RTO health 1825 ms, exit 0, state เดิม · อัปเดต EX-10 + runbook §8 ทั้ง 3 ไฟล์ + หลักฐาน `bus/evidence/2026-12-15/rollback-rehearsal/` (gitignored Q4) · ยังเหลือ app `:8766` จริง · รอผู้ตรวจ CTO/QA | Engineering |
 | v0.8 | 2026-12-15 | **CTO/QA ตรวจรับ EX-6/7/9/10 PASS** (independent QA checker; maker=Engineering) — sign-off `bus/evidence/2026-12-15/cto-qa-signoff-EX-6-7-9-10-2026-12-15.md` · อัปเดต EX-6/7/9/10 rows → ✅ ปิดแล้ว (ผู้ตรวจ CTO/QA) · §2.3/§2.9 "รอ CTO/QA ตรวจรับ" → ✅ · เพิ่ม §CTO/QA sign-off block + minor follow-ups (push-to-main diff gate, runbook §4 RTO lines, baseline refresh, path A/B scripts) · ไม่ครอบคลุม EX-1/2/3/8 | CTO/QA |
+| v0.9 | 2026-12-15 | **Sync กับความจริงวันนี้ (CTO EX-2 + QA verify):** §4.1 B1–B4 → 🟢 fixed (`c55c065`/`6994dac`, 2026-12-08) + note 2026-12-15 (CTO EX-2) · B5 + CTO ตรวจรับ · §4.3 CTO decisions: B2 = fail-closed · B3 = filter + preserve + impact `webhook_receiver` · §5 กลุ่ม A: EX-1 ✅ (CEO+CTO อ่านครบ 3 ฉบับ) · EX-2 ✅ (CTO sign-off) · EX-3 ✅ (`tests/test_pipeline_executor_verdict.py`, branch `test/b1-verdict-fail-open-red` commit `789ce32`; red `358977e` 9 failed/6 passed exit 1 · green `db32287` 15 passed exit 0) — ทั้ง 3 ผ่าน QA verify PASS (`qa-verify-ex1-ex2-ex3-2026-12-15.md`, sha256 `f4b7e5cb…1d80`) · EX-8 คง ❓ · §2.9 ติ๊ก B1 regression test · §8 OQ2/OQ3 resolved (CTO EX-2) · §7 A5 docs committed `8d60e73` · evidence `bus/evidence/2026-12-15/` | @workflow-architect |
