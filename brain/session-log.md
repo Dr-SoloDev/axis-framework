@@ -1786,3 +1786,55 @@ State tracking files: 0
 > **ปิดแล้วใน session 2026-12-15:** A (suite เขียว @`4f003fd` — red-18 = no-op) · C (`docs/STATUS.md` + `brain/NEXT.md` sync — PR #221 `af9aefc`) · B (`feat/sellbird-thai-dashboard` merged #183/#184) · CTO/QA ตรวจรับ EX-6/7/9/10 PASS (PR #222 `847eba6`) · evidence 2026-12-15 ย้ายถาวรที่ `/data/projects/Lab-solocorp-os2.4/bus/evidence/2026-12-15/` (63/63 OK) · local branches 73→17
 >
 > **Pending จริง (2026-12-15):** EX-1/2/3/8 ยังเปิด · Q12/Q7/Q4 follow-up · QA minors (EX-7 lock-diff gate PR-only · EX-6 baseline point-in-time · EX-10 path A/B scripts) · 7 branches ahead ใน worktree อื่น
+
+## Session Auto-Summary — 2026-12-15 07:02 UTC
+
+### Git
+```
+9f8a63a Merge pull request #230 from Dr-SoloDev/feat/int-20261215-02-phase4-foundations
+57b9920 docs(sdlc): sync STATUS MCP enabled count 12→11 after main 735b7da (PR #230 CI fix) — INT-20261215-02
+347c2e1 Merge origin/main (b2c84cd) into feat/int-20261215-02-phase4-foundations
+00e52c7 docs(sdlc): Phase 4.0 foundations runbook + FOUNDATION §2.2(d)/§9.3 clarification (INT-20261215-02)
+003722b feat(sdlc): add re-rehearsal policy + rehearsal manifest + freshness validator (P4-5 green) — INT-2026121
+```
+Uncommitted: 1 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- EX-1 (CEO/CTO อ่าน 3 เอกสาร) · EX-2 (CTO ตรวจทะเบียน B1–B5) · EX-3 (B1 regression test) · EX-8 (red→green ผูก PR) — ยังเปิด
+- Q12 follow-up: นโยบายลบจริง/การเข้าถึง · Q7 automation ทบทวน Axis.md รายเดือน · Q4 สำเนา git ของ evidence
+- QA minor follow-ups: EX-7 lock-diff gate รันเฉพาะ PR (push to main ไม่ผ่าน label gate) · EX-6 baseline point-in-time (refresh ก่อนอ้าง 79.0% วันนี้) · EX-10 path A/B ไม่มี script แยก
+- branches เหลือ 17 = checked-out ทั้งหมด · 7 ahead ใน worktree อื่น (dirty): docs/outsider-audit-sync-20261213(12) feat/axis-green-100(4) feat/content-growth-phase1(3) fix/restore-sek-crea(2) fix/source-doc-conflicts(2) spike/p3-remotion-20261201(2) tmp/sync-e19c313(1)
+- Product: E1 outsider test · independent app-shell D3/D4 · Concat render proof · degraded publication NO-GO · provider coverage 1 vendor
+
+---
+
+## Session Log — 2026-12-15 (Session 2: CEO execution — Phase 2 → 3 → 4.0)
+
+> **หมายเหตุ:** Auto-Summary ด้านบนดึง Pending จาก `ceo-memory.sessions[-1]` ณ ขณะรัน (ก่อนอัปเดต) — ใช้รายการ Session นี้แทน
+
+**Mode:** CEO execution + Delegation (subagents: Product · Engineering · QA · CTO(alias architect-songsak) · CyberSec · COO · Workflow Architect · Minimal Change Engineer)
+**Main:** `9f8a63a` (Merge PR #230)
+
+### ปิดงาน (เรียงตามลำดับ)
+1. **Fix preflight false positive** → PR #224 `db32287` (absolute foreign venv paths allowed; regression test)
+2. **E1 kit readiness (Owner direction 2026-12-15)** → PR #225 `07451ec`: dual-track docs (`OUTSIDER-KIT.md` + ใหม่ `AGENT-BRIEF.md`) · OpenCode vs App paths + honest limits · E1 criteria §9 approved โดย CEO (E1 = class-A human ผ่าน M1–M6 บน App path; OpenCode = explorer track; ถาม AI ผู้ช่วยตัวเองไม่นับ M2)
+3. **Phase 2 closeout** → EX-1 (CEO+CTO read, QA PASS) · EX-2 (CTO registry sign-off, QA PASS — พบ B1–B4 fixed แล้วตั้งแต่ 2026-12-08: c55c065/6994dac) · EX-3 (tests + red 358977e → green db32287; PR #226 `36581b1`) · EX-8 (red→green บังคับใน plan.md + ตัวอย่าง retrospective; PR #228 `6cf03ef`) · doc sync PR #227 `35a06d9`
+4. **Phase 3 — manual loop `INT-20261215-01`** (test hygiene `TestJsonlBackwardCompat` hermetic): G0→G8 ครบ · red 83fc803 → green 43c0034 · PR #229 `9f445a1` · Owner อนุมัติ G7 · post-deploy CI เขียว · monitor steady → closed · transitions 9 records + SHA256SUMS 23/23
+5. **Phase 4.0 foundations `INT-20261215-02`**: plan v0.2 ปิดเงื่อนไข COO M1–M6/I1–I7 · 11 commits red→green (writer/validator schema v1 · review-record · CyberSec veto hook + label check · PR intent check + template · re-rehearsal policy/manifest) · PR #230 `9f8a63a` · Owner อนุมัติ G7 · post-deploy CI success · G8 closed · transitions validate exit 0 (9 entries) · register `PHASE4-REGISTER.md` (N=0)
+6. **Test hygiene fix** (Phase 3) → PR #229 merged — prospective red→green cycle แรกใต้ template ใหม่
+
+### บทเรียน (บันทึกใน register แล้ว)
+- **Pin sha ต้อง snapshot:** plan/intent ที่ถูก pin ใน transition แล้ว evolve ต่อ (plan v0.3→v0.5, intent → closed) ทำให้ SHA mismatch — ต้อง snapshot ณ เวลาอนุมัติ
+- **Bootstrap entries:** G4/G5/G2/G3 เขียนมือระหว่าง bootstrap (writer ยังไม่ merge) — normalize ก่อน merge + backup (`logs/transitions-pre-final-normalize-*.jsonl`) + validate ปิด
+- **Hermeticity ยังเหลือ:** full suite ทิ้ง `bus/queue/{high,normal}.jsonl` จาก tests อื่น (AO_REQUEST/GOVERNANCE) — ไม่ใช่ TestJsonlBackwardCompat; follow-up QA/Engineering
+
+### ต่อไป (session ใหม่หลัง bootstrap)
+- **N=1 — automate G5 gate** (intent ถัดไป) ตาม `PHASE4-PLAN-v0.2` §3 + §4: `scripts/sdlc-gate.py g5` · hook tests red→green · M1 gate-side forced-attempt · I2 pinned sha self-check · I6 facts binding · I3 required-check equality · I4 register+COO-SIGNOFF → `gates.G5.enabled=true`
+- แล้ว N=2 G4 → N=3 G6 → N=4 G3 → N=5 G2 (ห้าม G7/G8)
+- Follow-ups ตาม `brain/NEXT.md` (hermeticity · EX-7/EX-6/EX-10 · OQ4/OQ5 · Q12/Q7/Q4 · E1 outsider test ฯลฯ)
+
+**หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261215-01/` · `INT-20261215-02/` · `phase4/` (plan v0.1/v0.2 · COO review · CEO decision · REGISTER) · `bus/evidence/2026-12-15/` (Phase 2 evidence + SHA256SUMS 71/71)

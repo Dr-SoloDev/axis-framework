@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-15T02:25:00+00:00",
+  "last_updated": "2026-12-15T07:02:51Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -915,6 +915,36 @@
         "QA minor follow-ups: EX-7 lock-diff gate รันเฉพาะ PR (push to main ไม่ผ่าน label gate) · EX-6 baseline point-in-time (refresh ก่อนอ้าง 79.0% วันนี้) · EX-10 path A/B ไม่มี script แยก",
         "branches เหลือ 17 = checked-out ทั้งหมด · 7 ahead ใน worktree อื่น (dirty): docs/outsider-audit-sync-20261213(12) feat/axis-green-100(4) feat/content-growth-phase1(3) fix/restore-sek-crea(2) fix/source-doc-conflicts(2) spike/p3-remotion-20261201(2) tmp/sync-e19c313(1)",
         "Product: E1 outsider test · independent app-shell D3/D4 · Concat render proof · degraded publication NO-GO · provider coverage 1 vendor"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "duration": "Session 2 (CEO): Phase 2 closeout → Phase 3 manual loop → Phase 4.0 foundations · PR #224–#230",
+      "summary": "ปิด SDLC Phase 2 (EX-1..12) · รัน manual loop INT-20261215-01 G0→G8 (deploy 9f445a1) · Phase 4.0 foundations INT-20261215-02 G0→G8 (deploy 9f8a63a) · register N=0 · next N=1 (G5 automation)",
+      "key_decisions": [
+        "EX-3/EX-8 ปิดด้วย retrospective red→green (pre-fix snapshot 358977e) — QA/CEO ยอมรับพร้อม disclose",
+        "E1 criteria §9 approved: E1 = มนุษย์ชั้น A ผ่าน M1–M6 บน App path; OpenCode = explorer track (ไม่ปิด E1); ถาม AI ผู้ช่วยตัวเองไม่นับ M2",
+        "Phase 4 OQ-P4 1–9: OQ-P4-1=(b) gate-attempts log เป็น audit trail (COO เงื่อนไข), OQ-P4-4=(B) engineering_code_review not used, OQ-P4-9=dogfood ผ่านลูป",
+        "Phase 4.0 = 1 intent (INT-20261215-02) 11 commits red→green · bootstrap normalize ก่อน writer merge",
+        "บทเรียน: เอกสารที่ pin sha ต้อง snapshot ณ เวลาอนุมัติ (plan v0.3→v0.5, intent closed ทำ SHA mismatch)"
+      ],
+      "achievements": [
+        "PR #224 db32287 preflight fix (absolute foreign venv)",
+        "PR #225 07451ec E1 kit dual-track + AGENT-BRIEF + CEO ruling",
+        "PR #226 36581b1 EX-3 B1 regression tests (red 358977e → green db32287)",
+        "PR #227 35a06d9 SDLC PHASE2 sync (B1–B4 fixed · EX-1/2/3 ✅ · OQ2/OQ3 resolved)",
+        "PR #228 6cf03ef EX-8 red→green enforced in plan.md + retrospective example",
+        "PR #229 9f445a1 TestJsonlBackwardCompat hermetic (prospective red→green)",
+        "INT-20261215-01 closed G0→G8 (transitions 9 · SHA256SUMS 23/23)",
+        "INT-20261215-02 closed G0→G8 (transitions 9 · validate exit 0 · Phase 4.0 foundations)",
+        "PR #230 9f8a63a Phase 4.0 foundations: sdlc-transition writer/validator schema v1 · review-record schema · CyberSec veto hook · PR intent check · re-rehearsal policy/manifest · configs · docs"
+      ],
+      "pending_next": [
+        "N=1 — automate G5 gate (INT-20261215-03): sdlc-gate.py g5 + hook tests red→green + M1 gate-side + I2 pinned sha self-check + I6 facts binding + I3 required-check equality + I4 register/COO sign-off → enable gates.G5",
+        "N ลำดับ G5→G4→G6→G3→G2 (ห้าม G7/G8)",
+        "Follow-up: hermeticity ของ tests อื่น (bus/queue residue จาก full suite) · EX-7 push-to-main gate · EX-6 baseline refresh · EX-10 path A/B scripts · OQ4 RTO · OQ5 coverage (Owner) · app :8766 rehearsal ก่อน Phase 5",
+        "Q12 delete policy/access · Q7 Axis.md monthly automation · Q4 evidence git copy",
+        "Product: E1 outsider test (ยังไม่มี outsider) · app-shell D3/D4 · Concat render proof · provider coverage"
       ]
     }
   ],
