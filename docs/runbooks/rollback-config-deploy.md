@@ -68,7 +68,7 @@ curl -s http://127.0.0.1:8099/v1/health         # status ok (ถ้า bus เ�
 - [ ] ไม่มี traceback ใหม่ใน log ของ service ที่เกี่ยวข้อง
 - [ ] บันทึก **RTO ที่วัดจริง** + ผู้สั่งใน audit trail/evidence
 
-**RTO อ้างอิงจาก rehearsal 2026-12-08 (isolated env):** rollback-only **654 ms** · change→verified **1341 ms** (ตัวเลขนี้เป็นหลักฐานการซ้อม ไม่ใช่ SLA จนกว่า CTO/Owner จะกำหนด RTO ขั้นต่ำ — OQ4 ยังเปิด)
+**RTO อ้างอิงจาก rehearsal 2026-12-08 (isolated env):** rollback-only **654 ms** · change→verified **1341 ms** (ตัวเลขนี้เป็นหลักฐานการซ้อม ไม่ใช่ SLA จนกว่า CTO/Owner จะกำหนด RTO ขั้นต่ำ — OQ4 ยังเปิด) · **rehearsal 2026-12-15 (real git tree):** revert-only **17 ms** (exit 0 · diff กลับเป็น baseline — ดู §8)
 
 ## 5. If it goes wrong (rollback จุดพลาด)
 
