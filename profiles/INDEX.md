@@ -1,7 +1,7 @@
 # AXIS — Profile Index (Powered by SoloCorp OS Architecture)
 
 > ⚠️ **Org model (2026-11-30, ADR-041):** a *department* is a unit that owns an MCP.
-> Today that is **10 operational departments** per `config/departments.json` (CTO · Content · Product · Legal · COO · CFO · Sales · CMO · Web3 · CAIO). Everything below is a **role/identity record**;
+> Today that is **9 operational departments** per `config/departments.json` (CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO). Everything below is a **role/identity record**;
 > `05-architect`, `07-engineering`, `08-design`, `09-ui-designer`, `10-qa`, `16-neteng`, `17-cybersec`
 > are **functions inside CTO**, not separate departments. Source of truth:
 > [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md).
@@ -69,7 +69,7 @@
 | `08-design` | **Design** | [ครีเอท](08-design/SOUL.md) | UX Research, Brand Visual | Active |
 | `09-ui-designer` | **UI Designer** | [UI-Designer](09-ui-designer/SOUL.md) | Interface, Component Library | Active |
 | `10-qa` | **QA** | [QA-ทีม](10-qa/SOUL.md) | Testing, Quality, Evidence | Active |
-| `11-sales` | **Sales** | [เซลส์](11-sales/SOUL.md) | B2B Deal Strategy, Pipeline | 🟢 Operational — MCP `sales`, D1–D4 |
+| `11-sales` | **Sales** | [เซลส์](11-sales/SOUL.md) | B2B Deal Strategy, Pipeline | 🟡 Planned — no MCP |
 | `12-support` | **Support** | [ซัพพอร์ต](12-support/SOUL.md) | Customer Success, Analytics | 🟡 Planned — no MCP |
 | `13-legal` | **Legal** | [ตุลย์](13-legal/SOUL.md) | Compliance, Contracts, Law | Active |
 | `14-web3` | **Web3 & DeFi** | [อัยวา](14-web3/SOUL.md) | Blockchain, DeFi, Solana | Active |
@@ -79,7 +79,7 @@
 | `18-psychology` | **Psychology** | [จิต (Jit)](18-psychology/SOUL.md) | User Behavior, Behavioral Economics, Organizational Psychology | Active |
 | `20-caio` | **CAIO** | [คิว (Q)](20-caio/SOUL.md) | AI Model Routing, Context/Quota, Eval Standards | 🟢 Operational — MCP `caio`, D1–D3 |
 
-> **Planned departments (profile only, no MCP): 1** — `12-support` · source: [`config/departments.json`](../config/departments.json)
+> **Planned departments (profile only, no MCP): 2** — `11-sales` · `12-support` · source: [`config/departments.json`](../config/departments.json)
 
 ## Base Profile
 

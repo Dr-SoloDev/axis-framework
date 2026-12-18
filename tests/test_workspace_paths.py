@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from axis_mcp import paths
-from axis_mcp.departments import cfo_mcp, cmo_mcp, legal_mcp, sales_mcp, web3_mcp
+from axis_mcp.departments import cfo_mcp, cmo_mcp, legal_mcp, web3_mcp
 
 WORKSPACE_READMES = (
     "finance",
@@ -80,11 +80,10 @@ def test_all_workspace_readmes_seed_once(installed) -> None:
         assert readme.read_text(encoding="utf-8") == "keep me"
 
 
-def test_five_department_roots_use_workspace(installed) -> None:
+def test_remaining_department_roots_use_workspace(installed) -> None:
     workspace = installed / "data" / "workspace"
 
     assert cfo_mcp._finance_dir() == workspace / "finance"
-    assert sales_mcp._sales_dir() == workspace / "sales"
     assert cmo_mcp._marketing_dir() == workspace / "marketing"
     assert web3_mcp._web3_dir() == workspace / "web3"
     assert legal_mcp._reviews_root() == workspace / "legal_vault" / "reviews"
@@ -92,16 +91,13 @@ def test_five_department_roots_use_workspace(installed) -> None:
 
 def test_env_overrides_still_win(installed, monkeypatch, tmp_path: Path) -> None:
     finance = tmp_path / "finance-override"
-    sales = tmp_path / "sales-override"
     marketing = tmp_path / "marketing-override"
     web3 = tmp_path / "web3-override"
     monkeypatch.setenv("SOLOCORP_FINANCE_DIR", str(finance))
-    monkeypatch.setenv("SOLOCORP_SALES_DIR", str(sales))
     monkeypatch.setenv("SOLOCORP_MARKETING_DIR", str(marketing))
     monkeypatch.setenv("SOLOCORP_WEB3_DIR", str(web3))
 
     assert cfo_mcp._finance_dir() == finance
-    assert sales_mcp._sales_dir() == sales
     assert cmo_mcp._marketing_dir() == marketing
     assert web3_mcp._web3_dir() == web3
 

@@ -4,7 +4,7 @@ These pin the facts the audit decision rests on, so a later config edit cannot
 silently flip them:
 
 * `"pool": true` is not enabled on any server in opencode.jsonc until the
-  Owner/CEO decides (this audit returned NO-GO for the 10 local axis servers);
+  Owner/CEO decides (this audit returned NO-GO for the 9 local axis servers);
 * with the shipped `"cwd": "."`, the OpenCode 2.5.1 local pool key resolves to
   a different absolute cwd per location → per-location keys → no cross-location
   sharing;
@@ -88,7 +88,7 @@ def test_shipped_config_has_no_pool_enabled_and_pins_protocol():
         if s.get("type") == "local"
         and any("axis_mcp" in str(p) for p in s.get("command", []))
     }
-    assert len(axis) == 10
+    assert len(axis) == 9
     assert {
         name for name, s in axis.items() if s.get("protocol") != "2026-07-28"
     } == set()

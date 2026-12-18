@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from axis_mcp import paths
-from axis_mcp.departments import cfo_mcp, cmo_mcp, sales_mcp
+from axis_mcp.departments import cfo_mcp, cmo_mcp
 from solocorp_app.__main__ import main
 from solocorp_app.cli import workspace_command
 
@@ -119,7 +119,6 @@ def test_templates_are_schema_valid_and_tools_accept_them(workspace) -> None:
         assert isinstance(json.loads(line), dict)
 
     assert json.loads(cfo_mcp.cfo_budget_status())["status"] == "ok"
-    assert json.loads(sales_mcp.sales_forecast())["status"] == "ok"
     assert json.loads(cmo_mcp.cmo_brand_guide())["status"] == "ok"
     assert (workspace / "legal_vault" / "LEGAL.md").is_file()
 

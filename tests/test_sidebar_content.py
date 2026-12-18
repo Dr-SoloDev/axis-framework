@@ -183,7 +183,7 @@ def test_sidebar_has_mcp_tools_button_and_no_card(shell) -> None:
 
 def test_sidebar_button_does_not_render_connected_data(shell) -> None:
     client, _runtime_, registry, _tmp = shell
-    for module_id in ("cfo", "legal", "cto", "product", "sales"):
+    for module_id in ("cfo", "legal", "cto", "product", "cmo"):
         registry.record_runtime_state(module_id, "connected")
 
     html = _sidebar(client.get("/").text)

@@ -260,13 +260,13 @@ def test_route_cfo_disabled_is_enabled_then_completes(
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     runtime, registry, _host = _runtime(tmp_path)
     registry.update("cfo", "disabled")
-    registry.update("sales", "disabled")
+    registry.update("cmo", "disabled")
 
     turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
 
     assert registry.module_config("cfo")["status"] == "enabled"
     # Guard: only the department the brief matched is enabled.
-    assert registry.module_config("sales")["status"] == "disabled"
+    assert registry.module_config("cmo")["status"] == "disabled"
     assert turn["auto_enabled"] == ["cfo"]
     assert turn["notice"] == "เปิดแผนก cfo ให้แล้ว"
     assert "auto-enabled cfo" in turn["route_reason"]

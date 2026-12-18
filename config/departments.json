@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 1,
-    "updated_at": "2026-12-06T00:00:00+00:00",
+    "updated_at": "2026-12-18T00:00:00+00:00",
     "principle": "1 MCP = 1 department. A unit is an operational department only if it owns an MCP module; profiles without an MCP are functions, planned work, or support layers.",
     "decided_by": "Owner (L5) + CEO — session 2026-11-30",
     "adr": "decisions/ADR-041-one-mcp-one-department.md",
@@ -82,16 +82,6 @@
       "scope": "งบ/รายจ่าย/subs/runway/LLM cost จาก finance contract — read-only, spend เป็นคำแนะนำ"
     },
     {
-      "id": "sales",
-      "name": "Sales",
-      "head": "เซลส์",
-      "mcp": "sales",
-      "head_profile": "11-sales",
-      "function_profiles": [],
-      "certification": "D1–D4 (2026-11-30)",
-      "scope": "pipeline · deal health · stale · forecast · advisory pre-send gate · signals · activity log"
-    },
-    {
       "id": "cmo",
       "name": "CMO",
       "head": "มาร์ค",
@@ -123,6 +113,15 @@
     }
   ],
   "planned": [
+    {
+      "id": "sales",
+      "name": "Sales",
+      "head": "เซลส์",
+      "mcp": null,
+      "head_profile": "11-sales",
+      "priority": 4,
+      "why": "legacy sales MCP retired in phase5; standalone sales-new pilot is not yet a registered module (ADR-041)"
+    },
     {
       "id": "support",
       "name": "Support",

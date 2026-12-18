@@ -355,7 +355,7 @@ def test_chat_html_shows_model_reply_and_artifact(app_shell) -> None:
 def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> None:
     # Keep this persona/context test focused on the content route; dept routes
     # are covered by test_dept_router.py.
-    for dept in ("cfo", "cmo", "sales", "legal", "web3"):
+    for dept in ("cfo", "cmo", "product", "legal", "web3"):
         app_shell.runtime.registry.update(dept, "disabled")
     response = app_shell.client.post(
         "/chat",
@@ -431,7 +431,7 @@ def test_disabled_department_is_enabled_and_routed(app_shell) -> None:
 
 
 def test_disabled_department_reply_does_not_promise_routing(app_shell) -> None:
-    for dept in ("cfo", "cmo", "sales", "legal", "web3"):
+    for dept in ("cfo", "cmo", "product", "legal", "web3"):
         app_shell.runtime.registry.update(dept, "disabled")
 
     response = app_shell.client.post(
