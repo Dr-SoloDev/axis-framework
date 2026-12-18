@@ -273,21 +273,6 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
             "cost/monthly report from finance/, never moves money or stores credentials."
         ),
     },
-    "sales": {
-        "status": "disabled",
-        "transport": "stdio",
-        "command": ["self", "-m", "axis_mcp.departments.sales_mcp"],
-        "name": "Sales",
-        "version": "0.1.0",
-        "capabilities": ["tools"],
-        "dependencies": [],
-        "permissions": ["public"],
-        "entry_repo": "internal",
-        "description": (
-            "Sales read-only pipeline: summary/health/stale/forecast, advisory "
-            "pre-send gate (never sends), signal catalog, append-only activity."
-        ),
-    },
     "cmo": {
         "status": "disabled",
         "transport": "stdio",
