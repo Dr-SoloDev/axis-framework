@@ -126,6 +126,8 @@ The red-18 at `75a3d98` is closed as no-op at this HEAD.
 
 ## 7. Delta re-verified 2026-12-15 (at `4f003fd`, `origin/main`, tree clean)
 
+✅ **Phase 5 — legacy `sales` MCP retired (Owner decision A, 2026-12-18):** complete across 4 waves — 1 config block `2cdd37e` · 2 registry `3e8a77d` · 3 harnesses/tests + sales→planned `e52b0e6` · 4 source + docs archive (this commit). Counts: operational **9** · planned **2** (`sales` · `support`); standalone `sales-new` MCP stands (`docs/axis-on-opencode/03-mcp-wiring.md`).
+
 ✅ Governance + QA wave since `ff97023` (PRs #212–#216, 2026-12-15):
 - **ADR-029 Accepted** — X1–X12 closed with authority rank + addendum 2026-12-15 (#213 · #215).
 - **X1** COO L3 gatekeeper recorded in `rules/01-receive.md`; rules/SOP synced X2/X3/X6–X12 (#215 · #216).

@@ -1,5 +1,7 @@
 # Sales MCP — Runbook (D4)
 
+> **ARCHIVED 2026-12-18 — Phase 5 wave 5.4.** Legacy `sales` MCP retired (config block → registry → harnesses/tests → source removed). Historical evidence only — do not run. Current: standalone `sales-new` MCP (`docs/axis-on-opencode/03-mcp-wiring.md`) · sales department = planned, MCP-less per `config/departments.json` (ADR-041).
+
 > **เป้าหมาย:** ให้คน/agent อีกคน reproduce Sales MCP ได้จาก repo และได้ตัวเลขเดิม:
 > **pytest 19 passed · D2 16/16 · D3 31/31**
 > **สถานะ:** D4 = เอกสารนี้ + ผลรันของผู้ตรวจอิสระ (§10)

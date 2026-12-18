@@ -1,5 +1,7 @@
 # Sales — Department Catalog Entry
 
+> **ARCHIVED 2026-12-18 — Phase 5 wave 5.4.** Legacy `sales` MCP retired (config block → registry → harnesses/tests → source removed). Historical evidence only — do not run. Current: standalone `sales-new` MCP (`docs/axis-on-opencode/03-mcp-wiring.md`) · sales department = planned, MCP-less per `config/departments.json` (ADR-041).
+
 > **Status:** **Operational** (2026-11-30) — MCP `sales` ผ่าน D1–D4 · pipeline อ่านจาก `sales/`
 > **Owner decision (2026-11-30):** Sales **แยกเป็นแผนกของตัวเอง** ไม่ยุบรวมกับ CMO
 > — ชื่อ "Sales" มีคุณค่าเชิงแบรนด์ ใช้สร้างกระแสและทำคอนเทนต์ได้ด้วยตัวเอง

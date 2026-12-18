@@ -1,5 +1,7 @@
 # D1 — Sales MCP (`axis_mcp.departments.sales_mcp`)
 
+> **ARCHIVED 2026-12-18 — Phase 5 wave 5.4.** Legacy `sales` MCP retired (config block → registry → harnesses/tests → source removed). Historical evidence only — do not run. Current: standalone `sales-new` MCP (`docs/axis-on-opencode/03-mcp-wiring.md`) · sales department = planned, MCP-less per `config/departments.json` (ADR-041).
+
 > **Status:** scope + boundary (D1). No implementation claim.
 > **Maker:** CEO · **Checker:** independent agent/Owner (≠ maker)
 > **Date:** 2026-11-30 · **Queue:** Owner — Sales แยกแผนก (catalog) → สร้าง MCP จริง
