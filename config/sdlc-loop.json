@@ -43,7 +43,25 @@
         "pr_commit_ref"
       ]
     },
-    "G6": {"enabled": false},
+    "G6": {
+      "enabled": true,
+      "min_reviewers": 1,
+      "required_checks": [
+        "Tests + Coverage Gate",
+        "Config Lint (skills / agents / permissions)",
+        "App smoke (ubuntu-latest)",
+        "CodeQL"
+      ],
+      "required_evidence": [
+        "spec.md",
+        "plan.md",
+        "SHA256SUMS.txt",
+        "reviewer_record",
+        "security_record",
+        "g6_facts",
+        "pr_commit_ref"
+      ]
+    },
     "G7": {"enabled": false},
     "G8": {"enabled": false}
   },

@@ -92,6 +92,30 @@
 - `scope`: exact keys `{plan_match, deviations}` · `plan_match` boolean · each deviation exact keys `{id, summary, recorded_in, approved_by}` · unique non-empty `id` + non-empty `summary` · `recorded_in {path, sha256}` pointer inside the intent dir · `approved_by {id, role}` canonical identity whose registry role is `cto`.
 - Optional in review-record v1 (G5/G6 records without these fields stay valid) — the **G4 gate** requires presence and enforces semantics (`plan_match=true` → no deviations; `plan_match=false` → ≥1 deviation; commit ancestry; exit codes; log/token bundle).
 
+**G6 reviewer + CyberSec security records — optional `risk` (INT-20261219-02):**
+
+```json
+{
+  "schema_version": 1,
+  "intent": "INT-20261219-02",
+  "gate": "G6",
+  "verifier": {"id": "minimal-change-engineer", "role": "reviewer"},
+  "maker": {"id": "engineering-changful", "role": "engineering"},
+  "verdict": "pass",
+  "head_sha": "<40-hex lowercase>",
+  "spec_version": "v0.1",
+  "checked_at": "2026-12-19T18:00:00Z",
+  "findings": {"blocking": 0, "non_blocking": 2, "items": []},
+  "artifacts": [{"path": "spec.md", "sha256": "<64-hex>"}],
+  "risk": "standard"
+}
+```
+
+- `risk ∈ {"standard","high"}` — optional in review-record v1 (records without it stay valid); **G6 gate requires presence on every reviewer record** and uses `high` → effective minimum **2 distinct reviewers** (`C2_MIN_REVIEWERS`). Declared-risk is human judgment (runbook R6); never silently under-declare.
+- Security record (`verifier.role == "cybersec"`) additionally requires `severity_max` + `unresolved_high_critical`; G6 clean = `verdict == "pass" && unresolved_high_critical == 0` (Owner waiver M5 may suppress **only** the clean-predicate block on a valid bound record).
+- **Audit-log rule:** never place `transitions.jsonl` / `gate-attempts.jsonl` (or symlink/alias resolving to them) in `artifacts[]` or waiver `approval.ref` — mutable append-only logs self-invalidate content-addressed pointers (G5 recovery lesson; G6 gate blocks `C7_AUDIT_LOG_ARTIFACT`).
+- G6 transition `actor = {qa, qa, record: <first reviewer record ptr>}` — this pointer is a writer-contract artifact only (not QA authorship of the review).
+
 ## 3. กฎที่ validator ตรวจ
 
 - `schema_version` = 1 · `intent` = `INT-\d{8}-\d{2}` · `gate` ∈ G0–G8 · `verdict` ∈ `{pass, pass-with-notes, needs-fix, veto}`
@@ -99,7 +123,8 @@
 - `head_sha` = 40-hex lowercase · `spec_version` = `vX.Y` · `checked_at` = ISO-8601 UTC (`Z`)
 - `findings.blocking` / `findings.non_blocking` = integer · `findings.items` = array
 - `artifacts[] {path, sha256}` — path relative (ห้าม `..`/absolute/symlink ออกนอก) · sha ตรงไฟล์จริง
-- Automation backing pass (G4/G5/G6, `automation != null`): `verifier.role ∈ checker_roles[gate]` · `verdict == "pass"` · freshness binding: `record.intent == entry.intent` · `record.gate == entry.gate` · `record.head_sha == entry.refs.head` · `record.spec_version ==` approved spec version (`**Spec version:**` ใน `<intent-dir>/spec.md`) · G4 pass additionally requires `refs.head` (40-hex)
+- Optional fields (validate shape when present; additive — existing records stay valid): `red`/`green`, `self_test`/`scope`/`secret_scan`, `risk ∈ {standard,high}` (`RECORD_RISK`)
+- Automation backing pass (G4/G5/G6, `automation != null`): `verifier.role ∈ checker_roles[gate]` · `verdict == "pass"` · freshness binding: `record.intent == entry.intent` · `record.gate == entry.gate` · `record.head_sha == entry.refs.head` · `record.spec_version ==` approved spec version (`**Spec version:**` ใน `<intent-dir>/spec.md`) · G4/G5/G6 pass requires `refs.head` (40-hex) · **G6 waiver exception:** a cybersec checker record may be non-pass only when `entry.approval` is present — writer skips only `RECORD_VERDICT_NOT_PASS`; role/id/record/binding checks still enforced (reviewer records must still `pass`)
 - Manual-bootstrap (`automation == null`): record เป็น md path+sha หรือ `null` ได้
 - Security record (`verifier.role == "cybersec"`): ต้องมี `severity_max` + `unresolved_high_critical` (int ≥ 0) · `verdict: veto` หรือ `unresolved_high_critical > 0` → gate G5/G6 pass ต้องมี waiver ของ Owner (`approval` object) ที่ยังไม่หมดอายุ
 

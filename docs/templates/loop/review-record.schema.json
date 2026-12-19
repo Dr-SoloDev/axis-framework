@@ -60,7 +60,11 @@
     "green": { "$ref": "#/$defs/redgreen_green" },
     "self_test": { "$ref": "#/$defs/g4_self_test" },
     "scope": { "$ref": "#/$defs/g4_scope" },
-    "secret_scan": { "$ref": "#/$defs/g4_secret_scan" }
+    "secret_scan": { "$ref": "#/$defs/g4_secret_scan" },
+    "risk": {
+      "type": "string",
+      "enum": ["standard", "high"]
+    }
   },
   "allOf": [
     {
