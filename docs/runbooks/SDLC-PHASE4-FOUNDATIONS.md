@@ -20,6 +20,7 @@
 | `docs/runbooks/sdlc-gate-g4.md` | **N=2** G4 (build → test) gate runbook — **enabled 2026-12-19** (`gates.G4.enabled=true`, `gates.G5.enabled=true` re-enabled; COO-SIGNOFF `2026-12-19T12:53:13Z`; INT-20261219-01) |
 | `docs/runbooks/sdlc-gate-g6.md` | **N=3** G6 (review → deploy) gate runbook — **enabled 2026-12-19** (`gates.G4.enabled=true`, `gates.G5.enabled=true`, `gates.G6.enabled=true`; COO-SIGNOFF `2026-12-19T15:42:31Z`, review `ea024ba8…`; INT-20261219-02) |
 | `docs/runbooks/sdlc-gate-g3.md` | **N=4** G3 (plan → build) structural-only gate runbook — **enabled 2026-12-19** (`gates.G3.enabled=true`, `gates.G4.enabled=true`, `gates.G5.enabled=true`, `gates.G6.enabled=true`; COO-SIGNOFF `2026-12-19T18:23:47Z`, review `f561a2a3…`; INT-20261220-01) |
+| `docs/runbooks/sdlc-gate-g2.md` | **N=5** G2 (spec → plan) structural-only gate runbook — implemented, `gates.G2.enabled=false` (+ G3/G4/G5/G6 false during change control); enabling after COO sign-off (`INT-20261220-02`) |
 | `docs/runbooks/ROLLBACK-REHEARSAL-POLICY.md` | **P4-5** re-rehearsal policy |
 
 ## 2. Writer/validator usage (`scripts/sdlc-transition.py`)

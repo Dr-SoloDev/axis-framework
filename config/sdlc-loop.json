@@ -8,7 +8,23 @@
   "gates": {
     "G0": {"enabled": false},
     "G1": {"enabled": false},
-    "G2": {"enabled": false},
+    "G2": {
+      "enabled": false,
+      "required_checks": [
+        "Tests + Coverage Gate",
+        "Config Lint (skills / agents / permissions)",
+        "App smoke (ubuntu-latest)",
+        "CodeQL"
+      ],
+      "required_evidence": [
+        "spec.md",
+        "SHA256SUMS.txt",
+        "cto_record",
+        "cybersec_record",
+        "g2_facts",
+        "pr_commit_ref"
+      ]
+    },
     "G3": {
       "enabled": false,
       "required_checks": [
