@@ -18,7 +18,7 @@
 | `docs/templates/loop/review-record.md` + `.schema.json` | **P4-1** review-record v1 template/schema |
 | `docs/runbooks/rehearsal-manifest.json` | **P4-5** hash-pinned rehearsal manifest |
 | `docs/runbooks/sdlc-gate-g4.md` | **N=2** G4 (build → test) gate runbook — **enabled 2026-12-19** (`gates.G4.enabled=true`, `gates.G5.enabled=true` re-enabled; COO-SIGNOFF `2026-12-19T12:53:13Z`; INT-20261219-01) |
-| `docs/runbooks/sdlc-gate-g6.md` | **N=3** G6 (review → deploy) gate runbook — implemented, `gates.G6.enabled=false` (+ G4/G5 false during change control); enabling after COO sign-off (INT-20261219-02) |
+| `docs/runbooks/sdlc-gate-g6.md` | **N=3** G6 (review → deploy) gate runbook — **enabled 2026-12-19** (`gates.G4.enabled=true`, `gates.G5.enabled=true`, `gates.G6.enabled=true`; COO-SIGNOFF `2026-12-19T15:42:31Z`, review `ea024ba8…`; INT-20261219-02) |
 | `docs/runbooks/ROLLBACK-REHEARSAL-POLICY.md` | **P4-5** re-rehearsal policy |
 
 ## 2. Writer/validator usage (`scripts/sdlc-transition.py`)
@@ -64,6 +64,7 @@ python3 scripts/sdlc-transition.py validate-record --file <record.json>         
 - Manual-bootstrap (`automation == null`): record = md path+sha หรือ `null` ได้
 - **Security gates (G5, G6) — `verdict: pass` เท่านั้น:** `security_record {path, sha256}` non-null required · record ต้องเป็น review-record v1 ที่ `verifier.role == "cybersec"` + `severity_max ∈ {none,low,medium,high,critical}` + `unresolved_high_critical` (int ≥ 0) · binding ชุดเดียวกับข้างบน · **`verdict: veto` หรือ `unresolved_high_critical > 0` → block** เว้นแต่มี `approval` waiver ของ Owner
 - **Waiver (`approval` object):** `{type:"waiver", approver, reason, expires_at:"YYYY-MM-DD", scope, ref:{path,sha256}}` ครบทุกฟิลด์ · security waiver approver role ต้องเป็น `owner` · หมดอายุ (`expires_at < วันที่ประเมิน UTC`) / ไม่มี expiry / ref sha ไม่ตรง → reject (fail-closed)
+- **Audit-log artifact rule (G5 recovery lesson — `bus/evidence/sdlc-loop/INT-20261219-01/logs/g5-recovery-incident-2026-12-19.md`):** review-record `artifacts[]` (และ waiver `ref`) **ห้าม** ชี้ mutable audit logs (`transitions.jsonl`, `gate-attempts.jsonl`) — record ถูก hash-pin โดย transition entry / SHA256SUMS แต่ log เปลี่ยนทุกครั้งที่ append → content-addressed pointer เก่าทันที (self-invalidating) · G6 gate บังคับด้วย `C7_AUDIT_LOG_ARTIFACT` (normalized resolved path + suffix + waiver ref) · runbook/template มี checklist rule สำหรับ record ใหม่ทุกชนิด
 - `superseded` entry ไม่ต้องมี `security_record` / ไม่ re-bind (บังคับเฉพาะ pass)
 - Gates นอก `security.required_gates` (เช่น G4) ไม่บังคับ security record
 
@@ -96,6 +97,7 @@ python3 scripts/sdlc-transition.py validate-record --file <record.json>         
 - [ ] automated G5/G6 pass มี record non-null + binding ครบ · security_record (G5/G6 pass) valid
 - [ ] artifacts/facts/refs sha ตรง · path ไม่หลุด intent dir/repo root
 - [ ] waiver (ถ้ามี) มี expires_at ยังไม่หมดอายุ + approver Owner (security) + ref sha ตรง
+- [ ] review-record `artifacts[]` / waiver `ref` ไม่ชี้ mutable audit logs (`transitions.jsonl`, `gate-attempts.jsonl`) — G6 gate `C7_AUDIT_LOG_ARTIFACT` (G5 recovery lesson: `INT-20261219-01/logs/g5-recovery-incident-2026-12-19.md`)
 
 ## 10. Deferred contracts → N=1 intent (explicit — CTO C2)
 

@@ -2,7 +2,7 @@
 
 > **Intent:** INT-20261219-02 · **Spec:** v0.1 (approved 2026-12-19, sha256 `3177251445a1373bf4dcc6227354f12c04fae8fcbf288e8f8fb05a0c40a1a3b4`) · **Plan:** v0.1 (pinned sha256 `730763078f721a410cfa508caac8479c7cc2954041cec84322545c7c549a99d3`)
 > **Authority:** `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §2.2 (G6 row) / §2.4 + Q10 (reviewer pool/rotation) / §4.1 · `PHASE4-PLAN-v0.2-2026-12-15.md` §2.1/§2.3/§3.4/§4 · `PHASE4-N3-CEO-DECISION-2026-12-19.md` (N=3 precondition: reviewer flow + veto hook; accepted-risk P4-3 N=3 only) · `records/g2-cybersec-review-2026-12-19.md` (F1–F8) · N=1/N=2 precedents `docs/runbooks/sdlc-gate-g5.md`, `docs/runbooks/sdlc-gate-g4.md`
-> **Status:** **implemented — G6 DISABLED** (`gates.G6.enabled=false`; change control: `gates.G4.enabled=false`, `gates.G5.enabled=false` while scripts change). Enabling = separate commit (flip G4+G5+G6=true) after COO sign-off (I4). Register: `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md`.
+> **Status:** **N=3 ENABLED (2026-12-19)** — COO-SIGNOFF `ea024ba8d87ff18ad5d917c9a99f382b0be41909f890a6bcafe8e7b4d6bbdd57` · enabling commit `b38ed57ff326765e27e9d5ab1e948ae4956e9338` · alignment `0d13dcb30fcb6a8ca41a9ff822700cd3c0ef186a` · PR #240 merged `b9c859bcbc41dafce7c1f68a90abd7e11b9b34ad` · `gates.G4.enabled=true` + `gates.G5.enabled=true` + `gates.G6.enabled=true` · register `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md`
 > **No auto-trigger / daemon / auto-merge / auto-deploy** — called explicitly by operator/QA via CLI (S6)
 
 ## 1. Contract — what the G6 gate checks (C1–C9)
@@ -242,9 +242,11 @@ Flow: assessment report `automation/g6-assessment-<ts>.json` → pass: transitio
 
 ## 12. Status / evidence
 
-- **Status: N=3 / G6 implemented — DISABLED** (`gates.G6.enabled=false`; `gates.G4.enabled=false` + `gates.G5.enabled=false` per change control while scripts change). Enabling commit (flip G4+G5+G6=true) separate after COO sign-off.
+- **Status: N=3 / G6 ENABLED (2026-12-19).** COO-SIGNOFF `2026-12-19T15:42:31Z` · independent review `bus/evidence/sdlc-loop/phase4/G6/coo-review-2026-12-19.md` sha256 `ea024ba8d87ff18ad5d917c9a99f382b0be41909f890a6bcafe8e7b4d6bbdd57`.
+- Implementation: commits `85ccb07` (red) → `3f264b6` (green) → `f31fd1e` (docs/config) · enabling commit `b38ed57ff326765e27e9d5ab1e948ae4956e9338` (`gates.G4.enabled: false → true` + `gates.G5.enabled: false → true` + `gates.G6.enabled: false → true`, only `config/sdlc-loop.json`) · test-alignment `0d13dcb30fcb6a8ca41a9ff822700cd3c0ef186a` · PR #240 merged `b9c859bcbc41dafce7c1f68a90abd7e11b9b34ad`.
+- **`gates.G4.enabled = true`** and **`gates.G5.enabled = true`** and **`gates.G6.enabled = true`** in `config/sdlc-loop.json` (G0–G3/G7/G8 remain `false`).
 - Intent: `INT-20261219-02` · spec v0.1 (`31772514…`) · plan v0.1 (`73076307…`) · evidence: `bus/evidence/sdlc-loop/phase4/G6/hook-tests/` (hook-red/green, commit-order-proof, rollout-rehearsal, SHA256SUMS) + `bus/evidence/sdlc-loop/INT-20261219-02/logs/`.
 - Hook tests: `tests/test_sdlc_gate_g6.py` (hermetic tmp fixtures + tmp git repo, no network, no skips/xfails) · re-rehearsal: `tests/test_sdlc_gate_g4.py` + `tests/test_sdlc_gate_g5.py` stay green.
-- Register: draft row N=3 in evidence dir (`PHASE4-REGISTER.md` append-only — CTO/COO-owned; COO independent verification + COO-SIGNOFF required before enabling).
+- Register: `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` — N=3 row + COO-SIGNOFF + ENABLED/MERGED entries (N=3 enabled 2026-12-19).
 
 *INT-20261219-02 · spec v0.1 (approved 2026-12-19) · plan v0.1*
