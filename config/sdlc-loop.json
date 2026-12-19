@@ -10,7 +10,7 @@
     "G1": {"enabled": false},
     "G2": {"enabled": false},
     "G3": {
-      "enabled": false,
+      "enabled": true,
       "required_checks": [
         "Tests + Coverage Gate",
         "Config Lint (skills / agents / permissions)",
@@ -28,7 +28,7 @@
       ]
     },
     "G4": {
-      "enabled": false,
+      "enabled": true,
       "required_evidence": [
         "spec.md",
         "plan.md",
@@ -41,7 +41,7 @@
       ]
     },
     "G5": {
-      "enabled": false,
+      "enabled": true,
       "required_checks": [
         "Tests + Coverage Gate",
         "Config Lint (skills / agents / permissions)",
@@ -61,7 +61,7 @@
       ]
     },
     "G6": {
-      "enabled": false,
+      "enabled": true,
       "min_reviewers": 1,
       "required_checks": [
         "Tests + Coverage Gate",
