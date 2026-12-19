@@ -9,7 +9,24 @@
     "G0": {"enabled": false},
     "G1": {"enabled": false},
     "G2": {"enabled": false},
-    "G3": {"enabled": false},
+    "G3": {
+      "enabled": true,
+      "required_checks": [
+        "Tests + Coverage Gate",
+        "Config Lint (skills / agents / permissions)",
+        "App smoke (ubuntu-latest)",
+        "CodeQL"
+      ],
+      "required_evidence": [
+        "spec.md",
+        "plan.md",
+        "SHA256SUMS.txt",
+        "product_record",
+        "cto_record",
+        "g3_facts",
+        "pr_commit_ref"
+      ]
+    },
     "G4": {
       "enabled": true,
       "required_evidence": [

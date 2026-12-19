@@ -654,7 +654,13 @@ def _validate_transition_entry(
                     "detail": "refs.head must be 40-hex lowercase or null",
                 }
             )
-        if gate in ("G4", "G5", "G6") and verdict == "pass":
+        # N=4 G3 gate: refs.head required for G3 pass when automated (gate-created).
+        # Legacy/pre-gate manual-writer G3 passes (automation null) keep validating
+        # so closed intents and the current intent's G3 transition stay valid (AC-20).
+        needs_head = gate in ("G4", "G5", "G6") or (
+            gate == "G3" and entry.get("automation") is not None
+        )
+        if needs_head and verdict == "pass":
             if not (isinstance(head, str) and HEAD_SHA_RE.match(head)):
                 findings.append(
                     {
@@ -821,8 +827,12 @@ def _validate_transition_entry(
                 }
             )
 
-    # P4-1 AC-9: automated G4/G5/G6 pass must be backed by structured records
-    if verdict == "pass" and automation is not None and gate in ("G4", "G5", "G6"):
+    # P4-1 AC-9: automated G3/G4/G5/G6 pass must be backed by structured records
+    if (
+        verdict == "pass"
+        and automation is not None
+        and gate in ("G3", "G4", "G5", "G6")
+    ):
         _check_automated_records(
             entry,
             gate=gate,

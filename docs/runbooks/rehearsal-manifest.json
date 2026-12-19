@@ -67,13 +67,13 @@
     {
       "id": "sdlc-gate",
       "script": "scripts/sdlc-gate.py",
-      "sha256": "d858ac19549b025547d4856b2d13bf4b3fe195f1f8d6d504ba55a9725c1b8900",
-      "evidence_ref": "bus/evidence/sdlc-loop/phase4/G6/hook-tests/"
+      "sha256": "dc6029589d387fbde3a911eb9a7228a4cba9b69cbf3b8757f8002365c037f7cc",
+      "evidence_ref": "bus/evidence/sdlc-loop/phase4/G3/hook-tests/"
     },
     {
       "id": "sdlc-transition",
       "script": "scripts/sdlc-transition.py",
-      "sha256": "25e0fcc57f79bb7d045e4a7cee50008d91327a432351ccec082502fef7be54a2",
+      "sha256": "ff2c6cfa2e00c12db45adf811e2c27582f5f1b031f9d0c33efb4877a8a735053",
       "evidence_ref": "bus/evidence/sdlc-loop/phase4/p4-6-writer/hook-tests/"
     },
     {

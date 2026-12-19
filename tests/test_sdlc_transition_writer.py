@@ -139,7 +139,7 @@ def _bootstrap_entry(d: Path, gate: str, idx: int, intent: str = INTENT) -> dict
         ],
         "refs": {
             "pr": None,
-            "head": HEAD if gate in ("G4", "G5", "G6") else None,
+            "head": HEAD if gate in ("G3", "G4", "G5", "G6") else None,
             "ci_run": None,
         },
         "approval": None,
@@ -809,10 +809,10 @@ class TestConfig:
             "CodeQL",
         ]
         for gate in ("G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"):
-            # N=3 / G6 enabled + G4/G5 re-enabled 2026-12-19 (COO-SIGNOFF
-            # 2026-12-19T15:42:31Z, review ea024ba8…; enabling commit b38ed57
-            # cites register N=3 entry); G0–G3/G7/G8 remain disabled.
-            assert cfg["gates"][gate]["enabled"] is (gate in ("G4", "G5", "G6"))
+            # N=4 / G3 enabled + G4/G5/G6 re-enabled 2026-12-20 (COO-SIGNOFF
+            # 2026-12-19T18:23:47Z, review f561a2a3…; enabling commit 7f0fe3b
+            # cites register N=4 entry); G0–G2/G7/G8 remain disabled.
+            assert cfg["gates"][gate]["enabled"] is (gate in ("G3", "G4", "G5", "G6"))
             roles = cfg["gate_roles"][gate]
             assert roles["maker_roles"]
             assert roles["checker_roles"]
