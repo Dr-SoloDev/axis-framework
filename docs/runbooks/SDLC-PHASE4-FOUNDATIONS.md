@@ -17,6 +17,7 @@
 | `scripts/validate-rehearsal-freshness.py` | **P4-5** rehearsal manifest freshness validator |
 | `docs/templates/loop/review-record.md` + `.schema.json` | **P4-1** review-record v1 template/schema |
 | `docs/runbooks/rehearsal-manifest.json` | **P4-5** hash-pinned rehearsal manifest |
+| `docs/runbooks/sdlc-gate-g4.md` | **N=2** G4 (build → test) gate runbook — implemented, `gates.G4.enabled=false`; enabling after COO sign-off (INT-20261219-01) |
 | `docs/runbooks/ROLLBACK-REHEARSAL-POLICY.md` | **P4-5** re-rehearsal policy |
 
 ## 2. Writer/validator usage (`scripts/sdlc-transition.py`)

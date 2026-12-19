@@ -10,7 +10,19 @@
     "G1": {"enabled": false},
     "G2": {"enabled": false},
     "G3": {"enabled": false},
-    "G4": {"enabled": false},
+    "G4": {
+      "enabled": false,
+      "required_evidence": [
+        "spec.md",
+        "plan.md",
+        "SHA256SUMS.txt",
+        "qa_accept_record",
+        "self_test_log",
+        "secret_scan_log",
+        "g4_facts",
+        "pr_commit_ref"
+      ]
+    },
     "G5": {
       "enabled": false,
       "required_checks": [

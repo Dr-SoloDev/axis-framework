@@ -57,7 +57,10 @@
     },
     "unresolved_high_critical": { "type": "integer", "minimum": 0 },
     "red": { "$ref": "#/$defs/redgreen_red" },
-    "green": { "$ref": "#/$defs/redgreen_green" }
+    "green": { "$ref": "#/$defs/redgreen_green" },
+    "self_test": { "$ref": "#/$defs/g4_self_test" },
+    "scope": { "$ref": "#/$defs/g4_scope" },
+    "secret_scan": { "$ref": "#/$defs/g4_secret_scan" }
   },
   "allOf": [
     {
@@ -109,6 +112,51 @@
         "command": { "type": "string", "minLength": 1 },
         "log": { "$ref": "#/$defs/ptr" },
         "exit_code": { "const": 0 }
+      }
+    },
+    "g4_self_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "commit", "exit_code", "log"],
+      "properties": {
+        "command": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "exit_code": { "type": "integer", "const": 0 },
+        "log": { "$ref": "#/$defs/ptr" }
+      }
+    },
+    "g4_secret_scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "commit", "exit_code", "log"],
+      "properties": {
+        "command": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "exit_code": { "type": "integer", "const": 0 },
+        "log": { "$ref": "#/$defs/ptr" }
+      }
+    },
+    "g4_deviation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "summary", "recorded_in", "approved_by"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "recorded_in": { "$ref": "#/$defs/ptr" },
+        "approved_by": { "$ref": "#/$defs/party" }
+      }
+    },
+    "g4_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_match", "deviations"],
+      "properties": {
+        "plan_match": { "type": "boolean" },
+        "deviations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/g4_deviation" }
+        }
       }
     }
   }
