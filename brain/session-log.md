@@ -1924,3 +1924,34 @@ State tracking files: 0
 - docs/STATUS.md ยังล้า — sync คราวหน้า
 
 ---
+
+---
+
+## Session Log — 2026-12-19/20 (CEO execution — N=3 G6 gate: ENABLED + dogfood closed)
+
+**Mode:** CEO execution + Delegation (subagents: CTO · CyberSec · Product · Engineering · QA · COO · Minimal Change Engineer · DevOps Automator · SRE)
+**Main:** `28e9fd7` (Merge PR #241)
+
+### ปิดงาน (เรียงตามลำดับ)
+1. **Precondition N=3 (CEO)** — `PHASE4-N3-CEO-DECISION-2026-12-19.md`: N=3 = G6 · ปิดเงื่อนไข COO "reviewer flow เต็ม + veto hook บังคับได้" · accepted-risk P4-3 N=3 only + compensating · change control G4+G5 flags false ระหว่างแก้ script → enabling เดียว (G4+G5+G6) · intent `INT-20261219-02`
+2. **Intent flow** — intent (CEO) → spec v0.1 (CTO; CyberSec G2 pass-with-notes 0 blocking · CTO G2 pass · Product G0/G1 pass + G2 maker pass-with-notes) → plan v0.1 (Engineering; Product G3 pass · CTO G3 pass) → G0–G3 writer
+3. **Implement (PR #240)** — red `85ccb07` (195 failed/14 passed exit 1) → green `3f264b6` (209 passed) → docs `f31fd1e` · `scripts/sdlc-gate.py g6` C1–C9 (reviewer flow risk/min_reviewers · veto hook + Owner-only M5 waiver + label block · facts I6/I3/C4 · audit-log guard C7 · forced attempt M1) · writer `risk` + G6 waiver exception (skip-only) · config G6 block + G4/G5=false change control · manifest re-pin gate `d858ac19…` writer `25e0fcc5…` · rollout rehearsal exit 0 · G4 193P + G5 102P re-rehearsal · local full-suite มี 1 fail `test_mcp_diagnose` (host duplicate /proc env-only; GitHub CI 9/9 pass)
+4. **COO-SIGNOFF PASS** (`ea024ba8…`) → enabling `b38ed57` (G4+G5+G6=true) → align `0d13dcb` → PR #240 merged `b9c859b` (15:56Z)
+5. **Dogfood `INT-20261219-02` G0→G8 closed** — vehicle PR #241 (`docs/int-20261219-02-dogfood-closure`, head `561cd35`, merge `28e9fd7` 16:54:55Z; docs sync + audit-log rule)
+   - G4 via enabled gate — entry `6e3c7463…` · assessment `b8928d5b…` · QA accept `4fb9d033…` (D1–D9 CTO `f6902a79…`)
+   - G5 via enabled gate — entry `dd3447c3…` · assessment `b8fc0ab7…` · QA verdict `2097458f…` · CyberSec `16bfc526…`
+   - **G6 via enabled gate (ใหม่)** — entry `642e975c…` · assessment `433f5d13…` · reviewer record `0d39431b…` (risk standard) + security `2928fdca…` + review md `dce528a3…`
+   - **G7** — Owner อนุมัติ ("✅ Approve — merge + close" via CEO question) → merge PR #241 `28e9fd7` → post-deploy CI success (50513877149, 50513876570) → record `3bfc4faa…` → entry `17a24d1b…`
+   - **G8** — record `3a9e5463…` · steady → **intent closed** (9 transitions · validate exit 0 · last entry `576e4072…`)
+6. **Register** — N=3 ENABLED/MERGED + COO-SIGNOFF + dogfood closed block appended · FOUNDATIONS audit-log rule (PR #241)
+
+### บทเรียน
+- local full-suite may fail on `test_mcp_diagnose` when host has duplicate axis_mcp processes → env-only; GitHub CI clean runner authoritative (verify + disclose)
+- single role-reviewer identity → `risk: high`/≥2 reviewers fail-closed by design; declared-risk `standard` scope exception recorded by COO (N=3 only) — registry expansion Owner/CTO
+- G6 gate runs the reviewer flow + veto hook end-to-end on itself (dogfood ACTIVE)
+
+### ต่อไป (session ใหม่หลัง bootstrap)
+- **N=4 = G3 (plan → build)** — structural only marker + gate ห้ามตีความ verdict + accepted-risk ใหม่ + change control (G4/G5/G6 flags false ระหว่างแก้ script) + COO sign-off · ต่อจากนั้น N=5 = G2
+- Follow-ups ตาม `brain/NEXT.md`
+
+**หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261219-02/` · `phase4/G6/` · `phase4/PHASE4-REGISTER.md` · `phase4/PHASE4-N3-CEO-DECISION-2026-12-19.md`
