@@ -151,7 +151,7 @@ sha256sum spec.md plan.md logs/g4-self-test.log logs/g4-secret-scan.log \
     "log": {"path": "logs/g4-self-test.log", "sha256": "<64-hex>"}
   },
   "secret_scan": {
-    "command": "python3 scripts/secret-scan-masked.py --path .  # masked file:line only",
+    "command": "bash scripts/secret-history-scan.sh --current  # masked file:line only (KNOWN_FAKE allowlist)",
     "commit": "<40-hex lowercase>",
     "exit_code": 0,
     "log": {"path": "logs/g4-secret-scan.log", "sha256": "<64-hex>"}
@@ -193,7 +193,8 @@ python3 scripts/sdlc-transition.py validate-record --file records/g4-qa-accept-<
 ## 5. Self-test + secret-scan evidence rules (CyberSec F1/F2)
 
 - **Run self-test and secret scan at `--head`** and record `commit == --head` as the normal case (F1). If a docs/config-only commit lands after scan/test, the gate's ancestor-or-equal rule still admits it, so the QA acceptance record must explicitly attest the post-scan delta and the reviewer verifies the delta files are outside scan/test scope; `head_sha` binding in C7 is the safety net. Re-run at `--head` is always preferred.
-- **Pinned secret-scan command/scanner/scope (F2):** the `secret_scan.command` must state scanner name + version + scope (tracked files at that commit). The operator pins the command in the QA record; the reviewer verifies it matches the intended scanner before hashing.
+- **Pinned secret-scan command/scanner/scope (F2):** the `secret_scan.command` must state scanner name + version + scope (tracked files at that commit) — use the repo scanner `bash scripts/secret-history-scan.sh --current` (tracked files at HEAD; prints only the first 12 chars, masked). The operator pins the command in the QA record; the reviewer verifies it matches the intended scanner before hashing.
+- **KNOWN_FAKE allowlist (false positives):** test fixtures / placeholders / vendored-venv false positives are allowlisted in `KNOWN_FAKE` inside `scripts/secret-history-scan.sh` (reported as ℹ️, never exit 1). Never add a real secret value to `KNOWN_FAKE`; a real finding must stop the loop + rotate (above).
 - **Masked output only (F2 / §4.2):** the scan log must contain **file:line references only — never the secret value**. If the scanner finds a secret: **stop the loop**, do not attach the raw log, notify CyberSec + CEO, rotate per `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §4.2, then re-run.
 - Logs store only command + (masked) output + exit code (I7).
 
@@ -253,7 +254,8 @@ Cross-link chain: transition pass entry → assessment report hash → `prior_at
 ## 11. Reviewer checklist — evidence hygiene (I7)
 
 - [ ] No secrets/tokens/PII in records, attempts, assessment reports, facts, logs or findings (`docs/API-KEY-PROTECTION.md`; FOUNDATION §4.2)
-- [ ] Secret-scan log contains **masked file:line output only** — no secret values; on find → stop loop + rotate (F2)
+- [ ] Secret-scan log contains **masked output only** (scanner prints first 12 chars; file:line refs — no secret values); on real find → stop loop + rotate (F2)
+- [ ] False positives are test fixtures/placeholders allowlisted in `KNOWN_FAKE` (`scripts/secret-history-scan.sh`) — never a real secret value; command uses `bash scripts/secret-history-scan.sh --current`
 - [ ] Self-test/secret-scan ran at `--head` (or post-scan delta is docs/config-only + QA attestation recorded) (F1)
 - [ ] Facts collected immediately before `--apply`; reviewer live-checks PR state/labels/head; `collected_by` canonical (F4/F7)
 - [ ] Facts store only derived fields (`head/pr/state/base/labels/changed_files/checks+app_id/branch_protection`); no env/headers/raw PR body
