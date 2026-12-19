@@ -4924,6 +4924,27 @@ def cmd_g3(args) -> int:
     return 1
 
 
+def cmd_g2(args) -> int:
+    # N=5 G2 gate — red-phase pass-all stub (placeholder; must not merge).
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "result": "pass",
+                "exit_code": 0,
+                "gate": "G2",
+                "intent": "stub",
+                "mode": "apply" if getattr(args, "apply", False) else "dry_run",
+                "structural_only": True,
+                "structural_only_statement": "stub",
+                "findings": [],
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sdlc-gate.py",
@@ -5008,6 +5029,26 @@ def build_parser() -> argparse.ArgumentParser:
     mode3 = p3.add_mutually_exclusive_group()
     mode3.add_argument("--apply", action="store_true")
     mode3.add_argument("--dry-run", action="store_true")
+
+    p2 = sub.add_parser("g2", help="G2 gate (spec -> plan, structural only)")
+    p2.add_argument("--config", default=argparse.SUPPRESS)
+    p2.add_argument("--intent-dir", required=True)
+    p2.add_argument("--facts", required=True)
+    p2.add_argument("--head", required=True)
+    p2.add_argument("--pr", type=int, default=None)
+    p2.add_argument("--repo-root", default=None)
+    p2.add_argument("--invoked-by", default="qa")
+    p2.add_argument("--cto-record", default=None)
+    p2.add_argument("--cybersec-record", default=None)
+    p2.add_argument("--ceo-record", default=None)
+    p2.add_argument(
+        "--now",
+        default=None,
+        help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)",
+    )
+    mode2 = p2.add_mutually_exclusive_group()
+    mode2.add_argument("--apply", action="store_true")
+    mode2.add_argument("--dry-run", action="store_true")
     return parser
 
 
@@ -5023,6 +5064,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_g6(args)
         if args.command == "g3":
             return cmd_g3(args)
+        if args.command == "g2":
+            return cmd_g2(args)
         raise ConfigError(f"unknown command {args.command!r}")
     except ConfigError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
