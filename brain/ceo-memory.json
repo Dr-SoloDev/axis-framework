@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-19T14:10:00Z",
+  "last_updated": "2026-12-19T17:15:00Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -971,6 +971,34 @@
         "Product: E1 outsider test · app-shell D3/D4 · Concat render proof · provider coverage 1 vendor",
         "docs/STATUS.md ยังล้า — sync คราวหน้า"
       ]
+    },
+    {
+      "date": "2026-12-19/20",
+      "duration": "Session: N=3 G6 gate — implement, COO sign-off, enable, dogfood closed (INT-20261219-02)",
+      "summary": "N=3 G6 gate implemented (PR #240) → COO-SIGNOFF ea024ba8 → enabling b38ed57 (G4+G5+G6 true) → dogfood INT-20261219-02 G0→G8 closed via enabled gates incl. G6 gate (PR #241 merge 28e9fd7) · register N=3 ENABLED/MERGED + dogfood closed · audit-log rule in FOUNDATIONS",
+      "key_decisions": [
+        "N=3 precondition: reviewer flow เต็ม + veto hook บังคับได้ (COO condition) · accepted-risk P4-3 N=3 only + compensating (PR Intent check success app_id 15368 + no security-veto label)",
+        "Change control: G4+G5+G6 flags false during script edit → re-rehearse G4/G5 + G6 rollout → re-pin → COO sign-off ใหม่ covering G4+G5 re-enable + G6 enable → single enabling commit",
+        "Reviewer flow: reviewer record requires risk standard|high; min_reviewers default 1; high → ≥2 distinct reviewers; single role-reviewer identity → N=3 declared risk standard scope exception (COO O2)",
+        "Veto hook: mandatory CyberSec record + Owner-only M5 waiver (clean-predicate-only) + security-veto label immediate block no waiver",
+        "Audit-log guard C7 (G5 lesson codified): record artifacts must never include transitions.jsonl / gate-attempts.jsonl",
+        "Owner approved G7 via CEO question ('Approve — merge + close') → merge PR #241 → G8 closed"
+      ],
+      "achievements": [
+        "PR #240 merge b9c859b — G6 gate: red 85ccb07 → green 3f264b6 → docs f31fd1e · COO-SIGNOFF ea024ba8 · enabling b38ed57 · align 0d13dcb",
+        "Dogfood INT-20261219-02 G0→G8 closed — 9 transitions cursor closed validate 0 (G4 6e3c7463 · G5 dd3447c3 · G6 642e975c · G7 17a24d1b · G8 576e4072); G6 gate ran end-to-end via enabled gate",
+        "PR #241 merge 28e9fd7 — docs sync G6 runbook + FOUNDATIONS audit-log rule",
+        "Register: N=3 ENABLED/MERGED + COO-SIGNOFF + dogfood closed; brain NEXT + session log updated"
+      ],
+      "pending_next": [
+        "N=4 = G3 (plan → build) — structural only marker (judgment ยังเป็นของ Product/CTO/CyberSec) + gate ห้ามตีความ verdict + accepted-risk evaluate ใหม่ + change control + COO sign-off — then N=5 = G2",
+        "local test_mcp_diagnose env-only failure (host duplicate axis_mcp) → cleanup/hermetic test",
+        "reviewer capacity: single role-reviewer identity → risk: high fails closed; registry expansion Owner/CTO",
+        "F1–F8 residuals (facts freshness/TTL · workflow check-name spoof · app_id 15368 hardcode · role-level identity)",
+        "เดิม: hermeticity bus/queue residue · EX-7/EX-6/EX-10 · OQ4/OQ5 · app :8766 rehearsal before Phase 5 · Q12/Q7/Q4",
+        "Product: E1 outsider test · app-shell D3/D4 · Concat render proof · provider coverage 1 vendor",
+        "docs/STATUS.md ยังล้า — sync คราวหน้า"
+      ]
     }
   ],
   "current_assessment": {
@@ -1000,8 +1028,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-19T14:10:00+00:00",
-  "latest_commit": "ea1f56f",
+  "saved_at": "2026-12-19T17:15:00+00:00",
+  "latest_commit": "28e9fd7",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
