@@ -2431,6 +2431,24 @@ def cmd_g4(args) -> int:
     return 1
 
 
+def cmd_g6_stub(args) -> int:
+    """N=3 RED placeholder — accepts the g6 CLI and reports pass for everything."""
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "result": "pass",
+                "exit_code": 0,
+                "gate": "G6",
+                "mode": "apply" if getattr(args, "apply", False) else "dry_run",
+                "findings": [],
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sdlc-gate.py",
@@ -2476,6 +2494,26 @@ def build_parser() -> argparse.ArgumentParser:
     mode4 = p4.add_mutually_exclusive_group()
     mode4.add_argument("--apply", action="store_true")
     mode4.add_argument("--dry-run", action="store_true")
+
+    p6 = sub.add_parser("g6", help="G6 gate (review -> deploy)")
+    p6.add_argument("--config", default=argparse.SUPPRESS)
+    p6.add_argument("--intent-dir", required=True)
+    p6.add_argument("--facts", required=True)
+    p6.add_argument("--head", required=True)
+    p6.add_argument("--pr", type=int, default=None)
+    p6.add_argument("--repo-root", default=None)
+    p6.add_argument("--invoked-by", default="qa")
+    p6.add_argument("--reviewer-record", action="append", default=None)
+    p6.add_argument("--security-record", default=None)
+    p6.add_argument("--waiver", default=None)
+    p6.add_argument(
+        "--now",
+        default=None,
+        help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)",
+    )
+    mode6 = p6.add_mutually_exclusive_group()
+    mode6.add_argument("--apply", action="store_true")
+    mode6.add_argument("--dry-run", action="store_true")
     return parser
 
 
@@ -2487,6 +2525,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_g5(args)
         if args.command == "g4":
             return cmd_g4(args)
+        if args.command == "g6":
+            return cmd_g6_stub(args)
         raise ConfigError(f"unknown command {args.command!r}")
     except ConfigError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
