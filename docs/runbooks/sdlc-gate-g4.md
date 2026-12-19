@@ -2,7 +2,7 @@
 
 > **Intent:** INT-20261219-01 · **Spec:** v0.1 (approved 2026-12-19, sha256 `6718a0e092bb9700a295c66e6ee92ec71725040b997cee9a86025adb64e44358`) · **Plan:** v0.1 (pinned sha256 `3b481b8327578e495349f154e0ad9f41e4ad1a918dd9917d16a53c1aabb9bf14`)
 > **Authority:** `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §2.2 (G4 row) / §4.1 (build row) · `PHASE4-PLAN-v0.2-2026-12-15.md` §2.1/§2.3/§3.4/§4 · `PHASE4-N2-CEO-DECISION-2026-12-19.md` (CEO accepted-risk + compensating controls) · `records/g2-cybersec-review-2026-12-19.md` (F1–F7) · N=1 precedent `docs/runbooks/sdlc-gate-g5.md`
-> **Status:** **implemented — G4 DISABLED** (`gates.G4.enabled=false`, `gates.G5.enabled=false` in this PR per change control). Enabling = separate commit after COO sign-off (I4). Register: `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` (draft row N=2 in evidence dir).
+> **Status:** **N=2 ENABLED (2026-12-19)** — COO-SIGNOFF `2026-12-19T12:53:13Z` (review sha256 `a8fd6bd7ea71063ce2ff1b6bf372b0603bb220dbf4b623bd68dd3feb8637317f`) · enabling commit `fa7204038bfb73ae41cdb27157c3011cff080003` · test-alignment `8703a839` · PR #236 merged `b3bb8649bfc27788e3d4e72da21d3185f422a81d` · `gates.G4.enabled=true` + `gates.G5.enabled=true` (re-enabled, CEO decision 2026-12-19) · register `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md`
 > **No auto-trigger / daemon / auto-merge / auto-deploy** — called explicitly by operator/QA via CLI (S6)
 
 ## 1. Contract — what the G4 gate checks (C1–C9)
@@ -151,7 +151,7 @@ sha256sum spec.md plan.md logs/g4-self-test.log logs/g4-secret-scan.log \
     "log": {"path": "logs/g4-self-test.log", "sha256": "<64-hex>"}
   },
   "secret_scan": {
-    "command": "python3 scripts/secret-scan-masked.py --path .  # masked file:line only",
+    "command": "bash scripts/secret-history-scan.sh --current  # masked file:line only (KNOWN_FAKE allowlist)",
     "commit": "<40-hex lowercase>",
     "exit_code": 0,
     "log": {"path": "logs/g4-secret-scan.log", "sha256": "<64-hex>"}
@@ -193,7 +193,8 @@ python3 scripts/sdlc-transition.py validate-record --file records/g4-qa-accept-<
 ## 5. Self-test + secret-scan evidence rules (CyberSec F1/F2)
 
 - **Run self-test and secret scan at `--head`** and record `commit == --head` as the normal case (F1). If a docs/config-only commit lands after scan/test, the gate's ancestor-or-equal rule still admits it, so the QA acceptance record must explicitly attest the post-scan delta and the reviewer verifies the delta files are outside scan/test scope; `head_sha` binding in C7 is the safety net. Re-run at `--head` is always preferred.
-- **Pinned secret-scan command/scanner/scope (F2):** the `secret_scan.command` must state scanner name + version + scope (tracked files at that commit). The operator pins the command in the QA record; the reviewer verifies it matches the intended scanner before hashing.
+- **Pinned secret-scan command/scanner/scope (F2):** the `secret_scan.command` must state scanner name + version + scope (tracked files at that commit) — use the repo scanner `bash scripts/secret-history-scan.sh --current` (tracked files at HEAD; prints only the first 12 chars, masked). The operator pins the command in the QA record; the reviewer verifies it matches the intended scanner before hashing.
+- **KNOWN_FAKE allowlist (false positives):** test fixtures / placeholders / vendored-venv false positives are allowlisted in `KNOWN_FAKE` inside `scripts/secret-history-scan.sh` (reported as ℹ️, never exit 1). Never add a real secret value to `KNOWN_FAKE`; a real finding must stop the loop + rotate (above).
 - **Masked output only (F2 / §4.2):** the scan log must contain **file:line references only — never the secret value**. If the scanner finds a secret: **stop the loop**, do not attach the raw log, notify CyberSec + CEO, rotate per `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §4.2, then re-run.
 - Logs store only command + (masked) output + exit code (I7).
 
@@ -253,7 +254,8 @@ Cross-link chain: transition pass entry → assessment report hash → `prior_at
 ## 11. Reviewer checklist — evidence hygiene (I7)
 
 - [ ] No secrets/tokens/PII in records, attempts, assessment reports, facts, logs or findings (`docs/API-KEY-PROTECTION.md`; FOUNDATION §4.2)
-- [ ] Secret-scan log contains **masked file:line output only** — no secret values; on find → stop loop + rotate (F2)
+- [ ] Secret-scan log contains **masked output only** (scanner prints first 12 chars; file:line refs — no secret values); on real find → stop loop + rotate (F2)
+- [ ] False positives are test fixtures/placeholders allowlisted in `KNOWN_FAKE` (`scripts/secret-history-scan.sh`) — never a real secret value; command uses `bash scripts/secret-history-scan.sh --current`
 - [ ] Self-test/secret-scan ran at `--head` (or post-scan delta is docs/config-only + QA attestation recorded) (F1)
 - [ ] Facts collected immediately before `--apply`; reviewer live-checks PR state/labels/head; `collected_by` canonical (F4/F7)
 - [ ] Facts store only derived fields (`head/pr/state/base/labels/changed_files/checks+app_id/branch_protection`); no env/headers/raw PR body
@@ -275,9 +277,11 @@ Cross-link chain: transition pass entry → assessment report hash → `prior_at
 
 ## 13. Status / evidence
 
-- **Status: N=2 / G4 implemented — DISABLED** (`gates.G4.enabled=false`, `gates.G5.enabled=false` in this PR per change control). Enabling commit separate after COO sign-off (flips G4 + re-enables G5 per CEO decision 2026-12-19).
+- **Status: N=2 / G4 ENABLED (2026-12-19).** COO-SIGNOFF `2026-12-19T12:53:13Z` · independent review `bus/evidence/sdlc-loop/phase4/G4/coo-review-2026-12-19.md` sha256 `a8fd6bd7ea71063ce2ff1b6bf372b0603bb220dbf4b623bd68dd3feb8637317f`.
+- Implementation: commits `a079c43` (red) → `c984033` (green) → `90eba2d` (docs/config) · enabling commit `fa7204038bfb73ae41cdb27157c3011cff080003` (`gates.G4.enabled: false → true` + `gates.G5.enabled: false → true`, only `config/sdlc-loop.json`) · test-alignment `8703a839db1f5f88221cbd565dd91d41153f1d5d` · PR #236 merged `b3bb8649bfc27788e3d4e72da21d3185f422a81d`.
+- **`gates.G4.enabled = true`** and **`gates.G5.enabled = true`** in `config/sdlc-loop.json` (G6/G7/G8 remain `false`).
 - Intent: `INT-20261219-01` · spec v0.1 (`6718a0e0…`) · plan v0.1 (`3b481b83…`) · evidence: `bus/evidence/sdlc-loop/phase4/G4/hook-tests/` (hook-red/green, commit-order-proof, rollout-rehearsal, SHA256SUMS) + `bus/evidence/sdlc-loop/INT-20261219-01/logs/`.
 - Hook tests: `tests/test_sdlc_gate_g4.py` (hermetic tmp fixtures + tmp git repo, no network, no skips/xfails) · G5 re-rehearsal: `tests/test_sdlc_gate_g5.py` stays green.
-- Register: draft row N=2 in evidence dir (`PHASE4-REGISTER.md` is append-only, CTO-owned; COO independent verification + COO-SIGNOFF required before enabling).
+- Register: `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` — N=2 row + COO-SIGNOFF + ENABLED/MERGED entries (N=2 enabled 2026-12-19).
 
 *INT-20261219-01 · spec v0.1 (approved 2026-12-19) · plan v0.1*
