@@ -1491,6 +1491,7 @@ RECORD_OPTIONAL = (
     "self_test",
     "scope",
     "secret_scan",
+    "risk",
 )
 SEVERITY_MAX = {"none", "low", "medium", "high", "critical"}
 RECORD_KNOWN = set(RECORD_REQUIRED) | set(RECORD_OPTIONAL)
@@ -1951,6 +1952,15 @@ def _validate_record_doc(
         findings=findings,
         label=label,
     )
+    if "risk" in rec and (
+        not isinstance(rec["risk"], str) or rec["risk"] not in {"standard", "high"}
+    ):
+        findings.append(
+            {
+                "rule": "RECORD_RISK",
+                "detail": f"{label}: risk must be 'standard' or 'high'",
+            }
+        )
     is_cybersec = rec.get("verifier", {}).get("role") == "cybersec"
     if is_cybersec or "severity_max" in rec:
         smax = rec.get("severity_max")
@@ -2068,13 +2078,23 @@ def _check_automated_records(
             )
             continue
         if rec["verdict"] != "pass":
-            findings.append(
-                {
-                    "rule": "RECORD_VERDICT_NOT_PASS",
-                    "detail": f"checker[{i}] record verdict {rec['verdict']!r} cannot back a pass transition",
-                }
+            # N=3 G6 waiver exception (spec §1.2): a valid Owner waiver may back
+            # only the CyberSec security checker record. Skip ONLY the verdict
+            # finding — do NOT continue: role/id/record/binding checks below
+            # still apply (approval validity is checked by _validate_approval).
+            g6_cybersec_waiver = (
+                gate == "G6"
+                and verifier["role"] == "cybersec"
+                and entry.get("approval") is not None
             )
-            continue
+            if not g6_cybersec_waiver:
+                findings.append(
+                    {
+                        "rule": "RECORD_VERDICT_NOT_PASS",
+                        "detail": f"checker[{i}] record verdict {rec['verdict']!r} cannot back a pass transition",
+                    }
+                )
+                continue
         refs = entry.get("refs") if isinstance(entry.get("refs"), dict) else {}
         expected = {
             "intent": entry.get("intent"),

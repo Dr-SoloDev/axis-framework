@@ -361,6 +361,25 @@ def _make_fixture(
     )
     _write(d / "plan.md", "# plan\n")
 
+    g5_sec_rel = "records/g5-security-fixture.json"
+    g5_sec_rec = {
+        "schema_version": 1,
+        "intent": INTENT,
+        "gate": "G5",
+        "verifier": {"id": "cybersec-sai", "role": "cybersec"},
+        "maker": {"id": "engineering-changful", "role": "engineering"},
+        "verdict": "pass",
+        "head_sha": head,
+        "spec_version": SPEC_VERSION,
+        "checked_at": "2026-12-15T06:02:00Z",
+        "severity_max": "low",
+        "unresolved_high_critical": 0,
+        "findings": {"blocking": 0, "non_blocking": 0, "items": []},
+        "artifacts": [],
+    }
+    _write_json(d / g5_sec_rel, g5_sec_rec)
+    g5_sec_ptr = {"path": g5_sec_rel, "sha256": _sha_file(d / g5_sec_rel)}
+
     lines = []
     for i, gate in enumerate(("G0", "G1", "G2", "G3", "G4", "G5")):
         frm, to, actor, checkers = GATE_SPECS[gate]
@@ -381,7 +400,7 @@ def _make_fixture(
                         {"id": cid, "role": crole, "record": None}
                         for cid, crole in checkers
                     ],
-                    "security_record": None,
+                    "security_record": g5_sec_ptr if gate == "G5" else None,
                     "artifacts": [
                         {"path": "plan.md", "sha256": _sha_file(d / "plan.md")}
                     ],
@@ -755,8 +774,8 @@ class TestHappyPathG6:
         g6_sha = _sha_bytes(g6_line.encode("utf-8"))
         superseded = {
             "schema_version": 1,
-            "ts": "2026-12-19T19:00:00Z",
-            "recorded_at": "2026-12-19T19:00:00Z",
+            "ts": "2026-12-19T06:00:00Z",
+            "recorded_at": "2026-12-19T06:00:00Z",
             "intent": INTENT,
             "gate": "G6",
             "from": "review",
@@ -2303,8 +2322,8 @@ def _g6_pass_entry(fx: dict) -> dict:
     }
     return {
         "schema_version": 1,
-        "ts": "2026-12-19T18:30:00Z",
-        "recorded_at": "2026-12-19T18:30:00Z",
+        "ts": "2026-12-19T06:00:00Z",
+        "recorded_at": "2026-12-19T06:00:00Z",
         "intent": INTENT,
         "gate": "G6",
         "from": "review",

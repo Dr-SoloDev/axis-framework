@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""SDLC gate — N=1 G5 (test -> review) + N=2 G4 (build -> test) deterministic gates.
+"""SDLC gate — N=1 G5 + N=2 G4 + N=3 G6 deterministic gates.
 
 INT-20261215-03 (G5) · spec v0.1 (approved 2026-12-15) · PHASE4-PLAN-v0.2 §3.2-3.4.
 INT-20261219-01 (G4) · spec v0.1 (approved 2026-12-19) · plan v0.1.
+INT-20261219-02 (G6) · spec v0.1 (approved 2026-12-19) · plan v0.1.
 
-Subcommands: g5, g4
+Subcommands: g5, g4, g6
 
   python3 scripts/sdlc-gate.py g5 --intent-dir <dir> --facts <g5-facts.json> \
       --head <sha> [--pr N] [--apply | --dry-run] [--config <path>] \
@@ -15,6 +16,11 @@ Subcommands: g5, g4
       --head <sha> [--pr N] [--apply | --dry-run] [--config <path>] \
       [--invoked-by <identity>] [--repo-root <path>] [--qa-record <path>]
 
+  python3 scripts/sdlc-gate.py g6 --intent-dir <dir> --facts <g6-facts.json> \
+      --head <sha> [--pr N] [--apply | --dry-run] [--config <path>] \
+      [--invoked-by <identity>] [--repo-root <path>] \
+      [--reviewer-record <path>]... [--security-record <path>] [--waiver <path>]
+
 Behaviour:
   - default mode is dry-run (no files written; assessment JSON printed)
   - --apply writes the assessment report under <intent-dir>/automation/ and:
@@ -22,7 +28,8 @@ Behaviour:
       blocked -> appends a schema v1 attempt via append-attempt (M1 fail-closed)
   - config missing/unreadable/disabled, pinned-sha mismatch (I2), usage errors
     -> exit 2, no attempt, no transition (runtime precondition failure)
-  - G4 has no waiver path (no --waiver/--security-record; security-veto label blocks)
+  - G4 has no waiver path; G6 has an Owner-only M5 waiver (security record only,
+    never overrides reviewer records/label/facts/min-reviewers/evidence/config)
 
 Exit codes: 0 pass · 1 evaluation blocked · 2 config/pin/usage/unreadable (fail-closed).
 No network. No auto-trigger/daemon/auto-merge/auto-deploy — called by operator/QA via CLI.
@@ -57,6 +64,13 @@ G4_GATE_NAME = "sdlc-gate-g4"
 G4_PR_INTENT_CHECK = "PR Intent / Spec Check"
 G4_PR_INTENT_APP_ID = 15368
 G4_FORBIDDEN_LABEL = "security-veto"
+
+# N=3 G6 gate (INT-20261219-02) — compensating-control constants live in the
+# pinned gate script (not config; script sha is pinned by rehearsal-manifest).
+G6_GATE_NAME = "sdlc-gate-g6"
+G6_PR_INTENT_CHECK = "PR Intent / Spec Check"
+G6_PR_INTENT_APP_ID = 15368
+G6_FORBIDDEN_LABEL = "security-veto"
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 HEAD_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -96,6 +110,9 @@ ALLOWED_EVIDENCE_TOKENS = {
     "self_test_log",
     "secret_scan_log",
     "g4_facts",
+    # N=3 G6 tokens
+    "reviewer_record",
+    "g6_facts",
 }
 WAIVER_KEYS = {"type", "approver", "reason", "expires_at", "scope", "ref"}
 
@@ -1768,6 +1785,862 @@ def _assess_g4(
     return result
 
 
+# ── G6 assessment (N=3 — INT-20261219-02) ──────────────────────────────
+
+
+G6_MUTABLE_AUDIT_NAMES = {"transitions.jsonl", "gate-attempts.jsonl"}
+
+
+def _is_mutable_audit_path(raw_path: str, intent_dir: Path) -> bool:
+    """F4 audit-log guard: match raw suffix/name AND normalized resolved path."""
+    if not isinstance(raw_path, str) or not raw_path:
+        return False
+    p = Path(raw_path)
+    if p.name in G6_MUTABLE_AUDIT_NAMES:
+        return True
+    if raw_path.endswith("/transitions.jsonl") or raw_path.endswith(
+        "/gate-attempts.jsonl"
+    ):
+        return True
+    try:
+        resolved = p.resolve() if p.is_absolute() else (intent_dir / p).resolve()
+        rel = resolved.relative_to(intent_dir.resolve()).as_posix()
+    except (ValueError, OSError):
+        return False
+    return Path(rel).name in G6_MUTABLE_AUDIT_NAMES
+
+
+def _assess_g6(
+    *,
+    intent_dir: Path,
+    intent_name: str,
+    facts: dict,
+    facts_rel: str,
+    facts_sha: str,
+    head_arg: str,
+    pr_arg: int | None,
+    ctx: dict,
+    writer_mod,
+    config_path: Path,
+    required_checks: list[str],
+    required_evidence: list[str],
+    min_reviewers: int,
+    maker_roles: list[str],
+    checker_roles: list[str],
+    repo_root: Path,
+    reviewer_record_args,
+    security_record_arg,
+    waiver_input,
+    eval_date: date,
+    assessment_rel: str,
+) -> dict:
+    findings: list[dict] = []
+
+    def add(code: str, detail: str) -> None:
+        findings.append(
+            {
+                "code": code,
+                "severity": "blocking",
+                "blocking": True,
+                "detail": detail,
+                "evidence_ref": assessment_rel,
+            }
+        )
+
+    result = {
+        "findings": findings,
+        "reviewers": [],
+        "security": None,
+        "prior_attempts": [],
+        "next_attempt_id": f"{intent_name}-G6-1",
+        "attempts_log_sha256": None,
+        "approved_spec_version": None,
+        "facts_pr": None,
+        "facts_ci_run": None,
+        "waiver": None,
+    }
+
+    def _resolve_record_party(party):
+        if not isinstance(party, dict):
+            return None, None, None, None
+        raw_id = party.get("id")
+        role = party.get("role")
+        if not isinstance(raw_id, str) or not isinstance(role, str):
+            return None, None, None, None
+        canonical, reg_role = writer_mod.resolve_identity(ctx, raw_id)
+        return raw_id, canonical, role, reg_role
+
+    # ── C3 / I6 facts binding + I3 + required checks ────────────────────
+    if not isinstance(facts, dict):
+        add("I6_FACTS_INVALID", "facts must be a JSON object")
+        return result
+    if (
+        isinstance(facts.get("schema_version"), bool)
+        or facts.get("schema_version") != 1
+    ):
+        add("I6_FACTS_INVALID", "facts.schema_version must be 1")
+    for field in FACTS_REQUIRED:
+        if field not in facts:
+            add("I6_FACTS_MISSING", f"facts missing required field: {field}")
+    if facts.get("intent") != intent_name:
+        add("I6_FACTS_INVALID", f"facts.intent != intent dir name {intent_name!r}")
+    if facts.get("gate") != "G6":
+        add("I6_FACTS_INVALID", "facts.gate must be 'G6'")
+
+    head_val = facts.get("head_sha")
+    if not isinstance(head_val, str) or not HEAD_SHA_RE.match(head_val):
+        add("I6_HEAD_FORMAT", "facts.head_sha must be 40-hex lowercase")
+    elif head_val != head_arg:
+        add("I6_HEAD_MISMATCH", "facts.head_sha != --head")
+
+    pr_val = facts.get("pr")
+    if isinstance(pr_val, bool) or not isinstance(pr_val, int) or pr_val <= 0:
+        add("I6_PR_INVALID", "facts.pr must be a positive integer")
+    else:
+        result["facts_pr"] = pr_val
+        if pr_arg is not None and pr_val != pr_arg:
+            add("I6_PR_MISMATCH", "facts.pr != --pr")
+
+    if facts.get("state") != "open":
+        add("I6_PR_STATE", "PR state must be open")
+    if facts.get("base_ref") != "main":
+        add("I6_BASE_REF", "PR base_ref must be main")
+
+    command_val = facts.get("command")
+    if not isinstance(command_val, str) or not command_val.strip():
+        add("I6_COMMAND", "facts.command must be a non-empty string")
+    if _parse_ts(facts.get("timestamp")) is None:
+        add("I6_TIMESTAMP", "facts.timestamp must be ISO-8601 UTC (Z)")
+
+    collected_by = facts.get("collected_by")
+    canonical_collector = None
+    if isinstance(collected_by, str):
+        canonical_collector, _ = writer_mod.resolve_identity(ctx, collected_by)
+    if canonical_collector is None or canonical_collector != collected_by:
+        add(
+            "I6_COLLECTED_BY",
+            "facts.collected_by must be a canonical identity (alias-only rejected)",
+        )
+
+    labels_raw = facts.get("labels")
+    labels: set[str] = set()
+    if not isinstance(labels_raw, list) or not all(
+        isinstance(x, str) for x in labels_raw
+    ):
+        add("I6_LABELS", "facts.labels must be an array of strings")
+    else:
+        labels = set(labels_raw)
+    changed_raw = facts.get("changed_files")
+    changed: set[str] = set()
+    if not isinstance(changed_raw, list) or not all(
+        isinstance(x, str) for x in changed_raw
+    ):
+        add("I6_CHANGED_FILES", "facts.changed_files must be an array of strings")
+    else:
+        changed = set(changed_raw)
+
+    ci_run = facts.get("ci_run")
+    if not isinstance(ci_run, bool) and isinstance(ci_run, int):
+        result["facts_ci_run"] = ci_run
+
+    checks_val = facts.get("checks")
+    checks_list: list[dict] = []
+    if not isinstance(checks_val, list) or not checks_val:
+        add("I6_CHECKS", "facts.checks must be a non-empty array")
+    else:
+        for i, entry in enumerate(checks_val):
+            if not isinstance(entry, dict):
+                add("I6_CHECKS", f"facts.checks[{i}] must be an object")
+                continue
+            name = entry.get("name")
+            if not isinstance(name, str) or not name:
+                add("I6_CHECKS", f"facts.checks[{i}].name invalid")
+                continue
+            if not isinstance(entry.get("conclusion"), str) or not entry["conclusion"]:
+                add("I6_CHECKS", f"facts.checks[{i}] ({name}) conclusion invalid")
+            app = entry.get("app_id")
+            if isinstance(app, bool) or not isinstance(app, int) or app <= 0:
+                add("I6_APP_ID", f"facts.checks[{i}] ({name}) app_id missing/invalid")
+            checks_list.append(entry)
+
+    bp_raw = facts.get("branch_protection")
+    bp_checks: list[dict] = []
+    if not isinstance(bp_raw, dict) or not isinstance(
+        bp_raw.get("required_checks"), list
+    ):
+        add(
+            "I6_BRANCH_PROTECTION",
+            "facts.branch_protection.required_checks must be an array",
+        )
+    else:
+        for i, entry in enumerate(bp_raw["required_checks"]):
+            ok_shape = (
+                isinstance(entry, dict)
+                and isinstance(entry.get("context"), str)
+                and bool(entry.get("context"))
+                and not isinstance(entry.get("app_id"), bool)
+                and isinstance(entry.get("app_id"), int)
+                and entry["app_id"] > 0
+            )
+            if not ok_shape:
+                add(
+                    "I6_BRANCH_PROTECTION",
+                    f"facts.branch_protection.required_checks[{i}] invalid",
+                )
+                continue
+            bp_checks.append(entry)
+        bp_contexts = [entry["context"] for entry in bp_checks]
+        if (
+            len(required_checks) != len(set(required_checks))
+            or len(bp_contexts) != len(set(bp_contexts))
+            or set(required_checks) != set(bp_contexts)
+        ):
+            add(
+                "I3_REQUIRED_CHECKS_MISMATCH",
+                "config gates.G6.required_checks != branch protection snapshot "
+                f"(missing_in_bp={sorted(set(required_checks) - set(bp_contexts))}, "
+                f"extra_in_bp={sorted(set(bp_contexts) - set(required_checks))})",
+            )
+
+    # ── C3 required checks success + app_id ─────────────────────────────
+    expected_app = {entry["context"]: entry["app_id"] for entry in bp_checks}
+    for name in required_checks:
+        matches = [c for c in checks_list if c.get("name") == name]
+        if not matches:
+            add("C3_CHECK_MISSING", f"required check missing from facts: {name}")
+            continue
+        if any(c.get("conclusion") != "success" for c in matches):
+            add("C3_CHECK_NOT_SUCCESS", f"required check not success: {name}")
+        exp = expected_app.get(name)
+        for entry in matches:
+            app = entry.get("app_id")
+            if (
+                exp is not None
+                and isinstance(app, int)
+                and not isinstance(app, bool)
+                and app != exp
+            ):
+                add(
+                    "C3_APP_ID_MISMATCH",
+                    f"check {name}: app_id {app} != expected {exp}",
+                )
+
+    # ── C4 compensating control P4-3: PR Intent / Spec Check ────────────
+    intent_checks = [c for c in checks_list if c.get("name") == G6_PR_INTENT_CHECK]
+    if not intent_checks:
+        add(
+            "C4_PR_INTENT_CHECK_MISSING",
+            f"facts.checks missing {G6_PR_INTENT_CHECK!r}",
+        )
+    else:
+        for entry in intent_checks:
+            if entry.get("conclusion") != "success":
+                add(
+                    "C4_PR_INTENT_CHECK_NOT_SUCCESS",
+                    f"{G6_PR_INTENT_CHECK}: conclusion {entry.get('conclusion')!r} != success",
+                )
+            app = entry.get("app_id")
+            if (
+                isinstance(app, bool)
+                or not isinstance(app, int)
+                or app != G6_PR_INTENT_APP_ID
+            ):
+                add(
+                    "C4_PR_INTENT_CHECK_APP_ID",
+                    f"{G6_PR_INTENT_CHECK}: app_id {app!r} != {G6_PR_INTENT_APP_ID}",
+                )
+
+    # ── C5 veto label (immediate block — no waiver) ─────────────────────
+    if G6_FORBIDDEN_LABEL in labels:
+        add(
+            "C5_VETO_LABEL_PRESENT",
+            f"facts.labels contains forbidden label {G6_FORBIDDEN_LABEL!r} (no waiver)",
+        )
+
+    # ── C6 spec.md parse (needed for approved spec version binding) ─────
+    approved_spec_version = None
+    spec_path = intent_dir / "spec.md"
+    if not spec_path.is_file():
+        add("C6_SPEC_MISSING", "spec.md missing from intent dir")
+    else:
+        try:
+            approved_spec_version = writer_mod.read_approved_spec_version(intent_dir)
+            result["approved_spec_version"] = approved_spec_version
+        except Exception as exc:
+            add(
+                "C6_SPEC_MISSING",
+                f"spec.md unreadable or missing single Spec version header: {exc}",
+            )
+    if not (intent_dir / "plan.md").is_file():
+        add("C6_PLAN_MISSING", "plan.md missing from intent dir")
+
+    # ── C1 sequence: writer validate + cursor review + last active G5 ───
+    val_proc = _writer_validate_intent(WRITER_PATH, config_path, intent_dir)
+    if val_proc.returncode != 0:
+        add(
+            "C1_VALIDATE_ERROR",
+            f"transitions/attempts validate failed (exit {val_proc.returncode}): "
+            f"{_summarize_writer_output(val_proc)}",
+        )
+    else:
+        val_out = _last_json_line(val_proc.stdout)
+        if not isinstance(val_out, dict):
+            add("C1_VALIDATE_ERROR", "cannot parse writer validate output")
+        else:
+            if val_out.get("legacy"):
+                add("C1_VALIDATE_ERROR", "legacy transitions.jsonl cannot be automated")
+            cursor = val_out.get("cursor")
+            active = (
+                val_out.get("active") if isinstance(val_out.get("active"), list) else []
+            )
+            if cursor != "review":
+                add(
+                    "C1_CURSOR_NOT_REVIEW",
+                    f"cursor is {cursor!r}, expected 'review'",
+                )
+            if (
+                not active
+                or not isinstance(active[-1], dict)
+                or active[-1].get("gate") != "G5"
+            ):
+                add("C1_G5_REQUIRED", "last active gate is not G5 pass")
+
+    # ── C2 reviewer record discovery (all-or-nothing + F3 override) ─────
+    discovered_review: dict[str, Path] = {}
+    for p in sorted(intent_dir.glob("records/g6-review*.json")):
+        discovered_review[p.relative_to(intent_dir).as_posix()] = p
+
+    review_entries: list[tuple[str, Path]] = []
+    if reviewer_record_args is not None:
+        seen_override: set[str] = set()
+        bad_override = False
+        for raw in reviewer_record_args:
+            if not isinstance(raw, str) or not raw:
+                add(
+                    "C2_REVIEWER_RECORD_INVALID",
+                    "reviewer record path must be a non-empty string",
+                )
+                bad_override = True
+                continue
+            p = Path(raw)
+            if not p.is_absolute():
+                cand = intent_dir / p
+                p = cand if cand.exists() else (REPO_ROOT / p)
+            try:
+                resolved = p.resolve()
+                rel = resolved.relative_to(intent_dir.resolve()).as_posix()
+            except (ValueError, OSError):
+                add(
+                    "C2_REVIEWER_RECORD_INVALID",
+                    f"reviewer record override resolves outside intent dir: {raw}",
+                )
+                bad_override = True
+                continue
+            if not resolved.is_file():
+                add(
+                    "C2_REVIEWER_RECORD_MISSING",
+                    f"reviewer record override not found: {raw}",
+                )
+                bad_override = True
+                continue
+            if rel in seen_override:
+                continue
+            seen_override.add(rel)
+            review_entries.append((rel, resolved))
+        for rel in sorted(discovered_review):
+            if rel not in seen_override:
+                add(
+                    "C2_REVIEWER_RECORD_EXTRA",
+                    f"reviewer record {rel} exists in intent dir but is omitted by --reviewer-record override",
+                )
+        if not review_entries and not bad_override:
+            add("C2_REVIEWER_RECORD_MISSING", "no reviewer record supplied")
+    else:
+        review_entries = sorted(discovered_review.items(), key=lambda x: x[0])
+        if not review_entries:
+            add(
+                "C2_REVIEWER_RECORD_MISSING",
+                "no reviewer record found (records/g6-review*.json)",
+            )
+
+    reviewer_records: list[dict] = []
+    reviewer_ids_canonical: list[str] = []
+    reviewer_verifier_ids_all: list[str] = []
+    any_high_risk = False
+    for rel, path in review_entries:
+        try:
+            ptr = {"path": rel, "sha256": _sha256_file(path)}
+        except OSError as exc:
+            add("C2_REVIEWER_RECORD_INVALID", f"{rel}: unreadable: {exc}")
+            continue
+        rec = _try_load_json(path)
+        if not isinstance(rec, dict):
+            add(
+                "C2_REVIEWER_RECORD_INVALID",
+                f"{rel}: unreadable or not an object",
+            )
+            reviewer_records.append({"rel": rel, "ptr": ptr, "rec": None})
+            continue
+        vp = _writer_validate_record(WRITER_PATH, config_path, path)
+        if vp.returncode != 0:
+            add(
+                "C2_REVIEWER_RECORD_INVALID",
+                f"{rel}: review-record v1 invalid: {_summarize_writer_output(vp)}",
+            )
+        reviewer_records.append({"rel": rel, "ptr": ptr, "rec": rec})
+
+        # audit-log guard (F4) — every reviewer record artifacts[]
+        arts = rec.get("artifacts")
+        if isinstance(arts, list):
+            for j, art in enumerate(arts):
+                if isinstance(art, dict) and isinstance(art.get("path"), str):
+                    if _is_mutable_audit_path(art["path"], intent_dir):
+                        add(
+                            "C7_AUDIT_LOG_ARTIFACT",
+                            f"{rel}.artifacts[{j}] points at mutable audit log: {art['path']}",
+                        )
+
+        raw_maker, canon_maker, maker_role, reg_maker_role = _resolve_record_party(
+            rec.get("maker")
+        )
+        (
+            raw_verifier,
+            canon_verifier,
+            verifier_role,
+            reg_verifier_role,
+        ) = _resolve_record_party(rec.get("verifier"))
+        if canon_maker is None:
+            add("M4_IDENTITY", f"{rel}: maker.id unknown")
+        else:
+            if canon_maker != raw_maker:
+                add(
+                    "M4_IDENTITY",
+                    f"{rel}: maker.id must be canonical {canon_maker!r} (got {raw_maker!r})",
+                )
+            if maker_role != reg_maker_role:
+                add("M4_IDENTITY", f"{rel}: maker.role != registry role")
+            if maker_role != "engineering":
+                add(
+                    "M4_MAKER_ROLE",
+                    f"{rel}: maker role {maker_role!r} must be 'engineering' (author)",
+                )
+        if canon_verifier is None:
+            add("M4_IDENTITY", f"{rel}: verifier.id unknown")
+        else:
+            if canon_verifier != raw_verifier:
+                add(
+                    "M4_IDENTITY",
+                    f"{rel}: verifier.id must be canonical {canon_verifier!r} (got {raw_verifier!r})",
+                )
+            if verifier_role != reg_verifier_role:
+                add("M4_IDENTITY", f"{rel}: verifier.role != registry role")
+            if (
+                verifier_role != "reviewer"
+                or reg_verifier_role != "reviewer"
+                or verifier_role not in checker_roles
+            ):
+                add(
+                    "M4_CHECKER_ROLE",
+                    f"{rel}: reviewer record verifier.role {verifier_role!r} must be 'reviewer' in checker_roles[G6]={checker_roles}",
+                )
+        if (
+            canon_maker is not None
+            and canon_verifier is not None
+            and canon_maker == canon_verifier
+        ):
+            add("C2_SELF_APPROVAL", f"{rel}: verifier.id == maker.id (self-approval)")
+            add("C7_SELF_APPROVAL", f"{rel}: verifier.id == maker.id (self-approval)")
+        if canon_verifier is not None:
+            reviewer_verifier_ids_all.append(canon_verifier)
+        if canon_verifier is not None and verifier_role == "reviewer":
+            reviewer_ids_canonical.append(canon_verifier)
+            if canon_verifier == "qa":
+                add("C7_SELF_APPROVAL", f"{rel}: reviewer id == actor/qa")
+        if rec.get("verdict") != "pass":
+            add(
+                "C2_VERDICT_NOT_PASS",
+                f"{rel}: verdict must be 'pass' (got {rec.get('verdict')!r})",
+            )
+        fnd = rec.get("findings")
+        if (
+            not isinstance(fnd, dict)
+            or isinstance(fnd.get("blocking"), bool)
+            or not isinstance(fnd.get("blocking"), int)
+            or fnd.get("blocking") != 0
+        ):
+            add("C2_BLOCKING_FINDINGS", f"{rel}: findings.blocking must be 0")
+        if "risk" not in rec:
+            add(
+                "C2_RISK_MISSING",
+                f"{rel}: reviewer record must declare risk (standard|high)",
+            )
+        else:
+            risk_val = rec.get("risk")
+            if not isinstance(risk_val, str) or risk_val not in {"standard", "high"}:
+                add(
+                    "C2_RISK_INVALID",
+                    f"{rel}: risk must be 'standard' or 'high' (got {risk_val!r})",
+                )
+            elif risk_val == "high":
+                any_high_risk = True
+        if rec.get("intent") != intent_name:
+            add("C2_REVIEWER_BINDING", f"{rel}: intent != intent dir name")
+        if rec.get("gate") != "G6":
+            add("C2_REVIEWER_BINDING", f"{rel}: gate != G6")
+        if rec.get("head_sha") != head_arg:
+            add("C2_REVIEWER_BINDING", f"{rel}: head_sha != --head")
+        if (
+            approved_spec_version is not None
+            and rec.get("spec_version") != approved_spec_version
+        ):
+            add(
+                "C2_REVIEWER_BINDING",
+                f"{rel}: spec_version != approved spec version",
+            )
+
+    result["reviewers"] = sorted(reviewer_records, key=lambda r: r["rel"])
+    distinct_reviewer_ids = set(reviewer_ids_canonical)
+    effective_min = max(min_reviewers, 2 if any_high_risk else 1)
+    if len(distinct_reviewer_ids) < effective_min:
+        add(
+            "C2_MIN_REVIEWERS",
+            f"distinct reviewer ids {len(distinct_reviewer_ids)} < effective minimum {effective_min} "
+            f"(min_reviewers={min_reviewers}, high_risk={any_high_risk})",
+        )
+    if reviewer_ids_canonical and len(reviewer_ids_canonical) != len(
+        set(reviewer_ids_canonical)
+    ):
+        add(
+            "C7_REVIEWER_IDS_NOT_DISTINCT",
+            "reviewer records reuse the same verifier.id",
+        )
+
+    # ── C5 security record discovery + validation ───────────────────────
+    sec_rec = None
+    sec_ptr = None
+    sec_rel = None
+    sec_path, sec_rel_found, sec_status = _find_record(
+        intent_dir, security_record_arg, "records/g6-security*.json"
+    )
+    if sec_status != "ok":
+        code = {
+            "missing": "C5_SECURITY_RECORD_MISSING",
+            "ambiguous": "C5_SECURITY_RECORD_AMBIGUOUS",
+            "outside": "C5_SECURITY_RECORD_INVALID",
+        }.get(sec_status, "C5_SECURITY_RECORD_INVALID")
+        add(code, f"security record: {sec_status}")
+    else:
+        sec_rel = sec_rel_found
+        sec_ptr = {"path": sec_rel, "sha256": _sha256_file(sec_path)}
+        sec_rec = _try_load_json(sec_path)
+        if not isinstance(sec_rec, dict):
+            add(
+                "C5_SECURITY_RECORD_INVALID",
+                "security record unreadable or not an object",
+            )
+            sec_rec = None
+        else:
+            vp = _writer_validate_record(WRITER_PATH, config_path, sec_path)
+            if vp.returncode != 0:
+                add(
+                    "C5_SECURITY_RECORD_INVALID",
+                    f"review-record v1 invalid: {_summarize_writer_output(vp)}",
+                )
+    result["security"] = {"rel": sec_rel, "ptr": sec_ptr, "rec": sec_rec}
+
+    cybersec_canonical = None
+    if isinstance(sec_rec, dict):
+        arts = sec_rec.get("artifacts")
+        if isinstance(arts, list):
+            for j, art in enumerate(arts):
+                if isinstance(art, dict) and isinstance(art.get("path"), str):
+                    if _is_mutable_audit_path(art["path"], intent_dir):
+                        add(
+                            "C7_AUDIT_LOG_ARTIFACT",
+                            f"security record artifacts[{j}] points at mutable audit log: {art['path']}",
+                        )
+        raw_maker, canon_maker, maker_role, reg_maker_role = _resolve_record_party(
+            sec_rec.get("maker")
+        )
+        (
+            raw_verifier,
+            canon_verifier,
+            verifier_role,
+            reg_verifier_role,
+        ) = _resolve_record_party(sec_rec.get("verifier"))
+        if (
+            canon_verifier is None
+            or canon_verifier != raw_verifier
+            or verifier_role != reg_verifier_role
+            or verifier_role != "cybersec"
+            or reg_verifier_role != "cybersec"
+            or verifier_role not in checker_roles
+        ):
+            add(
+                "C5_SECURITY_ROLE",
+                "security record verifier must be a canonical cybersec identity "
+                f"(got id={raw_verifier!r} role={verifier_role!r})",
+            )
+        else:
+            cybersec_canonical = canon_verifier
+        if canon_maker is None:
+            add("M4_IDENTITY", "security record maker.id unknown")
+        else:
+            if canon_maker != raw_maker:
+                add("M4_IDENTITY", "security record maker.id must be canonical")
+            if maker_role != reg_maker_role:
+                add("M4_IDENTITY", "security record maker.role != registry role")
+            if maker_role != "engineering":
+                add(
+                    "M4_MAKER_ROLE",
+                    f"security record maker role {maker_role!r} must be 'engineering'",
+                )
+        if (
+            canon_maker is not None
+            and canon_verifier is not None
+            and canon_maker == canon_verifier
+        ):
+            add(
+                "C7_SELF_APPROVAL",
+                "security record verifier.id == maker.id (self-approval)",
+            )
+        if sec_rec.get("intent") != intent_name:
+            add("C5_SECURITY_BINDING", "security record intent != intent dir name")
+        if sec_rec.get("gate") != "G6":
+            add("C5_SECURITY_BINDING", "security record gate != G6")
+        if sec_rec.get("head_sha") != head_arg:
+            add("C5_SECURITY_BINDING", "security record head_sha != --head")
+        if (
+            approved_spec_version is not None
+            and sec_rec.get("spec_version") != approved_spec_version
+        ):
+            add(
+                "C5_SECURITY_BINDING",
+                "security record spec_version != approved spec version",
+            )
+
+    # ── M5 waiver validation (canonical Owner + audit-log ref guard F4/F5) ─
+    waiver_valid = False
+    if waiver_input is not None:
+        before_waiver = len(findings)
+        _validate_waiver(waiver_input, ctx, writer_mod, intent_dir, eval_date, add)
+        if isinstance(waiver_input, dict):
+            approver = waiver_input.get("approver")
+            if isinstance(approver, str):
+                canonical_approver, _ = writer_mod.resolve_identity(ctx, approver)
+                if canonical_approver is not None and canonical_approver != approver:
+                    add(
+                        "M5_WAIVER_APPROVER",
+                        "waiver approver must be canonical identity (alias-only rejected)",
+                    )
+            ref = waiver_input.get("ref")
+            if isinstance(ref, dict) and isinstance(ref.get("path"), str):
+                if _is_mutable_audit_path(ref["path"], intent_dir):
+                    add(
+                        "C7_AUDIT_LOG_ARTIFACT",
+                        f"waiver.approval.ref points at mutable audit log: {ref['path']}",
+                    )
+        waiver_valid = len(findings) == before_waiver
+    result["waiver"] = (
+        waiver_input if (waiver_input is not None and waiver_valid) else None
+    )
+
+    # ── C5 clean predicate (waiver suppresses ONLY clean-predicate block) ─
+    if isinstance(sec_rec, dict):
+        verdict = sec_rec.get("verdict")
+        unresolved = sec_rec.get("unresolved_high_critical")
+        unresolved_ok = isinstance(unresolved, int) and not isinstance(unresolved, bool)
+        clean = verdict == "pass" and unresolved_ok and unresolved == 0
+        if not clean and waiver_input is None:
+            if verdict == "veto":
+                add(
+                    "C5_SECURITY_VETO",
+                    "CyberSec veto blocks pass without an Owner waiver",
+                )
+            elif unresolved_ok and unresolved > 0:
+                add(
+                    "C5_UNRESOLVED_HIGH_CRITICAL",
+                    f"unresolved_high_critical={unresolved} blocks pass without an Owner waiver",
+                )
+            elif verdict != "pass":
+                add(
+                    "C5_SECURITY_NOT_PASS",
+                    f"security record verdict {verdict!r} cannot back a pass",
+                )
+            else:
+                add("C5_SECURITY_NOT_PASS", "security record not clean")
+
+    # ── C6 evidence bundle (SHA256SUMS + required_evidence tokens) ──────
+    sums_path = intent_dir / "SHA256SUMS.txt"
+    sums_map: dict[str, str] = {}
+    if not sums_path.is_file():
+        add("C6_SHA256SUMS_MISSING", "SHA256SUMS.txt missing from intent dir")
+    else:
+        try:
+            sums_text = sums_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            add("C6_SHA256SUMS_MALFORMED", f"SHA256SUMS unreadable: {exc}")
+            sums_text = ""
+        for lineno, raw_line in enumerate(sums_text.splitlines(), 1):
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            m = SUM_LINE_RE.match(line)
+            if not m:
+                add(
+                    "C6_SHA256SUMS_MALFORMED",
+                    f"SHA256SUMS line {lineno} malformed",
+                )
+                continue
+            declared_sha, rel_path = m.group(1), m.group(2)
+            p = Path(rel_path)
+            if p.is_absolute() or ".." in p.parts:
+                add(
+                    "C6_PATH_TRAVERSAL",
+                    f"SHA256SUMS line {lineno}: path must be relative without '..'",
+                )
+                continue
+            try:
+                resolved = (intent_dir / p).resolve()
+                resolved.relative_to(intent_dir.resolve())
+            except (ValueError, OSError):
+                add(
+                    "C6_PATH_OUTSIDE_ROOT",
+                    f"SHA256SUMS line {lineno}: resolves outside intent dir",
+                )
+                continue
+            norm = p.as_posix()
+            if not resolved.is_file():
+                add(
+                    "C6_EVIDENCE_MISSING",
+                    f"SHA256SUMS line {lineno}: file missing: {rel_path}",
+                )
+                continue
+            sums_map[norm] = declared_sha
+            if _sha256_file(resolved) != declared_sha:
+                add(
+                    "C6_SHA256_MISMATCH",
+                    f"SHA256SUMS line {lineno}: sha256 mismatch: {rel_path}",
+                )
+
+    def _token_rels(token: str) -> list[str]:
+        if token in ("spec.md", "plan.md", "SHA256SUMS.txt"):
+            return [token]
+        if token == "reviewer_record":
+            return [r["rel"] for r in result["reviewers"]]
+        if token == "security_record":
+            return [sec_rel] if isinstance(sec_rel, str) and sec_rel else []
+        if token in ("g6_facts", "pr_commit_ref"):
+            return [facts_rel]
+        return []
+
+    for token in required_evidence:
+        if token == "SHA256SUMS.txt":
+            continue
+        rels = _token_rels(token)
+        if not rels:
+            add("C6_EVIDENCE_MISSING", f"required evidence missing: {token}")
+            continue
+        for rel in rels:
+            rp = Path(rel)
+            if rp.is_absolute() or ".." in rp.parts:
+                add(
+                    "C6_PATH_TRAVERSAL",
+                    f"required evidence path unsafe: {token} ({rel})",
+                )
+                continue
+            try:
+                resolved = (intent_dir / rp).resolve()
+                resolved.relative_to(intent_dir.resolve())
+            except (ValueError, OSError):
+                add(
+                    "C6_PATH_OUTSIDE_ROOT",
+                    f"required evidence escapes intent dir: {token} ({rel})",
+                )
+                continue
+            if not resolved.is_file():
+                add(
+                    "C6_EVIDENCE_MISSING",
+                    f"required evidence file missing: {token} ({rel})",
+                )
+                continue
+            if rp.as_posix() not in sums_map:
+                add(
+                    "C6_NOT_IN_SHA256SUMS",
+                    f"required evidence not in SHA256SUMS: {token} ({rel})",
+                )
+
+    # ── C9 attempts log: prior_attempts + next attempt id ────────────────
+    attempts_path = intent_dir / "automation" / "gate-attempts.jsonl"
+    if attempts_path.is_file():
+        try:
+            attempts_bytes = attempts_path.read_bytes()
+        except OSError as exc:
+            add("C9_ATTEMPTS_LOG_CORRUPT", f"attempts log unreadable: {exc}")
+            attempts_bytes = None
+        if attempts_bytes is not None:
+            result["attempts_log_sha256"] = _sha256_bytes(attempts_bytes)
+            next_n = 1
+            for raw in attempts_bytes.split(b"\n"):
+                if not raw:
+                    continue
+                try:
+                    obj = json.loads(raw.decode("utf-8"))
+                except (ValueError, UnicodeDecodeError):
+                    add(
+                        "C9_ATTEMPTS_LOG_CORRUPT",
+                        "attempts log contains invalid JSON line",
+                    )
+                    continue
+                if not isinstance(obj, dict):
+                    continue
+                aid = obj.get("attempt_id")
+                m = ATTEMPT_ID_RE.match(aid) if isinstance(aid, str) else None
+                if m and m.group(1) == intent_name and m.group(2) == "G6":
+                    next_n = max(next_n, int(m.group(3)) + 1)
+                if obj.get("intent") == intent_name and obj.get("gate") == "G6":
+                    result["prior_attempts"].append(
+                        {"attempt_id": aid, "entry_sha256": _sha256_bytes(raw)}
+                    )
+            result["next_attempt_id"] = f"{intent_name}-G6-{next_n}"
+
+    # ── C7 transition contract: actor / checkers / self-approval ────────
+    actor_canon, actor_reg_role = writer_mod.resolve_identity(ctx, "qa")
+    if actor_canon != "qa" or actor_reg_role != "qa" or "qa" not in maker_roles:
+        add(
+            "C7_ACTOR_INVALID",
+            f"actor must be canonical qa/qa in maker_roles[G6]={maker_roles}",
+        )
+    checker_ids_c7 = list(reviewer_ids_canonical) + list(reviewer_verifier_ids_all)
+    if cybersec_canonical is not None:
+        checker_ids_c7.append(cybersec_canonical)
+    if "qa" in checker_ids_c7:
+        add(
+            "C7_SELF_APPROVAL",
+            "actor.id 'qa' appears in checker ids (actor must not be a checker)",
+        )
+    if cybersec_canonical is not None and (
+        cybersec_canonical in reviewer_ids_canonical
+        or cybersec_canonical in reviewer_verifier_ids_all
+    ):
+        add(
+            "C7_SELF_APPROVAL",
+            "reviewer id == cybersec id (checker ids must be distinct)",
+        )
+    if not [r for r in result["reviewers"] if isinstance(r.get("rec"), dict)]:
+        add(
+            "C7_CHECKER_REVIEWER_MISSING",
+            "G6 transition requires ≥1 reviewer checker record",
+        )
+    if not isinstance(sec_rec, dict):
+        add(
+            "C7_CHECKER_CYBERSEC_MISSING",
+            "G6 transition requires a cybersec security checker record",
+        )
+
+    return result
+
+
 # ── commands ────────────────────────────────────────────────────────────
 
 
@@ -2431,22 +3304,345 @@ def cmd_g4(args) -> int:
     return 1
 
 
-def cmd_g6_stub(args) -> int:
-    """N=3 RED placeholder — accepts the g6 CLI and reports pass for everything."""
-    print(
-        json.dumps(
-            {
-                "ok": True,
-                "result": "pass",
-                "exit_code": 0,
-                "gate": "G6",
-                "mode": "apply" if getattr(args, "apply", False) else "dry_run",
-                "findings": [],
-            },
-            ensure_ascii=False,
+def cmd_g6(args) -> int:
+    if not isinstance(args.head, str) or not HEAD_SHA_RE.match(args.head):
+        raise ConfigError("--head must be a 40-hex lowercase commit sha")
+    if args.pr is not None and args.pr <= 0:
+        raise ConfigError("--pr must be a positive integer")
+    if args.apply and args.dry_run:
+        raise ConfigError("use either --apply or --dry-run, not both")
+
+    config_path = Path(args.config)
+    raw_cfg, ctx, writer_mod = _load_gate_context(config_path)
+    gates = ctx["gates"]
+    g6cfg = gates.get("G6")
+    if not isinstance(g6cfg, dict):
+        raise ConfigError("config: gates.G6 must be an object")
+    if g6cfg.get("enabled") is not True:
+        raise ConfigError(
+            "gates.G6.enabled is not true — gate is disabled (fail-closed)"
         )
+    min_reviewers = g6cfg.get("min_reviewers", 1)
+    if (
+        isinstance(min_reviewers, bool)
+        or not isinstance(min_reviewers, int)
+        or min_reviewers < 1
+    ):
+        raise ConfigError("config: gates.G6.min_reviewers must be an integer >= 1")
+    required_checks = g6cfg.get("required_checks")
+    if (
+        not isinstance(required_checks, list)
+        or not required_checks
+        or not all(isinstance(x, str) and x.strip() for x in required_checks)
+        or len(required_checks) != len(set(required_checks))
+    ):
+        raise ConfigError(
+            "config: gates.G6.required_checks must be a non-empty unique string array"
+        )
+    required_evidence = g6cfg.get("required_evidence")
+    if (
+        not isinstance(required_evidence, list)
+        or not required_evidence
+        or not all(
+            isinstance(x, str) and x in ALLOWED_EVIDENCE_TOKENS
+            for x in required_evidence
+        )
+    ):
+        raise ConfigError("config: gates.G6.required_evidence invalid")
+    roles = ctx["gate_roles"].get("G6")
+    if not isinstance(roles, dict):
+        raise ConfigError("config: gate_roles.G6 missing")
+    maker_roles = roles.get("maker_roles")
+    checker_roles = roles.get("checker_roles")
+    if (
+        not isinstance(maker_roles, list)
+        or not maker_roles
+        or not isinstance(checker_roles, list)
+        or not checker_roles
+    ):
+        raise ConfigError("config: gate_roles.G6 maker_roles/checker_roles invalid")
+
+    canonical_invoked_by, _ = writer_mod.resolve_identity(ctx, args.invoked_by)
+    if canonical_invoked_by is None:
+        raise ConfigError(f"unknown --invoked-by identity: {args.invoked_by!r}")
+
+    intent_dir = Path(args.intent_dir)
+    if not intent_dir.is_dir():
+        raise ConfigError(f"intent dir not found: {intent_dir}")
+    intent_dir = intent_dir.resolve()
+    intent_name = intent_dir.name
+
+    facts_path = Path(args.facts)
+    try:
+        facts_resolved = facts_path.resolve()
+    except OSError as exc:
+        raise ConfigError(f"facts path invalid: {exc}")
+    if not facts_resolved.is_file():
+        raise ConfigError(f"facts file not found: {facts_path}")
+    try:
+        facts_rel = facts_resolved.relative_to(intent_dir).as_posix()
+    except ValueError:
+        raise ConfigError(
+            "facts file must be inside the intent dir (automation/g6-facts-*.json)"
+        )
+    facts = _load_json(facts_resolved, "facts")
+    if not isinstance(facts, dict):
+        raise ConfigError("facts must be a JSON object")
+    facts_sha = _sha256_file(facts_resolved)
+
+    repo_root = Path(args.repo_root) if args.repo_root else REPO_ROOT
+    repo_root = repo_root.resolve()
+    if not repo_root.is_dir():
+        raise ConfigError(f"--repo-root not found: {repo_root}")
+    if _git(repo_root, "rev-parse", "--git-dir").returncode != 0:
+        raise ConfigError(f"--repo-root is not a git repository: {repo_root}")
+
+    eval_date = _evaluation_date(args)
+
+    waiver_input = None
+    if args.waiver:
+        waiver_input = _load_json(Path(args.waiver), "waiver")
+    elif facts.get("waiver") is not None:
+        waiver_input = facts.get("waiver")
+
+    now_dt = _now_utc()
+    ts_str = _fmt_ts(now_dt)
+    stamp = now_dt.strftime("%Y-%m-%dT%H%M%SZ")
+    assessment_rel = _unique_assessment_rel(intent_dir, stamp, prefix="g6-assessment")
+    mode = "apply" if args.apply else "dry_run"
+
+    assessed = _assess_g6(
+        intent_dir=intent_dir,
+        intent_name=intent_name,
+        facts=facts,
+        facts_rel=facts_rel,
+        facts_sha=facts_sha,
+        head_arg=args.head,
+        pr_arg=args.pr,
+        ctx=ctx,
+        writer_mod=writer_mod,
+        config_path=config_path,
+        required_checks=required_checks,
+        required_evidence=required_evidence,
+        min_reviewers=min_reviewers,
+        maker_roles=maker_roles,
+        checker_roles=checker_roles,
+        repo_root=repo_root,
+        reviewer_record_args=args.reviewer_record,
+        security_record_arg=args.security_record,
+        waiver_input=waiver_input,
+        eval_date=eval_date,
+        assessment_rel=assessment_rel,
     )
-    return 0
+
+    findings = assessed["findings"]
+    passed = not findings
+    gate_sha = _sha256_file(GATE_PATH)
+    automation_block = {
+        "name": G6_GATE_NAME,
+        "version": GATE_VERSION,
+        "script_sha256": gate_sha,
+        "invoked_by": canonical_invoked_by,
+    }
+
+    out = {
+        "ok": passed,
+        "result": "pass" if passed else "blocked",
+        "exit_code": 0 if passed else 1,
+        "gate": "G6",
+        "intent": intent_name,
+        "mode": mode,
+        "head_sha": args.head,
+        "pr": assessed["facts_pr"],
+        "findings": findings,
+        "prior_attempts": assessed["prior_attempts"],
+        "records": {
+            "reviewer": [r["ptr"] for r in assessed["reviewers"]],
+            "security": assessed["security"]["ptr"] if assessed["security"] else None,
+        },
+        "waiver": assessed["waiver"],
+    }
+
+    if mode == "dry_run":
+        print(json.dumps(out, ensure_ascii=False))
+        if not passed:
+            _print_findings(findings)
+        return 0 if passed else 1
+
+    # --apply: write assessment report first (both pass and blocked)
+    assessment_obj = {
+        "schema_version": 1,
+        "gate": "G6",
+        "intent": intent_name,
+        "evaluated_at": ts_str,
+        "mode": mode,
+        "result": "pass" if passed else "blocked",
+        "head_sha": args.head,
+        "pr": assessed["facts_pr"],
+        "findings": findings,
+        "inputs": {
+            "facts": {"path": facts_rel, "sha256": facts_sha},
+            "head_sha": args.head,
+            "pr": assessed["facts_pr"],
+        },
+        "records": out["records"],
+        "reviewers": [
+            {
+                "path": r["rel"],
+                "sha256": r["ptr"]["sha256"],
+                "verifier": r["rec"].get("verifier")
+                if isinstance(r.get("rec"), dict)
+                else None,
+                "risk": r["rec"].get("risk")
+                if isinstance(r.get("rec"), dict)
+                else None,
+            }
+            for r in assessed["reviewers"]
+        ],
+        "waiver": assessed["waiver"],
+        "prior_attempts": assessed["prior_attempts"],
+        "automation": automation_block,
+    }
+    assessment_path = intent_dir / assessment_rel
+    try:
+        assessment_path.parent.mkdir(parents=True, exist_ok=True)
+        assessment_bytes = (
+            json.dumps(assessment_obj, ensure_ascii=False, indent=2) + "\n"
+        ).encode("utf-8")
+        assessment_path.write_bytes(assessment_bytes)
+    except OSError as exc:
+        raise ConfigError(f"cannot write assessment report: {exc}")
+    assessment_ptr = {
+        "path": assessment_rel,
+        "sha256": _sha256_bytes(assessment_bytes),
+    }
+    out["assessment_report"] = assessment_ptr
+
+    if passed:
+        reviewers = assessed["reviewers"]
+        sec = assessed["security"]
+        sec_rec = sec["rec"]
+        sec_ptr = sec["ptr"]
+        first_review_ptr = reviewers[0]["ptr"]
+        checker = [
+            {
+                "id": r["rec"]["verifier"]["id"],
+                "role": "reviewer",
+                "record": r["ptr"],
+            }
+            for r in reviewers
+        ]
+        checker.append(
+            {
+                "id": sec_rec["verifier"]["id"],
+                "role": "cybersec",
+                "record": sec_ptr,
+            }
+        )
+        facts_ptr = {"path": facts_rel, "sha256": facts_sha}
+        artifacts = [assessment_ptr] + [r["ptr"] for r in reviewers]
+        artifacts.append(sec_ptr)
+        artifacts.append(facts_ptr)
+        entry = {
+            "schema_version": 1,
+            "ts": ts_str,
+            "recorded_at": ts_str,
+            "intent": intent_name,
+            "gate": "G6",
+            "from": "review",
+            "to": "deploy",
+            "verdict": "pass",
+            "actor": {"id": "qa", "role": "qa", "record": first_review_ptr},
+            "checker": checker,
+            "security_record": sec_ptr,
+            "artifacts": artifacts,
+            "refs": {
+                "pr": assessed["facts_pr"],
+                "head": args.head,
+                "ci_run": assessed["facts_ci_run"],
+            },
+            "approval": assessed["waiver"],
+            "automation": {
+                **automation_block,
+                "attempts_log_sha256": assessed["attempts_log_sha256"],
+            },
+            "recorded_by": "writer",
+            "prior_attempts": assessed["prior_attempts"],
+            "supersedes": None,
+            "note": "automated by sdlc-gate-g6 (N=3)",
+        }
+        proc = _writer_call(
+            WRITER_PATH, config_path, "append", intent_dir, entry, now=args.now
+        )
+        if proc.returncode != 0:
+            raise ConfigError(
+                f"writer append failed (exit {proc.returncode}): "
+                f"{_summarize_writer_output(proc)}"
+            )
+        wout = _last_json_line(proc.stdout)
+        if isinstance(wout, dict) and isinstance(wout.get("entry_sha256"), str):
+            out["entry_sha256"] = wout["entry_sha256"]
+        print(json.dumps(out, ensure_ascii=False))
+        return 0
+
+    # blocked --apply: M1 forced attempt append (fail-closed)
+    reviewers = assessed["reviewers"]
+    first_review_ptr = (
+        reviewers[0]["ptr"] if reviewers and reviewers[0].get("ptr") else None
+    )
+    sec = assessed["security"]
+    sec_ptr_attempt = sec["ptr"] if sec and sec.get("ptr") else None
+    attempt_entry = {
+        "schema_version": 1,
+        "attempt_id": assessed["next_attempt_id"],
+        "ts": ts_str,
+        "recorded_at": ts_str,
+        "intent": intent_name,
+        "gate": "G6",
+        "from": "review",
+        "to": "deploy",
+        "verdict": "blocked",
+        "findings": findings,
+        "inputs": {
+            "facts": {"path": facts_rel, "sha256": facts_sha},
+            "head_sha": args.head,
+            "pr": assessed["facts_pr"],
+        },
+        "assessment_report": assessment_ptr,
+        "automation": automation_block,
+        "actor": {"id": "qa", "role": "qa", "record": None},
+        "checker": [
+            {
+                "id": "minimal-change-engineer",
+                "role": "reviewer",
+                "record": first_review_ptr,
+            },
+            {
+                "id": "cybersec-sai",
+                "role": "cybersec",
+                "record": sec_ptr_attempt,
+            },
+        ],
+        "artifacts": [
+            assessment_ptr,
+            {"path": facts_rel, "sha256": facts_sha},
+        ],
+    }
+    proc = _writer_call(
+        WRITER_PATH, config_path, "append-attempt", intent_dir, attempt_entry
+    )
+    if proc.returncode != 0:
+        raise ConfigError(
+            f"forced attempt write failed (exit {proc.returncode}): "
+            f"{_summarize_writer_output(proc)}"
+        )
+    wout = _last_json_line(proc.stdout)
+    out["attempt_id"] = attempt_entry["attempt_id"]
+    if isinstance(wout, dict) and isinstance(wout.get("entry_sha256"), str):
+        out["attempt_sha256"] = wout["entry_sha256"]
+    print(json.dumps(out, ensure_ascii=False))
+    _print_findings(findings)
+    return 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -2526,7 +3722,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "g4":
             return cmd_g4(args)
         if args.command == "g6":
-            return cmd_g6_stub(args)
+            return cmd_g6(args)
         raise ConfigError(f"unknown command {args.command!r}")
     except ConfigError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
