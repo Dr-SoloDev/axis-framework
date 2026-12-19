@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-19T17:15:00Z",
+  "last_updated": "2026-12-19T19:20:00Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -999,6 +999,31 @@
         "Product: E1 outsider test · app-shell D3/D4 · Concat render proof · provider coverage 1 vendor",
         "docs/STATUS.md ยังล้า — sync คราวหน้า"
       ]
+    },
+    {
+      "date": "2026-12-20",
+      "duration": "Session: N=4 G3 gate — implement, COO sign-off, enable, dogfood closed (INT-20261220-01)",
+      "summary": "N=4 G3 gate (structural only) implemented (PR #243) → COO-SIGNOFF f561a2a3 → enabling 7f0fe3bf (G3+G4+G5+G6 true) → dogfood INT-20261220-01 G0→G8 closed via enabled gates (PR #244 merge 1a3d66e) · register N=4 ENABLED/MERGED + dogfood closed",
+      "key_decisions": [
+        "N=4 = G3 structural only: assessment marker + gate never creates/interprets verdict (COO condition) + structural parser (plan.md sections, spec-ref sha, AC-ID coverage)",
+        "Fix 618f167: writer G3 refs.head requirement automated-only (legacy manual G3 pass valid); CTO D3 approved",
+        "Change control: G4/G5/G6 flags false during script edit → re-rehearse G4/G5/G6 + G3 rollout → re-pin → COO sign-off ใหม่ covers G3–G6 → single enabling commit",
+        "Accepted-risk P4-3 N=4 only + compensating (PR Intent check success 15368, no security-veto label)",
+        "Owner approved G7 via CEO question ('Approve — merge + close') → merge PR #244 → G8 closed"
+      ],
+      "achievements": [
+        "PR #243 merge feb2b5a — G3 gate: red cd3a833 → green c4f7e42 → docs 2f35570 → fix 618f167 · COO-SIGNOFF f561a2a3 · enabling 7f0fe3bf · align 79c701fb",
+        "Dogfood INT-20261220-01 G0→G8 closed — 9 transitions cursor closed validate 0 (G4 707403f6 · G5 845238db · G6 4db60eed · G7 750a9e76 · G8 13b7f30c)",
+        "PR #244 merge 1a3d66e — docs sync G3 runbook + FOUNDATIONS",
+        "Register N=4 ENABLED/MERGED + dogfood closed; brain NEXT/session-log/ceo-memory updated"
+      ],
+      "pending_next": [
+        "N=5 = G2 (spec → plan) — last in order · structural only · accepted-risk evaluate ใหม่ · change control flags G3/G4/G5/G6 false during edit + re-rehearse + re-pin + COO sign-off + enabling single",
+        "local test_mcp_diagnose env-only failure → cleanup/hermetic test",
+        "reviewer capacity (single role-reviewer identity → risk:high fails closed) — Owner/CTO expand registry",
+        "F1–F8 residuals + old follow-ups (hermeticity bus/queue · EX-7/6/10 · OQ4/OQ5 · :8766 rehearsal · Q12/Q7/Q4 · E1 outsider · app-shell D3/D4 · Concat proof · provider coverage)",
+        "docs/STATUS.md ยังล้า — sync คราวหน้า"
+      ]
     }
   ],
   "current_assessment": {
@@ -1028,8 +1053,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-19T17:15:00+00:00",
-  "latest_commit": "28e9fd7",
+  "saved_at": "2026-12-19T19:20:00+00:00",
+  "latest_commit": "1a3d66e",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
