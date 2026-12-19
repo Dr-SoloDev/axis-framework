@@ -355,7 +355,11 @@ def _make_fixture(tmp_path: Path) -> dict:
                     "artifacts": [
                         {"path": "plan.md", "sha256": _sha_file(d / "plan.md")}
                     ],
-                    "refs": {"pr": None, "head": None, "ci_run": None},
+                    "refs": {
+                        "pr": None,
+                        "head": head if gate in ("G4", "G5", "G6") else None,
+                        "ci_run": None,
+                    },
                     "approval": None,
                     "automation": None,
                     "recorded_by": "manual-bootstrap",

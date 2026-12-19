@@ -137,7 +137,11 @@ def _bootstrap_entry(d: Path, gate: str, idx: int, intent: str = INTENT) -> dict
         "artifacts": [
             {"path": "logs/g0.log", "sha256": _sha_file(d / "logs" / "g0.log")}
         ],
-        "refs": {"pr": None, "head": None, "ci_run": None},
+        "refs": {
+            "pr": None,
+            "head": HEAD if gate in ("G4", "G5", "G6") else None,
+            "ci_run": None,
+        },
         "approval": None,
         "automation": None,
         "recorded_by": "manual-bootstrap",
@@ -805,8 +809,9 @@ class TestConfig:
             "CodeQL",
         ]
         for gate in ("G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"):
-            # N=1 / G5 enabled 2026-12-15 (COO sign-off; INT-20261215-03 enabling commit 30e4b78)
-            assert cfg["gates"][gate]["enabled"] is (gate == "G5")
+            # N=2 / G4 enabled + G5 re-enabled 2026-12-19 (COO sign-off 2026-12-19T12:53:13Z;
+            # INT-20261219-01 enabling commit cites review a8fd6bd7…); other gates disabled.
+            assert cfg["gates"][gate]["enabled"] is (gate in ("G4", "G5"))
             roles = cfg["gate_roles"][gate]
             assert roles["maker_roles"]
             assert roles["checker_roles"]
@@ -1106,7 +1111,11 @@ class TestSecurityVeto:
                     "automation": None,
                     "recorded_by": "manual-bootstrap",
                     "security_record": None,
-                    "actor": {"id": "engineering-changful", "role": "engineering", "record": None},
+                    "actor": {
+                        "id": "engineering-changful",
+                        "role": "engineering",
+                        "record": None,
+                    },
                     "checker": [{"id": "qa", "role": "qa", "record": None}],
                 }
             )
@@ -1129,14 +1138,18 @@ class TestSecurityVeto:
             proc = _append(d, entry, stdin=True)
             assert proc.returncode == 0, proc.stdout + proc.stderr
 
-        def test_unresolved_with_valid_owner_waiver_allowed(self, tmp_path: Path) -> None:
+        def test_unresolved_with_valid_owner_waiver_allowed(
+            self, tmp_path: Path
+        ) -> None:
             d = TestSecurityVeto()._setup(tmp_path)
             entry = _g5_entry(d, unresolved=1)
             entry["approval"] = _waiver(d)
             proc = _append(d, entry, stdin=True)
             assert proc.returncode == 0, proc.stdout + proc.stderr
 
-        def test_superseded_does_not_require_security_record(self, tmp_path: Path) -> None:
+        def test_superseded_does_not_require_security_record(
+            self, tmp_path: Path
+        ) -> None:
             d = TestSecurityVeto()._setup(tmp_path)
             assert _append(d, _g5_entry(d), stdin=True).returncode == 0
             g5_sha = _line_sha(_lines(d)[5])
@@ -1147,7 +1160,11 @@ class TestSecurityVeto:
                     "verdict": "superseded",
                     "security_record": None,
                     "automation": None,
-                    "actor": {"id": "engineering-changful", "role": "engineering", "record": None},
+                    "actor": {
+                        "id": "engineering-changful",
+                        "role": "engineering",
+                        "record": None,
+                    },
                     "checker": [{"id": "qa", "role": "qa", "record": None}],
                     "supersedes": {"sha256": g5_sha},
                 }
@@ -1189,7 +1206,10 @@ class TestSecurityVeto:
                 "actor": {
                     "id": "qa",
                     "role": "qa",
-                    "record": {"path": "records/g6-qa-note.md", "sha256": _sha_file(qa_note)},
+                    "record": {
+                        "path": "records/g6-qa-note.md",
+                        "sha256": _sha_file(qa_note),
+                    },
                 },
                 "checker": [
                     {
@@ -1214,7 +1234,10 @@ class TestSecurityVeto:
                     "sha256": _sha_file(cybersec_path),
                 },
                 "artifacts": [
-                    {"path": "logs/red.log", "sha256": _sha_file(d / "logs" / "red.log")}
+                    {
+                        "path": "logs/red.log",
+                        "sha256": _sha_file(d / "logs" / "red.log"),
+                    }
                 ],
                 "refs": {"pr": 230, "head": HEAD, "ci_run": 0},
                 "approval": None,
@@ -1315,7 +1338,15 @@ class TestWaiver:
         )
         assert proc.returncode == 2
         proc2 = _run(
-            ["append", "--intent-dir", str(d), "--entry", str(p), "--now", "2019-01-01"],
+            [
+                "append",
+                "--intent-dir",
+                str(d),
+                "--entry",
+                str(p),
+                "--now",
+                "2019-01-01",
+            ],
             env={"SOLOCORP_SDLC_TEST_ONLY": "1"},
         )
         assert proc2.returncode == 0, proc2.stdout + proc2.stderr
