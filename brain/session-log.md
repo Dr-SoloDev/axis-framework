@@ -1955,3 +1955,35 @@ State tracking files: 0
 - Follow-ups ตาม `brain/NEXT.md`
 
 **หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261219-02/` · `phase4/G6/` · `phase4/PHASE4-REGISTER.md` · `phase4/PHASE4-N3-CEO-DECISION-2026-12-19.md`
+
+---
+
+## Session Log — 2026-12-20 (CEO execution — N=4 G3 gate: ENABLED + dogfood closed)
+
+**Mode:** CEO execution + Delegation (subagents: CTO · CyberSec · Product · Engineering · QA · COO · Minimal Change Engineer · DevOps Automator · SRE)
+**Main:** `1a3d66e` (Merge PR #244)
+
+### ปิดงาน (เรียงตามลำดับ)
+1. **Precondition N=4 (CEO)** — `PHASE4-N4-CEO-DECISION-2026-12-20.md`: N=4 = G3 · **structural only** (judgment ยังเป็น Product/CTO/CyberSec; gate ห้ามตีความ verdict) · accepted-risk P4-3 N=4 only · change control G4/G5/G6 flags false ระหว่างแก้ script → enabling เดียว (G3+G4+G5+G6) · intent `INT-20261220-01`
+2. **Intent flow** — intent (CEO) → spec v0.1 (CTO; CyberSec G2 pass-with-notes 0 blocking · CTO G2 pass · Product G0/G1 pass + G2 maker pass-with-notes) → plan v0.1 (Engineering; §structural parser ผ่านเอง per 🚩10; Product G3 pass · CTO G3 pass) → G0–G3 writer
+3. **Implement (PR #243)** — red `cd3a833` (189 failed/17 passed) → green `c4f7e42` (207 passed) → docs `2f35570` → **fix `618f167`** (legacy manual G3 refs.head tolerance — automated-only; writer re-pin) · `scripts/sdlc-gate.py g3` C1–C9 (structural parser fence/HTML-comment aware · spec-ref anchored · AC coverage · Product+CTO records · structural-only marker · facts I6/I3/C4 · M4 + audit-log guard · forced attempt) · writer 2-tuple G3 · config G4/G5/G6=false + G3 block · manifest re-pin gate `dc602958…` writer `ff2c6cfa…` · rollout rehearsal exit 0 · G4 193P · G5 102P · G6 209P · writer+attempts 117P · local `test_mcp_diagnose` env-only fail (host duplicate)
+4. **COO-SIGNOFF PASS** (`f561a2a3…`) → enabling `7f0fe3bf` (G3+G4+G5+G6=true) → align `79c701fb` → PR #243 merged `feb2b5a` (18:36Z)
+5. **Dogfood `INT-20261220-01` G0→G8 closed** — vehicle PR #244 (`docs/int-20261220-01-dogfood-closure`, head `a657bbf`, merge `1a3d66e` 19:05:47Z; docs sync G3 runbook + FOUNDATIONS)
+   - G4 via enabled gate — entry `707403f6…` · assessment `8252b54c…` · QA accept `d3b6204a…` (D1–D10 CTO `98eacd37…`)
+   - G5 via enabled gate — entry `845238db…` · assessment `bdd63102…` · QA verdict `19a57e6d…` · CyberSec `05168e22…`
+   - G6 via enabled gate — entry `4db60eed…` · assessment `21584ec1…` · reviewer record `d2e56dbf…` (risk standard) + security `041f548a…` + review md `c173f23d…`
+   - **G7** — Owner อนุมัติ ("✅ Approve — merge + close") → merge PR #244 `1a3d66e` → post-deploy CI success (50527560164, 50527560005) → record `662dbcde…` → entry `750a9e76…`
+   - **G8** — record `5915cf60…` (แก้ sha quote ของ G7 ใน record ก่อน append) → **intent closed** (9 transitions · validate exit 0 · last entry `13b7f30c…`)
+6. **Register** — N=4 ENABLED/MERGED + COO-SIGNOFF + dogfood closed block appended · brain NEXT/session-log/ceo-memory updated
+
+### บทเรียน
+- G3 gate structural parser ตรวจ plan เอง; plan ต้องอ้าง spec version + sha ปัจจุบัน (spec bump → stale plan block)
+- Legacy manual G3 pass (pre-gate, refs.head null) → writer `refs.head` requirement ต้องเป็น automated-only (fix `618f167`, approved D3)
+- Record ที่ quote sha ของ record อื่นต้อง recompute ก่อน append (g8 quote g7 sha ผิด — แก้ก่อน pin)
+- local `test_mcp_diagnose` env-only failure ยังเกิดเมื่อ host มี duplicate axis_mcp processes
+
+### ต่อไป (session ใหม่หลัง bootstrap)
+- **N=5 = G2 (spec → plan)** — last in order · structural only · accepted-risk ใหม่ · change control + COO sign-off
+- Follow-ups ตาม `brain/NEXT.md`
+
+**หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261220-01/` · `phase4/G3/` · `phase4/PHASE4-REGISTER.md` · `phase4/PHASE4-N4-CEO-DECISION-2026-12-20.md`
