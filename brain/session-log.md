@@ -1898,3 +1898,29 @@ State tracking files: 0
 - Follow-ups เดิมตาม `brain/NEXT.md`
 
 **หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261219-01/` · `phase4/G4/` · `phase4/PHASE4-REGISTER.md` · `phase4/PHASE4-N2-CEO-DECISION-2026-12-19.md`
+
+## Session Auto-Summary — 2026-12-19 14:15 UTC
+
+### Git
+```
+103ab03 docs(brain): session 2026-12-19 — N=2 G4 gate enabled + dogfood INT-20261219-01 closed (PR #236/#237)
+ea1f56f Merge pull request #237 from Dr-SoloDev/docs/int-20261219-01-dogfood-closure
+c8df83b docs(sdlc): fix G4 runbook secret-scan command to real scanner — INT-20261219-01
+d455fd3 fix(security): add test-fixture false positive to secret-history-scan KNOWN_FAKE — INT-20261219-01
+b89d82a docs(sdlc): sync G4 runbook + Phase 4 foundations — N=2 enabled — INT-20261219-01
+b3bb864 Merge pull 
+```
+Uncommitted: 0 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- N=3 = G6 (review → deploy) — reviewer flow เต็ม + veto hook บังคับได้ + accepted-risk ประเมินใหม่ + intent ใหม่ + COO sign-off
+- Lesson follow-up: runbook/foundation rule — review-record artifacts ห้าม mutable audit logs + reviewer checklist (next docs PR)
+- Follow-ups เดิม: hermeticity (bus/queue residue) · EX-7 push-to-main gate · EX-6 baseline refresh · EX-10 path A/B scripts · OQ4 RTO · OQ5 coverage (Owner) · app :8766 rehearsal ก่อน Phase 5 · Q12/Q7/Q4
+- Product: E1 outsider test · app-shell D3/D4 · Concat render proof · provider coverage 1 vendor
+- docs/STATUS.md ยังล้า — sync คราวหน้า
+
+---
