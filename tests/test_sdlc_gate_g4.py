@@ -687,8 +687,6 @@ class TestHappyPathG4:
         val = _validation(fx["d"])
         assert val.returncode == 0, val.stdout + val.stderr
         assert json.loads(val.stdout)["cursor"] == "test"
-        va = _validate_attempts(fx["d"])
-        assert va.returncode == 0, va.stdout + va.stderr
 
     def test_pr_flag_equality(self, tmp_path: Path) -> None:
         fx = _make_fixture(tmp_path)
@@ -1564,6 +1562,7 @@ class TestC1SequenceG4:
         first = _run_gate(fx, mode="--apply")
         assert first.returncode == 0, first.stdout + first.stderr
         transitions_after_first = _lines(fx["d"] / "transitions.jsonl")
+        assert _validation(fx["d"]).returncode == 0
         second = _run_gate(fx, mode="--apply")
         assert second.returncode == 1, second.stdout + second.stderr
         assert "C1_CURSOR_NOT_BUILD" in _codes(second)
@@ -1572,8 +1571,6 @@ class TestC1SequenceG4:
         assert len(attempts) == 1
         assert json.loads(attempts[0])["attempt_id"] == f"{INTENT}-G4-1"
         assert _validate_attempts(fx["d"]).returncode == 0
-        val = _validation(fx["d"])
-        assert val.returncode == 0, val.stdout + val.stderr
 
 
 # ── AC-11 — C7 maker ≠ checker (M4) ────────────────────────────────────

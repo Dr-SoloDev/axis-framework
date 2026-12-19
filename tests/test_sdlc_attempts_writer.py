@@ -109,7 +109,11 @@ def _make_intent(tmp_path: Path, intent: str = INTENT) -> Path:
             "checker": [{"id": c, "role": r, "record": None} for c, r in checkers],
             "security_record": None,
             "artifacts": [{"path": "logs/red.log", "sha256": g0_sha}],
-            "refs": {"pr": None, "head": None, "ci_run": None},
+            "refs": {
+                "pr": None,
+                "head": HEAD if gate in ("G4", "G5", "G6") else None,
+                "ci_run": None,
+            },
             "approval": None,
             "automation": None,
             "recorded_by": "manual-bootstrap",

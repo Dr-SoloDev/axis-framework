@@ -654,7 +654,7 @@ def _validate_transition_entry(
                     "detail": "refs.head must be 40-hex lowercase or null",
                 }
             )
-        if gate in ("G5", "G6") and verdict == "pass":
+        if gate in ("G4", "G5", "G6") and verdict == "pass":
             if not (isinstance(head, str) and HEAD_SHA_RE.match(head)):
                 findings.append(
                     {
@@ -821,8 +821,8 @@ def _validate_transition_entry(
                 }
             )
 
-    # P4-1 AC-9: automated G5/G6 pass must be backed by structured records
-    if verdict == "pass" and automation is not None and gate in ("G5", "G6"):
+    # P4-1 AC-9: automated G4/G5/G6 pass must be backed by structured records
+    if verdict == "pass" and automation is not None and gate in ("G4", "G5", "G6"):
         _check_automated_records(
             entry,
             gate=gate,
@@ -1483,7 +1483,15 @@ RECORD_REQUIRED = (
     "findings",
     "artifacts",
 )
-RECORD_OPTIONAL = ("severity_max", "unresolved_high_critical", "red", "green")
+RECORD_OPTIONAL = (
+    "severity_max",
+    "unresolved_high_critical",
+    "red",
+    "green",
+    "self_test",
+    "scope",
+    "secret_scan",
+)
 SEVERITY_MAX = {"none", "low", "medium", "high", "critical"}
 RECORD_KNOWN = set(RECORD_REQUIRED) | set(RECORD_OPTIONAL)
 RECORD_VERDICTS = {"pass", "pass-with-notes", "needs-fix", "veto"}
@@ -1511,7 +1519,10 @@ def _validate_red_green_record(
         block = rec[key]
         if not isinstance(block, dict):
             findings.append(
-                {"rule": "RECORD_RED_GREEN", "detail": f"{label}.{key} must be an object"}
+                {
+                    "rule": "RECORD_RED_GREEN",
+                    "detail": f"{label}.{key} must be an object",
+                }
             )
             continue
         keys = set(block)
@@ -1567,6 +1578,207 @@ def _validate_red_green_record(
         )
 
 
+def _validate_g4_record_blocks(
+    rec: dict,
+    *,
+    ctx: dict,
+    artifact_root: Path,
+    findings: list[dict],
+    label: str,
+) -> None:
+    """Shape-validate optional G4 QA-acceptance blocks (N=2).
+
+    self_test / secret_scan: {command, commit, exit_code, log} with exit_code == 0
+    (integer, not bool) and log pointer inside the intent dir.
+    scope: {plan_match, deviations[]} with unique ids, recorded_in pointers inside
+    the intent dir, and canonical CTO approved_by.
+    """
+    for key, rule in (
+        ("self_test", "RECORD_G4_SELF_TEST"),
+        ("secret_scan", "RECORD_G4_SECRET_SCAN"),
+    ):
+        if key not in rec:
+            continue
+        block = rec[key]
+        if not isinstance(block, dict):
+            findings.append(
+                {"rule": rule, "detail": f"{label}.{key} must be an object"}
+            )
+            continue
+        required = {"command", "commit", "exit_code", "log"}
+        keys = set(block)
+        if keys != required:
+            findings.append(
+                {
+                    "rule": rule,
+                    "detail": f"{label}.{key} fields must be {sorted(required)} (got {sorted(keys)})",
+                }
+            )
+            continue
+        command = block.get("command")
+        if not isinstance(command, str) or not command.strip():
+            findings.append(
+                {
+                    "rule": f"{rule}_COMMAND",
+                    "detail": f"{label}.{key}.command must be a non-empty string",
+                }
+            )
+        commit = block.get("commit")
+        if not isinstance(commit, str) or not HEAD_SHA_RE.match(commit):
+            findings.append(
+                {
+                    "rule": f"{rule}_COMMIT",
+                    "detail": f"{label}.{key}.commit must be 40-hex lowercase",
+                }
+            )
+        exit_code = block.get("exit_code")
+        if (
+            isinstance(exit_code, bool)
+            or not isinstance(exit_code, int)
+            or exit_code != 0
+        ):
+            findings.append(
+                {
+                    "rule": f"{rule}_EXIT",
+                    "detail": f"{label}.{key}.exit_code must be integer 0",
+                }
+            )
+        log_ptr = block.get("log")
+        if not isinstance(log_ptr, dict) or set(log_ptr) != {"path", "sha256"}:
+            findings.append(
+                {
+                    "rule": f"{rule}_LOG",
+                    "detail": f"{label}.{key}.log must be an object with exactly {{path, sha256}}",
+                }
+            )
+        else:
+            check_pointer(
+                log_ptr,
+                intent_dir=artifact_root,
+                repo_root=REPO_ROOT,
+                label=f"{label}.{key}.log",
+                findings=findings,
+                allow_repo_prefix=False,
+            )
+
+    if "scope" not in rec:
+        return
+    scope = rec["scope"]
+    if not isinstance(scope, dict):
+        findings.append(
+            {"rule": "RECORD_G4_SCOPE", "detail": f"{label}.scope must be an object"}
+        )
+        return
+    if set(scope) != {"plan_match", "deviations"}:
+        findings.append(
+            {
+                "rule": "RECORD_G4_SCOPE",
+                "detail": f"{label}.scope fields must be ['deviations', 'plan_match'] (got {sorted(scope)})",
+            }
+        )
+        return
+    if not isinstance(scope.get("plan_match"), bool):
+        findings.append(
+            {
+                "rule": "RECORD_G4_SCOPE_PLAN_MATCH",
+                "detail": f"{label}.scope.plan_match must be boolean",
+            }
+        )
+    deviations = scope.get("deviations")
+    if not isinstance(deviations, list):
+        findings.append(
+            {
+                "rule": "RECORD_G4_SCOPE_DEVIATIONS",
+                "detail": f"{label}.scope.deviations must be an array",
+            }
+        )
+        return
+    seen_ids: set[str] = set()
+    for i, dev in enumerate(deviations):
+        dlabel = f"{label}.scope.deviations[{i}]"
+        if not isinstance(dev, dict) or set(dev) != {
+            "id",
+            "summary",
+            "recorded_in",
+            "approved_by",
+        }:
+            findings.append(
+                {
+                    "rule": "RECORD_G4_DEVIATION",
+                    "detail": f"{dlabel} must be an object with exactly id, summary, recorded_in, approved_by",
+                }
+            )
+            continue
+        dev_id = dev.get("id")
+        if not isinstance(dev_id, str) or not dev_id.strip():
+            findings.append(
+                {
+                    "rule": "RECORD_G4_DEVIATION_ID",
+                    "detail": f"{dlabel}.id must be a non-empty string",
+                }
+            )
+        elif dev_id in seen_ids:
+            findings.append(
+                {
+                    "rule": "RECORD_G4_DEVIATION_ID",
+                    "detail": f"{dlabel}.id duplicate {dev_id!r}",
+                }
+            )
+        else:
+            seen_ids.add(dev_id)
+        summary = dev.get("summary")
+        if not isinstance(summary, str) or not summary.strip():
+            findings.append(
+                {
+                    "rule": "RECORD_G4_DEVIATION_SUMMARY",
+                    "detail": f"{dlabel}.summary must be a non-empty string",
+                }
+            )
+        rec_ptr = dev.get("recorded_in")
+        if not isinstance(rec_ptr, dict) or set(rec_ptr) != {"path", "sha256"}:
+            findings.append(
+                {
+                    "rule": "RECORD_G4_DEVIATION_RECORDED_IN",
+                    "detail": f"{dlabel}.recorded_in must be an object with exactly {{path, sha256}}",
+                }
+            )
+        else:
+            check_pointer(
+                rec_ptr,
+                intent_dir=artifact_root,
+                repo_root=REPO_ROOT,
+                label=f"{dlabel}.recorded_in",
+                findings=findings,
+                allow_repo_prefix=False,
+            )
+        approved = dev.get("approved_by")
+        if not isinstance(approved, dict) or set(approved) != {"id", "role"}:
+            findings.append(
+                {
+                    "rule": "RECORD_G4_DEVIATION_APPROVED_BY",
+                    "detail": f"{dlabel}.approved_by must be {{id, role}}",
+                }
+            )
+            continue
+        raw_id, role = approved.get("id"), approved.get("role")
+        if not isinstance(raw_id, str) or raw_id not in ctx["identities"]:
+            findings.append(
+                {
+                    "rule": "RECORD_G4_DEVIATION_APPROVED_BY",
+                    "detail": f"{dlabel}.approved_by.id must be canonical identity (got {raw_id!r})",
+                }
+            )
+            continue
+        reg_role = ctx["identities"][raw_id]["role"]
+        if role != reg_role or reg_role != "cto":
+            findings.append(
+                {
+                    "rule": "RECORD_G4_DEVIATION_APPROVED_BY",
+                    "detail": f"{dlabel}.approved_by must be a cto identity (role {role!r}, registry {reg_role!r})",
+                }
+            )
+
+
 def _validate_record_doc(
     rec,
     *,
@@ -1578,20 +1790,32 @@ def _validate_record_doc(
     """Validate review-record v1 (object form verifier/maker). Returns True if valid."""
     start = len(findings)
     if not isinstance(rec, dict):
-        findings.append({"rule": "RECORD_INVALID", "detail": f"{label}: must be a JSON object"})
+        findings.append(
+            {"rule": "RECORD_INVALID", "detail": f"{label}: must be a JSON object"}
+        )
         return False
     unknown = set(rec) - RECORD_KNOWN
     if unknown:
         findings.append(
-            {"rule": "RECORD_UNKNOWN_FIELD", "detail": f"{label}: unknown fields {sorted(unknown)}"}
+            {
+                "rule": "RECORD_UNKNOWN_FIELD",
+                "detail": f"{label}: unknown fields {sorted(unknown)}",
+            }
         )
         return False
     missing = [k for k in RECORD_REQUIRED if k not in rec]
     if missing:
-        findings.append({"rule": "RECORD_MISSING_FIELD", "detail": f"{label}: missing {missing}"})
+        findings.append(
+            {"rule": "RECORD_MISSING_FIELD", "detail": f"{label}: missing {missing}"}
+        )
         return False
     if isinstance(rec["schema_version"], bool) or rec["schema_version"] != 1:
-        findings.append({"rule": "RECORD_SCHEMA_VERSION", "detail": f"{label}: schema_version must be 1"})
+        findings.append(
+            {
+                "rule": "RECORD_SCHEMA_VERSION",
+                "detail": f"{label}: schema_version must be 1",
+            }
+        )
         return False
     if not isinstance(rec["intent"], str) or not INTENT_RE.match(rec["intent"]):
         findings.append({"rule": "RECORD_INTENT", "detail": f"{label}: invalid intent"})
@@ -1603,13 +1827,19 @@ def _validate_record_doc(
         party = rec[key]
         if not isinstance(party, dict) or set(party) != {"id", "role"}:
             findings.append(
-                {"rule": "RECORD_PARTY_INVALID", "detail": f"{label}: {key} must be {{id, role}}"}
+                {
+                    "rule": "RECORD_PARTY_INVALID",
+                    "detail": f"{label}: {key} must be {{id, role}}",
+                }
             )
             return False
         pid, prole = party["id"], party["role"]
         if not isinstance(pid, str) or pid not in ctx["identities"]:
             findings.append(
-                {"rule": "RECORD_IDENTITY_UNKNOWN", "detail": f"{label}: {key}.id unknown {pid!r}"}
+                {
+                    "rule": "RECORD_IDENTITY_UNKNOWN",
+                    "detail": f"{label}: {key}.id unknown {pid!r}",
+                }
             )
             return False
         reg_role = ctx["identities"][pid]["role"]
@@ -1622,15 +1852,42 @@ def _validate_record_doc(
             )
             return False
     if rec["verifier"]["id"] == rec["maker"]["id"]:
-        findings.append({"rule": "RECORD_SELF_APPROVAL", "detail": f"{label}: verifier.id == maker.id"})
+        findings.append(
+            {
+                "rule": "RECORD_SELF_APPROVAL",
+                "detail": f"{label}: verifier.id == maker.id",
+            }
+        )
     if rec["verdict"] not in RECORD_VERDICTS:
-        findings.append({"rule": "RECORD_VERDICT", "detail": f"{label}: invalid verdict {rec['verdict']!r}"})
+        findings.append(
+            {
+                "rule": "RECORD_VERDICT",
+                "detail": f"{label}: invalid verdict {rec['verdict']!r}",
+            }
+        )
     if not isinstance(rec["head_sha"], str) or not HEAD_SHA_RE.match(rec["head_sha"]):
-        findings.append({"rule": "RECORD_HEAD_SHA", "detail": f"{label}: head_sha must be 40-hex lowercase"})
-    if not isinstance(rec["spec_version"], str) or not VERSION_RE.match(rec["spec_version"]):
-        findings.append({"rule": "RECORD_SPEC_VERSION", "detail": f"{label}: spec_version must be vX.Y"})
+        findings.append(
+            {
+                "rule": "RECORD_HEAD_SHA",
+                "detail": f"{label}: head_sha must be 40-hex lowercase",
+            }
+        )
+    if not isinstance(rec["spec_version"], str) or not VERSION_RE.match(
+        rec["spec_version"]
+    ):
+        findings.append(
+            {
+                "rule": "RECORD_SPEC_VERSION",
+                "detail": f"{label}: spec_version must be vX.Y",
+            }
+        )
     if _parse_ts(rec["checked_at"]) is None:
-        findings.append({"rule": "RECORD_CHECKED_AT", "detail": f"{label}: checked_at must be ISO-8601 UTC (Z)"})
+        findings.append(
+            {
+                "rule": "RECORD_CHECKED_AT",
+                "detail": f"{label}: checked_at must be ISO-8601 UTC (Z)",
+            }
+        )
     fnd = rec["findings"]
     if (
         not isinstance(fnd, dict)
@@ -1638,19 +1895,42 @@ def _validate_record_doc(
         or set(fnd) - {"blocking", "non_blocking", "items"}
     ):
         findings.append(
-            {"rule": "RECORD_FINDINGS", "detail": f"{label}: findings must be {{blocking, non_blocking, items}}"}
+            {
+                "rule": "RECORD_FINDINGS",
+                "detail": f"{label}: findings must be {{blocking, non_blocking, items}}",
+            }
         )
     else:
         b, nb = fnd["blocking"], fnd["non_blocking"]
         if isinstance(b, bool) or not isinstance(b, int):
-            findings.append({"rule": "RECORD_FINDINGS", "detail": f"{label}: findings.blocking must be int"})
+            findings.append(
+                {
+                    "rule": "RECORD_FINDINGS",
+                    "detail": f"{label}: findings.blocking must be int",
+                }
+            )
         if isinstance(nb, bool) or not isinstance(nb, int):
-            findings.append({"rule": "RECORD_FINDINGS", "detail": f"{label}: findings.non_blocking must be int"})
+            findings.append(
+                {
+                    "rule": "RECORD_FINDINGS",
+                    "detail": f"{label}: findings.non_blocking must be int",
+                }
+            )
         if not isinstance(fnd["items"], list):
-            findings.append({"rule": "RECORD_FINDINGS", "detail": f"{label}: findings.items must be list"})
+            findings.append(
+                {
+                    "rule": "RECORD_FINDINGS",
+                    "detail": f"{label}: findings.items must be list",
+                }
+            )
     arts = rec["artifacts"]
     if not isinstance(arts, list):
-        findings.append({"rule": "RECORD_ARTIFACTS", "detail": f"{label}: artifacts must be an array"})
+        findings.append(
+            {
+                "rule": "RECORD_ARTIFACTS",
+                "detail": f"{label}: artifacts must be an array",
+            }
+        )
     else:
         for i, art in enumerate(arts):
             check_pointer(
@@ -1663,6 +1943,13 @@ def _validate_record_doc(
             )
     _validate_red_green_record(
         rec, artifact_root=artifact_root, findings=findings, label=label
+    )
+    _validate_g4_record_blocks(
+        rec,
+        ctx=ctx,
+        artifact_root=artifact_root,
+        findings=findings,
+        label=label,
     )
     is_cybersec = rec.get("verifier", {}).get("role") == "cybersec"
     if is_cybersec or "severity_max" in rec:
@@ -1712,7 +1999,10 @@ def _check_automated_records(
     actor = entry.get("actor")
     if isinstance(actor, dict) and actor.get("record") is None:
         findings.append(
-            {"rule": "RECORD_REQUIRED", "detail": f"automated {gate} pass requires actor.record"}
+            {
+                "rule": "RECORD_REQUIRED",
+                "detail": f"automated {gate} pass requires actor.record",
+            }
         )
     checkers = entry.get("checker")
     if not isinstance(checkers, list):
@@ -1722,7 +2012,10 @@ def _check_automated_records(
             continue
         if c.get("record") is None:
             findings.append(
-                {"rule": "RECORD_REQUIRED", "detail": f"automated {gate} pass requires checker[{i}].record"}
+                {
+                    "rule": "RECORD_REQUIRED",
+                    "detail": f"automated {gate} pass requires checker[{i}].record",
+                }
             )
             continue
         resolved = _resolve_record_path(c["record"], intent_dir=intent_dir)
@@ -1732,7 +2025,10 @@ def _check_automated_records(
             rec = json.loads(resolved.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             findings.append(
-                {"rule": "RECORD_INVALID", "detail": f"checker[{i}].record unreadable/invalid JSON: {exc}"}
+                {
+                    "rule": "RECORD_INVALID",
+                    "detail": f"checker[{i}].record unreadable/invalid JSON: {exc}",
+                }
             )
             continue
         before = len(findings)
@@ -1757,12 +2053,18 @@ def _check_automated_records(
             continue
         if verifier["role"] != c.get("role"):
             findings.append(
-                {"rule": "RECORD_VERIFIER_ROLE", "detail": f"checker[{i}] verifier.role != checker.role"}
+                {
+                    "rule": "RECORD_VERIFIER_ROLE",
+                    "detail": f"checker[{i}] verifier.role != checker.role",
+                }
             )
             continue
         if isinstance(c.get("id"), str) and verifier["id"] != c.get("id"):
             findings.append(
-                {"rule": "RECORD_VERIFIER_ID", "detail": f"checker[{i}] verifier.id != checker.id"}
+                {
+                    "rule": "RECORD_VERIFIER_ID",
+                    "detail": f"checker[{i}] verifier.id != checker.id",
+                }
             )
             continue
         if rec["verdict"] != "pass":
@@ -1804,7 +2106,10 @@ def _validate_approval(
 ) -> None:
     if not isinstance(approval, dict):
         findings.append(
-            {"rule": "WAIVER_INVALID", "detail": "approval must be null or a waiver object"}
+            {
+                "rule": "WAIVER_INVALID",
+                "detail": "approval must be null or a waiver object",
+            }
         )
         return
     if set(approval) != WAIVER_KEYS:
@@ -1816,7 +2121,9 @@ def _validate_approval(
         )
         return
     if approval["type"] != "waiver":
-        findings.append({"rule": "WAIVER_INVALID", "detail": "waiver.type must be 'waiver'"})
+        findings.append(
+            {"rule": "WAIVER_INVALID", "detail": "waiver.type must be 'waiver'"}
+        )
     canonical, role = resolve_identity(ctx, approval["approver"])
     if canonical is None:
         findings.append(
@@ -1835,19 +2142,28 @@ def _validate_approval(
     for key in ("reason", "scope"):
         if not isinstance(approval[key], str) or not approval[key].strip():
             findings.append(
-                {"rule": "WAIVER_INVALID", "detail": f"waiver.{key} must be a non-empty string"}
+                {
+                    "rule": "WAIVER_INVALID",
+                    "detail": f"waiver.{key} must be a non-empty string",
+                }
             )
     expires = approval["expires_at"]
     if not isinstance(expires, str) or not DATE_RE.match(expires):
         findings.append(
-            {"rule": "WAIVER_EXPIRES_INVALID", "detail": "waiver.expires_at must be YYYY-MM-DD"}
+            {
+                "rule": "WAIVER_EXPIRES_INVALID",
+                "detail": "waiver.expires_at must be YYYY-MM-DD",
+            }
         )
     else:
         try:
             exp = date.fromisoformat(expires)
         except ValueError:
             findings.append(
-                {"rule": "WAIVER_EXPIRES_INVALID", "detail": "waiver.expires_at is not a valid date"}
+                {
+                    "rule": "WAIVER_EXPIRES_INVALID",
+                    "detail": "waiver.expires_at is not a valid date",
+                }
             )
         else:
             if exp < eval_date:
@@ -1916,7 +2232,11 @@ def _check_security_record(
         return
     before = len(findings)
     _validate_record_doc(
-        rec, ctx=ctx, artifact_root=intent_dir, findings=findings, label="security_record"
+        rec,
+        ctx=ctx,
+        artifact_root=intent_dir,
+        findings=findings,
+        label="security_record",
     )
     if len(findings) != before:
         return
@@ -2229,7 +2549,9 @@ def cmd_validate_record(args) -> int:
     except (OSError, ValueError) as exc:
         raise ConfigError(f"record unreadable/invalid JSON: {exc}")
     artifact_root = (
-        file_path.parent.parent if file_path.parent.name == "records" else file_path.parent
+        file_path.parent.parent
+        if file_path.parent.name == "records"
+        else file_path.parent
     )
     findings: list[dict] = []
     _validate_record_doc(rec, ctx=ctx, artifact_root=artifact_root, findings=findings)
@@ -2251,7 +2573,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--entry", required=True, help="JSON file path or - for stdin"
     )
     p_append.add_argument(
-        "--now", default=None, help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)"
+        "--now",
+        default=None,
+        help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)",
     )
 
     p_attempt = sub.add_parser(
@@ -2264,16 +2588,26 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_val = sub.add_parser("validate", help="validate transitions.jsonl (+ attempts)")
     p_val.add_argument("--intent-dir", required=True)
-    p_val.add_argument("--now", default=None, help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)")
+    p_val.add_argument(
+        "--now",
+        default=None,
+        help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)",
+    )
 
     p_val_a = sub.add_parser(
         "validate-attempts", help="validate automation/gate-attempts.jsonl"
     )
     p_val_a.add_argument("--intent-dir", required=True)
 
-    p_rec = sub.add_parser("validate-record", help="validate a review-record v1 JSON file")
+    p_rec = sub.add_parser(
+        "validate-record", help="validate a review-record v1 JSON file"
+    )
     p_rec.add_argument("--file", required=True)
-    p_rec.add_argument("--now", default=None, help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)")
+    p_rec.add_argument(
+        "--now",
+        default=None,
+        help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)",
+    )
 
     return parser
 

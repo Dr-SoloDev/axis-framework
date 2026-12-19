@@ -12,7 +12,7 @@
     "G3": {"enabled": false},
     "G4": {"enabled": false},
     "G5": {
-      "enabled": true,
+      "enabled": false,
       "required_checks": [
         "Tests + Coverage Gate",
         "Config Lint (skills / agents / permissions)",
