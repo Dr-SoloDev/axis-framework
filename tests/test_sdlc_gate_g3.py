@@ -446,6 +446,21 @@ def _mutate_facts(fx: dict, fn) -> None:
     _rebuild_sums(fx)
 
 
+def _sync_transitions_plan_sha(fx: dict) -> None:
+    tpath = fx["d"] / "transitions.jsonl"
+    plan_sha = _sha_file(fx["plan_path"])
+    entries = [
+        json.loads(line)
+        for line in tpath.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    for entry in entries:
+        for art in entry.get("artifacts", []):
+            if isinstance(art, dict) and art.get("path") == "plan.md":
+                art["sha256"] = plan_sha
+    _write(tpath, "\n".join(json.dumps(e, ensure_ascii=False) for e in entries) + "\n")
+
+
 def _mutate_plan(fx: dict, fn) -> None:
     plan = fx["plan_path"].read_text(encoding="utf-8")
     _write(fx["plan_path"], fn(plan))
@@ -456,6 +471,7 @@ def _mutate_plan(fx: dict, fn) -> None:
             if isinstance(art, dict) and art.get("path") == "plan.md":
                 art["sha256"] = new_sha
         _write_json(path, obj)
+    _sync_transitions_plan_sha(fx)
     _rebuild_sums(fx)
 
 
@@ -476,6 +492,7 @@ def _set_spec(fx: dict, text: str, *, update_plan_sha: bool = True) -> None:
             elif art.get("path") == "plan.md":
                 art["sha256"] = _sha_file(fx["plan_path"])
         _write_json(path, obj)
+    _sync_transitions_plan_sha(fx)
     _rebuild_sums(fx)
 
 
@@ -785,8 +802,8 @@ class TestHappyPathG3:
         g3_sha = _sha_bytes(g3_line.encode("utf-8"))
         superseded = {
             "schema_version": 1,
-            "ts": "2026-12-20T06:00:00Z",
-            "recorded_at": "2026-12-20T06:00:00Z",
+            "ts": "2026-12-19T06:00:00Z",
+            "recorded_at": "2026-12-19T06:00:00Z",
             "intent": INTENT,
             "gate": "G3",
             "from": "plan",
@@ -2356,8 +2373,8 @@ def _g3_pass_entry(fx: dict) -> dict:
     cto_ptr = {"path": CTO_REL, "sha256": _sha_file(fx["cto_path"])}
     return {
         "schema_version": 1,
-        "ts": "2026-12-20T06:00:00Z",
-        "recorded_at": "2026-12-20T06:00:00Z",
+        "ts": "2026-12-19T06:00:00Z",
+        "recorded_at": "2026-12-19T06:00:00Z",
         "intent": INTENT,
         "gate": "G3",
         "from": "plan",

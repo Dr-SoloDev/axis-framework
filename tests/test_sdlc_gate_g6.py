@@ -406,7 +406,7 @@ def _make_fixture(
                     ],
                     "refs": {
                         "pr": None,
-                        "head": head if gate in ("G4", "G5", "G6") else None,
+                        "head": head if gate in ("G3", "G4", "G5", "G6") else None,
                         "ci_run": None,
                     },
                     "approval": None,

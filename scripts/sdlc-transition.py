@@ -654,7 +654,7 @@ def _validate_transition_entry(
                     "detail": "refs.head must be 40-hex lowercase or null",
                 }
             )
-        if gate in ("G4", "G5", "G6") and verdict == "pass":
+        if gate in ("G3", "G4", "G5", "G6") and verdict == "pass":
             if not (isinstance(head, str) and HEAD_SHA_RE.match(head)):
                 findings.append(
                     {
@@ -821,8 +821,12 @@ def _validate_transition_entry(
                 }
             )
 
-    # P4-1 AC-9: automated G4/G5/G6 pass must be backed by structured records
-    if verdict == "pass" and automation is not None and gate in ("G4", "G5", "G6"):
+    # P4-1 AC-9: automated G3/G4/G5/G6 pass must be backed by structured records
+    if (
+        verdict == "pass"
+        and automation is not None
+        and gate in ("G3", "G4", "G5", "G6")
+    ):
         _check_automated_records(
             entry,
             gate=gate,
