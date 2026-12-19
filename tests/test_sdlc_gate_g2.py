@@ -461,11 +461,29 @@ def _sync_record_spec_sha(fx: dict, new_sha: str) -> None:
                 _write_json(path, obj)
 
 
+def _sync_transition_spec_sha(fx: dict, new_sha: str) -> None:
+    tpath = fx["d"] / "transitions.jsonl"
+    entries = [
+        json.loads(line)
+        for line in tpath.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    for entry in entries:
+        for art in entry.get("artifacts", []):
+            if isinstance(art, dict) and art.get("path") == "spec.md":
+                art["sha256"] = new_sha
+    _write(
+        tpath,
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in entries) + "\n",
+    )
+
+
 def _mutate_spec(fx: dict, fn) -> None:
     spec = fx["spec_path"].read_text(encoding="utf-8")
     _write(fx["spec_path"], fn(spec))
     new_sha = _sha_file(fx["spec_path"])
     _sync_record_spec_sha(fx, new_sha)
+    _sync_transition_spec_sha(fx, new_sha)
     _rebuild_sums(fx)
 
 
@@ -473,6 +491,7 @@ def _set_spec(fx: dict, text: str) -> None:
     _write(fx["spec_path"], text)
     new_sha = _sha_bytes(text.encode("utf-8"))
     _sync_record_spec_sha(fx, new_sha)
+    _sync_transition_spec_sha(fx, new_sha)
     _rebuild_sums(fx)
 
 

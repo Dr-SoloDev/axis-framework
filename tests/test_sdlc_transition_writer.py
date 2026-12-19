@@ -809,10 +809,10 @@ class TestConfig:
             "CodeQL",
         ]
         for gate in ("G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"):
-            # N=4 / G3 enabled + G4/G5/G6 re-enabled 2026-12-20 (COO-SIGNOFF
-            # 2026-12-19T18:23:47Z, review f561a2a3…; enabling commit 7f0fe3b
-            # cites register N=4 entry); G0–G2/G7/G8 remain disabled.
-            assert cfg["gates"][gate]["enabled"] is (gate in ("G3", "G4", "G5", "G6"))
+            # N=5 / G2 change-control window: G3/G4/G5/G6 flipped true -> false
+            # while pinned scripts change (G2 stays disabled); all gates false
+            # until COO sign-off + separate enabling commit (🚩2/🚩8).
+            assert cfg["gates"][gate]["enabled"] is False
             roles = cfg["gate_roles"][gate]
             assert roles["maker_roles"]
             assert roles["checker_roles"]
