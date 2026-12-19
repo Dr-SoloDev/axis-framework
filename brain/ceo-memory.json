@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-15T07:02:51Z",
+  "last_updated": "2026-12-19T14:10:00Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -946,6 +946,31 @@
         "Q12 delete policy/access · Q7 Axis.md monthly automation · Q4 evidence git copy",
         "Product: E1 outsider test (ยังไม่มี outsider) · app-shell D3/D4 · Concat render proof · provider coverage"
       ]
+    },
+    {
+      "date": "2026-12-19",
+      "duration": "Session: N=2 G4 gate — implement, COO sign-off, enable, dogfood closed (INT-20261219-01)",
+      "summary": "N=2 G4 gate implemented (PR #236) → COO-SIGNOFF → enabling fa720403 (G4+G5 true) → dogfood INT-20261219-01 G0→G8 closed via enabled gates (PR #237 merge ea1f56f) · register N=2 ENABLED/MERGED + COO ack incident recovery",
+      "key_decisions": [
+        "CEO accepted-risk P4-3 (N=2 only) + compensating controls: G4 C4 PR Intent/Spec Check success app_id 15368 · C5 no security-veto label + secret scan exit 0",
+        "G5 change control: implementation PR flips gates.G5=false (script changed) → re-rehearse → re-pin → COO sign-off ใหม่ covering G4 enable + G5 re-enable → one enabling commit (fa720403)",
+        "Secret-scan false positive (tests/test_evidence_bundle.py fixture) → add to KNOWN_FAKE (d455fd3) not rewrite test",
+        "G5 self-invalidating security record (artifact = transitions.jsonl) → CEO recovery: backup + truncate invalid line + CyberSec reissue (aca1bf23) + COO ack (cfb9520f); lesson: review-record artifacts ห้าม mutable audit logs",
+        "Owner approved G7 via CEO question 2026-12-19 ('Approve — merge + close') → merged PR #237 → G8 closed"
+      ],
+      "achievements": [
+        "PR #236 merge b3bb864 — G4 gate: red a079c43 → green c984033 → docs 90eba2d · COO-SIGNOFF a8fd6bd7 · enabling fa720403 · test-align 8703a839",
+        "Dogfood INT-20261219-01 G0→G8 closed — 9 transitions, cursor closed, validate exit 0 (G4 entry 66491471 · G5 entry b9d34fa2 · G6 134da415 · G7 49a80bd0 · G8 a62ed38f)",
+        "PR #237 merge ea1f56f — docs sync + secret-scan KNOWN_FAKE fix d455fd3 + runbook command fix c8df83b",
+        "Register: N=2 ENABLED/MERGED, COO-SIGNOFF, COO recovery ack, Dogfood closed block; brain NEXT + session log updated"
+      ],
+      "pending_next": [
+        "N=3 = G6 (review → deploy) — reviewer flow เต็ม + veto hook บังคับได้ + accepted-risk ประเมินใหม่ + intent ใหม่ + COO sign-off",
+        "Lesson follow-up: runbook/foundation rule — review-record artifacts ห้าม mutable audit logs + reviewer checklist (next docs PR)",
+        "Follow-ups เดิม: hermeticity (bus/queue residue) · EX-7 push-to-main gate · EX-6 baseline refresh · EX-10 path A/B scripts · OQ4 RTO · OQ5 coverage (Owner) · app :8766 rehearsal ก่อน Phase 5 · Q12/Q7/Q4",
+        "Product: E1 outsider test · app-shell D3/D4 · Concat render proof · provider coverage 1 vendor",
+        "docs/STATUS.md ยังล้า — sync คราวหน้า"
+      ]
     }
   ],
   "current_assessment": {
@@ -975,8 +1000,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-15T02:25:00+00:00",
-  "latest_commit": "847eba6",
+  "saved_at": "2026-12-19T14:10:00+00:00",
+  "latest_commit": "ea1f56f",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {

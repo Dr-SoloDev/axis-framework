@@ -1864,3 +1864,37 @@ State tracking files: 0
 - Product: E1 outsider test (ยังไม่มี outsider) · app-shell D3/D4 · Concat render proof · provider coverage
 
 ---
+
+---
+
+## Session Log — 2026-12-19 (CEO execution — N=2 G4 gate: ENABLED + dogfood closed)
+
+**Mode:** CEO execution + Delegation (subagents: CTO · CyberSec · Product · Engineering · QA · COO · Minimal Change Engineer · DevOps Automator · SRE)
+**Main:** `ea1f56f` (Merge PR #237)
+
+### ปิดงาน (เรียงตามลำดับ)
+1. **Precondition N=2 (CEO)** — live branch protection 4 checks ไม่มี `PR Intent / Spec Check` → CEO accepted-risk (N=2 only) + compensating controls (C4 `PR Intent / Spec Check` success app_id 15368 · C5 no `security-veto` + secret scan exit 0) → `phase4/PHASE4-N2-CEO-DECISION-2026-12-19.md`
+2. **Intent `INT-20261219-01`** — intent (CEO) → spec v0.1 (CTO; CyberSec G2 pass-with-notes · CTO G2 pass · Product G0/G1 pass + G2 maker pass-with-notes) → plan v0.1 (Engineering; Product G3 pass · CTO G3 pass) → G0–G3 writer · records ครบทุก gate
+3. **Implement (PR #236)** — red `a079c43` (tests → 161 failed/32 passed exit 1) → green `c984033` (193 passed exit 0) → docs `90eba2d` · `scripts/sdlc-gate.py g4` C1–C9 · writer review-record self_test/scope/secret_scan · config G4 required_evidence (G5=false change control) · manifest re-pin gate `ab02051f…` writer `6ba02bab…` · rollout rehearsal exit 0 · G5 re-rehearsal 102 passed
+4. **COO independent review → COO-SIGNOFF PASS** (`a8fd6bd7…` 2026-12-19T12:53:13Z) → **enabling commit `fa720403`** (G4=true, G5=true) → test-align `8703a839` → **PR #236 merged `b3bb864`** (13:06Z)
+5. **Dogfood `INT-20261219-01` G0→G8 closed** — vehicle PR #237 (`docs/int-20261219-01-dogfood-closure`, head `c8df83be`, merge `ea1f56f` @13:51:24Z; docs sync + `d455fd3` secret-scan KNOWN_FAKE fixture fix + `c8df83b` runbook command fix)
+   - **G4 via ENABLED gate** — dry-run 0 → apply 0 · entry `66491471…` · assessment `7e82d491…` · QA accept `ba9385ae…` (scope `plan_match:false` D1–D9 CTO-approved `c07d942b…` · self_test 193 passed · secret_scan exit 0)
+   - **G5 via ENABLED gate** — dry-run 0 → apply 0 · entry `b9d34fa2…` · assessment `bc5498ea…` · QA verdict `8ae4b02a…` (red `a079c43` → green `c984033`) · CyberSec `g5-security` `aca1bf23…`
+   - **Incident + recovery:** g5-security record ใส่ artifact `transitions.jsonl` (mutable) → append แล้ว record self-invalidating → validate fail · CEO backup `transitions-pre-recovery-20261219T134120Z.jsonl` `e2b76042…` + truncate 5 lines → CyberSec reissue (no transitions artifact) → QA re-apply → validate exit 0 · **COO ack `cfb9520f…`** · lesson: ห้าม review-record artifact ชี้ mutable audit log
+   - **G6 manual** — reviewer code review `7c7aba97…` pass + CyberSec `g6-cybersec-review` `2b500ef7…` + `g6-security` `6951824a…` → entry `134da415…`
+   - **G7** — Owner อนุมัติผ่าน CEO question 2026-12-19 ("✅ Approve — merge + close") → merge PR #237 `ea1f56f` → post-deploy CI success (runs 50495315043, 50495314761) → deploy record `9561078a…` → entry `49a80bd0…`
+   - **G8** — monitor record `e8ebfc76…` · steady no incident → **intent closed** (9 transitions · validate exit 0 · cursor closed · last entry `a62ed38f…`)
+6. **Register** — PHASE4-REGISTER: N=2 ENABLED/MERGED + COO-SIGNOFF + COO recovery ack + Dogfood closed block appended
+
+### บทเรียน (บันทึกใน evidence/register แล้ว)
+- Review-record artifacts ห้าม content-address mutable audit logs (`transitions.jsonl` / `gate-attempts.jsonl`) — record จะ self-invalidating ตอน append (เกิดจริง G5)
+- supersede path ไม่สามารถกู้ invalid line ได้ (cmd_append validate ทั้ง candidate log) → recovery = backup + truncate + reissue + COO ack
+- Secret scan `--current` เจอ fixture เก่า `tests/test_evidence_bundle.py` (`sk-super-secret-value-should-never-appear`) → เพิ่ม KNOWN_FAKE (d455fd3) — บทเรียน: baseline scan ก่อนเริ่ม dogfood
+- Fix commits หลัง CTO deviation approval (d455fd3/c8df83b) — reviewer บันทึกเป็น non-blocking traceability note
+
+### ต่อไป (session ใหม่หลัง bootstrap)
+- **N=3 = G6 (review → deploy)** — ต้องมี reviewer flow เต็ม + veto hook บังคับได้ + ประเมิน accepted-risk ใหม่ (P4-3 ใช้ N=2 เท่านั้น) + COO sign-off
+- Lesson follow-up: runbook/foundation rule — artifacts ห้าม mutable audit log (next docs PR)
+- Follow-ups เดิมตาม `brain/NEXT.md`
+
+**หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261219-01/` · `phase4/G4/` · `phase4/PHASE4-REGISTER.md` · `phase4/PHASE4-N2-CEO-DECISION-2026-12-19.md`
