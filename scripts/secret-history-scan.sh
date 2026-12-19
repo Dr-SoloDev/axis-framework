@@ -39,6 +39,7 @@ KNOWN_FAKE=(
   'sk-REDACTED'             # placeholder
   'AKIAAQAAAAAA'            # false positive ใน vendored PIL (ImageFont.py)
   'sk-where-roo'            # false positive ใน vendored psutil (_pslinux.py)
+  'sk-super-secret-value-should-never-appear'  # test fixture ใน tests/test_evidence_bundle.py (ค่าปลอม)
 )
 
 MODE="${1:-all-modes}"
