@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""SDLC gate — N=1 G5 + N=2 G4 + N=3 G6 + N=4 G3 deterministic gates.
+"""SDLC gate — N=1 G5 + N=2 G4 + N=3 G6 + N=4 G3 + N=5 G2 deterministic gates.
 
 INT-20261215-03 (G5) · spec v0.1 (approved 2026-12-15) · PHASE4-PLAN-v0.2 §3.2-3.4.
 INT-20261219-01 (G4) · spec v0.1 (approved 2026-12-19) · plan v0.1.
 INT-20261219-02 (G6) · spec v0.1 (approved 2026-12-19) · plan v0.1.
 INT-20261220-01 (G3) · spec v0.1 (approved 2026-12-20) · plan v0.1 — structural only.
+INT-20261220-02 (G2) · spec v0.1 (approved 2026-12-20) · plan v0.1 — structural only.
 
-Subcommands: g5, g4, g6, g3
+Subcommands: g5, g4, g6, g3, g2
 
   python3 scripts/sdlc-gate.py g5 --intent-dir <dir> --facts <g5-facts.json> \
       --head <sha> [--pr N] [--apply | --dry-run] [--config <path>] \
@@ -27,6 +28,11 @@ Subcommands: g5, g4, g6, g3
       [--invoked-by <identity>] [--repo-root <path>] \
       [--product-record <path>] [--cto-record <path>]
 
+  python3 scripts/sdlc-gate.py g2 --intent-dir <dir> --facts <g2-facts.json> \
+      --head <sha> [--pr N] [--apply | --dry-run] [--config <path>] \
+      [--invoked-by <identity>] [--repo-root <path>] \
+      [--cto-record <path>] [--cybersec-record <path>] [--ceo-record <path>]
+
 Behaviour:
   - default mode is dry-run (no files written; assessment JSON printed)
   - --apply writes the assessment report under <intent-dir>/automation/ and:
@@ -38,6 +44,9 @@ Behaviour:
     never overrides reviewer records/label/facts/min-reviewers/evidence/config)
   - G3 is structural only (no waiver, no security record, no verdict override):
     assessment/out carry structural_only=true + the exact structural-only statement
+  - G2 is structural only (no waiver, no security record, no verdict override):
+    CTO + CyberSec checker records required, CEO checker optional; assessment/out
+    carry structural_only=true + the exact structural-only statement
 
 Exit codes: 0 pass · 1 evaluation blocked · 2 config/pin/usage/unreadable (fail-closed).
 No network. No auto-trigger/daemon/auto-merge/auto-deploy — called by operator/QA via CLI.
@@ -92,6 +101,19 @@ G3_ACTOR_ROLE = "engineering"
 G3_PRODUCT_SLOT_ROLE = "product"
 G3_CTO_SLOT_ROLE = "cto"
 
+# N=5 G2 gate (INT-20261220-02) — structural-only gate (COO condition N=5)
+G2_GATE_NAME = "sdlc-gate-g2"
+G2_PR_INTENT_CHECK = "PR Intent / Spec Check"
+G2_PR_INTENT_APP_ID = 15368
+G2_FORBIDDEN_LABEL = "security-veto"
+_G2_EXPECTED_STATEMENT = "structural only — judgment ยังเป็น Product/CTO/CyberSec"
+G2_STRUCTURAL_ONLY_STATEMENT = _G2_EXPECTED_STATEMENT
+G2_ACTOR_ID = "product-produck"
+G2_ACTOR_ROLE = "product"
+G2_CTO_SLOT_ROLE = "cto"
+G2_CYBERSEC_SLOT_ROLE = "cybersec"
+G2_CEO_SLOT_ROLE = "ceo"
+
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 HEAD_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
@@ -137,6 +159,9 @@ ALLOWED_EVIDENCE_TOKENS = {
     "product_record",
     "cto_record",
     "g3_facts",
+    # N=5 G2 tokens (18 -> 20)
+    "cybersec_record",
+    "g2_facts",
 }
 WAIVER_KEYS = {"type", "approver", "reason", "expires_at", "scope", "ref"}
 
@@ -4924,6 +4949,1424 @@ def cmd_g3(args) -> int:
     return 1
 
 
+# ── G2 assessment (N=5 — INT-20261220-02, structural only) ─────────────
+
+
+def _g2_marker_selfcheck() -> bool:
+    return G2_STRUCTURAL_ONLY_STATEMENT == _G2_EXPECTED_STATEMENT
+
+
+def _g2_strip_comments(text: str) -> str:
+    """F1: strip HTML comment regions for structural checks (preserve newlines)."""
+
+    def repl(match):
+        return "\n" * match.group(0).count("\n")
+
+    return re.sub(r"<!--.*?(?:-->|$)", repl, text, flags=re.S)
+
+
+def _g2_spec_lines(spec_text: str) -> list[str]:
+    """Lines outside fenced code blocks and HTML comments (F1 hardening)."""
+    cleaned = _g2_strip_comments(spec_text)
+    lines: list[str] = []
+    in_fence = False
+    for raw in cleaned.splitlines():
+        if raw.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        lines.append(raw)
+    return lines
+
+
+_G2_H2_RE = re.compile(r"^##\s+(\d+)\.\s*(.+?)\s*$")
+_G2_AC_TEST_TOKEN_RE = re.compile(
+    r"(?i)(\btests?\b|\btest_[A-Za-z0-9_]+\b|\bTest[A-Za-z0-9_]*\b|::test_)"
+)
+_G2_DATA_CLASSIFICATION_RE = re.compile(
+    r"(?i)data\s+classification[*_`:\s]*\b(public|internal|confidential|secret)\b"
+)
+
+
+def _g2_find_sections(
+    lines: list[str], num: int, keywords: list[str], require_all: bool
+):
+    hits = []
+    for idx, line in enumerate(lines):
+        m = _G2_H2_RE.match(line)
+        if not m or int(m.group(1)) != num:
+            continue
+        title = m.group(2)
+        checks = []
+        for kw in keywords:
+            if kw.isascii():
+                checks.append(kw.lower() in title.lower())
+            else:
+                checks.append(kw in title)
+        ok = all(checks) if require_all else any(checks)
+        if ok:
+            hits.append((idx, title))
+    return hits
+
+
+def _g2_section_body(lines: list[str], idx: int) -> list[str]:
+    body = []
+    for j in range(idx + 1, len(lines)):
+        if re.match(r"^#{1,2}\s+", lines[j]):
+            break
+        body.append(lines[j])
+    return body
+
+
+def _g2_table_cells(line: str) -> list[str]:
+    s = line.strip()
+    parts = s.split("|")
+    if parts and parts[0] == "":
+        parts = parts[1:]
+    if parts and parts[-1] == "":
+        parts = parts[:-1]
+    return [p.strip() for p in parts]
+
+
+def _g2_has_keyword(text: str, keyword: str) -> bool:
+    pattern = (
+        r"(?i)(?<![A-Za-z0-9_])"
+        + r"\s+".join(re.escape(part) for part in keyword.split())
+        + r"(?![A-Za-z0-9_])"
+    )
+    return re.search(pattern, text) is not None
+
+
+def _parse_g2_spec(
+    spec_text: str,
+    *,
+    intent_name: str,
+    approved_spec_version: str | None,
+    add,
+) -> None:
+    lines = _g2_spec_lines(spec_text)
+
+    # 1) spec-version header line (single line, anchored full tokens)
+    header_versions: list[str] = []
+    ref_hits = [ln for ln in lines if "**Spec version:**" in ln]
+    if len(ref_hits) == 0:
+        add(
+            "C2_SPEC_VERSION_LINE_MISSING",
+            "spec.md missing the **Spec version:** line",
+        )
+    elif len(ref_hits) > 1:
+        add(
+            "C2_SPEC_VERSION_LINE_AMBIGUOUS",
+            f"spec.md has {len(ref_hits)} **Spec version:** lines (expected 1)",
+        )
+    else:
+        ref = ref_hits[0]
+        versions = re.findall(r"(?<![\w.])v\d+\.\d+(?![\w.])", ref)
+        if not versions:
+            add(
+                "C2_SPEC_VERSION_INVALID",
+                "spec-version line has no valid vX.Y version token",
+            )
+        else:
+            header_versions = list(versions)
+            uniq = sorted(set(versions))
+            if len(uniq) > 1:
+                add(
+                    "C2_SPEC_VERSION_INVALID",
+                    f"spec-version line has multiple distinct version tokens {uniq}",
+                )
+            if approved_spec_version is not None:
+                if versions[0] != approved_spec_version:
+                    add(
+                        "C2_SPEC_VERSION_MISMATCH",
+                        f"spec-version line version {versions[0]!r} != approved "
+                        f"spec version {approved_spec_version!r}",
+                    )
+                elif any(v != approved_spec_version for v in versions):
+                    add(
+                        "C2_SPEC_VERSION_MISMATCH",
+                        f"spec-version line contains version token != approved "
+                        f"{approved_spec_version!r}: {uniq}",
+                    )
+        intents = re.findall(r"(?<![\w-])INT-\d{8}-\d{2}(?![\w-])", ref)
+        if not intents:
+            add(
+                "C2_SPEC_INTENT_MISSING",
+                "spec-version line missing INT-YYYYMMDD-NN token",
+            )
+        else:
+            for token in intents:
+                if token != intent_name:
+                    add(
+                        "C2_SPEC_INTENT_MISMATCH",
+                        f"spec-version line intent {token!r} != intent dir name "
+                        f"{intent_name!r}",
+                    )
+
+    # 2) required H2 sections (number + keyword, exactly one, non-empty)
+    required_sections = (
+        (2, ["เป้าหมาย", "ไม่ใช่เป้าหมาย"], True, "section 2 เป้าหมาย/ไม่ใช่เป้าหมาย"),
+        (3, ["acceptance criteria"], False, "section 3 acceptance criteria"),
+        (4, ["security"], False, "section 4 security"),
+        (5, ["ux", "brand"], False, "section 5 ux/brand"),
+        (6, ["data", "privacy"], True, "section 6 data/privacy"),
+        (7, ["dependenc", "ข้อจำกัด"], True, "section 7 dependencies/ข้อจำกัด"),
+        (8, ["ธง", "flags"], True, "section 8 flags"),
+        (12, ["change log"], False, "section 12 change log"),
+    )
+    bodies: dict[int, list[str]] = {}
+    for num, kws, require_all, label in required_sections:
+        hits = _g2_find_sections(lines, num, kws, require_all)
+        if not hits:
+            add("C2_SECTION_MISSING", f"missing required heading: {label}")
+            continue
+        if len(hits) > 1:
+            add(
+                "C2_SECTION_AMBIGUOUS",
+                f"duplicate required heading: {label} ({len(hits)} headings)",
+            )
+            continue
+        body = _g2_section_body(lines, hits[0][0])
+        if not any(ln.strip() for ln in body):
+            add("C2_SECTION_EMPTY", f"section body is empty: {label}")
+            continue
+        bodies[num] = body
+
+    # 3) §2 goal/non-goal markers
+    if 2 in bodies:
+        text2 = "\n".join(bodies[2])
+        if "**เป้าหมาย:**" not in text2 or "**ไม่ใช่เป้าหมาย:**" not in text2:
+            add(
+                "C2_GOALS_SHAPE",
+                "section 2 must contain **เป้าหมาย:** and **ไม่ใช่เป้าหมาย:** markers",
+            )
+
+    # 4) §3 acceptance criteria presence + structural testability (F1)
+    spec_ac = set(re.findall(r"\bAC-\d+\b", "\n".join(lines)))
+    if not spec_ac:
+        add("C2_AC_LIST_EMPTY", "spec.md contains no AC-ID tokens (AC-\\d+)")
+    ac_rows: list[str] = []
+    if 3 in bodies:
+        for ln in bodies[3]:
+            s = ln.strip()
+            if not s.startswith("|"):
+                continue
+            if re.match(r"^\|[\s:\-|]+\|$", s):
+                continue
+            if not re.search(r"\bAC-\d+\b", s):
+                continue
+            if s.count("|") < 4:
+                continue
+            ac_rows.append(s)
+    if not ac_rows:
+        add(
+            "C2_AC_TABLE_MISSING",
+            "section 3 must contain an AC table row with an AC-ID token",
+        )
+    for row in ac_rows:
+        ids = re.findall(r"\bAC-\d+\b", row)
+        if not _G2_AC_TEST_TOKEN_RE.search(row):
+            add(
+                "C2_AC_ROW_NOT_TESTABLE",
+                f"AC table row has no test reference token: {', '.join(ids)}",
+            )
+
+    # 5) §4 security/threat-model keywords + data classification (F3)
+    if 4 in bodies:
+        body4 = "\n".join(bodies[4])
+        for kw in ("asset", "trust boundary", "abuse", "data classification", "secret"):
+            if not _g2_has_keyword(body4, kw):
+                add(
+                    "C2_SECURITY_SECTION_INCOMPLETE",
+                    f"section 4 missing threat-model keyword: {kw}",
+                )
+        if not any(_G2_DATA_CLASSIFICATION_RE.search(ln) for ln in bodies[4]):
+            add(
+                "C2_DATA_CLASSIFICATION_MISSING",
+                "section 4 must contain a data classification declaring line with "
+                "allowed value (public|internal|confidential|secret)",
+            )
+
+    # 6) §8 flags table + statuses/approver (F2)
+    if 8 in bodies:
+        body8 = bodies[8]
+        header_hits = []
+        for i, ln in enumerate(body8):
+            s = ln.strip()
+            if s.startswith("|") and "สถานะ" in s and "ผู้อนุมัติ" in s:
+                header_hits.append(i)
+        if not header_hits:
+            add("C2_FLAGS_TABLE_MISSING", "section 8 flags table header not found")
+        elif len(header_hits) > 1:
+            add(
+                "C2_FLAGS_TABLE_AMBIGUOUS",
+                f"section 8 has {len(header_hits)} flags table headers (expected 1)",
+            )
+        else:
+            hi = header_hits[0]
+            header_cells = _g2_table_cells(body8[hi])
+            if len(header_cells) != 5:
+                add(
+                    "C2_FLAGS_TABLE_INVALID",
+                    f"flags table header must have 5 cells (got {len(header_cells)})",
+                )
+            sep_idx = hi + 1
+            validated_rows: set[int] = set()
+            if sep_idx >= len(body8) or not re.match(
+                r"^\|[\s:\-|]+\|$", body8[sep_idx].strip()
+            ):
+                add("C2_FLAGS_TABLE_INVALID", "flags table missing separator row")
+            else:
+                data_idxs: list[int] = []
+                j = sep_idx + 1
+                while j < len(body8) and body8[j].strip().startswith("|"):
+                    data_idxs.append(j)
+                    j += 1
+                if not data_idxs:
+                    add("C2_FLAGS_TABLE_EMPTY", "flags table has no data rows")
+                seen_ids: set[str] = set()
+                for ri in data_idxs:
+                    validated_rows.add(ri)
+                    cells = _g2_table_cells(body8[ri])
+                    if len(cells) != 5:
+                        add(
+                            "C2_FLAG_ROW_INVALID",
+                            f"flags data row {ri} has {len(cells)} cells (expected 5)",
+                        )
+                        continue
+                    m = re.search(r"🚩\s*(\d+)", cells[0])
+                    if not m:
+                        add(
+                            "C2_FLAG_ID_MISSING",
+                            f"flags data row {ri} missing 🚩N id",
+                        )
+                        fid = f"row{ri}"
+                    else:
+                        fid = f"🚩{m.group(1)}"
+                        if fid in seen_ids:
+                            add("C2_FLAG_ID_DUPLICATE", f"duplicate flag id {fid}")
+                        seen_ids.add(fid)
+                    status_clean = re.sub(r"[*_`]", "", cells[3]).strip()
+                    sm = re.match(r"^([A-Za-z]+)", status_clean)
+                    token = sm.group(1).lower() if sm else ""
+                    if token not in ("resolved", "accepted", "deferred"):
+                        add(
+                            "C2_FLAG_STATUS_INVALID",
+                            f"{fid}: status leading token {token!r} not in "
+                            f"resolved/accepted/deferred (got {cells[3]!r})",
+                        )
+                    approver_clean = re.sub(r"[*_`]", "", cells[4]).strip()
+                    if not approver_clean or approver_clean.lower() in {
+                        "-",
+                        "--",
+                        "—",
+                        "tbd",
+                        "?",
+                    }:
+                        add(
+                            "C2_FLAG_APPROVER_MISSING",
+                            f"{fid}: approver missing/placeholder",
+                        )
+                # F2: any 🚩N row outside the validated contiguous block → block
+                for i, ln in enumerate(body8):
+                    if i in validated_rows:
+                        continue
+                    if re.search(r"🚩\s*\d+", ln):
+                        add(
+                            "C2_FLAG_ROW_UNCHECKED",
+                            f"flags row outside validated table block: line {i + 1} of section 8",
+                        )
+
+    # 7) §12 Change Log row of the current spec version
+    if 12 in bodies:
+        target_version = None
+        if header_versions:
+            target_version = header_versions[0]
+        elif approved_spec_version is not None:
+            target_version = approved_spec_version
+        found = False
+        if target_version is not None:
+            for ln in bodies[12]:
+                s = ln.strip()
+                if not s.startswith("|") or re.match(r"^\|[\s:\-|]+\|$", s):
+                    continue
+                toks = re.findall(r"(?<![\w.])v\d+\.\d+(?![\w.])", s)
+                if target_version in toks:
+                    found = True
+                    break
+        if not found:
+            add(
+                "C2_CHANGE_LOG_MISSING",
+                f"section 12 Change Log missing data row for version {target_version!r}",
+            )
+
+
+def _assess_g2(
+    *,
+    intent_dir: Path,
+    intent_name: str,
+    facts: dict,
+    facts_rel: str,
+    facts_sha: str,
+    head_arg: str,
+    pr_arg: int | None,
+    ctx: dict,
+    writer_mod,
+    config_path: Path,
+    required_checks: list[str],
+    required_evidence: list[str],
+    maker_roles: list[str],
+    checker_roles: list[str],
+    repo_root: Path,
+    cto_record_arg,
+    cybersec_record_arg,
+    ceo_record_arg,
+    assessment_rel: str,
+) -> dict:
+    findings: list[dict] = []
+
+    def add(code: str, detail: str) -> None:
+        findings.append(
+            {
+                "code": code,
+                "severity": "blocking",
+                "blocking": True,
+                "detail": detail,
+                "evidence_ref": assessment_rel,
+            }
+        )
+
+    result = {
+        "findings": findings,
+        "cto": None,
+        "cybersec": None,
+        "ceo": None,
+        "prior_attempts": [],
+        "next_attempt_id": f"{intent_name}-G2-1",
+        "attempts_log_sha256": None,
+        "approved_spec_version": None,
+        "facts_pr": None,
+        "facts_ci_run": None,
+    }
+
+    # ── C4 / I6 facts binding + I3 + required checks + P4-3/P4-2 ───────
+    if not isinstance(facts, dict):
+        add("I6_FACTS_INVALID", "facts must be a JSON object")
+        return result
+    if (
+        isinstance(facts.get("schema_version"), bool)
+        or facts.get("schema_version") != 1
+    ):
+        add("I6_FACTS_INVALID", "facts.schema_version must be 1")
+    for field in FACTS_REQUIRED:
+        if field not in facts:
+            add("I6_FACTS_MISSING", f"facts missing required field: {field}")
+    if facts.get("intent") != intent_name:
+        add("I6_FACTS_INVALID", f"facts.intent != intent dir name {intent_name!r}")
+    if facts.get("gate") != "G2":
+        add("I6_FACTS_INVALID", "facts.gate must be 'G2'")
+
+    head_val = facts.get("head_sha")
+    if not isinstance(head_val, str) or not HEAD_SHA_RE.match(head_val):
+        add("I6_HEAD_FORMAT", "facts.head_sha must be 40-hex lowercase")
+    elif head_val != head_arg:
+        add("I6_HEAD_MISMATCH", "facts.head_sha != --head")
+
+    pr_val = facts.get("pr")
+    if isinstance(pr_val, bool) or not isinstance(pr_val, int) or pr_val <= 0:
+        add("I6_PR_INVALID", "facts.pr must be a positive integer")
+    else:
+        result["facts_pr"] = pr_val
+        if pr_arg is not None and pr_val != pr_arg:
+            add("I6_PR_MISMATCH", "facts.pr != --pr")
+
+    if facts.get("state") != "open":
+        add("I6_PR_STATE", "PR state must be open")
+    if facts.get("base_ref") != "main":
+        add("I6_BASE_REF", "PR base_ref must be main")
+
+    command_val = facts.get("command")
+    if not isinstance(command_val, str) or not command_val.strip():
+        add("I6_COMMAND", "facts.command must be a non-empty string")
+    if _parse_ts(facts.get("timestamp")) is None:
+        add("I6_TIMESTAMP", "facts.timestamp must be ISO-8601 UTC (Z)")
+
+    collected_by = facts.get("collected_by")
+    canonical_collector = None
+    if isinstance(collected_by, str):
+        canonical_collector, _ = writer_mod.resolve_identity(ctx, collected_by)
+    if canonical_collector is None or canonical_collector != collected_by:
+        add(
+            "I6_COLLECTED_BY",
+            "facts.collected_by must be a canonical identity (alias-only rejected)",
+        )
+
+    labels_raw = facts.get("labels")
+    labels: set[str] = set()
+    if not isinstance(labels_raw, list) or not all(
+        isinstance(x, str) for x in labels_raw
+    ):
+        add("I6_LABELS", "facts.labels must be an array of strings")
+    else:
+        labels = set(labels_raw)
+    changed_raw = facts.get("changed_files")
+    if not isinstance(changed_raw, list) or not all(
+        isinstance(x, str) for x in changed_raw
+    ):
+        add(
+            "I6_CHANGED_FILES",
+            "facts.changed_files must be an array of strings",
+        )
+
+    ci_run = facts.get("ci_run")
+    if not isinstance(ci_run, bool) and isinstance(ci_run, int):
+        result["facts_ci_run"] = ci_run
+
+    checks_val = facts.get("checks")
+    checks_list: list[dict] = []
+    if not isinstance(checks_val, list) or not checks_val:
+        add("I6_CHECKS", "facts.checks must be a non-empty array")
+    else:
+        for i, entry in enumerate(checks_val):
+            if not isinstance(entry, dict):
+                add("I6_CHECKS", f"facts.checks[{i}] must be an object")
+                continue
+            name = entry.get("name")
+            if not isinstance(name, str) or not name:
+                add("I6_CHECKS", f"facts.checks[{i}].name invalid")
+                continue
+            if not isinstance(entry.get("conclusion"), str) or not entry["conclusion"]:
+                add("I6_CHECKS", f"facts.checks[{i}] ({name}) conclusion invalid")
+            app = entry.get("app_id")
+            if isinstance(app, bool) or not isinstance(app, int) or app <= 0:
+                add("I6_APP_ID", f"facts.checks[{i}] ({name}) app_id missing/invalid")
+            checks_list.append(entry)
+
+    bp_raw = facts.get("branch_protection")
+    bp_checks: list[dict] = []
+    if not isinstance(bp_raw, dict) or not isinstance(
+        bp_raw.get("required_checks"), list
+    ):
+        add(
+            "I6_BRANCH_PROTECTION",
+            "facts.branch_protection.required_checks must be an array",
+        )
+    else:
+        for i, entry in enumerate(bp_raw["required_checks"]):
+            ok_shape = (
+                isinstance(entry, dict)
+                and isinstance(entry.get("context"), str)
+                and bool(entry.get("context"))
+                and not isinstance(entry.get("app_id"), bool)
+                and isinstance(entry.get("app_id"), int)
+                and entry["app_id"] > 0
+            )
+            if not ok_shape:
+                add(
+                    "I6_BRANCH_PROTECTION",
+                    f"facts.branch_protection.required_checks[{i}] invalid",
+                )
+                continue
+            bp_checks.append(entry)
+        bp_contexts = [entry["context"] for entry in bp_checks]
+        if (
+            len(required_checks) != len(set(required_checks))
+            or len(bp_contexts) != len(set(bp_contexts))
+            or set(required_checks) != set(bp_contexts)
+        ):
+            add(
+                "I3_REQUIRED_CHECKS_MISMATCH",
+                "config gates.G2.required_checks != branch protection snapshot "
+                f"(missing_in_bp={sorted(set(required_checks) - set(bp_contexts))}, "
+                f"extra_in_bp={sorted(set(bp_contexts) - set(required_checks))})",
+            )
+
+    expected_app = {entry["context"]: entry["app_id"] for entry in bp_checks}
+    for name in required_checks:
+        matches = [c for c in checks_list if c.get("name") == name]
+        if not matches:
+            add(
+                "C4_REQUIRED_CHECK_MISSING",
+                f"required check missing from facts: {name}",
+            )
+            continue
+        if any(c.get("conclusion") != "success" for c in matches):
+            add("C4_REQUIRED_CHECK_NOT_SUCCESS", f"required check not success: {name}")
+        exp = expected_app.get(name)
+        for entry in matches:
+            app = entry.get("app_id")
+            if (
+                exp is not None
+                and isinstance(app, int)
+                and not isinstance(app, bool)
+                and app != exp
+            ):
+                add(
+                    "C4_REQUIRED_CHECK_APP_ID",
+                    f"check {name}: app_id {app} != expected {exp}",
+                )
+
+    intent_checks = [c for c in checks_list if c.get("name") == G2_PR_INTENT_CHECK]
+    if not intent_checks:
+        add(
+            "C4_PR_INTENT_CHECK_MISSING",
+            f"facts.checks missing {G2_PR_INTENT_CHECK!r}",
+        )
+    else:
+        for entry in intent_checks:
+            if entry.get("conclusion") != "success":
+                add(
+                    "C4_PR_INTENT_CHECK_NOT_SUCCESS",
+                    f"{G2_PR_INTENT_CHECK}: conclusion {entry.get('conclusion')!r} != success",
+                )
+            app = entry.get("app_id")
+            if (
+                isinstance(app, bool)
+                or not isinstance(app, int)
+                or app != G2_PR_INTENT_APP_ID
+            ):
+                add(
+                    "C4_PR_INTENT_CHECK_APP_ID",
+                    f"{G2_PR_INTENT_CHECK}: app_id {app!r} != {G2_PR_INTENT_APP_ID}",
+                )
+
+    if G2_FORBIDDEN_LABEL in labels:
+        add(
+            "C4_VETO_LABEL_PRESENT",
+            f"facts.labels contains forbidden label {G2_FORBIDDEN_LABEL!r} (no waiver)",
+        )
+
+    # ── C2 spec structural contract ─────────────────────────────────────
+    approved_spec_version = None
+    spec_text = None
+    spec_path = intent_dir / "spec.md"
+    resolved_spec = None
+    try:
+        resolved_spec = spec_path.resolve()
+        resolved_spec.relative_to(intent_dir.resolve())
+    except (ValueError, OSError):
+        add("C2_SPEC_OUTSIDE", "spec.md resolves outside intent dir")
+    if resolved_spec is not None and not resolved_spec.is_file():
+        add("C2_SPEC_MISSING", "spec.md missing from intent dir")
+        add("C2_SPEC_UNAVAILABLE", "spec.md unavailable — structural binding skipped")
+        add("C5_SPEC_MISSING", "spec.md missing from intent dir")
+    elif resolved_spec is not None:
+        try:
+            spec_bytes = resolved_spec.read_bytes()
+            spec_text = spec_bytes.decode("utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            add("C2_SPEC_UNREADABLE", f"spec.md unreadable: {exc}")
+            add("C2_SPEC_UNAVAILABLE", f"spec.md unavailable: {exc}")
+            spec_text = None
+        if spec_text is not None:
+            try:
+                approved_spec_version = writer_mod.read_approved_spec_version(
+                    intent_dir
+                )
+                result["approved_spec_version"] = approved_spec_version
+            except Exception as exc:
+                approved_spec_version = None
+                add("C2_SPEC_UNAVAILABLE", f"approved spec version unavailable: {exc}")
+    if spec_text is not None:
+        _parse_g2_spec(
+            spec_text,
+            intent_name=intent_name,
+            approved_spec_version=approved_spec_version,
+            add=add,
+        )
+
+    # ── C1 sequence: writer validate + cursor spec + last active G1 ─────
+    val_proc = _writer_validate_intent(WRITER_PATH, config_path, intent_dir)
+    if val_proc.returncode != 0:
+        add(
+            "C1_VALIDATE_ERROR",
+            f"transitions/attempts validate failed (exit {val_proc.returncode}): "
+            f"{_summarize_writer_output(val_proc)}",
+        )
+    else:
+        val_out = _last_json_line(val_proc.stdout)
+        if not isinstance(val_out, dict):
+            add("C1_VALIDATE_ERROR", "cannot parse writer validate output")
+        else:
+            if val_out.get("legacy"):
+                add("C1_VALIDATE_ERROR", "legacy transitions.jsonl cannot be automated")
+            cursor = val_out.get("cursor")
+            active = (
+                val_out.get("active") if isinstance(val_out.get("active"), list) else []
+            )
+            if cursor != "spec":
+                add("C1_CURSOR_NOT_SPEC", f"cursor is {cursor!r}, expected 'spec'")
+            if (
+                not active
+                or not isinstance(active[-1], dict)
+                or active[-1].get("gate") != "G1"
+            ):
+                add("C1_G1_REQUIRED", "last active gate is not G1 pass")
+
+    # ── C3 checker records (CTO + CyberSec required; CEO optional) ──────
+    def _load_slot(
+        slot: str,
+        arg,
+        pattern: str,
+        slot_role: str,
+        *,
+        missing_code: str,
+        ambiguous_code: str,
+        invalid_code: str,
+        extra_code: str,
+        optional: bool = False,
+    ) -> dict:
+        empty = {
+            "rel": None,
+            "ptr": None,
+            "rec": None,
+            "verifier_id": None,
+            "slot_role": slot_role,
+        }
+        if arg is not None:
+            path, rel, status = _find_record(intent_dir, arg, pattern)
+            selected = rel if status == "ok" else None
+            for p in sorted(intent_dir.glob(pattern)):
+                r = p.relative_to(intent_dir).as_posix()
+                if r != selected:
+                    add(
+                        extra_code,
+                        f"{slot} record {r} exists in intent dir but is omitted by override",
+                    )
+            if status != "ok":
+                code = {
+                    "missing": missing_code,
+                    "ambiguous": ambiguous_code,
+                    "outside": invalid_code,
+                }.get(status, invalid_code)
+                add(code, f"{slot} record: {status}")
+                return empty
+        else:
+            matches = sorted(intent_dir.glob(pattern))
+            if not matches:
+                if optional:
+                    return empty
+                add(missing_code, f"{slot} record missing from intent dir")
+                return empty
+            if len(matches) > 1:
+                add(
+                    ambiguous_code,
+                    f"{slot} record ambiguous ({len(matches)} matching files)",
+                )
+                return empty
+            path = matches[0]
+            rel = path.relative_to(intent_dir).as_posix()
+        ptr = {"path": rel, "sha256": _sha256_file(path)}
+        rec = _try_load_json(path)
+        if not isinstance(rec, dict):
+            add(invalid_code, f"{slot} record unreadable or not an object")
+            rec = None
+        else:
+            vp = _writer_validate_record(WRITER_PATH, config_path, path)
+            if vp.returncode != 0:
+                add(
+                    invalid_code,
+                    f"{slot} record review-record v1 invalid: "
+                    f"{_summarize_writer_output(vp)}",
+                )
+        return {
+            "rel": rel,
+            "ptr": ptr,
+            "rec": rec,
+            "verifier_id": None,
+            "slot_role": slot_role,
+        }
+
+    cto_data = _load_slot(
+        "cto",
+        cto_record_arg,
+        "records/g2-cto*.json",
+        G2_CTO_SLOT_ROLE,
+        missing_code="C3_CTO_RECORD_MISSING",
+        ambiguous_code="C3_CTO_RECORD_AMBIGUOUS",
+        invalid_code="C3_CTO_RECORD_INVALID",
+        extra_code="C3_CTO_RECORD_EXTRA",
+    )
+    cybersec_data = _load_slot(
+        "cybersec",
+        cybersec_record_arg,
+        "records/g2-cybersec*.json",
+        G2_CYBERSEC_SLOT_ROLE,
+        missing_code="C3_CYBERSEC_RECORD_MISSING",
+        ambiguous_code="C3_CYBERSEC_RECORD_AMBIGUOUS",
+        invalid_code="C3_CYBERSEC_RECORD_INVALID",
+        extra_code="C3_CYBERSEC_RECORD_EXTRA",
+    )
+    ceo_data = _load_slot(
+        "ceo",
+        ceo_record_arg,
+        "records/g2-ceo*.json",
+        G2_CEO_SLOT_ROLE,
+        missing_code="C3_CEO_RECORD_MISSING",
+        ambiguous_code="C3_CEO_RECORD_AMBIGUOUS",
+        invalid_code="C3_CEO_RECORD_INVALID",
+        extra_code="C3_CEO_RECORD_EXTRA",
+        optional=True,
+    )
+    result["cto"] = cto_data
+    result["cybersec"] = cybersec_data
+    result["ceo"] = ceo_data
+
+    for slot, data, slot_role, role_code in (
+        ("cto", cto_data, G2_CTO_SLOT_ROLE, "C3_CTO_ROLE"),
+        ("cybersec", cybersec_data, G2_CYBERSEC_SLOT_ROLE, "C3_CYBERSEC_ROLE"),
+        ("ceo", ceo_data, G2_CEO_SLOT_ROLE, "C3_CEO_ROLE"),
+    ):
+        rec = data.get("rec")
+        if not isinstance(rec, dict):
+            continue
+        arts = rec.get("artifacts")
+        if isinstance(arts, list):
+            for j, art in enumerate(arts):
+                if isinstance(art, dict) and isinstance(art.get("path"), str):
+                    if _is_mutable_audit_path(art["path"], intent_dir):
+                        add(
+                            "C7_AUDIT_LOG_ARTIFACT",
+                            f"{slot} record artifacts[{j}] points at mutable audit log: {art['path']}",
+                        )
+        (
+            raw_maker,
+            canon_maker,
+            maker_role,
+            reg_maker_role,
+        ) = _resolve_party_parts(rec.get("maker"), ctx, writer_mod)
+        (
+            raw_verifier,
+            canon_verifier,
+            verifier_role,
+            reg_verifier_role,
+        ) = _resolve_party_parts(rec.get("verifier"), ctx, writer_mod)
+        data["verifier_id"] = canon_verifier
+        if canon_maker is None:
+            add("M4_IDENTITY", f"{slot} record maker.id unknown")
+        else:
+            if canon_maker != raw_maker:
+                add("M4_IDENTITY", f"{slot} record maker.id must be canonical")
+            if maker_role != reg_maker_role:
+                add("M4_IDENTITY", f"{slot} record maker.role != registry role")
+            if maker_role != G2_ACTOR_ROLE or reg_maker_role != G2_ACTOR_ROLE:
+                add(
+                    "C3_MAKER_ROLE",
+                    f"{slot} record maker role {maker_role!r} must be "
+                    f"'{G2_ACTOR_ROLE}' (author)",
+                )
+        if (
+            canon_verifier is None
+            or canon_verifier != raw_verifier
+            or verifier_role != reg_verifier_role
+            or verifier_role != slot_role
+            or reg_verifier_role != slot_role
+            or verifier_role not in checker_roles
+        ):
+            add(
+                role_code,
+                f"{slot} record verifier must be canonical '{slot_role}' identity in "
+                f"checker_roles[G2] (got id={raw_verifier!r} role={verifier_role!r})",
+            )
+            if canon_verifier is None:
+                add("M4_IDENTITY", f"{slot} record verifier.id unknown")
+        if (
+            canon_maker is not None
+            and canon_verifier is not None
+            and canon_maker == canon_verifier
+        ):
+            add(
+                "C3_SELF_APPROVAL",
+                f"{slot} record verifier.id == maker.id (self-approval)",
+            )
+            add(
+                "C7_SELF_APPROVAL",
+                f"{slot} record verifier.id == maker.id (self-approval)",
+            )
+        if rec.get("verdict") != "pass":
+            add(
+                "C3_VERDICT_NOT_PASS",
+                f"{slot} record verdict must be 'pass' (got {rec.get('verdict')!r})",
+            )
+        fnd = rec.get("findings")
+        if (
+            not isinstance(fnd, dict)
+            or isinstance(fnd.get("blocking"), bool)
+            or not isinstance(fnd.get("blocking"), int)
+            or fnd.get("blocking") != 0
+        ):
+            add("C3_BLOCKING_FINDINGS", f"{slot} record findings.blocking must be 0")
+        if slot == "cybersec":
+            uhc = rec.get("unresolved_high_critical")
+            if isinstance(uhc, bool) or not isinstance(uhc, int) or uhc != 0:
+                add(
+                    "C3_CYBERSEC_UNRESOLVED",
+                    f"cybersec record unresolved_high_critical must be 0 (got {uhc!r})",
+                )
+        if rec.get("intent") != intent_name:
+            add("C3_RECORD_BINDING", f"{slot} record intent != intent dir name")
+        if rec.get("gate") != "G2":
+            add("C3_RECORD_BINDING", f"{slot} record gate != G2")
+        if rec.get("head_sha") != head_arg:
+            add("C3_RECORD_BINDING", f"{slot} record head_sha != --head")
+        if (
+            approved_spec_version is not None
+            and rec.get("spec_version") != approved_spec_version
+        ):
+            add(
+                "C3_RECORD_BINDING",
+                f"{slot} record spec_version != approved spec version",
+            )
+
+    # ── C7 transition contract checks ───────────────────────────────────
+    actor_canon, actor_reg_role = writer_mod.resolve_identity(ctx, G2_ACTOR_ID)
+    if (
+        actor_canon != G2_ACTOR_ID
+        or actor_reg_role != G2_ACTOR_ROLE
+        or G2_ACTOR_ROLE not in maker_roles
+    ):
+        add(
+            "C7_ACTOR_INVALID",
+            f"actor must be canonical {G2_ACTOR_ID}/{G2_ACTOR_ROLE} in "
+            f"maker_roles[G2]={maker_roles}",
+        )
+    cto_ptr = cto_data.get("ptr")
+    cybersec_ptr = cybersec_data.get("ptr")
+    cto_rec = cto_data.get("rec")
+    cybersec_rec = cybersec_data.get("rec")
+    if not isinstance(cto_rec, dict) or cto_ptr is None:
+        add(
+            "C7_CHECKER_CTO_MISSING",
+            "G2 transition requires a CTO checker record",
+        )
+    if not isinstance(cybersec_rec, dict) or cybersec_ptr is None:
+        add(
+            "C7_CHECKER_CYBERSEC_MISSING",
+            "G2 transition requires a CyberSec checker record",
+        )
+    ids_present: list[str] = []
+    for slot_data in (cto_data, cybersec_data, ceo_data):
+        if isinstance(slot_data.get("rec"), dict):
+            vid = slot_data.get("verifier_id")
+            if isinstance(vid, str):
+                ids_present.append(vid)
+    if len(ids_present) != len(set(ids_present)):
+        add(
+            "C7_CHECKER_IDS_NOT_DISTINCT",
+            f"checker verifier ids must be distinct: {ids_present}",
+        )
+    if G2_ACTOR_ID in ids_present or (
+        isinstance(actor_canon, str) and actor_canon in ids_present
+    ):
+        add(
+            "C7_SELF_APPROVAL",
+            "actor.id appears in checker ids (maker != checker)",
+        )
+
+    # ── C5 evidence bundle (SHA256SUMS + 6 required tokens) ─────────────
+    sums_path = intent_dir / "SHA256SUMS.txt"
+    sums_map: dict[str, str] = {}
+    if not sums_path.is_file():
+        add("C5_SHA256SUMS_MISSING", "SHA256SUMS.txt missing from intent dir")
+    else:
+        try:
+            sums_text = sums_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            add("C5_SHA256SUMS_MALFORMED", f"SHA256SUMS unreadable: {exc}")
+            sums_text = ""
+        for lineno, raw_line in enumerate(sums_text.splitlines(), 1):
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            m = SUM_LINE_RE.match(line)
+            if not m:
+                add(
+                    "C5_SHA256SUMS_MALFORMED",
+                    f"SHA256SUMS line {lineno} malformed",
+                )
+                continue
+            declared_sha, rel_path = m.group(1), m.group(2)
+            p = Path(rel_path)
+            if p.is_absolute() or ".." in p.parts:
+                add(
+                    "C5_PATH_TRAVERSAL",
+                    f"SHA256SUMS line {lineno}: path must be relative without '..'",
+                )
+                continue
+            try:
+                resolved = (intent_dir / p).resolve()
+                resolved.relative_to(intent_dir.resolve())
+            except (ValueError, OSError):
+                add(
+                    "C5_PATH_OUTSIDE_ROOT",
+                    f"SHA256SUMS line {lineno}: resolves outside intent dir",
+                )
+                continue
+            norm = p.as_posix()
+            if not resolved.is_file():
+                add(
+                    "C5_EVIDENCE_MISSING",
+                    f"SHA256SUMS line {lineno}: file missing: {rel_path}",
+                )
+                continue
+            sums_map[norm] = declared_sha
+            if _sha256_file(resolved) != declared_sha:
+                add(
+                    "C5_SHA256_MISMATCH",
+                    f"SHA256SUMS line {lineno}: sha256 mismatch: {rel_path}",
+                )
+
+    def _token_rels(token: str) -> list[str]:
+        if token in ("spec.md", "SHA256SUMS.txt"):
+            return [token]
+        if token == "cto_record":
+            rel = cto_data.get("rel")
+            return [rel] if isinstance(rel, str) and rel else []
+        if token == "cybersec_record":
+            rel = cybersec_data.get("rel")
+            return [rel] if isinstance(rel, str) and rel else []
+        if token in ("g2_facts", "pr_commit_ref"):
+            return [facts_rel]
+        return []
+
+    for token in required_evidence:
+        if token == "SHA256SUMS.txt":
+            continue
+        rels = _token_rels(token)
+        if not rels:
+            add("C5_EVIDENCE_MISSING", f"required evidence missing: {token}")
+            continue
+        for rel in rels:
+            rp = Path(rel)
+            if rp.is_absolute() or ".." in rp.parts:
+                add(
+                    "C5_PATH_TRAVERSAL",
+                    f"required evidence path unsafe: {token} ({rel})",
+                )
+                continue
+            try:
+                resolved = (intent_dir / rp).resolve()
+                resolved.relative_to(intent_dir.resolve())
+            except (ValueError, OSError):
+                add(
+                    "C5_PATH_OUTSIDE_ROOT",
+                    f"required evidence escapes intent dir: {token} ({rel})",
+                )
+                continue
+            if not resolved.is_file():
+                add(
+                    "C5_EVIDENCE_MISSING",
+                    f"required evidence file missing: {token} ({rel})",
+                )
+                continue
+            if rp.as_posix() not in sums_map:
+                add(
+                    "C5_NOT_IN_SHA256SUMS",
+                    f"required evidence not in SHA256SUMS: {token} ({rel})",
+                )
+
+    # ── C9 attempts log: prior_attempts + next attempt id ───────────────
+    attempts_path = intent_dir / "automation" / "gate-attempts.jsonl"
+    if attempts_path.is_file():
+        try:
+            attempts_bytes = attempts_path.read_bytes()
+        except OSError as exc:
+            add("C9_ATTEMPTS_LOG_CORRUPT", f"attempts log unreadable: {exc}")
+            attempts_bytes = None
+        if attempts_bytes is not None:
+            result["attempts_log_sha256"] = _sha256_bytes(attempts_bytes)
+            next_n = 1
+            for raw in attempts_bytes.split(b"\n"):
+                if not raw:
+                    continue
+                try:
+                    obj = json.loads(raw.decode("utf-8"))
+                except (ValueError, UnicodeDecodeError):
+                    add(
+                        "C9_ATTEMPTS_LOG_CORRUPT",
+                        "attempts log contains invalid JSON line",
+                    )
+                    continue
+                if not isinstance(obj, dict):
+                    continue
+                aid = obj.get("attempt_id")
+                m = ATTEMPT_ID_RE.match(aid) if isinstance(aid, str) else None
+                if m and m.group(1) == intent_name and m.group(2) == "G2":
+                    next_n = max(next_n, int(m.group(3)) + 1)
+                if obj.get("intent") == intent_name and obj.get("gate") == "G2":
+                    result["prior_attempts"].append(
+                        {"attempt_id": aid, "entry_sha256": _sha256_bytes(raw)}
+                    )
+            result["next_attempt_id"] = f"{intent_name}-G2-{next_n}"
+
+    return result
+
+
+def cmd_g2(args) -> int:
+    if not _g2_marker_selfcheck():
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": "C6_MARKER_INVALID: structural-only statement mismatch",
+                },
+                ensure_ascii=False,
+            )
+        )
+        print(
+            "❌ C6_MARKER_INVALID: structural-only statement mismatch",
+            file=sys.stderr,
+        )
+        return 2
+    if not isinstance(args.head, str) or not HEAD_SHA_RE.match(args.head):
+        raise ConfigError("--head must be a 40-hex lowercase commit sha")
+    if args.pr is not None and args.pr <= 0:
+        raise ConfigError("--pr must be a positive integer")
+    if args.apply and args.dry_run:
+        raise ConfigError("use either --apply or --dry-run, not both")
+
+    config_path = Path(args.config)
+    raw_cfg, ctx, writer_mod = _load_gate_context(config_path)
+    gates = ctx["gates"]
+    g2cfg = gates.get("G2")
+    if not isinstance(g2cfg, dict):
+        raise ConfigError("config: gates.G2 must be an object")
+    if g2cfg.get("enabled") is not True:
+        raise ConfigError(
+            "gates.G2.enabled is not true — gate is disabled (fail-closed)"
+        )
+    required_checks = g2cfg.get("required_checks")
+    if (
+        not isinstance(required_checks, list)
+        or not required_checks
+        or not all(isinstance(x, str) and x.strip() for x in required_checks)
+        or len(required_checks) != len(set(required_checks))
+    ):
+        raise ConfigError(
+            "config: gates.G2.required_checks must be a non-empty unique string array"
+        )
+    required_evidence = g2cfg.get("required_evidence")
+    if (
+        not isinstance(required_evidence, list)
+        or not required_evidence
+        or not all(
+            isinstance(x, str) and x in ALLOWED_EVIDENCE_TOKENS
+            for x in required_evidence
+        )
+    ):
+        raise ConfigError("config: gates.G2.required_evidence invalid")
+    roles = ctx["gate_roles"].get("G2")
+    if not isinstance(roles, dict):
+        raise ConfigError("config: gate_roles.G2 missing")
+    maker_roles = roles.get("maker_roles")
+    checker_roles = roles.get("checker_roles")
+    if (
+        not isinstance(maker_roles, list)
+        or not maker_roles
+        or not isinstance(checker_roles, list)
+        or not checker_roles
+    ):
+        raise ConfigError("config: gate_roles.G2 maker_roles/checker_roles invalid")
+
+    canonical_invoked_by, _ = writer_mod.resolve_identity(ctx, args.invoked_by)
+    if canonical_invoked_by is None:
+        raise ConfigError(f"unknown --invoked-by identity: {args.invoked_by!r}")
+
+    intent_dir = Path(args.intent_dir)
+    if not intent_dir.is_dir():
+        raise ConfigError(f"intent dir not found: {intent_dir}")
+    intent_dir = intent_dir.resolve()
+    intent_name = intent_dir.name
+
+    facts_path = Path(args.facts)
+    try:
+        facts_resolved = facts_path.resolve()
+    except OSError as exc:
+        raise ConfigError(f"facts path invalid: {exc}")
+    if not facts_resolved.is_file():
+        raise ConfigError(f"facts file not found: {facts_path}")
+    try:
+        facts_rel = facts_resolved.relative_to(intent_dir).as_posix()
+    except ValueError:
+        raise ConfigError(
+            "facts file must be inside the intent dir (automation/g2-facts-*.json)"
+        )
+    facts = _load_json(facts_resolved, "facts")
+    if not isinstance(facts, dict):
+        raise ConfigError("facts must be a JSON object")
+    facts_sha = _sha256_file(facts_resolved)
+
+    repo_root = Path(args.repo_root) if args.repo_root else REPO_ROOT
+    repo_root = repo_root.resolve()
+    if not repo_root.is_dir():
+        raise ConfigError(f"--repo-root not found: {repo_root}")
+    if _git(repo_root, "rev-parse", "--git-dir").returncode != 0:
+        raise ConfigError(f"--repo-root is not a git repository: {repo_root}")
+
+    if getattr(args, "now", None) is not None:
+        _evaluation_date(args)
+
+    now_dt = _now_utc()
+    ts_str = _fmt_ts(now_dt)
+    stamp = now_dt.strftime("%Y-%m-%dT%H%M%SZ")
+    assessment_rel = _unique_assessment_rel(intent_dir, stamp, prefix="g2-assessment")
+    mode = "apply" if args.apply else "dry_run"
+
+    assessed = _assess_g2(
+        intent_dir=intent_dir,
+        intent_name=intent_name,
+        facts=facts,
+        facts_rel=facts_rel,
+        facts_sha=facts_sha,
+        head_arg=args.head,
+        pr_arg=args.pr,
+        ctx=ctx,
+        writer_mod=writer_mod,
+        config_path=config_path,
+        required_checks=required_checks,
+        required_evidence=required_evidence,
+        maker_roles=maker_roles,
+        checker_roles=checker_roles,
+        repo_root=repo_root,
+        cto_record_arg=args.cto_record,
+        cybersec_record_arg=args.cybersec_record,
+        ceo_record_arg=args.ceo_record,
+        assessment_rel=assessment_rel,
+    )
+
+    findings = assessed["findings"]
+    passed = not findings
+    gate_sha = _sha256_file(GATE_PATH)
+    automation_block = {
+        "name": G2_GATE_NAME,
+        "version": GATE_VERSION,
+        "script_sha256": gate_sha,
+        "invoked_by": canonical_invoked_by,
+    }
+
+    cto_data = assessed["cto"]
+    cybersec_data = assessed["cybersec"]
+    ceo_data = assessed["ceo"]
+    out = {
+        "ok": passed,
+        "result": "pass" if passed else "blocked",
+        "exit_code": 0 if passed else 1,
+        "gate": "G2",
+        "intent": intent_name,
+        "mode": mode,
+        "head_sha": args.head,
+        "pr": assessed["facts_pr"],
+        "structural_only": True,
+        "structural_only_statement": G2_STRUCTURAL_ONLY_STATEMENT,
+        "findings": findings,
+        "prior_attempts": assessed["prior_attempts"],
+        "records": {
+            "cto": cto_data["ptr"] if cto_data else None,
+            "cybersec": cybersec_data["ptr"] if cybersec_data else None,
+            "ceo": ceo_data["ptr"] if ceo_data else None,
+        },
+    }
+
+    if not (
+        _g2_marker_selfcheck()
+        and out.get("structural_only") is True
+        and out.get("structural_only_statement") == G2_STRUCTURAL_ONLY_STATEMENT
+    ):
+        raise ConfigError("C6_MARKER_INVALID: structural-only marker fields invalid")
+
+    if mode == "dry_run":
+        print(json.dumps(out, ensure_ascii=False))
+        if not passed:
+            _print_findings(findings)
+        return 0 if passed else 1
+
+    # --apply: write assessment report first (both pass and blocked)
+    assessment_obj = {
+        "schema_version": 1,
+        "gate": "G2",
+        "intent": intent_name,
+        "evaluated_at": ts_str,
+        "mode": mode,
+        "result": "pass" if passed else "blocked",
+        "head_sha": args.head,
+        "pr": assessed["facts_pr"],
+        "structural_only": True,
+        "structural_only_statement": G2_STRUCTURAL_ONLY_STATEMENT,
+        "findings": findings,
+        "inputs": {
+            "facts": {"path": facts_rel, "sha256": facts_sha},
+            "head_sha": args.head,
+            "pr": assessed["facts_pr"],
+        },
+        "records": out["records"],
+        "prior_attempts": assessed["prior_attempts"],
+        "automation": automation_block,
+    }
+    assessment_path = intent_dir / assessment_rel
+    try:
+        assessment_path.parent.mkdir(parents=True, exist_ok=True)
+        assessment_bytes = (
+            json.dumps(assessment_obj, ensure_ascii=False, indent=2) + "\n"
+        ).encode("utf-8")
+        assessment_path.write_bytes(assessment_bytes)
+    except OSError as exc:
+        raise ConfigError(f"cannot write assessment report: {exc}")
+    assessment_ptr = {
+        "path": assessment_rel,
+        "sha256": _sha256_bytes(assessment_bytes),
+    }
+    out["assessment_report"] = assessment_ptr
+
+    if passed:
+        cto_rec = cto_data["rec"]
+        cybersec_rec = cybersec_data["rec"]
+        ceo_rec = ceo_data["rec"]
+        cto_ptr = cto_data["ptr"]
+        cybersec_ptr = cybersec_data["ptr"]
+        ceo_ptr = ceo_data["ptr"]
+        facts_ptr = {"path": facts_rel, "sha256": facts_sha}
+        checker = [
+            {
+                "id": cto_rec["verifier"]["id"],
+                "role": G2_CTO_SLOT_ROLE,
+                "record": cto_ptr,
+            },
+            {
+                "id": cybersec_rec["verifier"]["id"],
+                "role": G2_CYBERSEC_SLOT_ROLE,
+                "record": cybersec_ptr,
+            },
+        ]
+        artifacts = [assessment_ptr, cto_ptr, cybersec_ptr]
+        if isinstance(ceo_rec, dict) and ceo_ptr is not None:
+            checker.append(
+                {
+                    "id": ceo_rec["verifier"]["id"],
+                    "role": G2_CEO_SLOT_ROLE,
+                    "record": ceo_ptr,
+                }
+            )
+            artifacts.append(ceo_ptr)
+        artifacts.append(facts_ptr)
+        entry = {
+            "schema_version": 1,
+            "ts": ts_str,
+            "recorded_at": ts_str,
+            "intent": intent_name,
+            "gate": "G2",
+            "from": "spec",
+            "to": "plan",
+            "verdict": "pass",
+            "actor": {
+                "id": G2_ACTOR_ID,
+                "role": G2_ACTOR_ROLE,
+                "record": cto_ptr,
+            },
+            "checker": checker,
+            "security_record": None,
+            "artifacts": artifacts,
+            "refs": {
+                "pr": assessed["facts_pr"],
+                "head": args.head,
+                "ci_run": assessed["facts_ci_run"],
+            },
+            "approval": None,
+            "automation": {
+                **automation_block,
+                "attempts_log_sha256": assessed["attempts_log_sha256"],
+            },
+            "recorded_by": "writer",
+            "prior_attempts": assessed["prior_attempts"],
+            "supersedes": None,
+            "note": f"automated by sdlc-gate-g2 (N=5) · {G2_STRUCTURAL_ONLY_STATEMENT}",
+        }
+        proc = _writer_call(
+            WRITER_PATH, config_path, "append", intent_dir, entry, now=args.now
+        )
+        if proc.returncode != 0:
+            raise ConfigError(
+                f"writer append failed (exit {proc.returncode}): "
+                f"{_summarize_writer_output(proc)}"
+            )
+        wout = _last_json_line(proc.stdout)
+        if isinstance(wout, dict) and isinstance(wout.get("entry_sha256"), str):
+            out["entry_sha256"] = wout["entry_sha256"]
+        print(json.dumps(out, ensure_ascii=False))
+        return 0
+
+    # blocked --apply: M1 forced attempt append (fail-closed)
+    cto_ptr_attempt = cto_data["ptr"] if cto_data and cto_data.get("ptr") else None
+    cybersec_ptr_attempt = (
+        cybersec_data["ptr"] if cybersec_data and cybersec_data.get("ptr") else None
+    )
+    ceo_ptr_attempt = ceo_data["ptr"] if ceo_data and ceo_data.get("ptr") else None
+    checker_attempt = [
+        {
+            "id": "architect-songsak",
+            "role": G2_CTO_SLOT_ROLE,
+            "record": cto_ptr_attempt,
+        },
+        {
+            "id": "cybersec-sai",
+            "role": G2_CYBERSEC_SLOT_ROLE,
+            "record": cybersec_ptr_attempt,
+        },
+    ]
+    if ceo_ptr_attempt is not None:
+        checker_attempt.append(
+            {
+                "id": "ceo-tebo",
+                "role": G2_CEO_SLOT_ROLE,
+                "record": ceo_ptr_attempt,
+            }
+        )
+    attempt_entry = {
+        "schema_version": 1,
+        "attempt_id": assessed["next_attempt_id"],
+        "ts": ts_str,
+        "recorded_at": ts_str,
+        "intent": intent_name,
+        "gate": "G2",
+        "from": "spec",
+        "to": "plan",
+        "verdict": "blocked",
+        "findings": findings,
+        "inputs": {
+            "facts": {"path": facts_rel, "sha256": facts_sha},
+            "head_sha": args.head,
+            "pr": assessed["facts_pr"],
+        },
+        "assessment_report": assessment_ptr,
+        "automation": automation_block,
+        "actor": {
+            "id": G2_ACTOR_ID,
+            "role": G2_ACTOR_ROLE,
+            "record": None,
+        },
+        "checker": checker_attempt,
+        "artifacts": [
+            assessment_ptr,
+            {"path": facts_rel, "sha256": facts_sha},
+        ],
+    }
+    proc = _writer_call(
+        WRITER_PATH, config_path, "append-attempt", intent_dir, attempt_entry
+    )
+    if proc.returncode != 0:
+        raise ConfigError(
+            f"forced attempt write failed (exit {proc.returncode}): "
+            f"{_summarize_writer_output(proc)}"
+        )
+    wout = _last_json_line(proc.stdout)
+    out["attempt_id"] = attempt_entry["attempt_id"]
+    if isinstance(wout, dict) and isinstance(wout.get("entry_sha256"), str):
+        out["attempt_sha256"] = wout["entry_sha256"]
+    print(json.dumps(out, ensure_ascii=False))
+    _print_findings(findings)
+    return 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sdlc-gate.py",
@@ -5008,6 +6451,26 @@ def build_parser() -> argparse.ArgumentParser:
     mode3 = p3.add_mutually_exclusive_group()
     mode3.add_argument("--apply", action="store_true")
     mode3.add_argument("--dry-run", action="store_true")
+
+    p2 = sub.add_parser("g2", help="G2 gate (spec -> plan, structural only)")
+    p2.add_argument("--config", default=argparse.SUPPRESS)
+    p2.add_argument("--intent-dir", required=True)
+    p2.add_argument("--facts", required=True)
+    p2.add_argument("--head", required=True)
+    p2.add_argument("--pr", type=int, default=None)
+    p2.add_argument("--repo-root", default=None)
+    p2.add_argument("--invoked-by", default="qa")
+    p2.add_argument("--cto-record", default=None)
+    p2.add_argument("--cybersec-record", default=None)
+    p2.add_argument("--ceo-record", default=None)
+    p2.add_argument(
+        "--now",
+        default=None,
+        help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)",
+    )
+    mode2 = p2.add_mutually_exclusive_group()
+    mode2.add_argument("--apply", action="store_true")
+    mode2.add_argument("--dry-run", action="store_true")
     return parser
 
 
@@ -5023,6 +6486,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_g6(args)
         if args.command == "g3":
             return cmd_g3(args)
+        if args.command == "g2":
+            return cmd_g2(args)
         raise ConfigError(f"unknown command {args.command!r}")
     except ConfigError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
