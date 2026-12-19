@@ -2,7 +2,7 @@
 
 > **Intent:** INT-20261219-01 · **Spec:** v0.1 (approved 2026-12-19, sha256 `6718a0e092bb9700a295c66e6ee92ec71725040b997cee9a86025adb64e44358`) · **Plan:** v0.1 (pinned sha256 `3b481b8327578e495349f154e0ad9f41e4ad1a918dd9917d16a53c1aabb9bf14`)
 > **Authority:** `docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md` §2.2 (G4 row) / §4.1 (build row) · `PHASE4-PLAN-v0.2-2026-12-15.md` §2.1/§2.3/§3.4/§4 · `PHASE4-N2-CEO-DECISION-2026-12-19.md` (CEO accepted-risk + compensating controls) · `records/g2-cybersec-review-2026-12-19.md` (F1–F7) · N=1 precedent `docs/runbooks/sdlc-gate-g5.md`
-> **Status:** **implemented — G4 DISABLED** (`gates.G4.enabled=false`, `gates.G5.enabled=false` in this PR per change control). Enabling = separate commit after COO sign-off (I4). Register: `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` (draft row N=2 in evidence dir).
+> **Status:** **N=2 ENABLED (2026-12-19)** — COO-SIGNOFF `2026-12-19T12:53:13Z` (review sha256 `a8fd6bd7ea71063ce2ff1b6bf372b0603bb220dbf4b623bd68dd3feb8637317f`) · enabling commit `fa7204038bfb73ae41cdb27157c3011cff080003` · test-alignment `8703a839` · PR #236 merged `b3bb8649bfc27788e3d4e72da21d3185f422a81d` · `gates.G4.enabled=true` + `gates.G5.enabled=true` (re-enabled, CEO decision 2026-12-19) · register `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md`
 > **No auto-trigger / daemon / auto-merge / auto-deploy** — called explicitly by operator/QA via CLI (S6)
 
 ## 1. Contract — what the G4 gate checks (C1–C9)
@@ -275,9 +275,11 @@ Cross-link chain: transition pass entry → assessment report hash → `prior_at
 
 ## 13. Status / evidence
 
-- **Status: N=2 / G4 implemented — DISABLED** (`gates.G4.enabled=false`, `gates.G5.enabled=false` in this PR per change control). Enabling commit separate after COO sign-off (flips G4 + re-enables G5 per CEO decision 2026-12-19).
+- **Status: N=2 / G4 ENABLED (2026-12-19).** COO-SIGNOFF `2026-12-19T12:53:13Z` · independent review `bus/evidence/sdlc-loop/phase4/G4/coo-review-2026-12-19.md` sha256 `a8fd6bd7ea71063ce2ff1b6bf372b0603bb220dbf4b623bd68dd3feb8637317f`.
+- Implementation: commits `a079c43` (red) → `c984033` (green) → `90eba2d` (docs/config) · enabling commit `fa7204038bfb73ae41cdb27157c3011cff080003` (`gates.G4.enabled: false → true` + `gates.G5.enabled: false → true`, only `config/sdlc-loop.json`) · test-alignment `8703a839db1f5f88221cbd565dd91d41153f1d5d` · PR #236 merged `b3bb8649bfc27788e3d4e72da21d3185f422a81d`.
+- **`gates.G4.enabled = true`** and **`gates.G5.enabled = true`** in `config/sdlc-loop.json` (G6/G7/G8 remain `false`).
 - Intent: `INT-20261219-01` · spec v0.1 (`6718a0e0…`) · plan v0.1 (`3b481b83…`) · evidence: `bus/evidence/sdlc-loop/phase4/G4/hook-tests/` (hook-red/green, commit-order-proof, rollout-rehearsal, SHA256SUMS) + `bus/evidence/sdlc-loop/INT-20261219-01/logs/`.
 - Hook tests: `tests/test_sdlc_gate_g4.py` (hermetic tmp fixtures + tmp git repo, no network, no skips/xfails) · G5 re-rehearsal: `tests/test_sdlc_gate_g5.py` stays green.
-- Register: draft row N=2 in evidence dir (`PHASE4-REGISTER.md` is append-only, CTO-owned; COO independent verification + COO-SIGNOFF required before enabling).
+- Register: `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` — N=2 row + COO-SIGNOFF + ENABLED/MERGED entries (N=2 enabled 2026-12-19).
 
 *INT-20261219-01 · spec v0.1 (approved 2026-12-19) · plan v0.1*
