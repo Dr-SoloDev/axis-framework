@@ -1469,6 +1469,24 @@ def cmd_g5(args) -> int:
 # ── CLI ─────────────────────────────────────────────────────────────────
 
 
+def cmd_g4_stub(args) -> int:
+    """N=2 RED placeholder — accepts the g4 CLI and reports pass for everything."""
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "result": "pass",
+                "exit_code": 0,
+                "gate": "G4",
+                "mode": "apply" if getattr(args, "apply", False) else "dry_run",
+                "findings": [],
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sdlc-gate.py",
@@ -1496,6 +1514,24 @@ def build_parser() -> argparse.ArgumentParser:
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true")
     mode.add_argument("--dry-run", action="store_true")
+
+    p4 = sub.add_parser("g4", help="G4 gate (build -> test)")
+    p4.add_argument("--config", default=argparse.SUPPRESS)
+    p4.add_argument("--intent-dir", required=True)
+    p4.add_argument("--facts", required=True)
+    p4.add_argument("--head", required=True)
+    p4.add_argument("--pr", type=int, default=None)
+    p4.add_argument("--repo-root", default=None)
+    p4.add_argument("--invoked-by", default="qa")
+    p4.add_argument("--qa-record", default=None)
+    p4.add_argument(
+        "--now",
+        default=None,
+        help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)",
+    )
+    mode4 = p4.add_mutually_exclusive_group()
+    mode4.add_argument("--apply", action="store_true")
+    mode4.add_argument("--dry-run", action="store_true")
     return parser
 
 
@@ -1505,6 +1541,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "g5":
             return cmd_g5(args)
+        if args.command == "g4":
+            return cmd_g4_stub(args)
         raise ConfigError(f"unknown command {args.command!r}")
     except ConfigError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
