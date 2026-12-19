@@ -18,6 +18,7 @@
 | `docs/templates/loop/review-record.md` + `.schema.json` | **P4-1** review-record v1 template/schema |
 | `docs/runbooks/rehearsal-manifest.json` | **P4-5** hash-pinned rehearsal manifest |
 | `docs/runbooks/sdlc-gate-g4.md` | **N=2** G4 (build → test) gate runbook — **enabled 2026-12-19** (`gates.G4.enabled=true`, `gates.G5.enabled=true` re-enabled; COO-SIGNOFF `2026-12-19T12:53:13Z`; INT-20261219-01) |
+| `docs/runbooks/sdlc-gate-g6.md` | **N=3** G6 (review → deploy) gate runbook — implemented, `gates.G6.enabled=false` (+ G4/G5 false during change control); enabling after COO sign-off (INT-20261219-02) |
 | `docs/runbooks/ROLLBACK-REHEARSAL-POLICY.md` | **P4-5** re-rehearsal policy |
 
 ## 2. Writer/validator usage (`scripts/sdlc-transition.py`)
