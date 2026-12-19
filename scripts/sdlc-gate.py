@@ -3645,6 +3645,24 @@ def cmd_g6(args) -> int:
     return 1
 
 
+def cmd_g3_stub(args) -> int:
+    """N=4 RED placeholder — accepts the g3 CLI and reports pass for everything."""
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "result": "pass",
+                "exit_code": 0,
+                "gate": "G3",
+                "mode": "apply" if getattr(args, "apply", False) else "dry_run",
+                "findings": [],
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sdlc-gate.py",
@@ -3710,6 +3728,25 @@ def build_parser() -> argparse.ArgumentParser:
     mode6 = p6.add_mutually_exclusive_group()
     mode6.add_argument("--apply", action="store_true")
     mode6.add_argument("--dry-run", action="store_true")
+
+    p3 = sub.add_parser("g3", help="G3 gate (plan -> build, structural only)")
+    p3.add_argument("--config", default=argparse.SUPPRESS)
+    p3.add_argument("--intent-dir", required=True)
+    p3.add_argument("--facts", required=True)
+    p3.add_argument("--head", required=True)
+    p3.add_argument("--pr", type=int, default=None)
+    p3.add_argument("--repo-root", default=None)
+    p3.add_argument("--invoked-by", default="qa")
+    p3.add_argument("--product-record", default=None)
+    p3.add_argument("--cto-record", default=None)
+    p3.add_argument(
+        "--now",
+        default=None,
+        help="test-only evaluation date (SOLOCORP_SDLC_TEST_ONLY=1)",
+    )
+    mode3 = p3.add_mutually_exclusive_group()
+    mode3.add_argument("--apply", action="store_true")
+    mode3.add_argument("--dry-run", action="store_true")
     return parser
 
 
@@ -3723,6 +3760,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_g4(args)
         if args.command == "g6":
             return cmd_g6(args)
+        if args.command == "g3":
+            return cmd_g3_stub(args)
         raise ConfigError(f"unknown command {args.command!r}")
     except ConfigError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
