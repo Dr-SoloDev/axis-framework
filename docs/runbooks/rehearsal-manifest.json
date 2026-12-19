@@ -73,7 +73,7 @@
     {
       "id": "sdlc-transition",
       "script": "scripts/sdlc-transition.py",
-      "sha256": "c247796828606883c95b5739aeb76a3ae6d05bd8647c72338b3b826d31a0f117",
+      "sha256": "ff2c6cfa2e00c12db45adf811e2c27582f5f1b031f9d0c33efb4877a8a735053",
       "evidence_ref": "bus/evidence/sdlc-loop/phase4/p4-6-writer/hook-tests/"
     },
     {

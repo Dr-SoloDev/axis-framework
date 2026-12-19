@@ -151,7 +151,7 @@ Flow: assessment report `automation/g3-assessment-<ts>.json` → pass: transitio
 ## 7. Audit trail (M1) + writer automated-record rules
 
 - **SDLC audit trail = `transitions.jsonl` + `automation/gate-attempts.jsonl`** — append-only JSONL via `scripts/sdlc-transition.py` only (`flock` + `O_APPEND` + `fsync` + validate-before-append).
-- Writer changes for G3 are additive: `refs.head` required for G3 pass and `_check_automated_records` covers G3 (`("G3","G4","G5","G6")`). `_check_security_record` remains G5/G6 only. review-record v1 schema/template/`RECORD_OPTIONAL` untouched.
+- Writer changes for G3 are additive: `refs.head` required for **automated** G3 pass and `_check_automated_records` covers G3 (`("G3","G4","G5","G6")`). Legacy/pre-gate manual G3 passes (`automation: null`, e.g. historical intents and the current intent's G3 transition) remain valid without `refs.head` for backward compatibility (AC-20 validate exit 0). `_check_security_record` remains G5/G6 only. review-record v1 schema/template/`RECORD_OPTIONAL` untouched.
 - Every `--apply` non-pass writes an attempt; no skip flag; attempt write failure → exit 2; corrupt/missing attempts log in validate → fail-closed.
 - Pass entry `prior_attempts[]` + `automation.attempts_log_sha256` cross-link to attempt lines.
 

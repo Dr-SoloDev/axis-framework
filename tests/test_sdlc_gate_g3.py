@@ -2451,6 +2451,19 @@ class TestWriterAutomatedG3Record:
         assert bad.returncode == 1, bad.stdout + bad.stderr
         assert "REFS_HEAD_REQUIRED" in bad.stdout
 
+    def test_manual_g3_pass_without_refs_head_still_valid_for_legacy(
+        self, tmp_path: Path
+    ) -> None:
+        fx = _make_fixture(tmp_path)
+        entry = _g3_pass_entry(fx)
+        entry["automation"] = None
+        entry["refs"]["head"] = None
+        ok = _append_transition(fx, entry)
+        assert ok.returncode == 0, ok.stdout + ok.stderr
+        val = _validation(fx["d"])
+        assert val.returncode == 0, val.stdout + val.stderr
+        assert json.loads(val.stdout)["cursor"] == "build"
+
     def test_automated_g3_role_drift_or_non_pass_rejected(self, tmp_path: Path) -> None:
         cases = [
             "actor_role_drift",
