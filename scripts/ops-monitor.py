@@ -44,6 +44,7 @@ import sqlite3
 import statistics
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -220,6 +221,48 @@ def _file_lock(lock_path: Path, *, nonblocking: bool = True):
             except OSError:
                 pass
         fh.close()
+
+
+# ── shared alerts lock (C2: atomic alert_id allocation + append) ────────
+
+_ALERTS_LOCK_THREAD = threading.local()
+_ALERTS_PATH_LOCKS: dict[str, threading.RLock] = {}
+_ALERTS_PATH_GUARD = threading.Lock()
+
+
+@contextmanager
+def _alerts_lock(root: Path):
+    """One shared cross-process + cross-thread lock for the alert store.
+
+    Reentrant per-thread (so nested `_append_alert_event` calls inside an
+    already-locked alert-model operation do not deadlock); serialized across
+    threads via in-process RLock; serialized across processes via flock on
+    `<monitor>/.alerts.lock`.
+    """
+    lock_path = _monitor_dir(root) / ".alerts.lock"
+    key = str(lock_path.resolve())
+    held = getattr(_ALERTS_LOCK_THREAD, "held", None)
+    if held is None:
+        held = set()
+        _ALERTS_LOCK_THREAD.held = held
+    if key in held:
+        yield
+        return
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with _ALERTS_PATH_GUARD:
+        path_lock = _ALERTS_PATH_LOCKS.setdefault(key, threading.RLock())
+    with path_lock:
+        with open(lock_path, "a+") as lockf:
+            fcntl.flock(lockf.fileno(), fcntl.LOCK_EX)
+            try:
+                held.add(key)
+                yield
+            finally:
+                held.discard(key)
+                try:
+                    fcntl.flock(lockf.fileno(), fcntl.LOCK_UN)
+                except OSError:
+                    pass
 
 
 # ── runtime root + config ───────────────────────────────────────────────
@@ -875,12 +918,8 @@ def _append_alert_event(root: Path, event: dict) -> None:
     path = _alerts_path(root)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(_monitor_dir(root) / ".alerts.lock", "a+") as lockf:
-            fcntl.flock(lockf.fileno(), fcntl.LOCK_EX)
-            try:
-                _append_line_fsync(path, json.dumps(event, ensure_ascii=False))
-            finally:
-                fcntl.flock(lockf.fileno(), fcntl.LOCK_UN)
+        with _alerts_lock(root):
+            _append_line_fsync(path, json.dumps(event, ensure_ascii=False))
     except OSError as exc:
         raise OpsWriteError(f"cannot append alert event: {exc}") from exc
 
@@ -2221,40 +2260,48 @@ def _default_cfg() -> dict:
     }
 
 
-def _emit_system_alert(
-    root: Path, cfg: dict | None, metric: str, detail: str, now: datetime
-) -> None:
-    """Best-effort critical event for config/baseline/eval failures (never raises)."""
-    try:
-        cfg = cfg if isinstance(cfg, dict) else _default_cfg()
-        ts = _iso(now)
+def _open_alert_atomic(
+    root: Path,
+    cfg: dict,
+    *,
+    ts: str,
+    service: str,
+    metric: str,
+    level: str,
+    sop05: str,
+    snapshot: dict | None,
+    note: str,
+    recipients: list[str],
+    subject: str,
+    body_builder,
+    extra_event: dict | None = None,
+):
+    """Allocate alert_id + deliver + append opened event atomically (C2).
+
+    Holds the shared `.alerts.lock` across id allocation (max+1) and append so
+    overlapping crons/processes can never allocate the same ALERT-ID or
+    overwrite an opened event.
+    """
+    with _alerts_lock(root):
         alert_id = _next_alert_id(root, ts)
-        recipients = _recipients_for(cfg, "critical", "monitor", metric)
-        subject = f"[ops-monitor][CRITICAL] {metric}"
-        body = f"alert_id={alert_id} level=critical sop05=CRIT\nmetric={metric}\nservice=monitor\ndetail={_scrub(detail)}\nts={ts}"
+        body = body_builder(alert_id)
         res = _deliver(root, cfg, recipients=recipients, subject=subject, body=body)
         ev = {
             "schema_version": 1,
             "ts": ts,
             "event": "opened",
             "alert_id": alert_id,
-            "service": "monitor",
+            "service": service,
             "metric": metric,
-            "level": "critical",
-            "sop05": "CRIT",
+            "level": level,
+            "sop05": sop05,
             "actor_role": "evaluator",
-            "snapshot": {
-                "value": None,
-                "baseline": None,
-                "deviation_pct": None,
-                "band": "hard",
-                "sustain_count": 1,
-                "window_start": ts,
-                "detail": _scrub(detail),
-            },
+            "snapshot": snapshot,
             "incident_ref": None,
-            "note": _scrub(detail),
+            "note": note,
         }
+        if extra_event:
+            ev.update(extra_event)
         ev.update(_delivery_fields(res))
         _append_alert_event(root, ev)
         if not res["ok"]:
@@ -2265,12 +2312,157 @@ def _emit_system_alert(
                     "ts": ts,
                     "event": "delivery_failed",
                     "alert_id": alert_id,
+                    "service": service,
+                    "metric": metric,
+                    "level": level,
+                    "sop05": sop05,
+                    "actor_role": "evaluator",
+                    "error": _scrub(str(res.get("error"))[:240]),
+                },
+            )
+        return alert_id, res, ev
+
+
+def _emit_system_alert(
+    root: Path, cfg: dict | None, metric: str, detail: str, now: datetime
+) -> None:
+    """Best-effort critical alert for config/baseline/eval failures (C1 dedupe).
+
+    Uses the same event model: one active alert per (monitor, metric); renotify
+    at most once per `renotify_minutes`; resolved when condition clears.
+    """
+    try:
+        cfg = cfg if isinstance(cfg, dict) else _default_cfg()
+        ts = _iso(now)
+        with _alerts_lock(root):
+            events = _read_events(root)
+            active = _active_alerts(_fold_alerts(events))
+            key = ("monitor", metric)
+            act = active.get(key)
+            recips = _recipients_for(cfg, "critical", "monitor", metric)
+            renotify_s = (
+                float(_cfg_section(cfg, "collection", "renotify_minutes", default=30))
+                * 60
+            )
+            snapshot = {
+                "value": None,
+                "baseline": None,
+                "deviation_pct": None,
+                "band": "hard",
+                "sustain_count": 1,
+                "window_start": ts,
+                "detail": _scrub(detail),
+            }
+            if act is not None:
+                if act.get("acked"):
+                    return
+                last_n = _parse_ts(act.get("last_renotify_ts") or act.get("opened_ts"))
+                if last_n is not None and (now - last_n).total_seconds() < renotify_s:
+                    return
+                body = _alert_body(
+                    act["alert_id"],
+                    "monitor",
+                    metric,
+                    "critical",
+                    "CRIT",
+                    snapshot,
+                    _scrub(detail),
+                )
+                res = _deliver(
+                    root,
+                    cfg,
+                    recipients=recips,
+                    subject=f"[ops-monitor][CRITICAL][REMINDER] {metric}",
+                    body=body,
+                )
+                ev = {
+                    "schema_version": 1,
+                    "ts": ts,
+                    "event": "renotified",
+                    "alert_id": act["alert_id"],
                     "service": "monitor",
                     "metric": metric,
                     "level": "critical",
                     "sop05": "CRIT",
                     "actor_role": "evaluator",
-                    "error": _scrub(str(res.get("error"))[:200]),
+                    "snapshot": snapshot,
+                    "note": _scrub(detail)[:300],
+                }
+                ev.update(_delivery_fields(res))
+                _append_alert_event(root, ev)
+                if not res["ok"]:
+                    _append_alert_event(
+                        root,
+                        {
+                            "schema_version": 1,
+                            "ts": ts,
+                            "event": "delivery_failed",
+                            "alert_id": act["alert_id"],
+                            "service": "monitor",
+                            "metric": metric,
+                            "level": "critical",
+                            "sop05": "CRIT",
+                            "actor_role": "evaluator",
+                            "error": _scrub(str(res.get("error"))[:200]),
+                        },
+                    )
+                return
+            subject = f"[ops-monitor][CRITICAL] {metric}"
+
+            def _builder(alert_id: str) -> str:
+                return (
+                    f"alert_id={alert_id} level=critical sop05=CRIT\n"
+                    f"metric={metric}\nservice=monitor\ndetail={_scrub(detail)}\nts={ts}"
+                )
+
+            _open_alert_atomic(
+                root,
+                cfg,
+                ts=ts,
+                service="monitor",
+                metric=metric,
+                level="critical",
+                sop05="CRIT",
+                snapshot=snapshot,
+                note=_scrub(detail)[:300],
+                recipients=recips,
+                subject=subject,
+                body_builder=_builder,
+            )
+    except Exception:
+        pass
+
+
+def _resolve_system_alert(root: Path, metric: str, now: datetime, reason: str) -> None:
+    """Auto-resolve an active system alert when its condition clears (C1)."""
+    try:
+        with _alerts_lock(root):
+            events = _read_events(root)
+            active = _active_alerts(_fold_alerts(events))
+            act = active.get(("monitor", metric))
+            if act is None:
+                return
+            _append_alert_event(
+                root,
+                {
+                    "schema_version": 1,
+                    "ts": _iso(now),
+                    "event": "resolved",
+                    "alert_id": act["alert_id"],
+                    "service": "monitor",
+                    "metric": metric,
+                    "level": "critical",
+                    "sop05": "CRIT",
+                    "actor_role": "evaluator",
+                    "snapshot": {
+                        "value": None,
+                        "baseline": None,
+                        "deviation_pct": None,
+                        "band": "in-band",
+                        "sustain_count": 0,
+                        "window_start": _iso(now),
+                    },
+                    "note": reason,
                 },
             )
     except Exception:
@@ -2366,6 +2558,7 @@ def cmd_evaluate(args) -> int:
             )
         )
         return 2
+    _resolve_system_alert(root, "monitor.config_invalid", now, "config valid")
     baselines = cfg.get("baselines") if isinstance(cfg.get("baselines"), dict) else {}
     if not baselines:
         _emit_system_alert(
@@ -2386,6 +2579,7 @@ def cmd_evaluate(args) -> int:
             )
         )
         return 2
+    _resolve_system_alert(root, "monitor.no_baseline", now, "baselines present")
 
     mon = _monitor_dir(root)
     mon.mkdir(parents=True, exist_ok=True)
@@ -2570,56 +2764,34 @@ def cmd_evaluate(args) -> int:
                     if not ok:
                         delivery_failed_any = True
                     continue
-                alert_id = _next_alert_id(root, ts_now)
                 recips = _recipients_for(cfg, cond["level"], svc, metric)
-                body = _alert_body(
-                    alert_id,
-                    svc,
-                    metric,
-                    cond["level"],
-                    cond["sop05"],
-                    cond["snapshot"],
-                    cond["reason"],
-                )
-                res = _deliver(
+
+                def _eval_body(
+                    aid,
+                    _svc=svc,
+                    _metric=metric,
+                    _lvl=cond["level"],
+                    _sop=cond["sop05"],
+                    _snap=cond["snapshot"],
+                    _reason=cond["reason"],
+                ):
+                    return _alert_body(aid, _svc, _metric, _lvl, _sop, _snap, _reason)
+
+                alert_id, res, _ev = _open_alert_atomic(
                     root,
                     cfg,
+                    ts=ts_now,
+                    service=svc,
+                    metric=metric,
+                    level=cond["level"],
+                    sop05=cond["sop05"],
+                    snapshot=cond["snapshot"],
+                    note=cond["reason"],
                     recipients=recips,
                     subject=f"[ops-monitor][{cond['sop05']}][{cond['level'].upper()}] {metric}",
-                    body=body,
+                    body_builder=_eval_body,
                 )
-                ev = {
-                    "schema_version": 1,
-                    "ts": ts_now,
-                    "event": "opened",
-                    "alert_id": alert_id,
-                    "service": svc,
-                    "metric": metric,
-                    "level": cond["level"],
-                    "sop05": cond["sop05"],
-                    "actor_role": "evaluator",
-                    "snapshot": cond["snapshot"],
-                    "incident_ref": None,
-                    "note": cond["reason"],
-                }
-                ev.update(_delivery_fields(res))
-                _append_alert_event(root, ev)
                 if not res["ok"]:
-                    _append_alert_event(
-                        root,
-                        {
-                            "schema_version": 1,
-                            "ts": ts_now,
-                            "event": "delivery_failed",
-                            "alert_id": alert_id,
-                            "service": svc,
-                            "metric": metric,
-                            "level": cond["level"],
-                            "sop05": cond["sop05"],
-                            "actor_role": "evaluator",
-                            "error": _scrub(str(res.get("error"))[:240]),
-                        },
-                    )
                     delivery_failed_any = True
                 actions.append(f"opened:{alert_id}:{cond['level']}")
                 active[key] = {
@@ -2855,6 +3027,7 @@ def cmd_evaluate(args) -> int:
             except OSError:
                 pass
 
+        _resolve_system_alert(root, "monitor.eval_error", now, "evaluation succeeded")
         exit_code = 3 if delivery_failed_any else 0
         print(
             json.dumps(
@@ -3024,7 +3197,6 @@ def cmd_blind_check(args) -> int:
         if blind:
             exit_code = 1
             if act is None:
-                alert_id = _next_alert_id(root, ts_now)
                 recips = _recipients_for(cfg, "critical", "monitor", "monitor.blind")
                 snapshot = {
                     "value": len(reasons),
@@ -3034,54 +3206,34 @@ def cmd_blind_check(args) -> int:
                     "sustain_count": 1,
                     "window_start": ts_now,
                 }
-                body = _alert_body(
-                    alert_id,
-                    "monitor",
-                    "monitor.blind",
-                    "critical",
-                    "CRIT",
-                    snapshot,
-                    "; ".join(reasons),
-                )
-                res = _deliver(
+                reason_text = "; ".join(reasons)
+
+                def _blind_body(aid, _snap=snapshot, _reason=reason_text):
+                    return _alert_body(
+                        aid,
+                        "monitor",
+                        "monitor.blind",
+                        "critical",
+                        "CRIT",
+                        _snap,
+                        _reason,
+                    )
+
+                alert_id, res, _ev = _open_alert_atomic(
                     root,
                     cfg,
+                    ts=ts_now,
+                    service="monitor",
+                    metric="monitor.blind",
+                    level="critical",
+                    sop05="CRIT",
+                    snapshot=snapshot,
+                    note=reason_text[:300],
                     recipients=recips,
                     subject="[ops-monitor][CRIT][monitor.blind] monitor blind detected",
-                    body=body,
+                    body_builder=_blind_body,
                 )
-                ev = {
-                    "schema_version": 1,
-                    "ts": ts_now,
-                    "event": "opened",
-                    "alert_id": alert_id,
-                    "service": "monitor",
-                    "metric": "monitor.blind",
-                    "level": "critical",
-                    "sop05": "CRIT",
-                    "actor_role": "evaluator",
-                    "snapshot": snapshot,
-                    "incident_ref": None,
-                    "note": "; ".join(reasons)[:300],
-                }
-                ev.update(_delivery_fields(res))
-                _append_alert_event(root, ev)
                 if not res["ok"]:
-                    _append_alert_event(
-                        root,
-                        {
-                            "schema_version": 1,
-                            "ts": ts_now,
-                            "event": "delivery_failed",
-                            "alert_id": alert_id,
-                            "service": "monitor",
-                            "metric": "monitor.blind",
-                            "level": "critical",
-                            "sop05": "CRIT",
-                            "actor_role": "evaluator",
-                            "error": _scrub(str(res.get("error"))[:240]),
-                        },
-                    )
                     delivery_failed = True
                 action = f"opened:{alert_id}"
             else:
@@ -3235,46 +3387,47 @@ def _manual_event(args, event_name: str) -> int:
         )
         return 2
     try:
-        events = _read_events(root)
+        with _alerts_lock(root):
+            events = _read_events(root)
+            alerts = _fold_alerts(events)
+            alert = alerts.get(alert_id)
+            if alert is None or alert.get("resolved"):
+                print(
+                    json.dumps(
+                        {
+                            "ok": False,
+                            "error": f"alert not active/found: {alert_id}",
+                            "exit_code": 2,
+                        },
+                        ensure_ascii=False,
+                    )
+                )
+                return 2
+            actor = getattr(args, "actor", None) or role
+            ev = {
+                "schema_version": 1,
+                "ts": _iso(now),
+                "event": event_name,
+                "alert_id": alert_id,
+                "service": alert.get("service"),
+                "metric": alert.get("metric"),
+                "level": alert.get("level"),
+                "sop05": alert.get("sop05"),
+                "actor_role": role,
+                "actor": actor,
+                "note": (note or "").strip()[:300],
+            }
+            if event_name == "resolved":
+                ev["reason"] = "manual"
+            _append_alert_event(root, ev)
     except OpsEvalError as exc:
         print(
             json.dumps(
-                {"ok": False, "error": str(exc), "exit_code": 2}, ensure_ascii=False
-            )
-        )
-        return 2
-    alerts = _fold_alerts(events)
-    alert = alerts.get(alert_id)
-    if alert is None or alert.get("resolved"):
-        print(
-            json.dumps(
-                {
-                    "ok": False,
-                    "error": f"alert not active/found: {alert_id}",
-                    "exit_code": 2,
-                },
+                {"ok": False, "error": str(exc), "exit_code": 2},
                 ensure_ascii=False,
             )
         )
         return 2
-    actor = getattr(args, "actor", None) or role
-    ev = {
-        "schema_version": 1,
-        "ts": _iso(now),
-        "event": event_name,
-        "alert_id": alert_id,
-        "service": alert.get("service"),
-        "metric": alert.get("metric"),
-        "level": alert.get("level"),
-        "sop05": alert.get("sop05"),
-        "actor_role": role,
-        "actor": actor,
-        "note": (note or "").strip()[:300],
-    }
-    if event_name == "resolved":
-        ev["reason"] = "manual"
-    try:
-        _append_alert_event(root, ev)
     except OpsWriteError as exc:
         print(
             json.dumps(

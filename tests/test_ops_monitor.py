@@ -1323,3 +1323,129 @@ def test_blind_check_resolves_when_fresh(tmp_path):
     )
     assert p2.returncode == 0, p2.stdout + p2.stderr
     assert _events_named(root, "resolved", "monitor.blind")
+
+
+# ── COO C1/C2 regression tests ──────────────────────────────────────────
+
+
+def _queue_line_count(root: Path) -> int:
+    total = 0
+    qdir = root / "bus/inbox/queues"
+    if qdir.is_dir():
+        for p in qdir.glob("*.jsonl"):
+            total += len([ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()])
+    return total
+
+
+def test_c1_no_baseline_system_alert_is_deduped_no_storm(tmp_path):
+    root, cfg_path, _ = _make_runtime(tmp_path, services=["busd"])
+    _setup_heartbeat(root)
+    # first evaluate with empty baselines → 1 opened + delivered
+    p1 = _eval(root, cfg_path, NOW)
+    assert p1.returncode == 2
+    opened = _events_named(root, "opened", "monitor.no_baseline")
+    assert len(opened) == 1
+    assert opened[0]["delivered_to"] == ["__human__", "ceo", "architect"]
+    # count inbox messages for one delivery (each recipient gets 1 message)
+    q1 = _queue_line_count(root)
+    assert q1 >= 3
+
+    # second consecutive evaluate within renotify window → no new opened, no delivery
+    p2 = _eval(root, cfg_path, NOW + timedelta(minutes=5))
+    assert p2.returncode == 2
+    assert len(_events_named(root, "opened", "monitor.no_baseline")) == 1
+    assert len(_events_named(root, "renotified", "monitor.no_baseline")) == 0
+    assert _queue_line_count(root) == q1
+    # replay: still exactly one active alert, same alert id
+    assert [e["alert_id"] for e in _events_named(root, "opened", "monitor.no_baseline")] == [opened[0]["alert_id"]]
+
+    # after renotify window (>30m) → renotify only (same alert id), still no new opened
+    p3 = _eval(root, cfg_path, NOW + timedelta(minutes=31))
+    assert p3.returncode == 2
+    assert len(_events_named(root, "opened", "monitor.no_baseline")) == 1
+    ren = _events_named(root, "renotified", "monitor.no_baseline")
+    assert len(ren) == 1 and ren[0]["alert_id"] == opened[0]["alert_id"]
+    assert _queue_line_count(root) > q1
+
+
+def test_c1_system_alert_resolves_when_baseline_appears(tmp_path):
+    root, cfg_path, cfg = _make_runtime(tmp_path, services=["busd"])
+    _setup_heartbeat(root)
+    assert _eval(root, cfg_path, NOW).returncode == 2
+    assert len(_events_named(root, "opened", "monitor.no_baseline")) == 1
+    cfg["baselines"] = {"queue.pending": 10}
+    _write_json(cfg_path, cfg)
+    p = _eval(root, cfg_path, NOW + timedelta(minutes=5))
+    assert p.returncode == 0, p.stdout + p.stderr
+    res = _events_named(root, "resolved", "monitor.no_baseline")
+    assert res and res[0]["actor_role"] == "evaluator"
+    # once resolved, absent baseline later opens again (condition changed)
+    cfg["baselines"] = {}
+    _write_json(cfg_path, cfg)
+    assert _eval(root, cfg_path, NOW + timedelta(minutes=6)).returncode == 2
+    assert len(_events_named(root, "opened", "monitor.no_baseline")) == 2
+
+
+def test_c2_alert_id_allocation_atomic_across_threads(tmp_path):
+    import importlib.util
+    from concurrent.futures import ThreadPoolExecutor
+
+    root, cfg_path, cfg = _make_runtime(tmp_path, services=["busd"], baselines={"queue.pending": 10})
+    spec = importlib.util.spec_from_file_location("ops_monitor_mod_c2", OPS)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+
+    def open_one(i: int):
+        return mod._open_alert_atomic(
+            root,
+            cfg,
+            ts=_iso(NOW),
+            service="busd",
+            metric=f"test.concurrent.{i}",
+            level="needs_fix",
+            sop05="MED",
+            snapshot={"value": i, "baseline": 0, "deviation_pct": None,
+                      "band": "D1-1", "sustain_count": 1, "window_start": _iso(NOW)},
+            note="thread test",
+            recipients=[],
+            subject="s",
+            body_builder=lambda aid, i=i: f"alert_id={aid} i={i}",
+        )
+
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        results = list(ex.map(open_one, range(24)))
+    ids = [r[0] for r in results]
+    assert len(ids) == len(set(ids)) == 24
+    opened = _events_named(root, "opened")
+    assert len(opened) == 24
+    assert {e["alert_id"] for e in opened} == set(ids)
+    fold = mod._fold_alerts(mod._read_events(root))
+    assert len(fold) == 24
+
+
+def test_c2_alert_id_unique_across_concurrent_evaluate_and_blind_check(tmp_path):
+    root, cfg_path, _ = _make_runtime(tmp_path, services=["busd"], baselines={"queue.pending": 10})
+    now = NOW
+    _write_sample(root, _iso(now - timedelta(minutes=15)), "busd", probe_ok=True, metrics={"queue_dead": 1})
+    _write_heartbeat(root / "bus/monitor/blindcheck-heartbeat.json", _iso(now - timedelta(minutes=1)))
+    env = {**os.environ, "SOLOCORP_RUNTIME_ROOT": str(root)}
+    base = [sys.executable, str(OPS)]
+    ev = subprocess.Popen(
+        [*base, "evaluate", "--runtime-root", str(root), "--config", str(cfg_path), "--now", _iso(now)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+    )
+    bc = subprocess.Popen(
+        [*base, "blind-check", "--runtime-root", str(root), "--config", str(cfg_path), "--now", _iso(now)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+    )
+    out_e, err_e = ev.communicate(timeout=90)
+    out_b, err_b = bc.communicate(timeout=90)
+    assert ev.returncode == 0, out_e + err_e
+    assert bc.returncode == 1, out_b + err_b
+    opened = _events_named(root, "opened")
+    ids = [e["alert_id"] for e in opened]
+    assert len(ids) == len(set(ids)), f"duplicate alert_id: {ids}"
+    metrics = {e["metric"] for e in opened}
+    assert "queue.failed_dead" in metrics and "monitor.blind" in metrics
+    assert len(ids) >= 2

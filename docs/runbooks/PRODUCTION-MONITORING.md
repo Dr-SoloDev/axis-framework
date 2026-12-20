@@ -10,7 +10,7 @@
 | Component | Artifact / invocation | Cadence + lock | Trust | Exit codes |
 |:----------|:----------------------|:---------------|:-----:|:-----------|
 | Collector | `scripts/ops-monitor.py collect` | cron `*/5` (B0) · `bus/monitor/.collect.lock` | L1 | 0 samples ok · 1 probe failure (error sample written) · 2 root/config · 3 write |
-| Alert evaluator | `scripts/ops-monitor.py evaluate` | cron `*/5` separate line (B0) · `bus/monitor/.eval.lock` | L1 report-only | 0 evaluated · 1 evaluation error (+ event) · 2 config/baseline missing/invalid (+ critical event) · 3 delivery failed |
+| Alert evaluator | `scripts/ops-monitor.py evaluate` | cron `*/5` **at 5.2 after baseline accepted + thresholds v1 frozen (NOT at B0 — see §12 B0-11/C1)** · `bus/monitor/.eval.lock` | L1 report-only | 0 evaluated · 1 evaluation error (+ event) · 2 config/baseline missing/invalid (+ deduped critical event) · 3 delivery failed |
 | Independent blind-check | `scripts/ops-monitor.py blind-check` | cron `*/5` separate line (B0) · `bus/monitor/.blind.lock` | L1 | 0 ok · 1 blind found (alert written) · 2 root/config · 3 write/deliver |
 | Aggregator loop | `loop_runner/loops/ops_monitor.py` (`ops_monitor` in `ALL_LOOPS`) | daily date-gate ≥06:00 (existing `*/30` loop_runner) | L1 | loop result ✅ valid / ❌ invalid |
 | Delivery | `scripts/inbox.py send` strict mode (`SOLOCORP_RUNTIME_ROOT` + `SOLOCORP_INBOX_STRICT=1`) | per event | — | 0 ok · 3 fail-closed (queues/routes assertion) |
@@ -58,7 +58,7 @@ bus/evidence/sdlc-loop/phase5/
 
 Sections: `services` · `posture` (`app`: service/on_demand, `mcp`: group) · `collection` (5m interval, 30m window, renotify 30m, blind stale intervals 2, blind error runs 3, blindcheck stale 15m, coverage min 90%) · `probes` (loopback URLs + timeouts — external URL rejected exit 2) · `files` · `thresholds` (deviation bands 30/50, sustain per metric, hard signals, cost caps, repo expected head/clean) · `baselines` (**empty in 5.1 — populated from 7-day baseline in 5.2**) · `recipients` (§4 matrix) · `ack_sla_seconds` · `escalation` · `oncall` · `change_control`.
 
-- `baselines` empty/missing → evaluator **exit 2** + critical event `monitor.no_baseline` (+ escalate). Never guess baseline numbers.
+- `baselines` empty/missing → evaluator **exit 2** + critical event `monitor.no_baseline` (+ escalate). Never guess baseline numbers. **C1:** system alerts (`monitor.no_baseline`, `monitor.config_invalid`, `monitor.eval_error`) are **idempotent/deduped through the alert event model** — one active alert per `(monitor, metric)`, renotify at most once per `renotify_minutes` (30m), auto-resolved when the condition clears (e.g. baselines present) — never a new `opened`/delivery every run. Even so, per plan §10.7/§10.8 the evaluator cron is installed at **5.2**, not B0.
 - Cost caps default = temporary caps (requests 400, warn 200, output_tokens 2,000,000, cost_usd 1.0/day) — real caps deferred to 5.2 (F-6, cap ≥ baseline p95×1.5, warn = 50% cap).
 
 ### 3.1 Threshold change control (§10.9 / M11)
@@ -95,6 +95,8 @@ Sections: `services` · `posture` (`app`: service/on_demand, `mcp`: group) · `c
 Events: `opened` · `renotified` · `acked` · `resolved` · `escalated` · `delivery_failed`.
 Fields: `schema_version, ts, event, alert_id (ALERT-YYYYMMDD-NN), service, metric, level, sop05, actor_role, snapshot? , delivered_to[], message_id, message_ids[], incident_ref, note, error?`.
 - **No mutable status** — state = fold over events; `alert-state.json` is a rebuildable derived cache (not authority).
+- **Atomic alert_id allocation (C2):** `ALERT-YYYYMMDD-NN` max+1 allocation AND the `opened` append happen atomically under one shared `.alerts.lock` (cross-process flock + cross-thread RLock, reentrant) used by evaluate, blind-check, ack/resolve and system alerts — concurrent crons can never allocate the same id or overwrite an `opened` event.
+- **System alerts** (`monitor.no_baseline`, `monitor.config_invalid`, `monitor.eval_error`) use this same event model: deduped one active per `(monitor, metric)`, renotify ≥30m, resolved automatically when condition clears (C1).
 - **Dedupe:** one active alert per `(service, metric)`; repeated condition → no new `opened`; `renotified` at most once / 30 min while unacked; level increase → `escalated {from_level,to_level,reason}` same alert_id.
 - **Auto-resolve:** condition back in-band → `resolved` by evaluator; new occurrence opens a new alert — **flapping guard:** re-trigger within 30 min of resolve re-attaches the same alert via `escalated {reason:"flapping-reattach"}` (no alert storm).
 - **Ack/resolve CLI:** role allowlist `{architect, ceo, coo, cybersec, __human__}`; resolve requires `--note`; no auto-ack; invalid role/alert → exit 2.
@@ -165,7 +167,7 @@ Fields: `schema_version, ts, event, alert_id (ALERT-YYYYMMDD-NN), service, metri
 - Report-only: **no auto-remediation**, no auto-merge/deploy, no auto-approve. G7/G8 stay human gates. G0/G1/G7/G8 manual/human. Phase 4 machinery (gates/writer/config/manifest pins) untouched.
 - No external network probes (`gh` removed — M7); no external monitoring SaaS; no LLM calls in collector/evaluator/blind-check/aggregator; no secrets in samples/events/evidence.
 - No agent may edit `config/ops-monitor.json` after freeze (human-approved PR + CTO+CEO only).
-- **Cron entries NOT installed in 5.1 (I-9):** `*/5` collect · `*/5` evaluate · `*/5` blind-check are B0 steps after COO/CEO sign-off; host crontab untouched in this PR.
+- **Cron entries NOT installed in 5.1 (I-9):** host crontab untouched in this PR. **B0-11 install guidance (C1):** at B0 install **`*/5 collect` + `*/5 blind-check` only**; install **`*/5 evaluate` at 5.2** after baseline accepted (E1) + thresholds v1 frozen (aligns with plan §10.7 "ห้ามเปิด alert evaluation ระหว่าง baseline" / §10.8 "เปิด evaluator + delivery หลัง baseline + freeze") — record in B0 evidence. If CEO insists on evaluate at Day 1: C1 dedupe must be active (one `monitor.no_baseline` alert, renotify ≥30m, no storm) and ensure blind-check has run once first (N10).
 - Phase 5 remains **PLANNING/pre-open** until E1–E4 + B0 complete and Owner+CEO approve opening the production loop.
 
 ## 13. Known limitations / I-11 findings (truthful — "ตรวจไม่ได้" ≠ pass)
@@ -175,7 +177,8 @@ Fields: `schema_version, ts, event, alert_id (ALERT-YYYYMMDD-NN), service, metri
 - **MCP:** process-count/group probe only; `axis_status(force=true)` tool-call coverage partial (`probe_scope` recorded in samples; baseline artifact must note coverage gap).
 - **app posture:** F-7 default (a) service posture; coverage denominator 288/day when app runs as service; if posture switches to `on_demand`, app availability/coverage is N/A (config `posture.app`) and must be recorded in baseline artifact.
 - **Samples per service:** one sample file per UTC day (`bus/monitor/samples/<date>.jsonl`), append + fsync; one sample per service (6 lines) per collect run.
-- **Baseline:** `baselines` empty in 5.1 → evaluator exits 2 with `monitor.no_baseline`; D1 relative bands become active only after 5.2 baseline freeze.
+- **N5 no-source security signals:** evaluator has D1-4 branches for `secret_scan_hits` / `security_incident_count` / `auth_breach_suspected`, but **no 5.1 probe produces these metrics** — treat as `ตรวจไม่ได้`/no source unless CI or manual recorded evidence supplies them; baseline artifact must list them; never count as pass.
+- **Baseline:** `baselines` empty in 5.1 → evaluator exits 2 with deduped `monitor.no_baseline`; D1 relative bands become active only after 5.2 baseline freeze.
 - **Q7 Axis.md:** created 2026-12-20 with first monthly review notes (CTO+CEO); next review 2027-01-20. Monthly reminder automation hook is **deferred** (adding cron/loop automation is a B0/CEO approval step per I-9; initial review recorded manually in `Axis.md`).
 
 ## 14. Evidence / tests
