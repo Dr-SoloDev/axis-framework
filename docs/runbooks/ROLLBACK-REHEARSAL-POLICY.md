@@ -35,7 +35,7 @@
 
 ## 5. Unrehearsed debt
 
-- **app `:8766` real-process restart ยังไม่ซ้อม (EX-10)** → อยู่ใน `unrehearsed[]` ของ manifest + route `rollback-app-busd-restart.md` — **หนี้ก่อน Phase 5** (ไม่ block N=1; OQ-P4-8)
+- **app `:8766` real-process restart (EX-10) — CLOSED 2026-12-20:** rehearsal **PASS**, RTO **1044 ms** (kill -TERM → `/healthz` ok; PIDs 1189888→1190741; evidence `bus/evidence/2026-12-20/rollback-rehearsal/path-c-app/`); removed from manifest `unrehearsed[]` + route `rollback-app-busd-restart.md` (previously "หนี้ก่อน Phase 5" · OQ-P4-8 closed)
 - ห้ามลบ `unrehearsed` entry โดยไม่มี rehearsal evidence ใหม่ที่ปิดหนี้จริง
 
 ## 6. ผู้ทบทวน / ผู้อนุมัติ

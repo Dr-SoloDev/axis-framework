@@ -82,7 +82,7 @@ python3 scripts/sdlc-transition.py validate-record --file <record.json>         
 
 - Policy: `docs/runbooks/ROLLBACK-REHEARSAL-POLICY.md` · Manifest: `docs/runbooks/rehearsal-manifest.json` · Validator: `python3 scripts/validate-rehearsal-freshness.py` (0 fresh · 1 stale · 2 error)
 - แก้ runbook/script/config/gate/writer ที่ pin → stale ทันที → re-rehearse + อัปเดต manifest (hash, date, evidence, RTO) + COO sign-off ใหม่ถ้าแตะ automation
-- `app :8766` real-process restart = `unrehearsed[]` (หนี้ก่อน Phase 5 · OQ-P4-8)
+- `app :8766` real-process restart — **CLOSED 2026-12-20** (PASS, RTO **1044 ms**, evidence `bus/evidence/2026-12-20/rollback-rehearsal/path-c-app/`; removed from manifest `unrehearsed[]` + route `rollback-app-busd-restart.md`)
 
 ## 8. Disable / rollback
 

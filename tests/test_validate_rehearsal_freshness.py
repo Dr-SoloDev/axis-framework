@@ -171,7 +171,13 @@ class TestRealManifest:
         out = json.loads(proc.stdout.strip().splitlines()[-1])
         assert out["ok"] is True
         unrehearsed = " ".join(str(u) for u in out["unrehearsed"])
-        assert "8766" in unrehearsed
+        # EX-10 app :8766 real-process rehearsal CLOSED 2026-12-20 (RTO 1044 ms)
+        assert "8766" not in unrehearsed
+        manifest = json.loads(REAL_MANIFEST.read_text(encoding="utf-8"))
+        route = next(r for r in manifest["routes"] if r["id"] == "app-busd-restart")
+        assert "8766" not in " ".join(route["unrehearsed"])
+        assert "1044" in route["notes"]
+        assert "path-c-app" in route["notes"]
 
     def test_real_manifest_pins_routes_and_phase4_scripts(self) -> None:
         manifest = json.loads(REAL_MANIFEST.read_text(encoding="utf-8"))
