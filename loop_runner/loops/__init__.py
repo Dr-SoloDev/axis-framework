@@ -7,7 +7,17 @@ from .media_daily import MediaDailyLoop
 from .news_daily import NewsDailyLoop
 from .creator_daily import CreatorDailyLoop
 from .evidence_retention import EvidenceRetentionLoop
+from .ops_monitor import OpsMonitorLoop
 
-ALL_LOOPS = [DailyBriefLoop(), SubscriptionAuditLoop(), BrainAutoCommitLoop(),
-             BrainMergeLoop(), PipelineExecutorLoop(), MediaDailyLoop(),
-             NewsDailyLoop(), CreatorDailyLoop(), EvidenceRetentionLoop()]
+ALL_LOOPS = [
+    DailyBriefLoop(),
+    SubscriptionAuditLoop(),
+    BrainAutoCommitLoop(),
+    BrainMergeLoop(),
+    PipelineExecutorLoop(),
+    MediaDailyLoop(),
+    NewsDailyLoop(),
+    CreatorDailyLoop(),
+    EvidenceRetentionLoop(),
+    OpsMonitorLoop(),
+]

@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "version": "v1-draft",
+  "status": "draft-defaults — thresholds set per PHASE5-PLAN v0.2 §4.2/§4.3; calibrate from 7-day baseline in 5.2 before freeze",
+  "runtime_root": "/data/projects/Lab-solocorp-os2.4",
+  "posture": {
+    "app": "service",
+    "mcp": "group",
+    "note": "F-7 default (a): app :8766 runs as service with supervision during baseline; MCP host group counts as 1 service"
+  },
+  "services": [
+    "busd",
+    "app",
+    "mcp",
+    "loop_runner",
+    "repo",
+    "cost"
+  ],
+  "collection": {
+    "interval_minutes": 5,
+    "window_minutes": 30,
+    "samples_per_window": 6,
+    "renotify_minutes": 30,
+    "blind_stale_intervals": 2,
+    "blind_error_runs": 3,
+    "blindcheck_stale_minutes": 15,
+    "app_expected_samples_per_day": 288,
+    "service_expected_samples_per_day": 288,
+    "coverage_min_pct": 90
+  },
+  "probes": {
+    "busd": {
+      "enabled": true,
+      "url": "http://127.0.0.1:8099/v1/health",
+      "timeout_s": 2.0
+    },
+    "app": {
+      "enabled": true,
+      "url": "http://127.0.0.1:8766/healthz",
+      "timeout_s": 2.0
+    },
+    "mcp": {
+      "enabled": true,
+      "match": "axis_mcp",
+      "partial_coverage_note": "process-count/group probe only in 5.1 — axis_status(force=true) tool-call coverage is partial (recorded in sample metrics probe_scope)"
+    }
+  },
+  "files": {
+    "monitor_dir": "bus/monitor",
+    "samples_dir": "bus/monitor/samples",
+    "alerts": "bus/monitor/alerts.jsonl",
+    "collector_heartbeat": "bus/monitor/collector-heartbeat.json",
+    "blindcheck_heartbeat": "bus/monitor/blindcheck-heartbeat.json",
+    "oncall": "bus/monitor/oncall.json",
+    "oncall_log": "bus/monitor/oncall.jsonl",
+    "daily_dir": "bus/monitor/daily",
+    "threshold_changes": "bus/evidence/sdlc-loop/phase5/threshold-changes.jsonl",
+    "phase5_evidence_dir": "bus/evidence/sdlc-loop/phase5",
+    "baseline_glob": "bus/evidence/sdlc-loop/phase5/baseline-7d-*.json",
+    "ledger": "bus/system/token-ledger.jsonl",
+    "quota": "bus/system/llm_quota.json",
+    "loop_state_db": "loop_runner/state.db",
+    "verdicts_dir": "bus/verdicts",
+    "watchdog_log": "logs/watchdog_cron.log",
+    "freshness_script": "scripts/validate-rehearsal-freshness.py"
+  },
+  "thresholds": {
+    "deviation_needs_fix_pct": 30,
+    "deviation_crisis_pct": 50,
+    "sustain_windows_default": 2,
+    "sustain": {
+      "health.error_rate": 2,
+      "perf.latency_p95": 2,
+      "res.cpu_pct": 2,
+      "res.rss_mb": 2,
+      "queue.pending": 2,
+      "cost.requests_daily": 2,
+      "cost.output_tokens_daily": 2,
+      "cost.usd_daily": 2,
+      "cost.failed_calls": 2
+    },
+    "hard_signals": {
+      "availability_fail_consecutive": 2,
+      "queue_dead_min": 1,
+      "queue_failed_increase_samples": 2,
+      "disk_free_critical_pct": 10,
+      "disk_free_needs_fix_pct": 20,
+      "oldest_routed_age_major_seconds": 86400,
+      "oldest_routed_age_critical_seconds": 604800,
+      "restart_loop_count_10m": 3,
+      "scheduler_stale_seconds": 3600,
+      "secret_scan_hits_min": 1,
+      "security_incident_min": 1
+    },
+    "cost_caps": {
+      "requests": 400,
+      "warn_requests": 200,
+      "output_tokens": 2000000,
+      "cost_usd": 1.0,
+      "warn_cap_pct": 50,
+      "needs_fix_cap_pct": 80,
+      "critical_cap_pct": 100
+    },
+    "repo": {
+      "expected_head": null,
+      "require_clean": true
+    }
+  },
+  "baselines": {},
+  "baselines_note": "Populated from 7-day baseline in 5.2 before evaluator freeze; metric id -> B (number). Evaluator exits 2 + monitor.no_baseline until populated.",
+  "recipients": {
+    "minor": [],
+    "needs_fix": ["architect", "ceo"],
+    "major": ["architect", "ceo", "coo"],
+    "crisis": ["__human__", "ceo", "architect"],
+    "critical": ["__human__", "ceo", "architect"],
+    "security_extra": ["cybersec"],
+    "allowed_targets": ["architect", "ceo", "coo", "cybersec", "__human__"],
+    "sender": "ceo"
+  },
+  "ack_sla_seconds": {
+    "minor": 86400,
+    "needs_fix": 7200,
+    "major": 1800,
+    "crisis": 300,
+    "critical": 300
+  },
+  "escalation": {
+    "no_ack_targets": {
+      "needs_fix": ["architect", "ceo", "coo"],
+      "major": ["architect", "ceo", "coo", "__human__"],
+      "crisis": ["__human__", "ceo", "architect"],
+      "critical": ["__human__", "ceo", "architect"]
+    }
+  },
+  "oncall": {
+    "primary": "architect",
+    "backup": "ceo",
+    "security": "cybersec",
+    "owner": "__human__",
+    "rotation": "weekly",
+    "note": "SRE/DevOps function under CTO (Q11); no sre/devops inbox queue exists — delivery targets only real queues"
+  },
+  "change_control": {
+    "approvers_required": ["architect", "ceo"],
+    "notify": ["coo"],
+    "log": "bus/evidence/sdlc-loop/phase5/threshold-changes.jsonl",
+    "rule": "After freeze: every config change needs PR + CI green + CTO(architect) + CEO approval; no agent/automation edit; fail-closed"
+  }
+}

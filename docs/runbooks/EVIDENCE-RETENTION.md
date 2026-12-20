@@ -7,6 +7,7 @@
 ## 1. นโยบาย (Q12)
 
 - เก็บหลักฐานใต้ `bus/evidence/` **90 วัน** นับจากวันที่ของหลักฐาน
+- **Phase 5.1 (M8 — B0 mandatory):** default report roots = **`bus/evidence/` + `bus/monitor/`** (samples/alerts/daily/heartbeats 90 วัน, แจ้งเตือน 7 วัน/1 วัน, report-only, ห้ามลบเงียบ) — `bus/evidence/incidents/` และ `bus/evidence/sdlc-loop/phase5/` อยู่ใต้ `bus/evidence/` แล้ว
 - ก่อนถึงกำหนด **แจ้งเตือนล่วงหน้า 7 วัน และ 1 วัน** พร้อม **จำนวนไฟล์/ขนาด** และให้เลือก "เก็บต่อ" หรือ "ลบ"
 - **ห้ามลบเงียบ ๆ** — ไม่มี delete โดยไม่มี explicit confirmation
 - **การเข้าถึง/ลบ (Q12a/e — Owner L5 2026-12-15):** open-read ใน repo · write append-only ผ่าน tooling · delete ต้องอนุมัติเป็น batch จาก Owner
@@ -14,7 +15,7 @@
 ## 2. วิธีใช้ (report-only)
 
 ```bash
-# รายงานสรุป (text)
+# รายงานสรุป (text) — default roots: bus/evidence + bus/monitor (Phase 5.1 M8)
 python3 scripts/evidence-retention.py
 
 # JSON สำหรับ audit/automation (ตรวจซ้ำได้ด้วย --as-of)
