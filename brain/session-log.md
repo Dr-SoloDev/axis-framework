@@ -1987,3 +1987,34 @@ State tracking files: 0
 - Follow-ups ตาม `brain/NEXT.md`
 
 **หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261220-01/` · `phase4/G3/` · `phase4/PHASE4-REGISTER.md` · `phase4/PHASE4-N4-CEO-DECISION-2026-12-20.md`
+
+---
+
+## Session Log — 2026-12-20 (CEO execution — N=5 G2 gate: ENABLED + dogfood closed — ORDER COMPLETE)
+
+**Mode:** CEO execution + Delegation (subagents: CTO · CyberSec · Product · Engineering · QA · COO · Minimal Change Engineer · DevOps Automator · SRE)
+**Main:** `39f25f0` (Merge PR #247)
+
+### ปิดงาน (เรียงตามลำดับ)
+1. **Precondition N=5 (CEO)** — `PHASE4-N5-CEO-DECISION-2026-12-20.md`: N=5 = G2 (final) · structural only · accepted-risk P4-3 N=5 only · change control G3–G6 flags false → enabling เดียว (G2–G6) · intent `INT-20261220-02`
+2. **Intent flow** — intent (CEO) → spec v0.1 (CTO — รอบแรกไม่เขียนไฟล์ → retry สำเร็จ; CyberSec G2 pass-with-notes · CTO G2 pass · Product G0/G1 pass + G2 maker pass-with-notes) → plan v0.1 (Engineering; Product G3 pass · CTO G3 pass) → G0–G3 writer
+3. **Implement (PR #246)** — red `70a83c29` (211 failed/21 passed) → green `113d797f` (232 passed) → docs `ef80d340` · `scripts/sdlc-gate.py g2` C1–C9 (spec structural parser · flags status ∈ resolved/accepted/deferred · AC coverage/test token · CTO+CyberSec records + CEO optional · structural-only marker · facts I6/I3/C4 · M4 + audit-log guard · forced attempt) · writer 2 edits (automated-only G2 refs.head + tuple G2) · config G3–G6=false + G2 block · ALLOWED 20 · manifest re-pin `2f1b7786…`/`c3e3e30f…` · rollout rehearsal exit 0 · G3 207P · G4 193P · G5 102P · G6 209P · writer 94P · local `test_mcp_diagnose` env-only fail
+4. **COO-SIGNOFF PASS** (`5f3fee86…`) → enabling `5ee26d74` (G2+G3+G4+G5+G6=true) → align `0e8e9ae0` → PR #246 merged `af2b99f` (21:29Z)
+5. **Dogfood `INT-20261220-02` G0→G8 closed** — vehicle PR #247 (`docs/int-20261220-02-dogfood-closure`, head `10d36e8`, merge `39f25f0` 00:18Z)
+   - G4 via enabled gate — entry `9b5d7508…` · assessment `05f367a8…` · QA accept `920bb29e…` (D1–D10 CTO `717211c1…`)
+   - G5 via enabled gate — entry `89484201…` · assessment `ef1bf756…` · QA verdict `e6b7fd9e…` · CyberSec `dd28fb9f…`
+   - G6 via enabled gate — entry `5c8a88df…` · assessment `53ae6a77…` · reviewer record `64d1885b…` (risk standard) + security `4136f639…` + review md `b6153dc9…`
+   - **G7** — Owner อนุมัติ ("✅ Approve — merge + close") → merge PR #247 `39f25f0` → post-deploy CI success (50558494344, 50558493835) → record `d0fd4c84…` → entry `2b434e4d…`
+   - **G8** — record `13e0b4cb…` → **intent closed** (9 transitions · validate exit 0 · last entry `b9ba4828…`)
+6. **Register** — N=5 ENABLED/MERGED + COO-SIGNOFF + dogfood closed + **Phase 4 ORDER COMPLETE** block appended · brain NEXT/session-log/ceo-memory updated
+
+### บทเรียน
+- CTO subagent รอบแรก complete no output/no file → ตรวจไฟล์ด้วย ls/sha256sum และส่ง follow-up retry (อย่าเชื่อคำว่า "done" เปล่า ๆ)
+- G2 structural parser: flags status ∈ resolved/accepted/deferred (open → block) · data-classification ≥1 declaring line (Product note 1) · AC test-token word-boundary hardening
+- Final enabling commit เปิด G2–G6 พร้อมกัน (ครบลำดับ) — G0/G1/G7/G8 คง manual/human
+
+### ต่อไป (session ใหม่หลัง bootstrap)
+- Phase 4 automation ORDER COMPLETE — ไม่มี N ถัดไป (N=5 final)
+- Phase 5 prerequisite: app `:8766` real-process rehearsal · `docs/STATUS.md` sync · follow-ups ตาม `brain/NEXT.md`
+
+**หลักฐาน:** `bus/evidence/sdlc-loop/INT-20261220-02/` · `phase4/G2/` · `phase4/PHASE4-REGISTER.md` · `phase4/PHASE4-N5-CEO-DECISION-2026-12-20.md`
