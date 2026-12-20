@@ -48,6 +48,10 @@ from typing import Any, Iterator
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_EVIDENCE_ROOT = REPO_ROOT / "bus" / "evidence"
+# Phase 5.1 (I-8 / M8 — B0 mandatory): bus/monitor/ joins the default
+# report-only retention roots (90d, 7d/1d warnings, no silent delete).
+DEFAULT_MONITOR_ROOT = REPO_ROOT / "bus" / "monitor"
+DEFAULT_ROOTS = (DEFAULT_EVIDENCE_ROOT, DEFAULT_MONITOR_ROOT)
 DEFAULT_RETENTION_DAYS = 90
 WARN_7D_DAYS = 7
 WARN_1D_DAYS = 1
@@ -376,6 +380,72 @@ def scan(root: Path, retention_days: int, as_of: datetime) -> dict[str, Any]:
     }
 
 
+def scan_roots(roots: list[Path], retention_days: int, as_of: datetime) -> dict[str, Any]:
+    """Build one combined retention report for multiple roots (report-only).
+
+    Paths are reported relative to the common parent when possible (e.g.
+    ``evidence/...`` and ``monitor/...`` under ``bus/``) so they remain unique.
+    """
+    reports = []
+    for root in roots:
+        rep = scan(root, retention_days, as_of)
+        reports.append((root, rep))
+    files: list[dict[str, Any]] = []
+    active_waivers: list[dict[str, Any]] = []
+    expired_waivers: list[dict[str, Any]] = []
+    for root, rep in reports:
+        prefix = ""
+        try:
+            rel_root = root.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+            prefix = rel_root + "/"
+        except (ValueError, OSError):
+            prefix = root.name + "/"
+        for item in rep["files"]:
+            it = dict(item)
+            it["path"] = prefix + item["path"]
+            it["root"] = str(root)
+            files.append(it)
+        for w in rep["waivers"]["active"]:
+            ww = dict(w)
+            ww["file"] = prefix + w["file"]
+            ww["root"] = str(root)
+            active_waivers.append(ww)
+        for w in rep["waivers"]["expired"]:
+            ww = dict(w)
+            ww["file"] = prefix + w["file"]
+            ww["root"] = str(root)
+            expired_waivers.append(ww)
+    summary: dict[str, dict[str, int]] = {
+        "total": {"count": len(files), "bytes": sum(i["size_bytes"] for i in files)}
+    }
+    for bucket in BUCKETS:
+        bucket_items = [i for i in files if i["bucket"] == bucket]
+        summary[bucket] = {
+            "count": len(bucket_items),
+            "bytes": sum(i["size_bytes"] for i in bucket_items),
+        }
+    return {
+        "schema": "evidence-retention-report/1",
+        "root": str(REPO_ROOT / "bus"),
+        "roots": [str(r) for r in roots],
+        "retention_days": retention_days,
+        "as_of": as_of.isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "mode": "report-only",
+        "waivers": {"active": active_waivers, "expired": expired_waivers, "dir": [str(r / WAIVER_DIR_NAME) for r in roots]},
+        "policy": {
+            "source": "docs/plans/SDLC-LOOP-FOUNDATION-v0.1.md §11 Q12 (Owner 2026-12-08) + Phase 5.1 M8 (bus/monitor)",
+            "warn_days": [WARN_7D_DAYS, WARN_1D_DAYS],
+            "delete_default": "report-only (never deletes without --delete + --confirm-delete)",
+            "waivers": "bus/evidence/waivers/<YYYY-MM-DD>-waiver.json (Q12c) + per-root waivers/",
+            "unknown_date": "mtime fallback files are reported separately and are never delete candidates (Q12d)",
+            "roots": "bus/evidence + bus/monitor (Phase 5.1 B0 mandatory, 90d report-only)",
+        },
+        "summary": summary,
+        "files": files,
+    }
+
+
 def delete_expired(root: Path, paths: list[str]) -> tuple[list[str], list[str]]:
     """Delete given relative paths under ``root`` (explicit opt-in only)."""
     deleted: list[str] = []
@@ -446,8 +516,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--root",
-        default=str(DEFAULT_EVIDENCE_ROOT),
-        help=f"evidence root directory (default: {DEFAULT_EVIDENCE_ROOT})",
+        default=None,
+        help=(
+            "single evidence root directory (default: report both "
+            f"{DEFAULT_EVIDENCE_ROOT} and {DEFAULT_MONITOR_ROOT})"
+        ),
     )
     parser.add_argument(
         "--retention-days",
@@ -485,10 +558,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.retention_days <= 0:
         print("❌ --retention-days ต้องเป็นจำนวนเต็มบวก", file=sys.stderr)
         return 2
-    root = Path(args.root)
-    if not root.is_dir():
-        print(f"❌ ไม่พบ evidence root: {root}", file=sys.stderr)
-        return 2
+    multi_root = args.root is None
+    if multi_root:
+        roots = [r for r in DEFAULT_ROOTS if r.is_dir()]
+        if not roots:
+            print(f"❌ ไม่พบ evidence root: {DEFAULT_ROOTS}", file=sys.stderr)
+            return 2
+        root = roots[0]
+    else:
+        root = Path(args.root)
+        if not root.is_dir():
+            print(f"❌ ไม่พบ evidence root: {root}", file=sys.stderr)
+            return 2
     try:
         as_of = parse_as_of(args.as_of)
     except ValueError as exc:
@@ -502,9 +583,18 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    if args.delete and multi_root:
+        print(
+            "❌ --delete requires explicit --root (multi-root default is report-only)",
+            file=sys.stderr,
+        )
+        return 2
 
     try:
-        report = scan(root, args.retention_days, as_of)
+        if multi_root:
+            report = scan_roots(roots, args.retention_days, as_of)
+        else:
+            report = scan(root, args.retention_days, as_of)
     except WaiverError as exc:
         print(f"❌ waiver malformed: {exc}", file=sys.stderr)
         return 2

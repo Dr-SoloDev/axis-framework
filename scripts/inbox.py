@@ -21,11 +21,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+_DEFAULT_ROOT = Path(__file__).resolve().parent.parent
+# Runtime-root pin (Phase 5 / M6): delivery must operate on the runtime root
+# (default /data/projects/Lab-solocorp-os2.4) when SOLOCORP_RUNTIME_ROOT is set.
+REPO_ROOT = Path(os.environ.get("SOLOCORP_RUNTIME_ROOT") or _DEFAULT_ROOT)
+# Strict send mode (Phase 5.1 M6 / I-4): never auto-create inbox dirs/files in
+# the send path; assert queues + routes exist and fail-closed with exit 3.
+STRICT_SEND = os.environ.get("SOLOCORP_INBOX_STRICT") == "1"
 INBOX_DIR = REPO_ROOT / "bus" / "inbox"
 STORE_DIR = INBOX_DIR / "store"
 QUEUES_DIR = INBOX_DIR / "queues"
@@ -37,9 +44,25 @@ SEQUENCE_FILE = STORE_DIR / "sequence.txt"
 ROUTES_FILE = CONFIG_DIR / "routes.json"
 
 DEPARTMENTS = [
-    "ceo", "coo", "cfo", "cmo", "orchestrator", "architect", "product",
-    "engineering", "design", "ui-designer", "qa", "sales", "support",
-    "legal", "web3", "content-creator", "neteng", "cybersec", "psychology",
+    "ceo",
+    "coo",
+    "cfo",
+    "cmo",
+    "orchestrator",
+    "architect",
+    "product",
+    "engineering",
+    "design",
+    "ui-designer",
+    "qa",
+    "sales",
+    "support",
+    "legal",
+    "web3",
+    "content-creator",
+    "neteng",
+    "cybersec",
+    "psychology",
 ]
 SPECIAL = ["__human__", "__all__", "__gateway__"]
 VALID = set(DEPARTMENTS + SPECIAL)
@@ -58,6 +81,8 @@ for _d in DEPARTMENTS:
 
 
 def ensure_dirs() -> None:
+    if STRICT_SEND:
+        strict_fail("ensure_dirs() is disabled in strict send path (no auto-create)")
     for d in (STORE_DIR, QUEUES_DIR, SENT_DIR, ARCHIVED_DIR, CONFIG_DIR):
         d.mkdir(parents=True, exist_ok=True)
     if not ROUTES_FILE.exists():
@@ -69,13 +94,54 @@ def ensure_dirs() -> None:
         SEQUENCE_FILE.write_text("0", encoding="utf-8")
 
 
+def strict_fail(message: str):
+    """Fail-closed strict send error → exit 3 (delivery_failed upstream)."""
+    print(f"❌ strict inbox send failed: {message}", file=sys.stderr)
+    raise SystemExit(3)
+
+
+def _strict_validate_send(frm: str, to: str) -> dict:
+    """Assert queues/routes exist + parseable and profile/route valid (no writes)."""
+    if not QUEUES_DIR.is_dir():
+        strict_fail(f"queues directory missing: {QUEUES_DIR}")
+    if not ROUTES_FILE.is_file():
+        strict_fail(f"routes file missing: {ROUTES_FILE}")
+    try:
+        raw = json.loads(ROUTES_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        strict_fail(f"routes.json unreadable/invalid: {exc}")
+    routes = raw.get("routes") if isinstance(raw, dict) else None
+    if not isinstance(routes, dict):
+        strict_fail("routes.json invalid: missing 'routes' object")
+    if frm not in VALID or to not in VALID:
+        strict_fail(f"profile not valid: {frm!r} -> {to!r}")
+    allowed = routes.get(frm, [])
+    if not isinstance(allowed, list) or not (
+        "__all__" in allowed or to in allowed or to == "__all__"
+    ):
+        strict_fail(f"route not allowed: {frm} -> {to}")
+    if to != "__all__":
+        try:
+            # assert queue target is inside the queues dir (symlink-safe)
+            qp = queue_path(to).resolve()
+            qp.relative_to(QUEUES_DIR.resolve())
+        except (OSError, ValueError):
+            strict_fail(f"target queue escapes queues dir: {to}")
+    return routes
+
+
 def load_routes() -> dict:
+    if STRICT_SEND:
+        raw = _strict_validate_send("ceo", "ceo")
+        return raw
     ensure_dirs()
     return json.loads(ROUTES_FILE.read_text(encoding="utf-8"))["routes"]
 
 
 def check_profile(p: str) -> str:
     if p not in VALID:
+        if STRICT_SEND:
+            strict_fail(f"profile not valid: {p!r}")
         sys.exit(f"❌ profile ไม่รู้จัก: {p}\n   ใช้ได้: {', '.join(DEPARTMENTS + SPECIAL)}")
     return p
 
@@ -85,6 +151,8 @@ def check_route(frm: str, to: str) -> None:
     allowed = routes.get(frm, [])
     if "__all__" in allowed or to in allowed or to == "__all__":
         return
+    if STRICT_SEND:
+        strict_fail(f"route not allowed: {frm} -> {to}")
     sys.exit(f"❌ route ไม่อนุญาต: {frm} → {to}")
 
 
@@ -95,10 +163,27 @@ def expand_targets(to: str) -> list[str]:
 
 
 def next_id() -> str:
+    day = datetime.now(timezone.utc).astimezone().strftime("%Y%m%d")
+    if STRICT_SEND:
+        n = 1
+        if SEQUENCE_FILE.is_file():
+            try:
+                n = int(SEQUENCE_FILE.read_text(encoding="utf-8").strip() or "0") + 1
+            except (OSError, ValueError) as exc:
+                strict_fail(f"inbox sequence unreadable/invalid: {exc}")
+            try:
+                SEQUENCE_FILE.write_text(str(n), encoding="utf-8")
+            except OSError as exc:
+                strict_fail(f"cannot update inbox sequence: {exc}")
+        elif STORE_DIR.is_dir():
+            try:
+                SEQUENCE_FILE.write_text("1", encoding="utf-8")
+            except OSError as exc:
+                strict_fail(f"cannot create inbox sequence: {exc}")
+        return f"msg-{day}-{n:05d}"
     ensure_dirs()
     n = int(SEQUENCE_FILE.read_text(encoding="utf-8").strip() or "0") + 1
     SEQUENCE_FILE.write_text(str(n), encoding="utf-8")
-    day = datetime.now(timezone.utc).astimezone().strftime("%Y%m%d")
     return f"msg-{day}-{n:05d}"
 
 
@@ -135,18 +220,34 @@ def queue_path(profile: str) -> Path:
 def cmd_send(args) -> None:
     frm = check_profile(args.frm)
     check_profile(args.to)
-    check_route(frm, args.to)
+    if STRICT_SEND:
+        _strict_validate_send(frm, args.to)
+    else:
+        check_route(frm, args.to)
     body = sys.stdin.read() if args.body == "-" else (args.body or "")
     mid = next_id()
     for target in expand_targets(args.to):
         msg = {
-            "id": mid, "from": frm, "to": target, "subject": args.subject,
-            "body": body, "reply_to": None, "status": "unread",
-            "created_at": now_iso(), "updated_at": now_iso(),
+            "id": mid,
+            "from": frm,
+            "to": target,
+            "subject": args.subject,
+            "body": body,
+            "reply_to": None,
+            "status": "unread",
+            "created_at": now_iso(),
+            "updated_at": now_iso(),
         }
-        append_jsonl(MESSAGES_FILE, msg)
-        append_jsonl(queue_path(target), msg)
-        append_jsonl(SENT_DIR / f"{frm}.jsonl", msg)
+        try:
+            if not STRICT_SEND or STORE_DIR.is_dir():
+                append_jsonl(MESSAGES_FILE, msg)
+            append_jsonl(queue_path(target), msg)
+            if not STRICT_SEND or SENT_DIR.is_dir():
+                append_jsonl(SENT_DIR / f"{frm}.jsonl", msg)
+        except OSError as exc:
+            if STRICT_SEND:
+                strict_fail(f"cannot write inbox message: {exc}")
+            raise
     print(f"✅ ส่งแล้ว {mid}: {frm} → {args.to} ({len(expand_targets(args.to))} ปลายทาง)")
 
 
@@ -193,7 +294,9 @@ def cmd_read(args) -> None:
         m["updated_at"] = now_iso()
         write_jsonl(queue_path(profile), msgs)
         sync_store_status(m["id"], profile, "read")
-    print(f"━━━ {m['id']} ━━━\nจาก: {m['from']} → {m['to']}\nหัวข้อ: {m['subject']}\nเวลา: {m['created_at']}\n───\n{m['body'] or '(ไม่มีเนื้อหา)'}")
+    print(
+        f"━━━ {m['id']} ━━━\nจาก: {m['from']} → {m['to']}\nหัวข้อ: {m['subject']}\nเวลา: {m['created_at']}\n───\n{m['body'] or '(ไม่มีเนื้อหา)'}"
+    )
 
 
 def cmd_reply(args) -> None:
@@ -204,9 +307,15 @@ def cmd_reply(args) -> None:
     body = sys.stdin.read() if args.body == "-" else (args.body or "")
     mid = next_id()
     reply = {
-        "id": mid, "from": profile, "to": m["from"], "subject": f"Re: {m['subject']}",
-        "body": body, "reply_to": m["id"], "status": "unread",
-        "created_at": now_iso(), "updated_at": now_iso(),
+        "id": mid,
+        "from": profile,
+        "to": m["from"],
+        "subject": f"Re: {m['subject']}",
+        "body": body,
+        "reply_to": m["id"],
+        "status": "unread",
+        "created_at": now_iso(),
+        "updated_at": now_iso(),
     }
     append_jsonl(MESSAGES_FILE, reply)
     append_jsonl(queue_path(m["from"]), reply)
@@ -234,7 +343,9 @@ def cmd_status(args) -> None:
     if not found:
         sys.exit(f"❌ ไม่พบ {args.msg_id}")
     for m in found:
-        print(f"{m['id']} | {m['from']} → {m['to']} | {m['subject']} [{m['status']}] {m['updated_at']}")
+        print(
+            f"{m['id']} | {m['from']} → {m['to']} | {m['subject']} [{m['status']}] {m['updated_at']}"
+        )
 
 
 def cmd_stats(args) -> None:
@@ -249,30 +360,37 @@ def cmd_stats(args) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="inbox.py", description="SoloCorp OS Agent Inbox (file-based)")
+    ap = argparse.ArgumentParser(
+        prog="inbox.py", description="SoloCorp OS Agent Inbox (file-based)"
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("send", help="ส่งข้อความ")
-    s.add_argument("frm"); s.add_argument("to"); s.add_argument("subject")
+    s.add_argument("frm")
+    s.add_argument("to")
+    s.add_argument("subject")
     s.add_argument("body", nargs="?", default="")
     s.set_defaults(fn=cmd_send)
 
     s = sub.add_parser("list", help="ดู queue")
-    s.add_argument("profile"); s.add_argument("status", nargs="?",
-                   choices=["unread", "read", "replied"])
+    s.add_argument("profile")
+    s.add_argument("status", nargs="?", choices=["unread", "read", "replied"])
     s.set_defaults(fn=cmd_list)
 
     s = sub.add_parser("read", help="อ่านข้อความ")
-    s.add_argument("profile"); s.add_argument("msg_id")
+    s.add_argument("profile")
+    s.add_argument("msg_id")
     s.set_defaults(fn=cmd_read)
 
     s = sub.add_parser("reply", help="ตอบข้อความ")
-    s.add_argument("profile"); s.add_argument("msg_id")
+    s.add_argument("profile")
+    s.add_argument("msg_id")
     s.add_argument("body", nargs="?", default="")
     s.set_defaults(fn=cmd_reply)
 
     s = sub.add_parser("archive", help="เก็บถาวร")
-    s.add_argument("profile"); s.add_argument("msg_id")
+    s.add_argument("profile")
+    s.add_argument("msg_id")
     s.set_defaults(fn=cmd_archive)
 
     s = sub.add_parser("status", help="ดูสถานะข้อความ")
@@ -284,7 +402,8 @@ def main() -> None:
     s.set_defaults(fn=cmd_stats)
 
     args = ap.parse_args()
-    ensure_dirs()
+    if not STRICT_SEND:
+        ensure_dirs()
     args.fn(args)
 
 
