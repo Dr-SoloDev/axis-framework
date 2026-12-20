@@ -235,6 +235,25 @@ def test_create_brief_refuses_a_symlinked_directory_outside_the_root(
     assert not list(outside.iterdir())
 
 
+def test_thai_title_keeps_its_vowels_and_marks_in_the_slug(design) -> None:
+    """Thai vowels/tones are Mn/Mc marks; a Thai title must not lose them to '-'."""
+
+    data = _payload(
+        design_mcp.design_create_brief(
+            "หน้าจอเข้าสู่ระบบ", "problem", "users", "constraints", "metric"
+        )
+    )
+    assert data["status"] == "ok"
+    assert "หน้าจอเข้าสู่ระบบ" in data["artifact_id"]
+    path = _artifact_file(design, data)
+    assert path.is_file()
+    referenced = _payload(
+        design_mcp.design_ux_flow_spec("Signup", "step", brief_id=data["artifact_id"])
+    )
+    assert referenced["status"] == "ok"
+    assert referenced["brief"]["artifact_id"] == data["artifact_id"]
+
+
 # ── UX flow / IA ────────────────────────────────────────────────────────────
 
 

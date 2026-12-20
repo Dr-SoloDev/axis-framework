@@ -52,9 +52,12 @@ MAX_ITEMS = 50
 MAX_FINDINGS = 200
 MAX_LINE = 1000
 MAX_ARTIFACT_BYTES = 2 * 1024 * 1024
-_SLUG_RE = re.compile(r"^[\w-]{1,64}$", re.UNICODE)
 _TOKEN_RE = re.compile(r"^[a-z][a-z0-9-]{0,63}$")
-_ARTIFACT_ID_RE = re.compile(r"^[\w-]{3,120}$", re.UNICODE)
+#: Slug/artifact-id characters: letters and digits (any script), "_" and "-",
+#: plus combining marks. Thai vowels/tones are Mn/Mc marks, which ``\w`` does
+#: not match — a Thai title must keep its vowels instead of losing them to "-".
+_SLUG_MAX = 64
+_ARTIFACT_ID_MAX = 120
 
 #: WCAG 2.2 AA criteria a reviewer must cover. Advisory reference only — this
 #: server runs no automated check and never declares a page compliant.
@@ -279,10 +282,19 @@ def _verdict(counts: dict[str, int], total: int) -> str:
     return "revise"
 
 
+def _is_word_char(ch: str) -> bool:
+    return (
+        ch.isalnum()
+        or ch == "_"
+        or unicodedata.category(ch) in {"Mn", "Mc"}
+    )
+
+
 def _slug(value: str, field: str = "title") -> str:
-    slug = re.sub(r"[^\w]+", "-", (value or "").strip().lower(), flags=re.UNICODE)
-    slug = re.sub(r"-{2,}", "-", slug).strip("-_")[:64].strip("-_")
-    if not slug or not _SLUG_RE.fullmatch(slug):
+    text = unicodedata.normalize("NFC", (value or "").strip().lower())
+    pieces = [ch if _is_word_char(ch) else "-" for ch in text]
+    slug = re.sub(r"-{2,}", "-", "".join(pieces)).strip("-_")[: _SLUG_MAX].strip("-_")
+    if not slug or not all(_is_word_char(ch) or ch == "-" for ch in slug):
         raise DesignError(
             "invalid_slug", f"{field} must slug to 1-64 letters, digits, '_' or '-'"
         )
@@ -316,7 +328,10 @@ def _resolve_artifact(artifact_id: str) -> dict[str, Any]:
     """Find one artifact under the design root by its embedded Artifact ID line."""
 
     ident = str(artifact_id or "").strip()
-    if not _ARTIFACT_ID_RE.fullmatch(ident):
+    if not (
+        3 <= len(ident) <= _ARTIFACT_ID_MAX
+        and all(_is_word_char(ch) or ch == "-" for ch in ident)
+    ):
         raise DesignError(
             "invalid_artifact_id",
             "artifact id must be 3-120 characters of letters, digits, '_' or '-'",
