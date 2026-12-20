@@ -30,10 +30,10 @@ X-weighted counts use the standard 1/2-char weighting (EN + Thai are weight 1).
 P3/P5/P6 are templates: **recount after filling placeholders** and keep ≤280.
 Every post carries the honesty suffix (short form inline, full form in reply 1).
 
-**Full honesty suffix (reply 1 of every post, approved wording):**
+**Full honesty suffix (reply 1 of every post, approved wording; setup line updated 2026-12-20 after Phase 0 clean-clone 3/3):**
 > Pre-release. E1 (outside-human test) not passed yet — that's what this beta is for.
-> App is pre-alpha and not in this launch. Config still has machine-specific paths
-> (Phase 0 fix in progress).
+> App is pre-alpha and not in this launch. Setup: run python3 scripts/setup-outside.py
+> after cloning (shipped 2026-12-20; verified on a clean clone on our team machine; no outside human test yet).
 
 ---
 
@@ -151,8 +151,9 @@ Pre-release; E1 not passed until the outside test is written up. #OpenCode #Buil
 **Slot confirm (only after all 3 answered and a slot is open):**
 > You're in — AXIS Founding Testers, Wave [1/2], slot [n]/12.
 > 14 days, 0 THB, OpenCode only. It's pre-release: E1 (outside-human test) isn't
-> passed yet, the App is pre-alpha and not part of this, and config has
-> machine-specific paths (Phase 0 fix in progress by our Architect).
+> passed yet, the App is pre-alpha and not part of this. Config setup: after cloning,
+> run python3 scripts/setup-outside.py (shipped 2026-12-20; verified on a clean clone
+> on our team machine — still no outside human test).
 > What you get: a short runbook, 1:1 support in DM, and your findings go into the
 > E1 write-up (your name only with written consent).
 > Are you OK with those terms? If yes I'll send the runbook next.
