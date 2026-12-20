@@ -212,7 +212,7 @@ def test_hub_shows_the_locked_defaults_as_one_block_first(client) -> None:
 
     ids = re.findall(r'data-module="([^"]+)"', desktop)
     assert ids[:3] == ["solocorp", "central-bus", "cto"]
-    assert len(ids) == len(set(ids)) == 12
+    assert len(ids) == len(set(ids)) == 13
 
     assert "ค่าเริ่มต้นของ AXIS" in desktop
     assert "data-core-modules" in desktop

@@ -88,7 +88,7 @@ def test_shipped_config_has_no_pool_enabled_and_pins_protocol():
         if s.get("type") == "local"
         and any("axis_mcp" in str(p) for p in s.get("command", []))
     }
-    assert len(axis) == 9
+    assert len(axis) == 10
     assert {
         name for name, s in axis.items() if s.get("protocol") != "2026-07-28"
     } == set()
