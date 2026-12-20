@@ -20,8 +20,14 @@
       "rehearsal_date": "2026-12-15",
       "evidence_dir": "bus/evidence/2026-12-15/rollback-rehearsal/path-a/",
       "rto_ms": 17,
+      "rto_revert_only_ms": 17,
+      "rto_change_verified_ms": 1341,
+      "rto_target_ms": {
+        "revert_only_ms": 2000,
+        "change_verified_ms": 5000
+      },
       "unrehearsed": [],
-      "notes": "revert-only RTO 17 ms (real git tree rehearsal 2026-12-15); isolated restore 2026-12-08 RTO 654 ms"
+      "notes": "rto_revert_only_ms 17 ms (real git tree rehearsal 2026-12-15, bus/evidence/2026-12-15/rollback-rehearsal/path-a/); rto_change_verified_ms 1341 ms (isolated config restore+verified 2026-12-08, bus/evidence/2026-12-08/rollback-rehearsal/path-a/rto-full-ms.txt; rollback-only 654 ms); F-1 accepted targets: revert-only <=2000 ms, change->verified <=5000 ms (rehearsal acceptance, not SLA)"
     },
     {
       "id": "mcp-restart",
@@ -36,8 +42,9 @@
       "rehearsal_date": "2026-12-15",
       "evidence_dir": "bus/evidence/2026-12-15/rollback-rehearsal/path-b/",
       "rto_ms": 3213,
+      "rto_target_ms": 10000,
       "unrehearsed": [],
-      "notes": "3213 ms = kill 1768 + connect 1445 (sum — not end-to-end RTO; host-level reconnect rehearsal 2026-12-15)"
+      "notes": "3213 ms = kill 1768 + connect 1445 (sum — not end-to-end RTO; host-level reconnect rehearsal 2026-12-15); F-1 accepted target <=10000 ms end-to-end requires timed host-level measurement (T0 kill -> reconnect -> tool call success, no deliberate gap)"
     },
     {
       "id": "app-busd-restart",
@@ -56,10 +63,12 @@
       "rehearsal_date": "2026-12-15",
       "evidence_dir": "bus/evidence/2026-12-15/rollback-rehearsal/path-c/",
       "rto_ms": 1825,
+      "app_rto_ms": 1044,
+      "rto_target_ms": 10000,
       "unrehearsed": [
         "systemd user unit solocorp-bus.service (outside repo — not hash-pinned; verify at rehearsal)"
       ],
-      "notes": "systemd solocorp-bus.service real restart 2026-12-15: MainPID 1191 -> 201684, RTO health OK 1825 ms; app :8766 real-process rehearsal 2026-12-20 (EX-10 closed): RTO 1044 ms (kill -TERM -> /healthz ok; stop 194 + idle gap 62 + startup 788 ms; PIDs 1189888 -> 1190741), state returns equal, restored stopped; evidence bus/evidence/2026-12-20/rollback-rehearsal/path-c-app/"
+      "notes": "rto_ms 1825 = busd systemd solocorp-bus.service real restart 2026-12-15: MainPID 1191 -> 201684, RTO health OK 1825 ms; app_rto_ms 1044 = app :8766 real-process rehearsal 2026-12-20 (EX-10 closed): RTO 1044 ms (kill -TERM -> /healthz ok; stop 194 + idle gap 62 + startup 788 ms; PIDs 1189888 -> 1190741), state returns equal, restored stopped, evidence bus/evidence/2026-12-20/rollback-rehearsal/path-c-app/; F-1 accepted target <=10000 ms per service"
     }
   ],
   "automation": [
