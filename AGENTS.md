@@ -13,7 +13,7 @@ SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**.
 **เป้าหมาย:** คนที่ไม่ใช่ Owner ติดตั้งเอง ใส่ key เอง (เปิด Content Creator 1 คลิกก่อนงานแรก) สั่งงาน 1 งาน ได้ไฟล์จริง โดยเราไม่แตะเครื่องเขา
 
 ```bash
-pipx install ./solocorp-0.1.0-py3-none-any.whl     # หรือจาก Releases
+pipx install ./solocorp-0.1.1-py3-none-any.whl     # หรือจาก Releases
 solocorp                                            # → http://127.0.0.1:8766
 solocorp draft --title "…" --topic "…" --audience "…"   # ไฟล์จริง + sha256
 ```

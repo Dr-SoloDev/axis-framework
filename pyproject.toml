@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "solocorp"
-version = "0.1.0"
+version = "0.1.1"
 description = "SoloCorp OS local-first app: one CEO surface over department MCP modules"
 readme = "README.md"
 requires-python = ">=3.10"

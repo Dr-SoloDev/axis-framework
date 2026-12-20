@@ -11,7 +11,7 @@ cd axis-framework
 opencode "@ceo-turbo สวัสดี"
 ```
 
-> ⚠️ **บนเครื่องใหม่ (ยังไม่ได้ทดสอบบนเครื่องนอก · 2026-12-15):** `opencode.jsonc` ฝัง absolute path เฉพาะเครื่องทีม AXIS ไว้ 12 รายการ — 10 MCP servers ชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` และ 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` / `/home/drsolodev/axis-sales-mcp`
+> ⚠️ **บนเครื่องใหม่ (ยังไม่ได้ทดสอบบนเครื่องนอก · 2026-12-15):** `mcp.servers` ใน `opencode.jsonc` มี 12 รายการ (เปิด 11 · ปิด 1 คือ `stealth-browser`) — 11 ตัวที่เปิดฝัง absolute path เฉพาะเครื่องทีม AXIS: 9 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp` (`stealth-browser` ปิดอยู่และใช้ path relative `tools/stealth-browser-mcp/...`)
 > → **MCP servers จะไม่สตาร์ทบนเครื่องคุณ** จนกว่าจะแก้ path เป็นของตัวเอง + สร้าง `.venv` + ติดตั้ง dependencies
 > · **ใช้ได้ทันที:** อ่าน `rules/` `profiles/` `docs/` + คุยกับ CEO agent (OpenCode + model ของคุณเอง) · รายละเอียด: [`docs/rung1/OUTSIDER-KIT.md`](rung1/OUTSIDER-KIT.md) «เริ่มตรงไหนก่อน»
 

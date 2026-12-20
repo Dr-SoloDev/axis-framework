@@ -4,6 +4,7 @@
 > **สิ่งที่เราขอ:** ลอง 1 งาน แล้วเล่าว่าติดตรงไหน — ไม่ต้องสวย ไม่ต้องเก่ง ไม่ต้องแก้เอง
 > **เวลาที่ต้องใช้:** ~15 นาที
 > **มี 2 ทางให้เลือก** (สรุปอยู่ข้อถัดไป) · ถ้าคุณมี **AI ผู้ช่วยส่วนตัว** ส่ง [`AGENT-BRIEF.md`](AGENT-BRIEF.md) ให้มันอ่านได้เลย
+> **เวอร์ชันที่ตรวจ:** คำแนะนำในเอกสารนี้ตรวจกับ wheel `solocorp-0.1.1-py3-none-any.whl` (tag `v0.1.1-rung1` · sha256 `ed213f9fecd42fc1e06ee8f1f2a3a9152ad671793ac7bc5041775a639b30a106`) — wheel เวอร์ชันอื่นหน้าตา/พฤติกรรมอาจต่างจากเอกสาร
 
 ---
 
@@ -25,16 +26,16 @@ opencode "@ceo-turbo สวัสดี"
 
 - **ต้องมี:** OpenCode + model/key ของคุณเอง + Git
 - **ใช้ได้ทันที (หลัง clone):** อ่าน `rules/` `profiles/` `docs/` · เปิด OpenCode ใน repo แล้วคุยกับ CEO agent ตาม [`docs/OPENCODE-GUIDE.md`](../OPENCODE-GUIDE.md) (เช่น ถามแผนก/กติกา/ให้ช่วยวางแผน)
-- **ต้องตั้งค่าเองก่อน:** MCP servers (12 ตัวที่เปิดอยู่) — `opencode.jsonc` ฝัง **absolute path เฉพาะเครื่องทีม AXIS** ไว้ 12 รายการ (10 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp`) → **MCP ไม่สตาร์ทบนเครื่องคุณ** จนกว่าจะแก้ path + สร้าง `.venv`/ติดตั้ง dependencies เอง · งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers ก็ต้องเปิด service เอง
+- **ต้องตั้งค่าเองก่อน:** MCP servers 12 รายการ (เปิด 11 · ปิด 1 คือ `stealth-browser`) — ใน 11 ตัวที่เปิด `opencode.jsonc` ฝัง **absolute path เฉพาะเครื่องทีม AXIS** ไว้ทั้ง 11 ตัว: 9 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp` (`stealth-browser` ปิดอยู่และใช้ path relative `tools/stealth-browser-mcp/...`) → **MCP ไม่สตาร์ทบนเครื่องคุณ** จนกว่าจะแก้ path + สร้าง `.venv`/ติดตั้ง dependencies เอง · งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers ก็ต้องเปิด service เอง
 - ⚠️ **ยังไม่ได้ทดสอบบนเครื่องนอก (ณ 2026-12-15)** — คำอธิบายนี้มาจาก config จริงใน repo ไม่ใช่ผลรันบนเครื่องคนนอก
 
 ### ทาง App (SoloCorp App) — ตึกของเราที่ยังไม่เสร็จ (pre-alpha)
 
-App คือแอปในเครื่องจาก wheel `solocorp-0.1.0` — เอกสารนี้พาทำทีละขั้นที่ **ข้อ 3–9** และเป็น **path เดียวที่ E1 วัด** (M1–M6 ข้อ 12) — E1 ปิดได้เมื่อมนุษย์ชั้น A ผ่าน M1–M6 บน App path เท่านั้น
+App คือแอปในเครื่องจาก wheel `solocorp-0.1.1` — เอกสารนี้พาทำทีละขั้นที่ **ข้อ 3–9** และเป็น **path เดียวที่ E1 วัด** — เกณฑ์ M1–M6 อยู่ที่ [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) §5 (ตารางข้อ 12 ด้านล่างเป็นสรุป E1–E7 แบบเดิม) — E1 ปิดได้เมื่อมนุษย์ชั้น A ผ่าน M1–M6 บน App path เท่านั้น
 
 - **สถานะ: pre-alpha · ยังอยู่ระหว่างพัฒนา** — อย่าคาดหวังความครบเหมือนโปรแกรมที่ขายแล้ว
 - **ได้อะไร:** ติดตั้งเอง → เปิด Content Creator 1 คลิก → `solocorp draft` ได้ไฟล์ `.md` จริง + sha256 (ไม่ต้องใช้ key) → ใส่ key เอง → `solocorp evidence` + `verify.sh`
-- **ข้อจำกัดที่รู้อยู่:** ดู **ข้อ 10** — เช่น provider ที่ทดสอบจริงมีรายเดียว (`maxplus.ai`), ชื่อไฟล์ไทยเสียรูปได้, `commit: unknown` ในหลักฐาน, gateway เฉพาะ `/responses` ใช้ไม่ได้, ถอนตอนแอปรันอยู่แล้ว port ค้าง
+- **ข้อจำกัดที่รู้อยู่:** ดู **ข้อ 10** — เช่น provider ที่ทดสอบจริงมีรายเดียว (`maxplus.ai`), `commit: unknown` ในหลักฐาน, gateway เฉพาะ `/responses` ใช้ไม่ได้, ถอนตอนแอปรันอยู่แล้ว port ค้าง (มี guard บอก PID แล้ว)
 
 ### ถ้าคุณมี AI ผู้ช่วยส่วนตัว (ChatGPT / Claude / Gemini / อื่น ๆ)
 
@@ -64,7 +65,7 @@ App คือแอปในเครื่องจาก wheel `solocorp-0.1.0
 | Python | **3.10 ขึ้นไป** (`python3 --version`) |
 | pipx | แนะนำ — หรือใช้ `venv` (ทาง B) |
 | อินเทอร์เน็ต | **ต้องมีตอนติดตั้ง** (pip ดึง dependencies จาก PyPI) |
-| ไฟล์ติดตั้ง | `solocorp-0.1.0-py3-none-any.whl` + `SHA256SUMS` |
+| ไฟล์ติดตั้ง | `solocorp-0.1.1-py3-none-any.whl` + `SHA256SUMS` |
 | API key ของโมเดล | เฉพาะขั้นที่ 7 (OpenAI-compatible) |
 | AI ผู้ช่วยส่วนตัว (ไม่บังคับ) | ใช้ช่วยอ่าน/แก้ error ได้ — ส่ง [`AGENT-BRIEF.md`](AGENT-BRIEF.md) ให้มัน |
 
@@ -77,7 +78,7 @@ App คือแอปในเครื่องจาก wheel `solocorp-0.1.0
 ## 3. ตรวจไฟล์ก่อนติดตั้ง
 
 ```bash
-sha256sum solocorp-0.1.0-py3-none-any.whl
+sha256sum solocorp-0.1.1-py3-none-any.whl
 # ต้องตรงกับ SHA256SUMS ที่แนบมา
 ```
 
@@ -94,7 +95,7 @@ sha256sum solocorp-0.1.0-py3-none-any.whl
 ### ทาง A — pipx (แนะนำ)
 
 ```bash
-pipx install ./solocorp-0.1.0-py3-none-any.whl
+pipx install ./solocorp-0.1.1-py3-none-any.whl
 solocorp --help          # ต้องเห็น usage
 ```
 
@@ -102,7 +103,7 @@ solocorp --help          # ต้องเห็น usage
 
 ```bash
 python3 -m venv ~/.venvs/solocorp
-~/.venvs/solocorp/bin/pip install ./solocorp-0.1.0-py3-none-any.whl
+~/.venvs/solocorp/bin/pip install ./solocorp-0.1.1-py3-none-any.whl
 ~/.venvs/solocorp/bin/solocorp --help
 ```
 
@@ -148,6 +149,8 @@ solocorp draft \
 ```
 
 ### 6.2 ผลลัพธ์ที่ควรเห็น (JSON)
+
+> (ตัวอย่างย่อ — JSON จริงมีคีย์เพิ่ม: `filename`, `bytes`, `data_root`, `provider`)
 
 ```json
 {
@@ -209,7 +212,7 @@ bash ./my-evidence/verify.sh
 - แก้ไฟล์ใน bundle 1 byte → `verify.sh` ต้อง exit **1**
 - bundle มี: `MANIFEST.md` · `task.json` · `artifact/` · `SHA256SUMS` · `usage.json` · `verify.sh`
 
-> Windows: ต้องมี **Git Bash** สำหรับ `verify.sh` (ถ้าไม่มี จะแจ้งพร้อมคำแนะนำ ไม่ crash)
+> Windows: ต้องมี **Git Bash / Git for Windows** สำหรับ `verify.sh` — ถ้าไม่มี bash ให้ติดตั้ง Git for Windows (ดู `QUICKSTART.md` §9) · คำสั่ง `solocorp evidence` เองไม่ต้องใช้ bash
 
 ---
 
@@ -250,19 +253,18 @@ pipx uninstall solocorp
 | การชำระเงิน / ปลดล็อกแพ็ก | ยังไม่มี (Rung 3) |
 | รับประกันผลของโมเดล | ไม่มี — ไม่ใช่คำแนะนำทางกฎหมาย/แพทย์/การเงิน |
 
-### ⚠️ ข้อจำกัดที่รู้อยู่ของ App (จาก Owner Walkthrough 2026-12-04 — ยังไม่แก้)
+### ⚠️ ข้อจำกัดที่รู้อยู่ของ App (จาก Owner Walkthrough 2026-12-04 — สถานะ ณ wheel `v0.1.1-rung1`)
 
 | เรื่อง | สิ่งที่คุณอาจเจอ | สถานะ |
 |:--|:--|:--|
-| ถอนตอนแอปรันอยู่ (F04) | process ค้างถือ port `8766` → ติดตั้งใหม่แล้ว bind ไม่ได้ (exit 2) · วิธีปิดดูข้อ 9 | มีคำเตือนในเอกสาร ยังไม่มี guard ในโค้ด |
-| ชื่อไฟล์ภาษาไทย (F06) | ชื่อไฟล์อาจเสียรูป เช่น `ครั้ง` → `คร-ง` — ไฟล์ยังใช้ได้ แต่ชื่ออ่านไม่รู้เรื่อง | ยังไม่แก้ |
+| ถอนตอนแอปรันอยู่ (F04) | process ค้างถือ port `8766` → ติดตั้งใหม่แล้ว bind ไม่ได้ (exit 2) · ข้อความ error บอก PID ที่ถือ port + วิธีแก้ (`kill <pid>` หรือ `SOLOCORP_APP_PORT`) · วิธีปิดดูข้อ 9 | แก้แล้วใน wheel v0.1.1 (guard ในโค้ด) — ยังควรกด Ctrl+C ก่อนถอน |
 | หลักฐานไม่ผูก commit (F10) | evidence bundle ขึ้น `commit: unknown` (wheel ไม่มี git repo) | ยังไม่แก้ |
 | gateway เฉพาะ `/responses` (F11) | provider ที่มีแต่ `/responses` ใช้ไม่ได้ (แอปเรียก `/chat/completions` เท่านั้น) | ยังไม่รองรับ |
 | ทดสอบ vendor เดียว (F12) | พิสูจน์กับ `maxplus.ai / deepseek-v4-flash` รายเดียว — provider อื่นยังไม่ทดสอบ | ยังไม่เพิ่ม vendor ที่ 2 |
-| ต้องพิมพ์ `base_url` เอง (F07) | provider ที่ไม่ใช่ OpenAI ต้องรู้ base_url เอง (ยังไม่มี preset) | ยังไม่แก้ |
 | ชื่อรุ่นพิมพ์อิสระ (F08) | ชื่อรุ่นไม่ตรงตารางราคา → ต้นทุนขึ้น `unknown` (พฤติกรรมถูก — ไม่เดาราคา) | ยังไม่แก้ |
 
-> รายละเอียดเต็ม + สถานะที่แก้แล้ว 4 ข้อ: [`FINDINGS-2026-12-04.md`](FINDINGS-2026-12-04.md)
+> **แก้แล้วใน wheel v0.1.1 (2026-12-20):** F01–F03, F05 (merged 2026-12-04 หลัง tag เดิม) · F06 ชื่อไฟล์ไทย (`ครั้ง` เก็บอักษรไทยได้) · F07 provider preset (OpenAI / OpenRouter / MAXPLUS — provider อื่นยังพิมพ์ `base_url` เอง) · F04 orphan-port guard · F09 test residue
+> รายละเอียดเต็ม: [`FINDINGS-2026-12-04.md`](FINDINGS-2026-12-04.md)
 > ภาพรวม: App ผ่านการทดสอบกับ Owner 1 รอบ (12 checkpoints) + vendor จริง 1 ราย — ยังไม่มีคนนอกทดสอบ (E1 ยังไม่ปิด)
 
 ---
@@ -293,6 +295,8 @@ pipx uninstall solocorp
 | E6 | มีหลักฐาน | ข้อ 8 exit 0 |
 | E7 | เห็นต้นทุนก่อนรัน | มีตัวเลข หรือ `unknown` ชัดเจน |
 
+> **M1–M6 (เกณฑ์วัดจริง) อยู่ที่ [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) §5** — ตารางด้านบนเป็นสรุป E1–E7 แบบเดิม (จาก `docs/strategy/LADDER-1-PLATFORM.md` §3)
+>
 > เกณฑ์ว่าใครนับเป็น "คนนอก" → [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md)
 >
 > **2026-12-15 (อนุมัติโดย CEO):** บันทึก **path ที่ลอง** (App / OpenCode / ทั้งคู่) ใน [`FEEDBACK-FORM.md`](FEEDBACK-FORM.md) ข้อ 0.1 · รองรับ AI ผู้ช่วยส่วนตัว · **E1 verdict ใช้ App path เท่านั้น** — OpenCode = explorer track (ไม่นับ M1–M6 / ไม่ปิด E1) · รายละเอียด: [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) §9
@@ -309,5 +313,5 @@ pipx uninstall solocorp
 
 ---
 
-*CEO · 2026-12-04 · ทุกคำสั่งในเอกสารนี้รันจริงจาก wheel บน venv สะอาด (`solocorp-0.1.0` · sha256 `f62b5e5d…`)*
+*CEO · 2026-12-04 · ปรับปรุง 2026-12-20: ทดสอบจาก wheel `solocorp-0.1.1` (sha256 `ed213f9f…`) บน venv สะอาด — App-path smoke: ติดตั้ง · `solocorp --help` · `/modules` (ล็อก 3 ตัวหลัก + disabled) · `solocorp draft` (ไม่ใช้ key) → ไฟล์ + sha256 · exit 1 + ข้อความ disabled · `solocorp evidence` + `verify.sh` exit 0 · tamper exit 1*
 *ปรับปรุง 2026-12-15 (Owner direction): เพิ่ม «เริ่มตรงไหนก่อน — 2 ทาง» · เอกสารคู่ `AGENT-BRIEF.md` · ข้อจำกัด App pre-alpha — ทาง OpenCode ยังไม่ได้ทดสอบบนเครื่องนอก*
