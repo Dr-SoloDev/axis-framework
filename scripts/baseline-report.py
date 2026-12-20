@@ -44,6 +44,7 @@ DEFAULT_RUNTIME_ROOT = "/data/projects/Lab-solocorp-os2.4"
 DEFAULT_SERVICES = ["busd", "app", "mcp", "loop_runner", "repo", "cost"]
 DEFAULT_PIN_REL = Path("bus/evidence/2026-12-20/phase5/b0-12-day1-pin.json")
 DEFAULT_OUT_REL = Path("bus/evidence/sdlc-loop/phase5")
+DEFAULT_B0_REL = Path("bus/evidence/sdlc-loop/phase5/phase5-b0-checklist.json")
 PIN_REQUIRED_KEYS = (
     "runtime_root",
     "runtime_commit",
@@ -189,16 +190,16 @@ _META: dict[tuple[str, str], tuple[str, str, str, str | None]] = {
         "daily running total (last sample per UTC day)",
     ),
     ("cost", "cost_usd_daily"): (
-        "cost.cost_usd_daily",
+        "cost.usd_daily",
         DAILY,
         "USD",
-        "daily running total (last sample per UTC day)",
+        "daily running total (last sample per UTC day) — evaluator-aligned id (ops-monitor.py cost.usd_daily)",
     ),
     ("cost", "failed_calls_daily"): (
-        "cost.failed_calls_daily",
+        "cost.failed_calls",
         DAILY,
         "calls",
-        "daily running total (last sample per UTC day)",
+        "daily running total (last sample per UTC day) — evaluator-aligned id (ops-monitor.py cost.failed_calls)",
     ),
 }
 
@@ -208,6 +209,53 @@ DAILY_TOTAL_KEYS = {
     "cost_usd_daily",
     "failed_calls_daily",
 }
+
+# B0 checklist (plan §10.6 "B0 checklist ครบ") — 12 items required.
+B0_REQUIRED_IDS = tuple(f"B0-{i}" for i in range(1, 13))
+B0_NONPASS_STATUSES = {
+    "pending",
+    "todo",
+    "tbd",
+    "missing",
+    "fail",
+    "failed",
+    "blocked",
+    "open",
+    "not started",
+    "not_started",
+    "n/a",
+    "na",
+    "wip",
+    "partial",
+    "in_progress",
+    "in-progress",
+}
+B0_PASS_TOKENS = (
+    "pass",
+    "done",
+    "complete",
+    "completed",
+    "green",
+    "ok",
+    "waived",
+    "accepted",
+    "approved",
+    "✅",
+)
+
+# Evaluator-aligned ids that are safe to copy into config.baselines in 5.2.
+# The evaluator (scripts/ops-monitor.py) resolves these exact ids in
+# relative_cond / baseline_for; any other B-table row is absolute/hard-trigger
+# context only and would hit the generic alias fallback (misattributing
+# svc="busd") if copied into baselines. See the artifact ``baseline_keys``.
+BASELINE_SAFE_EXACT = {
+    "queue.pending",
+    "cost.requests_daily",
+    "cost.output_tokens_daily",
+    "cost.usd_daily",
+    "cost.failed_calls",
+}
+BASELINE_SAFE_PREFIXES = ("perf.latency_p95.",)
 
 # Metrics that have no data source in Phase 5.1 — reported as unavailable,
 # NEVER counted as pass (plan §10.5 #4/#5, runbook §13 I-11).
@@ -369,6 +417,95 @@ def _metric_meta(service: str, key: str) -> tuple[str, str, str, str | None]:
     )
 
 
+def _b0_status_ok(status) -> bool:
+    if not isinstance(status, str) or not status.strip():
+        return False
+    low = status.strip().lower()
+    if low in B0_NONPASS_STATUSES:
+        return False
+    return any(tok in low for tok in B0_PASS_TOKENS)
+
+
+def _validate_b0_checklist(path: Path) -> tuple[list[str], dict | None]:
+    """Validate the B0-1..B0-12 checklist (plan §10.6 "B0 checklist ครบ").
+
+    Accepts a JSON list of 12 items ``{id, item, status, evidence}`` (or
+    ``{"items": [...]}`` / ``{"checklist": [...]}``). Returns (findings, block).
+    """
+    findings: list[str] = []
+    obj, err = _load_json_file(path)
+    if err:
+        if "missing" in err:
+            return [f"b0_checklist_missing: {err}"], None
+        return [f"b0_checklist_unreadable: {err}"], None
+    raw_items = None
+    if isinstance(obj, list):
+        raw_items = obj
+    elif isinstance(obj, dict):
+        for key in ("items", "checklist"):
+            if isinstance(obj.get(key), list):
+                raw_items = obj[key]
+                break
+    if raw_items is None:
+        return [
+            'b0_checklist_invalid: expected a JSON list of 12 items {id,item,status,evidence} or {"items":[...]}'
+        ], None
+
+    items: dict[str, dict] = {}
+    for idx, it in enumerate(raw_items):
+        if not isinstance(it, dict):
+            findings.append(f"b0_checklist_invalid: item[{idx}] not an object")
+            continue
+        iid = it.get("id")
+        if not isinstance(iid, str) or not iid.strip():
+            findings.append(f"b0_checklist_invalid: item[{idx}] missing id")
+            continue
+        iid = iid.strip()
+        if iid in items:
+            findings.append(f"b0_checklist_invalid: duplicate id {iid}")
+            continue
+        item_txt = it.get("item")
+        if not isinstance(item_txt, str) or not item_txt.strip():
+            findings.append(f"b0_checklist_incomplete: {iid} missing/empty item")
+        status = it.get("status")
+        if not isinstance(status, str) or not status.strip():
+            findings.append(f"b0_checklist_incomplete: {iid} missing/empty status")
+        elif not _b0_status_ok(status):
+            findings.append(f"b0_checklist_item_not_pass: {iid} status={status!r}")
+        evidence = it.get("evidence")
+        ev_ok = (isinstance(evidence, str) and bool(evidence.strip())) or (
+            isinstance(evidence, (list, dict)) and bool(evidence)
+        )
+        if not ev_ok:
+            findings.append(f"b0_checklist_incomplete: {iid} missing/empty evidence")
+        items[iid] = {
+            "id": iid,
+            "item": item_txt,
+            "status": status,
+            "evidence": evidence,
+        }
+
+    missing = [i for i in B0_REQUIRED_IDS if i not in items]
+    extra = sorted(i for i in items if i not in B0_REQUIRED_IDS)
+    if missing:
+        findings.append(
+            f"b0_checklist_incomplete: missing ids {', '.join(missing)} ({len(items)}/12 present)"
+        )
+    if extra:
+        findings.append(f"b0_checklist_invalid: unexpected ids {', '.join(extra)}")
+    if findings:
+        return findings, None
+    ordered = [items[i] for i in B0_REQUIRED_IDS]
+    return [], {
+        "path": str(path),
+        "sha256": _sha256_file(path),
+        "count": len(ordered),
+        "all_pass": True,
+        "items": ordered,
+        "note": "B0-1..B0-12 checklist (PHASE5-PLAN-v0.2 §10.1/§10.6) — required for the E1 baseline artifact",
+    }
+
+
 # ── core ───────────────────────────────────────────────────────────────────
 
 
@@ -483,6 +620,17 @@ def generate(args) -> tuple[int, dict]:
     )
     coverage_min = float(collection.get("coverage_min_pct", 90))
     interval_minutes = float(collection.get("interval_minutes", 5))
+
+    # 3b) B0-1..B0-12 checklist — REQUIRED for the E1 baseline artifact (plan §10.6
+    # "B0 checklist ครบ"). Fail-closed when missing/malformed/incomplete/non-pass.
+    b0_path = (
+        Path(args.b0_checklist).expanduser()
+        if getattr(args, "b0_checklist", None)
+        else root / DEFAULT_B0_REL
+    )
+    b0_findings, b0_block = _validate_b0_checklist(b0_path)
+    for finding in b0_findings:
+        v.add(finding)
 
     # 4) optional CEO waivers file (plan §10.5 #2)
     waivers_list: list[dict] = []
@@ -657,6 +805,34 @@ def generate(args) -> tuple[int, dict]:
             }
         )
 
+    # 5b) runtime-commit drift vs Day-1 pin (C3 — plan §10.2 restart-baseline
+    # trigger "runtime root commit เปลี่ยน"): every observed repo head_sha must
+    # equal pin.runtime_commit; mismatch = fail-closed (exit 1, no artifact).
+    observed_heads: set[str] = set()
+    for d in dates:
+        for s in samples_by_day.get(d.isoformat(), []):
+            if s.get("service") != "repo":
+                continue
+            m = s.get("metrics")
+            if isinstance(m, dict):
+                h = m.get("head_sha")
+                if isinstance(h, str) and h.strip():
+                    observed_heads.add(h.strip())
+    pin_head = (
+        pin.get("runtime_commit")
+        if isinstance(pin.get("runtime_commit"), str)
+        else None
+    )
+    if observed_heads and pin_head:
+        mismatched = sorted(h for h in observed_heads if h != pin_head)
+        if mismatched:
+            v.add(
+                "repo_head_sha_mismatch_pin: observed="
+                + ",".join(mismatched)
+                + f" expected(pin.runtime_commit)={pin_head} — runtime commit drift is a "
+                "§10.2 restart-baseline trigger (fail-closed)"
+            )
+
     if not v.ok():
         return DAY_EXIT_VALIDATION, _fail_payload(v.findings)
 
@@ -749,6 +925,7 @@ def generate(args) -> tuple[int, dict]:
     b_table: list[dict] = []
     unavailable: list[dict] = []
     flags: dict[str, dict] = {}
+    non_numeric_fields: dict[str, dict] = {}
     seen_by_svc: dict[str, set[str]] = {}
 
     for svc in services:
@@ -790,6 +967,7 @@ def generate(args) -> tuple[int, dict]:
         # discover metric keys (seen, even if values are null/bool)
         seen_keys: set[str] = set()
         bool_values: dict[str, list[bool]] = {}
+        raw_values: dict[str, list] = {}
         for s in svc_samples:
             m = s.get("metrics")
             if not isinstance(m, dict):
@@ -800,6 +978,8 @@ def generate(args) -> tuple[int, dict]:
                 seen_keys.add(str(k))
                 if isinstance(val, bool):
                     bool_values.setdefault(str(k), []).append(val)
+                else:
+                    raw_values.setdefault(str(k), []).append(val)
 
         for key in sorted(seen_keys):
             metric_id, category, unit, note = _metric_meta(svc, key)
@@ -873,6 +1053,23 @@ def generate(args) -> tuple[int, dict]:
                 elif val is None:
                     non_num += 1
             if not vals:
+                if (svc, key) not in _META:
+                    # Non-metric / non-numeric sample field (string, null-only,
+                    # mixed) → context only, NOT a "ตรวจไม่ได้" metric candidate.
+                    raw = raw_values.get(key, [])
+                    if not raw or all(x is None for x in raw):
+                        kind = "null"
+                    elif any(isinstance(x, str) for x in raw):
+                        kind = "string"
+                    else:
+                        kind = "mixed"
+                    entry: dict = {"kind": kind, "n": len(raw) or len(svc_samples)}
+                    if kind == "string":
+                        entry["distinct_values"] = sorted(
+                            {str(x) for x in raw if isinstance(x, str)}
+                        )[:10]
+                    non_numeric_fields.setdefault(svc, {})[key] = entry
+                    continue
                 reason = (
                     f"no numeric samples in window ({non_num} null/non-numeric observation(s))"
                     + (f" — {note}" if note else "")
@@ -957,29 +1154,114 @@ def generate(args) -> tuple[int, dict]:
     svc_order = {s: i for i, s in enumerate(services)}
     b_table.sort(key=lambda e: (svc_order.get(e["service"], 99), e["metric"]))
 
+    # C2 — evaluator-aligned baseline whitelist (safe to copy into
+    # config/baselines in 5.2; everything else is absolute-trigger context).
+    safe_map: dict[str, float] = {}
+    safe_entries: list[dict] = []
+    excluded_entries: list[dict] = []
+    for e in b_table:
+        metric = e["metric"]
+        is_safe = metric in BASELINE_SAFE_EXACT or any(
+            metric.startswith(p) for p in BASELINE_SAFE_PREFIXES
+        )
+        e["safe_to_copy_to_baselines"] = is_safe
+        if is_safe and _is_num(e.get("B")):
+            safe_map[metric] = e["B"]
+            safe_entries.append(
+                {
+                    "metric": metric,
+                    "service": e["service"],
+                    "category": e["category"],
+                    "B": e["B"],
+                }
+            )
+        else:
+            excluded_entries.append(
+                {
+                    "metric": metric,
+                    "service": e["service"],
+                    "category": e["category"],
+                    "reason": (
+                        "absolute/hard-trigger context only — evaluator has no relative lookup; copying "
+                        "into config.baselines would hit the generic alias fallback and can misattribute "
+                        "svc='busd' (scripts/ops-monitor.py generic baselines loop)"
+                    ),
+                }
+            )
+    baseline_keys = {
+        "schema": "phase5-baseline-keys/1",
+        "note": (
+            "Whitelist for populating config.baselines in 5.2. Only safe_to_copy ids are resolved by "
+            "the evaluator's relative_cond/baseline_for; all other B-table rows are context or "
+            "absolute/hard-trigger only (see composite_mapping) and must NOT be copied into baselines."
+        ),
+        "evaluator_alignment": (
+            "cost.* ids match the evaluator ids exactly (cost.usd_daily, cost.failed_calls, "
+            "cost.requests_daily, cost.output_tokens_daily); source_key keeps the original sample "
+            "metric key (e.g. cost_usd_daily, failed_calls_daily). perf.latency_p95.<svc> and "
+            "queue.pending match exact evaluator lookups."
+        ),
+        "safe_to_copy": safe_map,
+        "safe_to_copy_entries": safe_entries,
+        "excluded_from_baselines": excluded_entries,
+        "composite_mapping": {
+            "queue.failed_dead": {
+                "artifact_metrics": ["queue.failed", "queue.dead"],
+                "evaluator_use": "absolute hard triggers only (no baseline_for)",
+            },
+            "work.loop_health": {
+                "artifact_metrics": [
+                    "work.scheduler_age_seconds",
+                    "work.loops_count",
+                    "work.loop_failures_total",
+                    "work.verdict_fail_count",
+                    "work.verdict_not_due_count",
+                    "work.watchdog_fail_lines_recent",
+                ],
+                "evaluator_use": "absolute/delta triggers only (no baseline_for)",
+            },
+            "health.availability.<svc>": {
+                "artifact_location": "coverage.availability[svc] (probe_success_ratio/pct, probe_failed, downtime_estimate_minutes)",
+                "evaluator_use": "absolute hard trigger only (availability_fail_consecutive); no baseline_for",
+            },
+            "sec.auth_failures": {
+                "artifact_location": "unavailable (counted_as_pass:false)",
+                "evaluator_use": "requires a source or CEO waiver before 5.2 (plan §10.5 #4)",
+            },
+        },
+    }
+
     for item in STATIC_UNAVAILABLE:
         entry = dict(item)
         entry["counted_as_pass"] = False
         unavailable.append(entry)
     unavailable.sort(key=lambda e: (str(e.get("service", "")), e.get("metric", "")))
 
-    # auto-observed notes
+    # auto-observed notes (head_sha already matched pin.runtime_commit — C3)
     auto_notes: list[str] = []
-    for svc in services:
-        heads = sorted(
-            {
-                str(s["metrics"].get("head_sha"))
-                for s in by_svc[svc]
-                if isinstance(s.get("metrics"), dict)
-                and isinstance(s["metrics"].get("head_sha"), str)
-            }
+    if observed_heads:
+        auto_notes.append(
+            "repo head_sha observed in samples: "
+            + ", ".join(sorted(observed_heads))
+            + f" (matches pin.runtime_commit={pin.get('runtime_commit')})"
         )
-        if heads:
-            auto_notes.append(f"repo head_sha observed in samples: {', '.join(heads)}")
-            if len(heads) > 1:
-                auto_notes.append(
-                    f"repo head changed within window ({len(heads)} distinct) — note for baseline validity (§10.2)"
-                )
+
+    # MCP coverage note (plan §10.6 "MCP coverage note") — observed probe_scope
+    mcp_scopes: list[str] = []
+    for s in by_svc.get("mcp", []):
+        m = s.get("metrics") if isinstance(s.get("metrics"), dict) else {}
+        sc = m.get("probe_scope")
+        if isinstance(sc, str) and sc.strip() and sc.strip() not in mcp_scopes:
+            mcp_scopes.append(sc.strip())
+    mcp_coverage_note = {
+        "observed_probe_scope": sorted(mcp_scopes),
+        "note": (
+            "MCP probe in 5.1 is process-count/group only — no axis_status(force=true) tool-call probe; "
+            "coverage is partial and limited to the axis-status MCP server scope (mcp.* metrics reflect "
+            "host process presence only). Do not treat absent MCP tool-call evidence as pass "
+            "(plan §10.6 MCP coverage note / runbook §13)."
+        ),
+    }
 
     # 8) proposed thresholds v1 — derived ONLY from the B table; never active
     props: list[dict] = []
@@ -1112,8 +1394,20 @@ def generate(args) -> tuple[int, dict]:
                 for h in heartbeats
             ],
         },
+        # C1 — top-level waivers[] is the plan §10.5 #2 contract read by
+        # loop_runner/loops/ops_monitor.py::_load_ceo_waivers from
+        # baseline-7d-*.json (same records as blind.waivers_applied).
+        "waivers": applied_waivers,
+        "b0_checklist": b0_block,
         "baseline_B_table": b_table,
+        "baseline_keys": baseline_keys,
+        "mcp_coverage_note": mcp_coverage_note,
         "flags": flags,
+        "non_numeric_fields": {
+            svc: dict(sorted(non_numeric_fields[svc].items()))
+            for svc in services
+            if non_numeric_fields.get(svc)
+        },
         "anomalies_notes": notes + auto_notes,
         "unavailable": unavailable,
         "proposed_thresholds_v1": proposed,
@@ -1252,6 +1546,21 @@ def render_markdown(a: dict) -> str:
     add(f"| manifest_sha256 | `{pin['manifest_sha256']}` |")
     add(f"| pinned_at / by | `{pin['pinned_at']}` / `{pin['pinned_by']}` |")
     add("")
+    add('## B0 checklist (B0-1..B0-12 — plan §10.6 "B0 checklist ครบ")')
+    add("")
+    b0 = a.get("b0_checklist") or {}
+    add(
+        f"- checklist `{b0.get('path')}` · sha256 `{b0.get('sha256')}` · "
+        f"{b0.get('count')}/12 items · all_pass={b0.get('all_pass')}"
+    )
+    add("")
+    add("| ID | Item | Status | Evidence |")
+    add("|:--|:--|:--|:--|")
+    for it in b0.get("items") or []:
+        add(
+            f"| {it.get('id')} | {it.get('item')} | {it.get('status')} | {it.get('evidence')} |"
+        )
+    add("")
     add("## Coverage — per service per day")
     add("")
     dates = w["dates"]
@@ -1300,6 +1609,23 @@ def render_markdown(a: dict) -> str:
             f"  - {hb['date']}: last_result={rep.get('last_result')} ts={rep.get('ts')} age_s={rep.get('age_seconds')}"
         )
     add("")
+    add(
+        "## Waivers (top-level `waivers[]` — plan §10.5 #2 / daily-aggregator contract)"
+    )
+    add("")
+    waivers = a.get("waivers") or []
+    if waivers:
+        for wv in waivers:
+            add(
+                f"- `{wv.get('date')}` — approved_by={wv.get('approved_by')} · reason: {wv.get('reason')} · evidence: {wv.get('evidence')}"
+            )
+        add("")
+        add("```json")
+        add(json.dumps(waivers, ensure_ascii=False, indent=2))
+        add("```")
+    else:
+        add("- (none — no day required a CEO waiver)")
+    add("")
     add("## Baseline B table (per service, metric)")
     add("")
     add(
@@ -1334,6 +1660,30 @@ def render_markdown(a: dict) -> str:
                 + f" | {_fmt(e['B'])} | {_fmt(e.get('max'))} |"
             )
         add("")
+    add("## Baseline keys whitelist — 5.2 `config.baselines` (evaluator alignment)")
+    add("")
+    bk = a["baseline_keys"]
+    add(f"- {bk['note']}")
+    add(f"- {bk['evaluator_alignment']}")
+    add("")
+    add("| safe_to_copy metric | service | category | B |")
+    add("|:--|:--|:--|--:|")
+    for se in bk["safe_to_copy_entries"]:
+        add(
+            f"| `{se['metric']}` | {se['service']} | {se['category']} | {_fmt(se['B'])} |"
+        )
+    add("")
+    add(
+        "Excluded from `baselines` (absolute/hard-trigger context only): "
+        + ", ".join(f"`{x['metric']}`" for x in bk["excluded_from_baselines"])
+    )
+    add("")
+    add(
+        "Composite mapping (evaluator uses absolute triggers, no `baseline_for`): `"
+        + "` · `".join(bk["composite_mapping"].keys())
+        + "`"
+    )
+    add("")
     add("## Anomalies / changes / notes")
     add("")
     if a["anomalies_notes"]:
@@ -1351,6 +1701,23 @@ def render_markdown(a: dict) -> str:
             f"| `{u.get('metric')}` | {u.get('service', '—')} | {u.get('reason')} | {u.get('counted_as_pass')} |"
         )
     add("")
+    mcn = a.get("mcp_coverage_note") or {}
+    if mcn:
+        add(
+            f"- **MCP coverage note:** {mcn.get('note')} Observed `probe_scope`: {mcn.get('observed_probe_scope')}"
+        )
+        add("")
+    nn = a.get("non_numeric_fields") or {}
+    if nn:
+        add(
+            "- non-numeric context fields (string/null sample fields — NOT metric candidates, kept out of `unavailable`): "
+            + "; ".join(
+                f"{svc}: "
+                + ", ".join(f"{k} ({v.get('kind')})" for k, v in fields.items())
+                for svc, fields in nn.items()
+            )
+        )
+        add("")
     add("## Proposed thresholds v1 — **proposal only, NOT active**")
     add("")
     p = a["proposed_thresholds_v1"]
@@ -1417,6 +1784,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--waivers",
         default=None,
         help='optional CEO waiver JSON: {"waivers":[{date, reason, approved_by:"ceo", evidence}]}',
+    )
+    p.add_argument(
+        "--b0-checklist",
+        default=None,
+        help=(
+            "B0-1..B0-12 checklist JSON (required; default: "
+            "<runtime-root>/bus/evidence/sdlc-loop/phase5/phase5-b0-checklist.json) — "
+            "list of {id, item, status, evidence}"
+        ),
     )
     p.add_argument(
         "--notes",

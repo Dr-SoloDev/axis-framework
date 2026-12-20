@@ -256,6 +256,18 @@ def _daily_for_day(root: Path, day: str, blind_events: int = 0) -> dict:
     }
 
 
+def _b0_checklist_items() -> list[dict]:
+    return [
+        {
+            "id": f"B0-{i}",
+            "item": f"B0 item {i}",
+            "status": "pass",
+            "evidence": f"bus/evidence/2026-12-20/phase5/b0-{i}-evidence.md",
+        }
+        for i in range(1, 13)
+    ]
+
+
 def _make_env(
     tmp_path: Path, *, blind_by_day: dict | None = None, write_pin: bool = True
 ) -> dict:
@@ -275,10 +287,14 @@ def _make_env(
             root / "bus" / "monitor" / "daily" / f"{day}.json",
             _daily_for_day(root, day, blind),
         )
+    b0_path = (
+        root / "bus" / "evidence" / "sdlc-loop" / "phase5" / "phase5-b0-checklist.json"
+    )
+    _write_json(b0_path, _b0_checklist_items())
     pin = {
         "schema": "phase5-b0-12-day1-pin/1",
         "runtime_root": str(root),
-        "runtime_commit": "f" * 40,
+        "runtime_commit": HEAD_SHA,
         "runner_commit": "f" * 40,
         "main_head_sha": "f" * 40,
         "config_sdlc_loop_sha256": "e" * 64,
@@ -299,6 +315,7 @@ def _make_env(
         "out": out,
         "pin": pin_path,
         "pin_obj": pin,
+        "b0": b0_path,
         "config_path": cfg_path,
     }
 
@@ -443,11 +460,23 @@ def test_happy_path_artifact_fields_and_math(tmp_path):
 
     # pin provenance (copy + sha)
     assert a["pin"]["sha256"] == _sha256(env["pin"])
-    assert a["pin"]["runtime_commit"] == "f" * 40
+    assert a["pin"]["runtime_commit"] == HEAD_SHA
     assert a["pin"]["config_ops_monitor_sha256"] == _sha256(env["config_path"])
     assert a["pin"]["pin_copy"]["pinned_by"] == "sre"
     assert a["config"]["matches_pin"] is True
     assert a["config"]["services"] == SERVICES
+    # C1: top-level waivers[] contract (empty when none applied)
+    assert a["waivers"] == []
+    # C4: B0-1..B0-12 checklist required and recorded
+    b0 = a["b0_checklist"]
+    assert b0["count"] == 12 and b0["all_pass"] is True
+    assert [it["id"] for it in b0["items"]] == [f"B0-{i}" for i in range(1, 13)]
+    assert b0["sha256"] == _sha256(env["b0"])
+    assert b0["path"] == str(env["b0"])
+    # C4: MCP coverage note surfaces observed probe_scope
+    assert a["mcp_coverage_note"]["observed_probe_scope"] == ["process-only (test)"]
+    assert "axis-status" in a["mcp_coverage_note"]["note"]
+    assert "partial" in a["mcp_coverage_note"]["note"]
 
     # coverage: 7 days × 6 services, all 100%
     assert len(a["coverage"]["per_day"]) == 7
@@ -501,6 +530,73 @@ def test_happy_path_artifact_fields_and_math(tmp_path):
         "2026-12-25": 13.0,
         "2026-12-26": 15.0,
         "2026-12-27": 17.0,
+    }
+
+    # C2: evaluator-aligned cost ids (ops-monitor.py: cost.usd_daily, cost.failed_calls)
+    cu = _entry(a, "cost.usd_daily")
+    assert cu is not None and cu["source_key"] == "cost_usd_daily"
+    assert cu["B"] == 0.011 and cu["n"] == 7
+    cf = _entry(a, "cost.failed_calls")
+    assert cf is not None and cf["source_key"] == "failed_calls_daily"
+    assert cf["B"] == 0.0 and cf["n"] == 7
+    assert _entry(a, "cost.cost_usd_daily") is None
+    assert _entry(a, "cost.failed_calls_daily") is None
+    assert cu["safe_to_copy_to_baselines"] is True
+    assert _entry(a, "res.disk_free_pct")["safe_to_copy_to_baselines"] is False
+
+    # C2: baseline keys whitelist (safe-to-copy only; no misattribution risk)
+    bk = a["baseline_keys"]
+    assert bk["schema"] == "phase5-baseline-keys/1"
+    assert set(bk["safe_to_copy"].keys()) == {
+        "queue.pending",
+        "perf.latency_p95.busd",
+        "perf.latency_p95.app",
+        "cost.requests_daily",
+        "cost.output_tokens_daily",
+        "cost.usd_daily",
+        "cost.failed_calls",
+    }
+    assert bk["safe_to_copy"]["queue.pending"] == 14.5
+    assert bk["safe_to_copy"]["perf.latency_p95.busd"] == 40.0
+    assert bk["safe_to_copy"]["cost.usd_daily"] == 0.011
+    excluded = {e["metric"] for e in bk["excluded_from_baselines"]}
+    for bad in (
+        "res.disk_free_pct",
+        "work.scheduler_age_seconds",
+        "queue.failed",
+        "res.rss_mb.busd",
+    ):
+        assert bad in excluded
+        assert bad not in bk["safe_to_copy"]
+    assert set(bk["composite_mapping"]) == {
+        "queue.failed_dead",
+        "work.loop_health",
+        "health.availability.<svc>",
+        "sec.auth_failures",
+    }
+
+    # M1: non-numeric sample fields are context only — not in unavailable
+    assert _unavail(a, "busd.version") is None
+    assert _unavail(a, "mcp.probe_scope") is None
+    assert _unavail(a, "repo.head_sha") is None
+    nn = a["non_numeric_fields"]
+    assert nn["busd"]["version"]["kind"] == "string"
+    assert nn["busd"]["version"]["distinct_values"] == ["0.6.2"]
+    assert nn["mcp"]["probe_scope"]["kind"] == "string"
+    assert nn["loop_runner"]["loop_failures_new"]["kind"] == "null"
+    # unavailable is now only true metric candidates (6 static + 4 latency + 1 null-only catalog)
+    assert {u["metric"] for u in a["unavailable"]} == {
+        "sec.auth_failures",
+        "health.error_rate",
+        "sec.secret_scan",
+        "sec.security_incident",
+        "res.cpu_pct",
+        "res.restart_count",
+        "perf.latency_p95.mcp",
+        "perf.latency_p95.loop_runner",
+        "perf.latency_p95.repo",
+        "perf.latency_p95.cost",
+        "queue.oldest_routed_age",
     }
 
     # unavailable: static I-11 metrics + null-only + non-HTTP latencies — never counted as pass
@@ -573,6 +669,11 @@ def test_happy_path_artifact_fields_and_math(tmp_path):
     assert "proposal only" in md.lower() and "PROPOSED thresholds" not in md
     assert "Unavailable metrics (NOT counted as pass" in md
     assert "queue.pending" in md and "perf.latency_p95.busd" in md
+    assert "## B0 checklist (B0-1..B0-12" in md and "| B0-12 |" in md
+    assert "## Waivers (top-level `waivers[]`" in md
+    assert "## Baseline keys whitelist" in md and "`cost.usd_daily`" in md
+    assert "**MCP coverage note:**" in md and "process-only (test)" in md
+    assert "non-numeric context fields" in md
 
 
 def test_deterministic_with_fixed_now(tmp_path):
@@ -648,6 +749,37 @@ def test_blind_event_without_waiver_fails(tmp_path):
     assert _no_artifacts(env["out"])
 
 
+def test_evaluator_metric_key_alignment(tmp_path):
+    """C2 — artifact primary ids match the evaluator's relative/baseline lookups."""
+    ops_src = (REPO_ROOT / "scripts" / "ops-monitor.py").read_text(encoding="utf-8")
+    for lit in (
+        "cost.usd_daily",
+        "cost.failed_calls",
+        "cost.requests_daily",
+        "cost.output_tokens_daily",
+        "queue.pending",
+        "perf.latency_p95.",
+    ):
+        assert lit in ops_src, f"evaluator source missing expected id {lit!r}"
+    env = _make_env(tmp_path)
+    proc = _run(env)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    a = _artifact(env)
+    safe = a["baseline_keys"]["safe_to_copy"]
+    assert "cost.usd_daily" in safe and "cost.failed_calls" in safe
+    for metric in safe:
+        if metric.startswith("perf.latency_p95."):
+            assert "perf.latency_p95." in ops_src
+        else:
+            assert (f'"{metric}"' in ops_src) or (f"'{metric}'" in ops_src), metric
+    for e in a["baseline_B_table"]:
+        assert e["safe_to_copy_to_baselines"] is (e["metric"] in safe)
+    # no evaluator-mismatched legacy ids remain in the B table
+    metrics = {e["metric"] for e in a["baseline_B_table"]}
+    assert "cost.cost_usd_daily" not in metrics
+    assert "cost.failed_calls_daily" not in metrics
+
+
 def test_blind_event_with_ceo_waiver_passes_and_is_recorded(tmp_path):
     env = _make_env(tmp_path, blind_by_day={"2026-12-24": 1})
     waivers = tmp_path / "waivers.json"
@@ -669,19 +801,38 @@ def test_blind_event_with_ceo_waiver_passes_and_is_recorded(tmp_path):
     a = _artifact(env)
     assert a["blind"]["events_total"] == 1
     assert a["blind"]["per_day"]["2026-12-24"] == 1
-    assert a["blind"]["waivers_applied"] == [
-        {
-            "date": "2026-12-24",
-            "approved_by": "ceo",
-            "reason": "known blind-check false positive during collector maintenance window",
-            "evidence": "note://ceo-waiver-2026-12-24",
-        }
-    ]
+    expected_waiver = {
+        "date": "2026-12-24",
+        "approved_by": "ceo",
+        "reason": "known blind-check false positive during collector maintenance window",
+        "evidence": "note://ceo-waiver-2026-12-24",
+    }
+    assert a["blind"]["waivers_applied"] == [expected_waiver]
+    # C1: top-level waivers[] is the plan §10.5 #2 / daily-aggregator contract
+    assert a["waivers"] == [expected_waiver]
     assert (
         a["conclusion"]["days_valid"] == 7
         and a["conclusion"]["status"] == "valid_7_of_7"
     )
     assert a["conclusion"]["blocking_findings"] == []
+
+    # C1 round-trip: copy the generated artifact into a fake runtime root and
+    # verify loop_runner/loops/ops_monitor.py::_load_ceo_waivers reads it.
+    from loop_runner.loops.ops_monitor import _load_ceo_waivers
+
+    fake_root = tmp_path / "waiver_root"
+    phase5_dir = fake_root / "bus" / "evidence" / "sdlc-loop" / "phase5"
+    phase5_dir.mkdir(parents=True)
+    src = env["out"] / "baseline-7d-2026-12-21--2026-12-27.json"
+    shutil.copy(src, phase5_dir / src.name)
+    loaded = _load_ceo_waivers(fake_root)
+    assert "2026-12-24" in loaded, loaded
+    assert loaded["2026-12-24"]["approved_by"] == "ceo"
+    assert (
+        loaded["2026-12-24"]["reason"]
+        == "known blind-check false positive during collector maintenance window"
+    )
+    assert loaded["2026-12-24"]["source"] == src.name
 
 
 def test_waiver_approved_by_not_ceo_fails(tmp_path):
@@ -882,7 +1033,8 @@ def test_notes_and_maker_recorded(tmp_path):
     assert "n1" in a2["anomalies_notes"] and {"k": "v"} in a2["anomalies_notes"]
 
 
-def test_repo_head_change_is_flagged_in_notes(tmp_path):
+def test_repo_head_mismatch_vs_pin_fails_closed(tmp_path):
+    # C3 — observed repo head_sha must equal pin.runtime_commit (§10.2 restart trigger)
     env = _make_env(tmp_path)
 
     def mut(s):
@@ -892,11 +1044,102 @@ def test_repo_head_change_is_flagged_in_notes(tmp_path):
 
     _rewrite_samples(env, "2026-12-24", mut)
     proc = _run(env)
+    assert proc.returncode == 1
+    payload = _last_json(proc)
+    assert payload["artifact_written"] is False
+    mismatch = [
+        f for f in payload["findings"] if f.startswith("repo_head_sha_mismatch_pin:")
+    ]
+    assert mismatch, payload["findings"]
+    assert "b" * 40 in mismatch[0] and HEAD_SHA in mismatch[0]
+    assert _no_artifacts(env["out"])
+
+    # pin expects a different commit than every observed sample → also fail-closed
+    env2 = _make_env(tmp_path / "pin")
+    _edit_pin(env2, lambda p: p.update({"runtime_commit": "c" * 40}))
+    proc2 = _run(env2)
+    assert proc2.returncode == 1
+    findings2 = _last_json(proc2)["findings"]
+    assert any(f.startswith("repo_head_sha_mismatch_pin:") for f in findings2)
+    assert _no_artifacts(env2["out"])
+
+
+def test_happy_path_head_sha_matches_pin_note(tmp_path):
+    env = _make_env(tmp_path)
+    proc = _run(env)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     a = _artifact(env)
     assert any(
-        "repo head changed within window" in str(n) for n in a["anomalies_notes"]
+        f"repo head_sha observed in samples: {HEAD_SHA}" in str(n)
+        and f"matches pin.runtime_commit={HEAD_SHA}" in str(n)
+        for n in a["anomalies_notes"]
     )
+
+
+def test_b0_checklist_missing_fails_closed(tmp_path):
+    env = _make_env(tmp_path)
+    env["b0"].unlink()
+    proc = _run(env)
+    assert proc.returncode == 1
+    payload = _last_json(proc)
+    assert any(f.startswith("b0_checklist_missing:") for f in payload["findings"])
+    assert _no_artifacts(env["out"])
+
+
+@pytest.mark.parametrize(
+    "case,expect",
+    [
+        ("missing_item", "b0_checklist_incomplete: missing ids B0-7"),
+        ("nonpass_status", "b0_checklist_item_not_pass: B0-5"),
+        ("empty_evidence", "b0_checklist_incomplete: B0-3 missing/empty evidence"),
+        ("bad_json", "b0_checklist_unreadable:"),
+        ("wrong_shape", "b0_checklist_invalid:"),
+        ("extra_id", "b0_checklist_invalid: unexpected ids B0-13"),
+    ],
+)
+def test_b0_checklist_incomplete_or_invalid_fails_closed(tmp_path, case, expect):
+    env = _make_env(tmp_path)
+    items = _b0_checklist_items()
+    if case == "missing_item":
+        items = [it for it in items if it["id"] != "B0-7"]
+        _write_json(env["b0"], items)
+    elif case == "nonpass_status":
+        items[4]["status"] = "pending"  # B0-5
+        _write_json(env["b0"], items)
+    elif case == "empty_evidence":
+        items[2]["evidence"] = " "  # B0-3
+        _write_json(env["b0"], items)
+    elif case == "bad_json":
+        env["b0"].write_text("not json {", encoding="utf-8")
+    elif case == "wrong_shape":
+        _write_json(env["b0"], {"not": "a checklist"})
+    elif case == "extra_id":
+        items.append({"id": "B0-13", "item": "x", "status": "pass", "evidence": "e"})
+        _write_json(env["b0"], items)
+    proc = _run(env)
+    assert proc.returncode == 1
+    payload = _last_json(proc)
+    assert any(f.startswith(expect) for f in payload["findings"]), payload["findings"]
+    assert _no_artifacts(env["out"])
+
+
+def test_b0_checklist_custom_path_option(tmp_path):
+    env = _make_env(tmp_path)
+    saved = env["b0"].read_text(encoding="utf-8")
+    env["b0"].unlink()
+    alt = tmp_path / "custom-b0.json"
+    alt.write_text(saved, encoding="utf-8")
+    proc_default = _run(env)
+    assert proc_default.returncode == 1
+    assert any(
+        f.startswith("b0_checklist_missing:")
+        for f in _last_json(proc_default)["findings"]
+    )
+    proc_alt = _run(env, "--b0-checklist", str(alt))
+    assert proc_alt.returncode == 0, proc_alt.stdout + proc_alt.stderr
+    a = _artifact(env)
+    assert a["b0_checklist"]["path"] == str(alt)
+    assert a["b0_checklist"]["all_pass"] is True
 
 
 def test_inputs_are_read_only(tmp_path):
