@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-20T00:50:00Z",
+  "last_updated": "2026-12-20T05:45:00Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -1051,6 +1051,32 @@
         "facts freshness/TTL · workflow check-name spoof · app_id 15368 hardcode · role-level identity · OQ-P4-3 Owner tightening still open",
         "old follow-ups: hermeticity bus/queue · EX-7/6/10 · OQ4/OQ5 · Q12/Q7/Q4 · E1 outsider · app-shell D3/D4 · Concat proof · provider coverage"
       ]
+    },
+    {
+      "date": "2026-12-20",
+      "duration": "Session: Phase 5 kickoff → 5.1 ops-monitor → B0 GATE PASS → Day 1 baseline (2026-12-21)",
+      "summary": "Phase 5 (Production loop) kicked off: EX-10 app :8766 rehearsal (RTO 1044ms) · plan v0.2 approved (COO M1–M11) + Owner decisions · ops-monitor 5.1 (PR #250) + COO C1/C2 fixed · B0 host ops (app service, cron collect+blind-check, delivery dry-run, blind live negative 14m21s, retention) · B0 GATE PASS → Day 1 window 2026-12-21T00:00Z→2026-12-28T00:00Z",
+      "key_decisions": [
+        "Owner decisions: F-1 RTO targets accept (A ≤2s/≤5s · B ≤10s · C ≤10s/service) · F-2 9% floor only · F-5 Central Bus only · F-7 app as service + supervision",
+        "CEO decisions: F-3 incident→intent path concur · F-4 real-only D1 table · F-6 caps deferred after baseline · F-8 blind=CRIT escalate CEO; B0-9 known-fail K1/K2/K3 accepted conditions",
+        "B0 gate: install only */5 collect + */5 blind-check at B0; evaluate at 5.2 after baseline freeze (C1 dedupe)",
+        "Phase 5 = 5.1 build+baseline; production loop NOT open until E1–E4 + Owner+CEO approval",
+        "no-intent label created (CEO/Owner exemption) for Phase 5.0 PRs"
+      ],
+      "achievements": [
+        "EX-10 closed: app :8766 real rehearsal RTO 1044 ms (evidence path-c-app 56/56) · CTO accept b01ebef2 · PR #249 f106e04",
+        "Phase 5 plan v0.2 a670d119 (COO cce9cd6a M1–M11 closed) → CEO approved 018f04c6",
+        "PR #250 680ae31 ops-monitor 5.1 (red 6859b158→green c45eda36→C1/C2 fix fa2f09cd), COO review 19ab32b3 PASS WITH CONDITIONS → fixed",
+        "B0 host ops: solocorp-app.service active · cron 25 lines · ALERT-20261220-01/02 · blind live 861s ≤15m · retention report ok",
+        "PR #251 60ecb1d manifest RTO fields/F-1 targets · PR #252 18c48ae .gitignore bus/monitor",
+        "B0 GATE PASS a7a7b930 — window 2026-12-21→28 · day1 pin 6f1b0a07 · runtime 18c48ae"
+      ],
+      "pending_next": [
+        "WAIT baseline 7 days (2026-12-21 → 2026-12-27 UTC) — do not touch runtime/evaluator/config during window",
+        "After 2026-12-28T00:00Z: daily aggregates → baseline artifact (SRE maker ≠ CTO checker, CEO accept = E1) → 5.2 thresholds v1 → PR → open evaluate cron → E2 real alert → 5.3 incident→intent (E3) → E4 Owner+CEO open production loop",
+        "Follow-ups: I-11 parsers (auth_failures/error_rate ตรวจไม่ได้) · I-7 Axis monthly automation · K1/K2/K3 known conditions · docs/STATUS.md sync · old Phase 4 follow-ups",
+        "Known: ALERT-20261220-01 monitor.no_baseline active by design until baselines accepted"
+      ]
     }
   ],
   "current_assessment": {
@@ -1080,8 +1106,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-20T00:50:00+00:00",
-  "latest_commit": "39f25f0",
+  "saved_at": "2026-12-20T05:45:00+00:00",
+  "latest_commit": "18c48ae",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
