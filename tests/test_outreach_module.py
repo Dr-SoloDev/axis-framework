@@ -27,7 +27,18 @@ from axis_mcp.outreach import gate, store, tools  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULE_DIR = ROOT / "axis_mcp" / "outreach"
-CLI_SCRIPT = ROOT / "scripts" / "outreach_approve.py"
+CLI_SCRIPTS = [
+    ROOT / "scripts" / name
+    for name in (
+        "outreach_approve.py",
+        "outreach_anchor.py",
+        "outreach_send.py",
+        "outreach_fetch.py",
+        "outreach_triage.py",
+    )
+]
+CLI_SCRIPT = CLI_SCRIPTS[0]
+MCP_FILES = ("server.py", "tools.py", "gate.py", "store.py")
 
 EXPECTED_TOOLS = (
     "outreach_module_info",
@@ -77,9 +88,19 @@ def test_module_files_exist():
         "tools.py",
         "server.py",
         "cli.py",
+        "anchor.py",
+        "anchor_cli.py",
+        "config.py",
+        "gates.py",
+        "mailbox.py",
+        "mailbox_live.py",
+        "send.py",
+        "fetch.py",
+        "triage.py",
     ):
         assert (MODULE_DIR / name).is_file(), name
-    assert CLI_SCRIPT.is_file()
+    for script in CLI_SCRIPTS:
+        assert script.is_file(), script
 
 
 def test_tool_surface_exactly_fourteen_and_no_send_or_approve():
@@ -112,6 +133,8 @@ def test_module_info_flags():
     assert data["network"] is False
     assert data["llm"] is False
     assert data["approval_write"] == "request_only"
+    assert data["send_cli"] is True
+    assert data["anchor"] == "required_for_send"
     assert data["gate_version"] == gate.GATE_VERSION
     assert data["tools"] == list(EXPECTED_TOOLS)
 
@@ -134,16 +157,50 @@ def _imported_modules(source: str) -> set[str]:
 
 
 def test_no_forbidden_imports_or_sellbird_coupling():
-    files = sorted(MODULE_DIR.glob("*.py")) + [CLI_SCRIPT]
+    files = sorted(MODULE_DIR.glob("*.py")) + CLI_SCRIPTS
+    network_allowed = {"smtplib", "imaplib", "ssl"}
     for path in files:
         source = path.read_text(encoding="utf-8")
         assert "sellbird" not in source.lower(), path
         imported = _imported_modules(source)
         roots = {name.split(".")[0] for name in imported}
-        assert not (roots & FORBIDDEN_IMPORTS), (path, roots & FORBIDDEN_IMPORTS)
+        forbidden = FORBIDDEN_IMPORTS - (
+            network_allowed if path.name == "mailbox_live.py" else set()
+        )
+        assert not (roots & forbidden), (path, roots & forbidden)
         assert not any(name.startswith("urllib") for name in imported), path
         assert "os.system" not in source and "os.popen" not in source, path
         assert "exec(" not in source and "eval(" not in source, path
+
+
+def test_only_live_mailbox_module_imports_network_libraries():
+    for path in sorted(MODULE_DIR.glob("*.py")) + CLI_SCRIPTS:
+        imported = _imported_modules(path.read_text(encoding="utf-8"))
+        roots = {name.split(".")[0] for name in imported}
+        network = roots & {"smtplib", "imaplib", "ssl", "socket", "urllib", "http"}
+        if path.name == "mailbox_live.py":
+            assert network <= {"smtplib", "imaplib", "ssl"}, (path, network)
+        else:
+            assert not network, (path, network)
+
+
+def test_mcp_module_never_imports_anchor_or_signing_or_key_material():
+    for name in MCP_FILES:
+        path = MODULE_DIR / name
+        source = path.read_text(encoding="utf-8")
+        imported = _imported_modules(source)
+        assert not any("anchor" in item for item in imported), name
+        assert "hmac" not in imported, name
+        assert "OUTREACH_APPROVAL_KEY" not in source, name
+        for forbidden in ("send", "mailbox", "fetch", "triage", "anchor"):
+            assert f".{forbidden}" not in imported and forbidden not in imported, (
+                name,
+                forbidden,
+            )
+    # tools/server expose no send/approve/inbox/fetch tool
+    tools_source = (MODULE_DIR / "tools.py").read_text(encoding="utf-8")
+    assert "outreach_send" not in tools_source
+    assert 'sends": True' not in tools_source
 
 
 def test_tools_never_write_approved_decisions():
@@ -192,6 +249,24 @@ def test_gitignore_rules():
         cwd=str(ROOT),
     )
     assert readme.returncode == 1
+    # Phase 2 runtime additions stay ignored; Sales enum file is tracked-able.
+    for rel in (
+        "outreach/send-config.json",
+        "outreach/KILL_SWITCH",
+        "outreach/approvals/anchors.jsonl",
+        "outreach/approvals/anchor-head.json",
+        "outreach/sends.jsonl",
+        "outreach/inbox/replies.jsonl",
+        "outreach/inbox/triage.jsonl",
+        "outreach/proposals/activity-actp-1.json",
+    ):
+        result = subprocess.run(["git", "check-ignore", "-q", rel], cwd=str(ROOT))
+        assert result.returncode == 0, rel
+    tracked_sales = subprocess.run(
+        ["git", "check-ignore", "-q", "sales/reply_intents.json"],
+        cwd=str(ROOT),
+    )
+    assert tracked_sales.returncode == 1
 
 
 def test_lead_view_fit_is_deterministic_and_provisional(tmp_path, monkeypatch):
@@ -303,8 +378,10 @@ def test_outreach_readme_matches_gate_rules():
     assert "NFKC-normalised" in readme
     assert "approval_decided" in readme
     assert "Warnings (long body >220 words" not in readme
-    assert "Residual approval-chain limitation" in readme
-    assert "Phase 2" in readme and "unkeyed" in readme
+    assert "Approval-chain keyed anchor" in readme
+    assert "Phase 2" in readme and "same-OS-user full rollback" in readme
+    assert "Phase 2 — send/receive" in readme
+    assert "sales/reply_intents.json" in readme
 
 
 def test_data_dir_resolution_env(tmp_path, monkeypatch):

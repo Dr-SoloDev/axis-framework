@@ -57,6 +57,18 @@ EVENT_TYPES = (
     "approval_requested",
     "approval_decided",
     "suppression_added",
+    "suppression_proposed",
+    "send_refused",
+    "send_queued",
+    "send_started",
+    "send_accepted",
+    "send_failed",
+    "send_unknown",
+    "send_resolved",
+    "send_self_test_recorded",
+    "reply_imported",
+    "reply_triaged",
+    "activity_proposed",
 )
 
 #: Zero-width / bidi / invisible format characters.  Stripped for matching
@@ -133,7 +145,9 @@ DRAFT_FIELDS = frozenset(
         "supersedes",
     }
 )
-SUPPRESSION_FIELDS = frozenset({"value", "kind", "reason", "added_at", "added_by"})
+SUPPRESSION_FIELDS = frozenset(
+    {"value", "kind", "reason", "added_at", "added_by", "source", "source_ref"}
+)
 
 FORBIDDEN_EVENT_KEYS = frozenset(
     {
@@ -945,6 +959,8 @@ def validate_suppression(row: Any) -> dict[str, Any]:
     reason = _check_str(row, "reason", problems, max_len=500)
     added_at = _check_ts(row, "added_at", problems, required=False)
     added_by = _check_str(row, "added_by", problems, max_len=120)
+    source = _check_str(row, "source", problems, max_len=120)
+    source_ref = _check_str(row, "source_ref", problems, max_len=200)
     if problems:
         return _result(None, problems)
     cleaned = {"value": value, "kind": kind}
@@ -954,6 +970,10 @@ def validate_suppression(row: Any) -> dict[str, Any]:
         cleaned["added_at"] = added_at
     if added_by:
         cleaned["added_by"] = added_by
+    if source:
+        cleaned["source"] = source
+    if source_ref:
+        cleaned["source_ref"] = source_ref
     return _result(cleaned, [])
 
 
