@@ -74,3 +74,53 @@ Registration (`config/departments.json`, `config/module-registry.json`, `opencod
 - `bus/evidence/2026-12-20/design-mcp/CHECKER-REPORT-design-mcp.md` — this report
 
 **Checker:** Reality Checker · **Date:** 2026-12-20T15:31:29Z · **Status:** PASS (D1–D4) with 6 LOW findings
+
+---
+
+## 7. Re-verify addendum — maker commit `93df11a` (F1–F6)
+
+> **Checker:** Reality Checker (independent, ≠ maker) · **Timestamp (UTC):** 2026-12-20T15:36:42Z
+> **Commit re-verified:** `93df11a` on `feat/design-mcp` (prior verdict above at `0e3104a` / checker commit `d35bcae` is unchanged)
+> **Environment:** fresh clean clone `/tmp/opencode/design-mcp-recheck-*` (HEAD `93df11a`, no `.venv`), `PYTHONPATH=.`, main-repo Python 3.12.3
+
+### 7.1 Verdict after re-verify
+
+**D1–D4 PASS (unchanged) — 1 LOW finding remains open: F2 (partially fixed).**
+F1, F3, F4, F5, F6 are closed. No regression: protected files untouched, pytest 36 passed, D3 replay 29/29.
+
+### 7.2 What changed in `93df11a` (verified)
+
+`git show 93df11a --stat` = 4 files only:
+`D1-design-department.md`, `D3-design-mcp.md`, `docs/runbooks/DESIGN-MCP.md`, `scripts/d3_design_eval.py`.
+- `scripts/d3_design_eval.py` diff is **one comment line** inside the `_doc()` markdown template (`# evaluate; writes nothing` → `# evaluate; writes no evidence files (writes 12 new artifacts …)`); no logic change; `py_compile` OK; sha `912d0b89…7f21a` → `642b066b…2eee` (documented in D3 post-checker note; harness excluded from replay hash compare).
+- **Untouched:** `axis_mcp/departments/design_mcp.py` (`c4b681b9…053a`), `tests/test_design_mcp.py` (`4657ac94…8f05`), `scripts/verify-design.py` (`5ffc9320…44a0`), `config/`, `opencode.jsonc`, `profiles/`, `docs/STATUS.md`, `central_bus/design/` (12 artifacts), `D2-eval.*`, `D3-eval.*`, `D3-table.md`, `D3-mutation.json`, and the pre-addendum `D4-verification.md` / `CHECKER-REPORT-design-mcp.md`.
+- No verdict, artifact id, sha256 or run result in the docs was changed.
+
+### 7.3 Commands re-run (fresh clone, HEAD `93df11a`)
+
+| Command | Result | Exit |
+|:--|:--|:--:|
+| §4 snippet **literal** (block extracted verbatim from runbook, clone has no `.venv`) | `.venv/bin/python: No such file or directory` | **127** |
+| §4 snippet with `PY` override per inline comment | `ok 6 True` | **0** |
+| `$PY -m pytest tests/test_design_mcp.py --no-cov -q -p no:cacheprovider` | `36 passed in 1.71s` | **0** |
+| `$PY scripts/d3_design_eval.py --verify-against bus/evidence/2026-12-20/design-mcp/D3-eval.json` | `VERIFY PASSED — 29 cases reproduced … (3 files; harness excluded)` | **0** |
+| `$PY -m py_compile scripts/d3_design_eval.py` | OK | **0** |
+
+### 7.4 Finding status
+
+| Finding | Status | Note |
+|:--|:--:|:--|
+| F1 | **CLOSED** | D1 §5/§6 now show real D1–D4 status + evidence paths |
+| **F2** | **OPEN (partially fixed)** | Snippet now uses `$PY` and `sys.executable`, but `PY=.venv/bin/python` is still the literal default → literal copy-paste in a worktree/clone without `.venv` exits **127**. Following the inline comment override gives `ok 6 True`, exit 0. Suggested fix: make the default resolve automatically (e.g. `PY="${PY:-.venv/bin/python}"; [ -x "$PY" ] || PY=/data/projects/Lab-solocorp-os2.4/.venv/bin/python`, or `command -v`/main-venv fallback). |
+| F3 | **CLOSED** | D3 §9 + harness `_doc()` comment corrected; post-checker sha note present |
+| F4 | **CLOSED** | D1 §4 matches runbook §1 + payloads (info/error no `approved` key; never `approved: true`) |
+| F5 | **CLOSED** | D1 §4 documents `freshness()` read scope and `Path.write_text` (not exclusive create; random suffix) — matches code |
+| F6 | **CLOSED (documented)** | Runbook §8 explicitly documents cosmetic table escaping as a known limitation; deferred to next code-change round to keep verified hashes — not silently closed |
+
+### 7.5 Observations (not findings)
+
+- D1 sign-off / runbook §10 / D3 §10 were filled by the maker citing the checker's own report commit `d35bcae` (immutable); this is transcription of the checker's verdict, not maker self-approval. Checker confirms the content matches the report at `d35bcae`.
+- `D3-eval.json` `product_sha256` still records harness sha `912d0b89…` from the `1f52192` run; after the comment-only edit the current harness sha is `642b066b…`. Replay still passes because the harness is excluded from hash comparison; the drift is documented in `D3-design-mcp.md`. No re-record is required for a comment-only change.
+- Branch still not pushed.
+
+**Checker:** Reality Checker · **Re-verify timestamp:** 2026-12-20T15:36:42Z · **Status:** D1–D4 PASS unchanged · F1/F3/F4/F5/F6 CLOSED · **F2 OPEN (LOW, doc)**

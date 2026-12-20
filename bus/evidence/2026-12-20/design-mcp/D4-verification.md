@@ -53,3 +53,52 @@
 
 **Timestamp:** 2026-12-20T15:31:29Z
 **Checker:** Reality Checker (independent) — evidence in `bus/evidence/2026-12-20/design-mcp/`
+
+---
+
+## 4. Re-verify addendum — maker commit `93df11a` (F1–F6 closure)
+
+> **Checker:** Reality Checker (independent, ≠ maker) · **Timestamp (UTC):** 2026-12-20T15:36:42Z
+> **Commit re-verified:** `93df11a` on `feat/design-mcp` (previous verified: `0e3104a` / checker commit `d35bcae`)
+> **Environment:** fresh clean clone `/tmp/opencode/design-mcp-recheck-*` (branch `feat/design-mcp`, HEAD `93df11a`, **no `.venv`**), `PYTHONPATH=.`, Python 3.12.3 from `/data/projects/Lab-solocorp-os2.4/.venv/bin/python`.
+
+### 4.1 Change review — `git show 93df11a --stat` / `git diff d35bcae 93df11a`
+
+Changed files (4 only):
+- `bus/evidence/2026-12-20/design-mcp/D1-design-department.md` (docs)
+- `bus/evidence/2026-12-20/design-mcp/D3-design-mcp.md` (docs)
+- `docs/runbooks/DESIGN-MCP.md` (docs)
+- `scripts/d3_design_eval.py` — **1 line, comment-only** inside the `_doc()` triple-quoted markdown template (`# evaluate; writes nothing` → `# evaluate; writes no evidence files (writes 12 new artifacts …)`); no logic change; `py_compile` OK; sha `912d0b89…7f21a` → `642b066b…2eee`
+
+Unchanged (verified `git diff --stat d35bcae 93df11a -- <paths>` empty): `axis_mcp/departments/design_mcp.py` (`c4b681b9…053a`), `tests/test_design_mcp.py` (`4657ac94…8f05`), `scripts/verify-design.py` (`5ffc9320…44a0`), `config/`, `opencode.jsonc`, `profiles/`, `docs/STATUS.md`, `central_bus/design/` (all 12 artifacts), `D2-eval.{json,log}`, `D3-eval.{json,log}`, `D3-table.md`, `D3-mutation.json`, `D4-verification.md` (pre-addendum), `CHECKER-REPORT-design-mcp.md` (pre-addendum).
+No verdict, artifact id, sha256 or run result was altered in the docs (`D3-eval.json` `product_sha256` still records the `1f52192` run; harness sha drift is documented in `D3-design-mcp.md` post-checker note).
+
+### 4.2 Commands re-run (fresh clone, HEAD `93df11a`)
+
+| # | Check | Command | Result | Exit |
+|:-:|:--|:--|:--|:--:|
+| R1 | §4 snippet — **literal** (block extracted verbatim from runbook, no `.venv` in clone) | `bash <extracted §4 block>` | `.venv/bin/python: No such file or directory` | **127** |
+| R2 | §4 snippet — PY override per inline comment | same block with `PY=/data/projects/Lab-solocorp-os2.4/.venv/bin/python` | `ok 6 True` | **0** |
+| R3 | pytest | `$PY -m pytest tests/test_design_mcp.py --no-cov -q -p no:cacheprovider` | `36 passed in 1.71s` | **0** |
+| R4 | D3 replay | `$PY scripts/d3_design_eval.py --verify-against bus/evidence/2026-12-20/design-mcp/D3-eval.json` | `VERIFY PASSED — 29 cases reproduced with the same verdicts and identical hashes (3 files; harness excluded).` | **0** |
+| R5 | harness syntax | `$PY -m py_compile scripts/d3_design_eval.py` | OK | **0** |
+
+### 4.3 Finding status after `93df11a`
+
+| Finding | Status | Evidence |
+|:--|:--:|:--|
+| F1 (D1 stale D2–D4 "ยังไม่ทำ") | **CLOSED** | D1 §5/§6 updated to real status; matches D2 19/19, D3 29/29, D4 PASS @ `d35bcae` |
+| F2 (runbook §4 snippet hardcodes `.venv/bin/python3`) | **OPEN (partially fixed)** | Snippet now uses `$PY` + `sys.executable`, but line `PY=.venv/bin/python` is still the literal default; in a clone without `.venv` the literal block still exits **127** (R1). Works only after applying the inline comment override (R2, `ok 6 True`). |
+| F3 (D3 §9 "writes nothing" wording) | **CLOSED** | D3 §9 + harness `_doc()` comment corrected; post-checker note records sha drift (comment-only) |
+| F4 (D1 `approved: false` wording) | **CLOSED** | D1 §4 now matches runbook §1 and code/payloads (info/error have no `approved` key; no `approved: true`) |
+| F5 (D1 read scope / write_text) | **CLOSED** | D1 §4 documents `freshness()` (mtime stat + `/proc/<pid>/stat`, `ps` fallback) and `Path.write_text` (not exclusive create; random 8-hex suffix) — matches code |
+| F6 (cosmetic markdown table escaping) | **CLOSED (documented limitation)** | Runbook §8 explicitly documents the limitation; code escape deferred to preserve checker-verified hashes — not silently closed |
+
+### 4.4 Re-verify sign-off
+
+| Field | Value |
+|:--|:--|
+| Verifier | Reality Checker — independent (≠ maker) |
+| Commit re-verified | `93df11a` (`feat/design-mcp`) |
+| Commands + exit code | R1 literal §4 **127** (F2 open) · R2 override `ok 6 True` **0** · R3 pytest 36 passed **0** · R4 replay 29/29 **0** · R5 compile **0** |
+| Verdict | **D1–D4 PASS unchanged; 1 LOW finding open (F2)** — no code/evidence regression, protected files untouched |
