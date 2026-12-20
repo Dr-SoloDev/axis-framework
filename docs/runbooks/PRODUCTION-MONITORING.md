@@ -188,3 +188,23 @@ Fields: `schema_version, ts, event, alert_id (ALERT-YYYYMMDD-NN), service, metri
 - `tests/test_validate_incident_intent.py` (M10 validator positives + negatives)
 - `tests/test_evidence_retention_monitor.py` (bus/monitor retention root report-only, no silent delete)
 - `scripts/validate-rehearsal-freshness.py` exit 0 (manifest untouched in 5.1; pinned gate/writer untouched)
+
+## 15. Baseline report generator (5.2 prep — E1 artifact tooling)
+
+> **Tool:** `scripts/baseline-report.py` · **Tests:** `tests/test_baseline_report.py` · **Plan refs:** §10.4 (B rules) · §10.5 (validity) · §10.6 (artifact)
+> **When:** **after** the 7-day UTC window ends (`2026-12-21T00:00:00Z` → `2026-12-28T00:00:00Z`) — before Day 1 it must fail-closed (daily files do not exist yet).
+
+```bash
+# run from the runtime root after the window closes (defaults read <runtime-root>)
+python3 scripts/baseline-report.py --start-date 2026-12-21 --end-date 2026-12-27
+# optional: --runtime-root PATH · --out-dir DIR · --pin FILE · --waivers FILE --notes FILE · --now ISO · --maker NAME
+```
+
+- **Read-only on inputs; writes only the artifact** (after all validations pass): `baseline-7d-<start>--<end>.json` + `.md` + `SHA256SUMS.txt` in `--out-dir` (default `<runtime-root>/bus/evidence/sdlc-loop/phase5`). ``sha256sum -c SHA256SUMS.txt`` verifies both files. No LLM/network; deterministic with a fixed `--now`.
+- **Exit codes:** `0` artifact written · `1` validation failure (fail-closed — findings printed as JSON, **no artifact files written**, out-dir untouched) · `2` usage error · `3` write error. Never a partial artifact.
+- **Validations (fail-closed):** window = exactly 7 consecutive UTC dates and must match the pin (`window_start`/`window_end_exclusive`); pin present/schema (`phase5-b0-12-day1-pin/1`) + runtime_root match; `config/ops-monitor.json` parseable and its sha256 must equal the pin `config_ops_monitor_sha256`; per day: `samples/<date>.jsonl` + `daily/<date>.json` present, samples well-formed and inside the day, daily `day_valid == true`, `invalid_reasons` empty (except `blind_event:N` covered by a CEO waiver), `coverage_ok` and coverage ≥ `coverage_min_pct` (90%) for every configured service, daily `samples` count matches the samples file.
+- **Blind events:** `daily.blind_events > 0` ⇒ day invalid unless `--waivers` supplies a matching `{date, reason, approved_by: "ceo", evidence}` entry (recorded in artifact `blind.waivers_applied`); a non-CEO approver fails.
+- **Statistics (plan §10.4):** level/counter metrics → B = 7-day median (p95 nearest-rank, same formula as ops-monitor); `perf.latency_p95.<svc>` → B = 7-day p95 of probe `latency_ms`; zero-baseline metrics (`queue.dead`, `queue.failed`, `app.modules_error`, `repo.dirty_count`, `repo.freshness_exit`) → B = non-zero occurrence count; `cost.*` daily values → last sample per UTC day, B = median of the 7 daily totals; availability → probe success ratio + downtime estimate `(expected − probe_ok) × interval`.
+- **Unavailable ≠ pass:** metrics with no observations (`sec.auth_failures`, `health.error_rate`, `sec.secret_scan`, `sec.security_incident`, `res.cpu_pct`, `res.restart_count`, null-only `oldest_routed_age_seconds`, non-HTTP latency probes, absent keys) are listed under `unavailable` with `counted_as_pass: false` — never filled with 0 (plan §10.5 #4/#5).
+- **Proposal only:** `proposed_thresholds_v1` (cap = ceil(p95 × 1.5), warn = 50% cap; zero-baseline → absolute triggers) has `status: "proposal_only_not_active"`; thresholds v1 go through §10.9 change control (human PR + CTO + CEO) after E1. Acceptance is a separate CEO record (maker ≠ checker) — the artifact only records `conclusion.acceptance.status = "pending"`.
+- **Notes/changes:** `--notes FILE` (plain lines, JSON list, or `{"notes":[...]}`) is copied to `anomalies_notes`; a repo `head_sha` change within the window is flagged automatically.
