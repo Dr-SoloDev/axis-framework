@@ -1,0 +1,21 @@
+[ok  ] tools_advertised: ['design_accessibility_review', 'design_create_brief', 'design_critique', 'design_department_info', 'design_design_system_spec', 'design_handoff_pack', 'design_ui_screen_spec', 'design_ux_flow_spec']
+[ok  ] department_info_identity: {'head': 'design-kreet', 'specialists': 6, 'data_root': 'central_bus/design/'}
+[ok  ] department_info_boundary: {'review_required': True, 'registered': False, 'runtime': 'current'}
+[ok  ] brief_written: {'artifact_id': 'design-brief-onboarding-flow-a73002f5', 'path': '/tmp/opencode/design-d2-79jg1qns/central_bus/design/briefs/design-brief-onboarding-flow-a73002f5.md', 'sha256': 'b1291fc928f99f7a15f5b959d487dcb56e927f485d767bd80833c2d2ad9ca25c'}
+[ok  ] brief_missing_field_refused: {'error': 'missing_field', 'missing': ['constraints']}
+[ok  ] flow_written_and_resolves_brief: {'artifact_id': 'ux-flow-signup-6591ff89', 'path': '/tmp/opencode/design-d2-79jg1qns/central_bus/design/flows/ux-flow-signup-6591ff89.md'}
+[ok  ] flow_unknown_brief_refused: {'error': 'missing_artifact', 'missing': ['design-brief-ghost-00000000']}
+[ok  ] design_system_written: {'artifact_id': 'design-system-axis-core-50de5765', 'counts': {'color': 2, 'radius': 1, 'spacing': 1, 'typography': 1}}
+[ok  ] screen_written_and_resolves_system: {'artifact_id': 'ui-screen-login-5fca2e56', 'path': '/tmp/opencode/design-d2-79jg1qns/central_bus/design/screens/ui-screen-login-5fca2e56.md'}
+[ok  ] accessibility_review_blocks_high: {'artifact_id': 'a11y-ui-screen-login-5fca2e56-dc29f54d', 'verdict': 'block'}
+[ok  ] accessibility_no_findings_is_not_a_pass: {'verdict': 'no_findings_recorded'}
+[ok  ] critique_checks_against_design_system: {'artifact_id': 'critique-ui-screen-login-5fca2e56-e6b8e220', 'verdict': 'revise'}
+[ok  ] handoff_written_with_manifest: {'artifact_id': 'handoff-login-screen-880229e8', 'count': 5, 'hashes_ok': True}
+[ok  ] handoff_missing_artifact_refused: {'error': 'missing_artifact', 'missing': ['design-brief-ghost-00000000']}
+[ok  ] handoff_traversal_refused: {'error': 'invalid_artifact_id'}
+[ok  ] writes_confined_to_design_root: {'files': 8, 'stray': [], 'all_inside': True}
+[ok  ] accessibility_files_written_for_both_reviews: ['a11y-ui-screen-login-5fca2e56-ac4f5149.md', 'a11y-ui-screen-login-5fca2e56-dc29f54d.md']
+[ok  ] every_output_requires_human_review: [True, True, True, True, True, True, True, True, True, True, True, True, True]
+[ok  ] no_tool_reports_approval: [None, False, None, False, None, False, False, False, False, False, False, None, None]
+
+result: PASS

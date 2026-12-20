@@ -1,0 +1,593 @@
+{
+  "check_count": 19,
+  "checks": [
+    {
+      "check": "tools_advertised",
+      "detail": [
+        "design_accessibility_review",
+        "design_create_brief",
+        "design_critique",
+        "design_department_info",
+        "design_design_system_spec",
+        "design_handoff_pack",
+        "design_ui_screen_spec",
+        "design_ux_flow_spec"
+      ],
+      "ok": true
+    },
+    {
+      "check": "department_info_identity",
+      "detail": {
+        "data_root": "central_bus/design/",
+        "head": "design-kreet",
+        "specialists": 6
+      },
+      "ok": true
+    },
+    {
+      "check": "department_info_boundary",
+      "detail": {
+        "registered": false,
+        "review_required": true,
+        "runtime": "current"
+      },
+      "ok": true
+    },
+    {
+      "check": "brief_written",
+      "detail": {
+        "artifact_id": "design-brief-onboarding-flow-a73002f5",
+        "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/briefs/design-brief-onboarding-flow-a73002f5.md",
+        "sha256": "b1291fc928f99f7a15f5b959d487dcb56e927f485d767bd80833c2d2ad9ca25c"
+      },
+      "ok": true
+    },
+    {
+      "check": "brief_missing_field_refused",
+      "detail": {
+        "error": "missing_field",
+        "missing": [
+          "constraints"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "check": "flow_written_and_resolves_brief",
+      "detail": {
+        "artifact_id": "ux-flow-signup-6591ff89",
+        "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/flows/ux-flow-signup-6591ff89.md"
+      },
+      "ok": true
+    },
+    {
+      "check": "flow_unknown_brief_refused",
+      "detail": {
+        "error": "missing_artifact",
+        "missing": [
+          "design-brief-ghost-00000000"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "check": "design_system_written",
+      "detail": {
+        "artifact_id": "design-system-axis-core-50de5765",
+        "counts": {
+          "color": 2,
+          "radius": 1,
+          "spacing": 1,
+          "typography": 1
+        }
+      },
+      "ok": true
+    },
+    {
+      "check": "screen_written_and_resolves_system",
+      "detail": {
+        "artifact_id": "ui-screen-login-5fca2e56",
+        "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/screens/ui-screen-login-5fca2e56.md"
+      },
+      "ok": true
+    },
+    {
+      "check": "accessibility_review_blocks_high",
+      "detail": {
+        "artifact_id": "a11y-ui-screen-login-5fca2e56-dc29f54d",
+        "verdict": "block"
+      },
+      "ok": true
+    },
+    {
+      "check": "accessibility_no_findings_is_not_a_pass",
+      "detail": {
+        "verdict": "no_findings_recorded"
+      },
+      "ok": true
+    },
+    {
+      "check": "critique_checks_against_design_system",
+      "detail": {
+        "artifact_id": "critique-ui-screen-login-5fca2e56-e6b8e220",
+        "verdict": "revise"
+      },
+      "ok": true
+    },
+    {
+      "check": "handoff_written_with_manifest",
+      "detail": {
+        "artifact_id": "handoff-login-screen-880229e8",
+        "count": 5,
+        "hashes_ok": true
+      },
+      "ok": true
+    },
+    {
+      "check": "handoff_missing_artifact_refused",
+      "detail": {
+        "error": "missing_artifact",
+        "missing": [
+          "design-brief-ghost-00000000"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "check": "handoff_traversal_refused",
+      "detail": {
+        "error": "invalid_artifact_id"
+      },
+      "ok": true
+    },
+    {
+      "check": "writes_confined_to_design_root",
+      "detail": {
+        "all_inside": true,
+        "files": 8,
+        "stray": []
+      },
+      "ok": true
+    },
+    {
+      "check": "accessibility_files_written_for_both_reviews",
+      "detail": [
+        "a11y-ui-screen-login-5fca2e56-ac4f5149.md",
+        "a11y-ui-screen-login-5fca2e56-dc29f54d.md"
+      ],
+      "ok": true
+    },
+    {
+      "check": "every_output_requires_human_review",
+      "detail": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true
+    },
+    {
+      "check": "no_tool_reports_approval",
+      "detail": [
+        null,
+        false,
+        null,
+        false,
+        null,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        null,
+        null
+      ],
+      "ok": true
+    }
+  ],
+  "failed": [],
+  "generated_at": "2026-12-20T15:27:16.825397+00:00",
+  "passed": true,
+  "payloads": {
+    "a11y": {
+      "approved": false,
+      "artifact_id": "a11y-ui-screen-login-5fca2e56-dc29f54d",
+      "automated_check": false,
+      "bytes": 1454,
+      "checklist_size": 18,
+      "findings": [
+        {
+          "criterion": "1.4.3",
+          "evidence": "contrast 2.9:1 on body text",
+          "note": "CTA button",
+          "severity": "high"
+        }
+      ],
+      "findings_count": 1,
+      "note": "advisory — no automated check was run; a human reviewer decides",
+      "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/reviews/a11y-ui-screen-login-5fca2e56-dc29f54d.md",
+      "review_id": "a11y-ui-screen-login-5fca2e56-dc29f54d",
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "severity_counts": {
+        "critical": 0,
+        "high": 1,
+        "low": 0,
+        "medium": 0
+      },
+      "sha256": "62db15a69b5c9eeb0a56c55d57c8b96f258b9760d10e0d47714b7959813b744c",
+      "standard": "WCAG 2.2 AA",
+      "status": "ok",
+      "target": "ui-screen-login-5fca2e56",
+      "verdict": "block"
+    },
+    "a11y_empty": {
+      "approved": false,
+      "artifact_id": "a11y-ui-screen-login-5fca2e56-ac4f5149",
+      "automated_check": false,
+      "bytes": 1447,
+      "checklist_size": 18,
+      "findings": [],
+      "findings_count": 0,
+      "note": "advisory — no automated check was run; a human reviewer decides",
+      "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/reviews/a11y-ui-screen-login-5fca2e56-ac4f5149.md",
+      "review_id": "a11y-ui-screen-login-5fca2e56-ac4f5149",
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "sha256": "58552d401954af71f520c6746ad96458dd0cd7728a8b567e63c31aef3cbcf850",
+      "standard": "WCAG 2.2 AA",
+      "status": "ok",
+      "target": "ui-screen-login-5fca2e56",
+      "verdict": "no_findings_recorded"
+    },
+    "brief": {
+      "approved": false,
+      "artifact_id": "design-brief-onboarding-flow-a73002f5",
+      "brief_id": "design-brief-onboarding-flow-a73002f5",
+      "bytes": 650,
+      "next": "design_ux_flow_spec / design_ui_screen_spec",
+      "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/briefs/design-brief-onboarding-flow-a73002f5.md",
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "sha256": "b1291fc928f99f7a15f5b959d487dcb56e927f485d767bd80833c2d2ad9ca25c",
+      "status": "ok"
+    },
+    "brief_missing": {
+      "error": "missing_field",
+      "message": "required fields missing: constraints",
+      "missing": [
+        "constraints"
+      ],
+      "review_required": true,
+      "status": "error"
+    },
+    "critique": {
+      "approved": false,
+      "artifact_id": "critique-ui-screen-login-5fca2e56-e6b8e220",
+      "bytes": 836,
+      "critique_id": "critique-ui-screen-login-5fca2e56-e6b8e220",
+      "findings": [
+        {
+          "criterion": "spacing",
+          "evidence": "off-grid 5px",
+          "note": "suggest 8px",
+          "severity": "medium"
+        }
+      ],
+      "findings_count": 1,
+      "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/reviews/critique-ui-screen-login-5fca2e56-e6b8e220.md",
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 1
+      },
+      "sha256": "b1ef8226eb209dd51a94bc526097839c0985adc2be9dd046d6dd08b99ac9892b",
+      "status": "ok",
+      "target": "ui-screen-login-5fca2e56",
+      "tokens_checked": {
+        "artifact_id": "design-system-axis-core-50de5765",
+        "bytes": 685,
+        "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/system/design-system-axis-core-50de5765.md",
+        "sha256": "de4b44f27bb72b0f72b9a3ce6f6d81b61a3578a37ab491664ebd5a65eb66babf",
+        "type": "design_system"
+      },
+      "verdict": "revise"
+    },
+    "flow": {
+      "approved": false,
+      "artifact_id": "ux-flow-signup-6591ff89",
+      "brief": {
+        "artifact_id": "design-brief-onboarding-flow-a73002f5",
+        "bytes": 650,
+        "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/briefs/design-brief-onboarding-flow-a73002f5.md",
+        "sha256": "b1291fc928f99f7a15f5b959d487dcb56e927f485d767bd80833c2d2ad9ca25c",
+        "type": "design_brief"
+      },
+      "bytes": 678,
+      "flow_id": "ux-flow-signup-6591ff89",
+      "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/flows/ux-flow-signup-6591ff89.md",
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "screen_count": 2,
+      "sha256": "db7d856e98a999276bf595fd30ce21c3c9dce94e64b78e449e623fa52e7f5666",
+      "status": "ok",
+      "step_count": 2
+    },
+    "flow_unknown": {
+      "error": "missing_artifact",
+      "message": "artifact not found: design-brief-ghost-00000000",
+      "missing": [
+        "design-brief-ghost-00000000"
+      ],
+      "review_required": true,
+      "status": "error"
+    },
+    "handoff": {
+      "approved": false,
+      "artifact_count": 5,
+      "artifact_id": "handoff-login-screen-880229e8",
+      "artifacts": [
+        {
+          "artifact_id": "design-brief-onboarding-flow-a73002f5",
+          "bytes": 650,
+          "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/briefs/design-brief-onboarding-flow-a73002f5.md",
+          "sha256": "b1291fc928f99f7a15f5b959d487dcb56e927f485d767bd80833c2d2ad9ca25c",
+          "type": "design_brief"
+        },
+        {
+          "artifact_id": "design-system-axis-core-50de5765",
+          "bytes": 685,
+          "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/system/design-system-axis-core-50de5765.md",
+          "sha256": "de4b44f27bb72b0f72b9a3ce6f6d81b61a3578a37ab491664ebd5a65eb66babf",
+          "type": "design_system"
+        },
+        {
+          "artifact_id": "ui-screen-login-5fca2e56",
+          "bytes": 718,
+          "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/screens/ui-screen-login-5fca2e56.md",
+          "sha256": "aa99cbabfc553f2b1f8cecd5f1a2222efe837135d77fab2115044a8f3e86a882",
+          "type": "ui_screen"
+        },
+        {
+          "artifact_id": "a11y-ui-screen-login-5fca2e56-dc29f54d",
+          "bytes": 1454,
+          "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/reviews/a11y-ui-screen-login-5fca2e56-dc29f54d.md",
+          "sha256": "62db15a69b5c9eeb0a56c55d57c8b96f258b9760d10e0d47714b7959813b744c",
+          "type": "accessibility_review"
+        },
+        {
+          "artifact_id": "critique-ui-screen-login-5fca2e56-e6b8e220",
+          "bytes": 836,
+          "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/reviews/critique-ui-screen-login-5fca2e56-e6b8e220.md",
+          "sha256": "b1ef8226eb209dd51a94bc526097839c0985adc2be9dd046d6dd08b99ac9892b",
+          "type": "critique"
+        }
+      ],
+      "bytes": 1744,
+      "handoff_id": "handoff-login-screen-880229e8",
+      "handoff_to": "cto",
+      "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/handoffs/handoff-login-screen-880229e8.md",
+      "published": false,
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "sha256": "ffadba3276f282d8623d540926162d5214c81f7b55f231b7546fadb3f7ef965e",
+      "status": "ok"
+    },
+    "handoff_missing": {
+      "error": "missing_artifact",
+      "message": "artifacts not found: design-brief-ghost-00000000",
+      "missing": [
+        "design-brief-ghost-00000000"
+      ],
+      "review_required": true,
+      "status": "error"
+    },
+    "handoff_traversal": {
+      "error": "invalid_artifact_id",
+      "message": "artifact id must be 3-120 characters of letters, digits, '_' or '-'",
+      "review_required": true,
+      "status": "error"
+    },
+    "info": {
+      "control_rule": "ออกแบบเท่านั้น · ไม่เขียนโค้ด · ไม่ deploy · ไม่ publish · ไม่อนุมัติ · ไม่เรียก LLM · ไม่แตะ credentials",
+      "data_root": "central_bus/design/",
+      "department": "design",
+      "function_profile": {
+        "id": "09-ui-designer",
+        "name": "UI Designer (ยูไอดี)",
+        "profile": "profiles/09-ui-designer/SOUL.md",
+        "role": "UI/UX design function under Design"
+      },
+      "hard_stops": [
+        "no code writing or code edits",
+        "no deployment",
+        "no publishing",
+        "no approval",
+        "no LLM or network calls",
+        "no credentials",
+        "no runtime or evaluator execution"
+      ],
+      "head": {
+        "id": "design-kreet",
+        "name": "ครีเอท (Kreet)",
+        "profile": "profiles/08-design/SOUL.md",
+        "role": "Head of Design — Chief Creative Director"
+      },
+      "health": {
+        "artifacts": 0,
+        "data_root": "/tmp/opencode/design-d2-79jg1qns/central_bus/design",
+        "exists": false
+      },
+      "registration": {
+        "note": "ADR-041 D2 still lists 08-design + 09-ui-designer under CTO; registration in config/departments.json and config/module-registry.json is deferred until after the Phase 5 baseline window (2026-12-28)",
+        "registered": false
+      },
+      "requires_human_review": true,
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "scope": "design-only: design briefs, UX flows/IA, design-system tokens, UI screen specs, WCAG 2.2 AA review, design critique, handoff pack",
+      "specialists": [
+        {
+          "id": "nak-wijai-ux",
+          "role": "UX research: usability testing, interviews, journey map"
+        },
+        {
+          "id": "sathapanig-ux",
+          "role": "UX architecture: design tokens, component architecture"
+        },
+        {
+          "id": "nak-aukbaep-ui",
+          "role": "visual design system, component library, WCAG AA, dev spec"
+        },
+        {
+          "id": "ui-designer",
+          "role": "pixel-perfect visual design system, responsive framework"
+        },
+        {
+          "id": "ux-architect",
+          "role": "CSS design system, component hierarchy, light/dark theme"
+        },
+        {
+          "id": "ux-researcher",
+          "role": "qualitative/quantitative UX research, usability testing"
+        }
+      ],
+      "status": "ok"
+    },
+    "screen": {
+      "approved": false,
+      "artifact_id": "ui-screen-login-5fca2e56",
+      "bytes": 718,
+      "copy_slot_count": 2,
+      "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/screens/ui-screen-login-5fca2e56.md",
+      "responsive_count": 3,
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "screen_id": "ui-screen-login-5fca2e56",
+      "sha256": "aa99cbabfc553f2b1f8cecd5f1a2222efe837135d77fab2115044a8f3e86a882",
+      "state_count": 4,
+      "status": "ok",
+      "system": {
+        "artifact_id": "design-system-axis-core-50de5765",
+        "bytes": 685,
+        "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/system/design-system-axis-core-50de5765.md",
+        "sha256": "de4b44f27bb72b0f72b9a3ce6f6d81b61a3578a37ab491664ebd5a65eb66babf",
+        "type": "design_system"
+      }
+    },
+    "system": {
+      "approved": false,
+      "artifact_id": "design-system-axis-core-50de5765",
+      "bytes": 685,
+      "component_count": 2,
+      "path": "/tmp/opencode/design-d2-79jg1qns/central_bus/design/system/design-system-axis-core-50de5765.md",
+      "review_required": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+        "process_started_at": "2026-12-20T15:27:15.270000+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "sha256": "de4b44f27bb72b0f72b9a3ce6f6d81b61a3578a37ab491664ebd5a65eb66babf",
+      "status": "ok",
+      "system_id": "design-system-axis-core-50de5765",
+      "token_counts": {
+        "color": 2,
+        "radius": 1,
+        "spacing": 1,
+        "typography": 1
+      }
+    }
+  },
+  "repo_head": "1f52192",
+  "schema_version": 1,
+  "stamp": "20261220T152715Z",
+  "workdir": "/tmp/opencode/design-d2-79jg1qns"
+}
