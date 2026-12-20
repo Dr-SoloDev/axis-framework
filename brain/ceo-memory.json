@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-20T05:45:00Z",
+  "last_updated": "2026-12-20T10:28:00Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -1077,6 +1077,31 @@
         "Follow-ups: I-11 parsers (auth_failures/error_rate ตรวจไม่ได้) · I-7 Axis monthly automation · K1/K2/K3 known conditions · docs/STATUS.md sync · old Phase 4 follow-ups",
         "Known: ALERT-20261220-01 monitor.no_baseline active by design until baselines accepted"
       ]
+    },
+    {
+      "date": "2026-12-20",
+      "duration": "Session (part 2): waiting-period prep #1–#6 + Rung 1 v0.1.1 release; baseline window pending 2026-12-21→28",
+      "summary": "During Phase 5 baseline wait: baseline-report generator (PR #254, 31 tests, CTO C1–C4 → PASS), docs/STATUS sync (PR #255), 5.2 prep drafts (thresholds/change-control/CEO waiver + CEO dispositions), I-11 parser spec + evaluator gap resolution G1–G11, Phase 4 carry-over register + Owner drafts (OQ-P4-3, reviewer capacity), Rung 1 kit check → Owner Option A → v0.1.1 wheel + docs fixes + pre-release v0.1.1-rung1 (PR #258). Runtime root untouched at 412f4ab.",
+      "key_decisions": [
+        "CEO dispositions: F-6 warn alignment deferred to I-12 at 5.2 (with reconciliation table); Group B unavailable = Option A acknowledge not-counted; queue.oldest_routed_age null-only = N/A §4.2; 5.2 not config-only → evaluator gap resolution list before opening evaluate; waiver review at 5.2 exit + before E4; new metrics post-window don't restart accepted baseline but need own observation window",
+        "Evaluator gaps: G6/G9/G10/G8/G4/G5/G7/G11/G1 IMPL post-window change-controlled PR before `*/5 evaluate`; G2 WAIVE; G3 I-12",
+        "Owner chose Option A for Rung 1 blocker: rebuild wheel from main + new pre-release v0.1.1-rung1 (not pin docs to old wheel)",
+        "Branch protection tightening (OQ-P4-3) + reviewer identity expansion = Owner decisions, coordinated post-window with config/sdlc-loop.json required_checks (I3 equality)"
+      ],
+      "achievements": [
+        "PR #254 8429526 baseline-report generator + 31 tests (waivers top-level, evaluator-aligned baseline_keys safe_to_copy 7 ids, b0-checklist required, repo head mismatch fail-closed); CTO review PASS after C1–C4 fix cd7b497",
+        "PR #255 f2681c2 docs/STATUS sync snapshot 2026-12-20",
+        "5.2 prep drafts: thresholds 946e1666 · change-control b4e7f1e2 · waiver 6cbec384 · dispositions 9fee7238 · I-11 parser spec 8ca95f42 · gap resolution 67d3d599 · P4 register 6ca979c3 · OQ-P4-3 request d2d52270 · reviewer capacity 0ae6a534 · kit check ff1ea947",
+        "Rung 1 v0.1.1: bump 0.1.1, wheel ed213f9f (490,592 B), clean-venv smoke, docs 11 files, PR #258 merge 6a74195, tag v0.1.1-rung1 + pre-release 2026-12-20T08:55:11Z (asset re-download sha verified)",
+        "Rung 1 E1 kit check findings: B1 wheel/doc mismatch (wheel f62b5e5d Dec 4 vs main behaviors) · B2 MCP counts 12/11/1 · M1–M4"
+      ],
+      "pending_next": [
+        "WAIT baseline 7 UTC days 2026-12-21→2026-12-28T00:00Z — do not touch runtime/evaluator/config; runtime pinned 412f4ab",
+        "After 2026-12-28T00:00Z: daily aggregates valid → phase5-b0-checklist.json (N4) → baseline-report.py → CTO checker → CEO accept = E1 → 5.2 thresholds v1 + change control + evaluator gaps before `*/5 evaluate` → E2 → 5.3 incident→intent (E3) → E4 Owner+CEO open production loop",
+        "Before/with artifact: copy prep drafts from worktree gitignored bus/evidence/sdlc-loop/phase5/ to runtime evidence",
+        "Owner decisions post-window: OQ-P4-3 branch protection tightening + reviewer identity expansion (coordinated config PR); F-6 caps (I-12)",
+        "Follow-ups: I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · known K1/K2/K3 · ALERT-20261220-01 active by design"
+      ]
     }
   ],
   "current_assessment": {
@@ -1106,8 +1131,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-20T05:45:00+00:00",
-  "latest_commit": "18c48ae",
+  "saved_at": "2026-12-20T10:28:00+00:00",
+  "latest_commit": "6a74195",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {

@@ -3,42 +3,46 @@
 > อัปเดตทุกครั้งก่อนเลิกงาน อ่านทุกครั้งตอนเริ่มงาน (`/bootstrap` แล้วเปิดไฟล์นี้)
 > กฎ: สั้น ตรงจุด มี commit hash + คำสั่งรันต่อเสมอ
 
-## 🪪 RESUME CARD — 2026-12-20 (Phase 5 — B0 GATE PASS → Day 1 baseline 2026-12-21 00:00Z)
+## 🪪 RESUME CARD — 2026-12-20 รอบสอง (waiting-period prep #1–#6 · Rung 1 v0.1.1 · รอ baseline 21–28)
 
 | | |
 |:--|:--|
-| `origin/main` | **`18c48ae`** (Merge PR #252 — .gitignore bus/monitor) — tree clean |
-| Phase state | **Phase 4 = ORDER COMPLETE** (gates G2–G6 enabled, N=1..N=5 closed) · **Phase 5 = 5.1 tooling merged + B0 GATE PASS** → **baseline window 2026-12-21T00:00Z → 2026-12-28T00:00Z** (7 UTC days) |
-| Runtime root | `/data/projects/Lab-solocorp-os2.4` @ `work/phase5-baseline` **`18c48ae`** (== origin/main) · gates G2–G6 true · busd pid 1298503 healthy · app `solocorp-app.service` active (pid 1299459, :8766 ok) · cron `*/5 collect` + `*/5 blind-check` (evaluate NOT installed — 5.2) |
-| Next big step | **หลัง 2026-12-28T00:00Z:** ตรวจ daily aggregates 7 วัน (`bus/monitor/daily/2026-12-21..27.json`) valid → **baseline artifact** (`baseline-7d-2026-12-21--2026-12-27.{json,md}` maker SRE ≠ checker CTO → CEO accept = E1) → **5.2** (thresholds v1 freeze + PR change control → เปิด evaluator/delivery cron → E2 alert จริง) |
-| Baseline pin | `bus/evidence/sdlc-loop/phase5/b0-12-day1-pin.json` sha `6f1b0a07…` · B0 gate decision `PHASE5-B0-GATE-CEO-DECISION-2026-12-20.md` sha `a7a7b930…` |
-| Register/evidence | `bus/evidence/sdlc-loop/phase5/` (plan v0.2 `a670d119…`, COO review `cce9cd6a…`, CEO decision `018f04c6…`, 5.1 COO review `19ab32b3…`, B0-9 `ded88264…`, B0-2 CTO accept `b01ebef2…`, B0 evidence shas) · `bus/evidence/2026-12-20/phase5/` (`SHA256SUMS-b0-exec.txt` 91/91, `-b0-final.txt` 9/9) |
+| `origin/main` | **`6a74195`** (Merge PR #258 release/rung1-v0.1.1) — tree clean |
+| Phase state | **Phase 4 = ORDER COMPLETE** (gates G2–G6 enabled) · **Phase 5 = 5.1 merged + B0 GATE PASS + baseline-report tooling (PR #254)** → **baseline window 2026-12-21T00:00Z → 2026-12-28T00:00Z** (7 UTC days · ยังไม่เริ่ม ณ 10:25Z) · **production loop NOT open (E1–E4)** |
+| Runtime root | `/data/projects/Lab-solocorp-os2.4` @ `work/phase5-baseline` **`412f4ab`** (pin — **ห้าม deploy/แก้ระหว่าง window**; origin/main ล้ำหน้าเป็น source-only) · gates G2–G6 true · cron 2 lines (`*/5 collect` + `*/5 blind-check`, evaluate NOT installed) · `solocorp-bus` + `solocorp-app` active · samples ไหลต่อเนื่อง |
+| Next big step | **หลัง 2026-12-28T00:00Z:** (1) ตรวจ `bus/monitor/daily/2026-12-21..27.json` valid 7 วัน (2) สร้าง `phase5-b0-checklist.json` (B0-1..12 — prerequisite N4) (3) รัน `python scripts/baseline-report.py --start-date 2026-12-21 --end-date 2026-12-27` → `baseline-7d-...json/.md` + `SHA256SUMS.txt` (4) CTO checker → CEO accept = **E1** (5) **5.2**: thresholds v1 (ตาม draft) + change control + evaluator gaps G1–G11 ก่อนเปิด `*/5 evaluate` → E2 alert จริง → Q3 caps (F-6, Owner) → **5.3** incident→intent (E3) → **E4** Owner+CEO เปิด production loop |
+| Pin / register | pin `bus/evidence/2026-12-20/phase5/b0-12-day1-pin.json` sha **`240993f3…`** (runtime `412f4ab`) · B0 gate decision `a7a7b930…` · plan v0.2 `a670d119…` · CEO decision `018f04c6…` · `bus/evidence/2026-12-20/phase5/` sums: b0-exec 91/91 · b0-final 15/15 |
+| Prep drafts (worktree gitignored `bus/evidence/sdlc-loop/phase5/` — **copy เข้า runtime evidence หลัง window**) | thresholds `946e1666…` · change-control `b4e7f1e2…` · CEO waiver draft `6cbec384…` · CEO dispositions `9fee7238…` · I-11 parser spec `8ca95f42…` · evaluator gap resolution `67d3d599…` · P4 carry-over `6ca979c3…` · OQ-P4-3 Owner request `d2d52270…` · reviewer-capacity `0ae6a534…` · Rung 1 kit check `ff1ea947…` · v0.1.1 build `62ef686f…` · CTO baseline-report review `PHASE5-2PREP-BASELINE-REPORT-CTO-REVIEW-2026-12-20.md` |
+| Pending Owner | OQ-P4-3 branch-protection tightening (required 4 → +`PR Intent / Spec Check` + `Security Veto Label Check`) · reviewer identity expansion — **coordinated post-window** (gate I3 equality: แก้ `config/sdlc-loop.json required_checks` พร้อม protection change) · drafts ready |
+| Rung 1 | **`v0.1.1-rung1`** pre-release (2026-12-20T08:55:11Z) — wheel `solocorp-0.1.1-py3-none-any.whl` sha **`ed213f9f…`** (re-download verify OK) · tag `6a74195` · kit docs synced · E1 outsider (human) ยังไม่ทดสอบ |
 
 **คำสั่งเริ่มงาน:**
 ```bash
 bash scripts/worktree-setup.sh --fix-only
 source .venv/bin/activate && export PYTHONPATH=.
-# Phase 5 monitoring (runtime root)
+# Phase 5 monitoring (runtime root — read-only)
 curl -s http://127.0.0.1:8099/v1/health; curl -s http://127.0.0.1:8766/healthz
 tail -3 /data/projects/Lab-solocorp-os2.4/bus/monitor/alerts.jsonl
 ls /data/projects/Lab-solocorp-os2.4/bus/monitor/daily/ 2>/dev/null
 ```
 
-## ✅ ปิดแล้ว 2026-12-20 (session นี้ — Phase 5 kickoff → 5.1 → B0)
+## ✅ ปิดแล้ว 2026-12-20 รอบสอง (waiting-period prep #1–#6 + Rung 1 v0.1.1)
 | งาน | หลักฐาน |
 |:--|:--|
-| Phase 5 kickoff + CEO preconditions | `PHASE5-CEO-KICKOFF-2026-12-20.md` c19f54ee… |
-| EX-10 app :8766 real rehearsal (RTO 1044 ms) | `bus/evidence/2026-12-20/rollback-rehearsal/path-c-app/` · CTO accept b01ebef2… · PR #249 f106e04 |
-| Phase 5 plan v0.2 (COO M1–M11) + COO review + CEO approve + Owner decisions (F-1/F-2/F-5/F-7) | plan a670d119… · review cce9cd6a… · decision 018f04c6… |
-| B0-4 runtime deploy parity | work/phase5-baseline @ 18c48ae · b0-4-…-3.md 60297edc… |
-| Phase 5.1 tooling (ops-monitor collect/evaluate/blind-check, alerts, delivery, retention, incident validator, runbook, Axis.md) | PR #250 680ae31 (red 6859b158 → green c45eda36 → C1/C2 fix fa2f09cd) · COO review 19ab32b3… |
-| B0 host ops: app service · cron · delivery dry-run · blind live negative (14m21s ≤ 15m) · retention report | `bus/evidence/2026-12-20/phase5/` (B0-EXECUTION-SUMMARY 3bf181aa…) |
-| B0-2/B0-3 manifest fields + F-1 targets | PR #251 60ecb1d |
-| .gitignore bus/monitor (B0 finding 1) | PR #252 18c48ae |
-| **B0 GATE PASS → Day 1 = 2026-12-21T00:00Z** | `PHASE5-B0-GATE-CEO-DECISION-2026-12-20.md` a7a7b930… |
+| #1 baseline-report generator + tests (SRE → CTO PASS หลังแก้ C1–C4) | PR #254 `8429526` (fix `cd7b497` · 31 tests · CTO review `PHASE5-2PREP…`) |
+| #2 docs/STATUS.md sync snapshot 2026-12-20 | PR #255 `f2681c2` (docs-only · Technical Writer) |
+| #3 5.2 prep drafts (thresholds · change control · CEO waiver) + CEO dispositions | drafts `946e1666…` `b4e7f1e2…` `6cbec384…` · dispositions `9fee7238…` |
+| #4 I-11 parser spec (CyberSec) | `8ca95f42…` |
+| #4b evaluator gap resolution G1–G11 (CTO) | `67d3d599…` — G6 security block skip · G9 security service · G4 error_rate semantics ฯลฯ |
+| #5 P4 carry-over register + OQ-P4-3 Owner request + reviewer capacity (COO) | `6ca979c3…` `d2d52270…` `0ae6a534…` — protection live: 4 required checks |
+| #6 Rung 1 E1 kit check (Product) | `ff1ea947…` — B1 wheel เก่า vs main → Owner เลือก A |
+| Rung 1 v0.1.1 (Engineering → CTO PASS) | PR #258 `6a74195` · tag `v0.1.1-rung1` · release 08:55:11Z · wheel `ed213f9f…` · build evid `62ef686f…` |
+| (รอบแรกของวัน) Phase 5 kickoff → 5.1 → B0 GATE PASS → Day 1 | ดู session-log ส่วนก่อน + PR #249–#253 |
 
 ## 🔴 ค้างจริง / ต่อไป
-- **รอ baseline 7 วัน** (2026-12-21 → 2026-12-27 UTC) — cron เก็บ samples อัตโนมัติทุก 5 นาที (collect + blind-check) · **ห้ามเปิด evaluator/แก้ config/แก้ runtime ระหว่าง window** · ถ้า blind/invalid day → §10.5 (CEO waiver หรือต่อเวลา)
-- **หลัง 2026-12-28T00:00Z:** daily aggregates → baseline artifact → E1 (CTO checker) → CEO accept → **5.2** (thresholds v1 + PR + change control → เปิด `*/5 evaluate` + delivery → E2 alert จริง) → Q3 real caps (F-6) → **5.3** incident → new intent (E3) → **Owner+CEO อนุมัติเปิด production loop (E4)**
-- **Follow-ups:** I-11 parsers (`sec.auth_failures`, `health.error_rate` ตรวจไม่ได้) · I-7 monthly Axis review automation · B0-9 known conditions K1/K2/K3 (accepted) · `docs/STATUS.md` sync · old Phase 4 follow-ups (reviewer capacity · facts freshness · OQ-P4-3 Owner tightening · E1 outsider · app-shell D3/D4 · Concat proof · provider coverage)
-- **Known conditions วันนี้:** watchdog LLM-health FAIL (K1) · dup axis_mcp 3×9 (K2) · stale quota lock (K3) · `ALERT-20261220-01` monitor.no_baseline active by design
+- **รอ baseline 7 วัน** (2026-12-21 → 2026-12-27 UTC) — cron เก็บ sample อัตโนมัติ · **ห้ามเปิด evaluator/แก้ config/แก้ runtime/commit ใหม่บน runtime root ระหว่าง window** · blind/invalid → §10.5 (CEO waiver/ต่อเวลา)
+- **หลัง 2026-12-28T00:00Z:** ตาม Next big step ข้างบน (artifact → E1 → 5.2 → E2 → 5.3 → E4) · **copy prep drafts จาก worktree เข้า runtime evidence ก่อน/พร้อม artifact**
+- **5.2 inputs:** thresholds draft + evaluator gap resolution (G6/G9/G10/G8/G4/G5/G7/G11/G1 IMPL · G2 WAIVE · G3 I-12) · F-6 caps reconcile (Owner) · waiver memo เซ็นหลัง E1 · **prerequisite N4:** `phase5-b0-checklist.json`
+- **Owner decisions (post-window):** OQ-P4-3 branch protection (coordinated config PR) · reviewer identity expansion
+- **Follow-ups:** I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · local env-only `test_mcp_diagnose`
+- **Known conditions:** K1 watchdog LLM-health FAIL · K2 dup axis_mcp (3×9) · K3 stale quota lock · `ALERT-20261220-01` monitor.no_baseline active by design
