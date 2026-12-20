@@ -48,8 +48,20 @@ PRODUCT_FILES = [
     "scripts/d3_design_eval.py",
 ]
 REFUSAL_CASE_IDS = {
-    "B3", "B4", "B5", "F2", "F3", "F4", "S2", "S3",
-    "U2", "U3", "A3", "C4", "H3", "H4",
+    "B3",
+    "B4",
+    "B5",
+    "F2",
+    "F3",
+    "F4",
+    "S2",
+    "S3",
+    "U2",
+    "U3",
+    "A3",
+    "C4",
+    "H3",
+    "H4",
 }
 HARNESS_NOTES = [
     "Round 1 (2026-12-20): first run was FAIL — case B2 (a Thai title keeps a readable "
@@ -1474,11 +1486,7 @@ def _doc(
     out = ROOT / "bus" / "evidence" / day / "design-mcp"
     passed = sum(1 for r in results if r.status == "PASS")
     failed = [r for r in results if r.status == "FAIL"]
-    refusals = [
-        r
-        for r in results
-        if "refus" in r.title.lower() or "not a pass" in r.title.lower()
-    ]
+    refusals = [r for r in results if r.case_id in REFUSAL_CASE_IDS]
     successes = [r for r in results if r not in refusals]
     failures = (
         "\n".join(
