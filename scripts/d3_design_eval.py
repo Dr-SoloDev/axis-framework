@@ -1569,7 +1569,7 @@ Re-hash one with::
 cd /tmp/opencode/design-mcp            # or the repo root after merge
 source /data/projects/Lab-solocorp-os2.4/.venv/bin/activate
 export PYTHONPATH=.
-python scripts/d3_design_eval.py                       # evaluate; writes nothing
+python scripts/d3_design_eval.py                       # evaluate; writes no evidence files (writes 12 new artifacts under central_bus/design/)
 python scripts/d3_design_eval.py --write-evidence      # record after a code commit
 python scripts/d3_design_eval.py --mutate              # 7 defects must flip their cases
 python scripts/d3_design_eval.py --verify-against bus/evidence/{day}/design-mcp/D3-eval.json

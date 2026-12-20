@@ -90,12 +90,14 @@ git checkout -- bus/evidence/2026-12-20/design-mcp/D3-mutation.json
 }
 ```
 
-Manual stdio (ต้องได้ `ok 6 True`):
+Manual stdio (ต้องได้ `ok 6 True`) — ใช้ `$PY` เดียวกับ §3 (repo root: `.venv/bin/python` · worktree: `/data/projects/Lab-solocorp-os2.4/.venv/bin/python`):
 
 ```bash
-PYTHONPATH=. .venv/bin/python3 - <<'PY'
-import json, subprocess
-p = subprocess.Popen([".venv/bin/python3", "-m", "axis_mcp.departments.design_mcp"],
+export PYTHONPATH=.
+PY=.venv/bin/python      # worktree ไม่มี .venv → PY=/data/projects/Lab-solocorp-os2.4/.venv/bin/python
+$PY - <<'PY'
+import json, subprocess, sys
+p = subprocess.Popen([sys.executable, "-m", "axis_mcp.departments.design_mcp"],
     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
     text=True, bufsize=1)
 def send(o):
@@ -179,6 +181,9 @@ git checkout -- bus/evidence/2026-12-20/design-mcp/D2-eval.json bus/evidence/202
 - ไม่มี automated accessibility check — `design_accessibility_review` เป็น advisory checklist + findings ที่ผู้เรียกให้มา
 - `no_findings_recorded` ไม่ใช่ "ผ่าน"
 - concurrency ไม่ได้ทดสอบ (cases รันตามลำดับ)
+- **cosmetic (F6):** `|` หรือ backtick ใน `evidence`/`note` ของ findings หรือใน token values ไม่ถูก escape ใน markdown table ของ artifact
+  (newline/control-char ถูกปฏิเสธด้วย `invalid_text` แล้ว) — เป็นการจัดรูปแบบเท่านั้น ไม่กระทบข้อมูล; ถ้าต้องการ table สมบูรณ์
+  ให้หลีกเลี่ยง `|`/backtick ในค่า; การ escape ในโค้ดเลื่อนไปพร้อมรอบแก้โค้ดถัดไป (รักษา hash ที่ checker ตรวจไว้)
 - **ยังไม่ register** ใน `config/departments.json` / `config/module-registry.json` / `opencode.jsonc` — เลื่อนหลัง Phase 5 baseline window (2026-12-28) พร้อม ADR-046 (แก้ ADR-041 D2 เฉพาะ design)
 - ไม่มี D2–D4 ของแผนกอื่นเกี่ยวข้อง
 
@@ -197,17 +202,17 @@ git checkout -- bus/evidence/2026-12-20/design-mcp/D2-eval.json bus/evidence/202
 
 | Field | Value |
 |:--|:--|
-| Verifier | _(pending — independent agent / Owner; ต้องอ่านเฉพาะ runbook นี้ก่อนรัน)_ |
-| Commit ที่ตรวจ | _(pending)_ |
-| คำสั่งที่รัน + exit code | _(pending)_ |
-| §4 snippet | _(pending)_ |
-| Restore | _(pending)_ |
-| Findings | _(pending)_ |
-| Verdict | _(pending)_ |
+| Verifier | Reality Checker — independent agent (≠ maker), 2026-12-20 (report timestamp 2026-12-20T15:31:29Z) |
+| Commit ที่ตรวจ | `0e3104a` (branch `feat/design-mcp`, base `origin/main` `a1a9d19`) · checker report commit `d35bcae` |
+| คำสั่งที่รัน + exit code | pytest 36 passed (0) · `verify-design.py` 19/19 (0) · `--verify-against` 29/29 (0) · fresh D3 29/29 (0) · `--mutate` refusal (1, by design) · `--mutate --force` 7/7 restored=True (0) · §4 literal (`.venv/bin/python3`) exit **127** (F2) → adapted per §2 `ok 6 True` (0) |
+| §4 snippet | adapted per §2 → `ok 6 True`, exit 0 · **หลังแก้ F2 ใน commit ถัดจาก `d35bcae` แล้ว checker ควร re-verify §4 (literal snippet)** |
+| Restore | checker รันใน clean clone (`/tmp/opencode/design-mcp-check-XWURp5`) — ไม่แตะ branch/worktree ของ maker |
+| Findings | F1–F6 LOW (เอกสาร/cosmetic) — F1–F5 แก้แล้วใน commit ถัดจาก `d35bcae` · F6 บันทึกเป็น known limitation §8 |
+| Verdict | **PASS (D1–D4, Phase 1 skeleton)** — หลักฐานเต็ม: `bus/evidence/2026-12-20/design-mcp/CHECKER-REPORT-design-mcp.md` · `D4-verification.md` |
 
 ### Maker note (ไม่ใช่การรับรอง)
 
-- D2/D3/mutation รันโดย maker ที่ commit `feat/design-mcp` — ยังไม่ผ่านผู้ตรวจอิสระ
+- D2/D3/mutation รันโดย maker ที่ commit `feat/design-mcp` — checker (Reality Checker) ให้ PASS D1–D4 ที่ `d35bcae`; F1–F6 LOW ถูกปิดใน commit ถัดมา
 - D3 รอบ 1 พบ bug จริง 1 ตัว: title ภาษาไทยถูกตัดสระ/วรรณยุกต์ (Mn/Mc marks ไม่ตรง `\w`) → slug เพี้ยน
   (`หน-าจอเข-าส-ระบบ`) — แก้ `_slug` + `_resolve_artifact` ให้รับ combining marks และเพิ่ม test
   `test_thai_title_keeps_its_vowels_and_marks_in_the_slug` (ดู `D3-design-mcp.md` §5)

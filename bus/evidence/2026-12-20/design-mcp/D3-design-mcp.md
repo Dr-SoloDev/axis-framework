@@ -113,7 +113,7 @@ Re-hash one with::
 cd /tmp/opencode/design-mcp            # or the repo root after merge
 source /data/projects/Lab-solocorp-os2.4/.venv/bin/activate
 export PYTHONPATH=.
-python scripts/d3_design_eval.py                       # evaluate; writes nothing
+python scripts/d3_design_eval.py                       # evaluate; writes no evidence files (writes 12 new artifacts under central_bus/design/)
 python scripts/d3_design_eval.py --write-evidence      # record after a code commit
 python scripts/d3_design_eval.py --mutate              # 7 defects must flip their cases
 python scripts/d3_design_eval.py --verify-against bus/evidence/2026-12-20/design-mcp/D3-eval.json
@@ -121,11 +121,13 @@ python scripts/d3_design_eval.py --verify-against bus/evidence/2026-12-20/design
 
 A plain run never overwrites recorded evidence; `--write-evidence` refuses without `--force`.
 
+> **Post-checker edit (F3, 2026-12-20):** the §9 comment above was corrected from `# evaluate; writes nothing` (checker finding F3 — a plain run writes no *evidence* files but does write 12 new artifact `.md` files under `central_bus/design/`). The same one-line comment fix was applied to the harness `_doc()` generator (`scripts/d3_design_eval.py`). The recorded run used harness sha `912d0b89…7f21a` (see §2); the current harness sha after this comment-only edit is `642b066b…2eee`. The harness is excluded from `--verify-against` hash comparison, so replay still passes; the recorded `D3-eval.json` `product_sha256` remains the record of the run at `1f52192`.
+
 ## 10. Independent check
 
 | Field | Value |
 |:--|:--|
-| Checker | _(pending — ต้องเป็นคนละตัวกับ maker)_ |
-| Re-run timestamp | _(pending)_ |
-| Cases compared | _(pending)_ |
-| Verdict | _(pending)_ |
+| Checker | Reality Checker — independent (≠ maker), 2026-12-20T15:31:29Z |
+| Re-run timestamp | 2026-12-20T15:31:29Z — clean clone `/tmp/opencode/design-mcp-check-XWURp5` |
+| Cases compared | 29/29 reproduced (identical verdicts + hashes) · 12/12 artifact sha256 verified on disk · 36 tests passed · D2 19/19 · mutation 7/7 |
+| Verdict | **PASS (D1–D4)** — `CHECKER-REPORT-design-mcp.md` · `D4-verification.md` (checker commit `d35bcae`) |
