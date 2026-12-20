@@ -2049,3 +2049,36 @@ State tracking files: 0
 - Follow-ups ตาม `brain/NEXT.md`
 
 **หลักฐาน:** `bus/evidence/sdlc-loop/phase5/` · `bus/evidence/2026-12-20/phase5/` · `bus/evidence/2026-12-20/rollback-rehearsal/path-c-app/`
+
+---
+
+## Session Log — 2026-12-20 (CEO execution, รอบสอง — waiting-period prep #1–#6 → Rung 1 v0.1.1 release)
+
+**Mode:** CEO + Delegation (SRE · CTO · COO · CyberSec · Product · Engineering · Technical Writer)
+**Main:** `6a74195` (Merge PR #258 release/rung1-v0.1.1)
+
+### ปิดงาน (ต่อเนื่องจากรอบแรก Phase 5 kickoff → B0 GATE PASS)
+1. **Manual context compaction** (Rune CLI `POST /api/session/…/compact` → `msg_29231a5f…` steer) แล้วทำงานต่อได้ปกติ — state หลักอยู่ใน brain + evidence
+2. **#1 baseline-report generator (SRE → CTO checker)** — `scripts/baseline-report.py` + `tests/test_baseline_report.py` (31 tests) + runbook §15 · CLI อ่าน samples/daily/pin + `--b0-checklist` (prerequisite N4) + `--waivers` → `baseline-7d-*.json/.md` + `SHA256SUMS.txt` · fail-closed 0/1/2/3 · **CTO review PASS WITH CONDITIONS C1–C4 → แก้ `cd7b497` → re-review PASS** (top-level `waivers[]` contract · evaluator-aligned keys `cost.usd_daily`/`cost.failed_calls` + `baseline_keys.safe_to_copy` 7 ids · repo head_sha mismatch fail-closed · `b0_checklist` + `mcp_coverage_note`) · PR #254 merge `8429526` (CI 9/9)
+3. **#2 docs/STATUS.md sync** — snapshot 2026-12-20 @`8429526` (Phase 4 complete · Phase 5.1 + B0 gate · window 21–28 · known conditions) · Technical Writer · PR #255 merge `f2681c2`
+4. **#3 5.2 prep drafts (CTO)** — thresholds proposal method `946e1666…` · change-control checklist §10.9 `b4e7f1e2…` · CEO waiver draft (unavailable metrics; แยกจาก blind `waivers[]`) `6cbec384…` · **CEO dispositions 5 ข้อ** `9fee7238…` (F-6 align ที่ I-12 · Group B Option A · oldest_routed_age N/A · 5.2 ไม่ config-only→gap resolution · waiver review 5.2 exit + ก่อน E4)
+5. **#4 I-11 parser spec (CyberSec)** — journald parser option (a) + schema/pseudocode/tests/rollout `8ca95f42…` · พบ evaluator gaps (security block ใต้ `if rec_repo:` · error_rate `v>2*B` relative band พัง ฯลฯ)
+6. **#4b evaluator gap resolution (CTO)** — G1–G11 `67d3d599…` · G6/G9/G10/G8/G4/G5/G7/G11/G1 = IMPL post-window ก่อนเปิด `*/5 evaluate` · G2 WAIVE · G3 I-12 · CEO direction: metric ใหม่ไม่ restart baseline เดิม แต่ต้อง observation window ของตัวเอง
+7. **#5 P4 carry-over (COO)** — register `6ca979c3…` · OQ-P4-3 Owner request `d2d52270…` (branch protection live: required 4 checks; ยังขาด `PR Intent / Spec Check` + `Security Veto Label Check`; **I3 equality catch** → ต้อง coordinated config PR post-window) · reviewer capacity proposal `0ae6a534…` (Option 1 เพิ่ม reviewer identity; Owner+CTO)
+8. **#6 Rung 1 E1 kit check (Product)** — `ff1ea947…` · **B1 blocker:** wheel `f62b5e5d…` (tag v0.1.0-rung1, 4 ธ.ค.) เก่ากว่า main ที่ docs บรรยาย · B2 MCP counts (12/11/1 · 9×`/data` + 2×`/home` + relative) · M1–M4 + minor · **Owner เลือก Option A** (rebuild wheel + release ใหม่)
+9. **Rung 1 v0.1.1 (Engineering → CTO PASS)** — bump 0.1.1 (`pyproject` + `APP_VERSION`) · build wheel `ed213f9f…` (490,592 B · deterministic) · clean-venv smoke (port 8777 · ไม่แตะ 8766) ครบทั้ง draft/evidence/modules/locked/exit codes · docs 11 ไฟล์ (tag `v0.1.1-rung1`, sha ใหม่, B1/B2/M1–M4) · PR #258 merge `6a74195` (CI 9/9) · **tag `v0.1.1-rung1` + pre-release 08:55:11Z** (wheel + SHA256SUMS; re-download verify sha OK) · build evid `62ef686f…`
+
+### บทเรียน
+- Release artifact drift: ตรวจ wheel ที่ publish เทียบ main/เอกสารก่อนใช้ทดสอบ outsider (Product จับได้ B1)
+- waiver มี 2 contract คนละเรื่อง: artifact top-level `waivers[]` = blind event รายวัน (`_load_ceo_waivers`) ≠ CEO waiver §10.5 #4 สำหรับ metric ตรวจไม่ได้ (แยกเอกสาร/การเซ็น)
+- baseline metric keys ต้องตรง evaluator + มี safe-to-copy whitelist (generic fallback ทำให้ misattribute `svc="busd"` ได้)
+- branch protection = I3 equality กับ `config/sdlc-loop.json required_checks` → ต้องแก้พร้อมกัน ไม่งั้น fail-closed
+- Drafts ใน worktree gitignored ยังไม่ใช่ runtime evidence — ต้อง copy เข้า runtime หลัง window
+- `gh release download` ต้องรันใน git repo (ไม่งั้น error `not a git repository`); `--dir` ชี้ปลายทางได้
+
+### ต่อไป (session ใหม่หลัง bootstrap)
+- **รอ baseline 7 วัน (2026-12-21 → 27 UTC)** — ห้ามแตะ runtime/evaluator/config ระหว่าง window
+- หลัง 2026-12-28T00:00Z: daily aggregates → `phase5-b0-checklist.json` → baseline-report → CTO → CEO accept (E1) → 5.2 (thresholds v1 + change control + evaluator gaps) → E2 → 5.3 (E3) → E4 Owner+CEO
+- Owner decisions post-window: OQ-P4-3 branch protection · reviewer identity · 5.2 caps (F-6)
+
+**หลักฐาน:** `bus/evidence/sdlc-loop/phase5/` (prep drafts shas ใน NEXT) · `bus/evidence/2026-12-20/phase5/` · PR #254/#255/#258 · release `v0.1.1-rung1`
