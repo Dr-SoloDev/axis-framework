@@ -94,7 +94,8 @@ Manual stdio (ต้องได้ `ok 6 True`) — ใช้ `$PY` เดี�
 
 ```bash
 export PYTHONPATH=.
-PY=.venv/bin/python      # worktree ไม่มี .venv → PY=/data/projects/Lab-solocorp-os2.4/.venv/bin/python
+# repo root → .venv/bin/python · worktree/clone ที่ไม่มี .venv → fallback ไป venv ของ repo หลัก (ดู §2)
+PY="${PY:-.venv/bin/python}"; [ -x "$PY" ] || PY=/data/projects/Lab-solocorp-os2.4/.venv/bin/python
 $PY - <<'PY'
 import json, subprocess, sys
 p = subprocess.Popen([sys.executable, "-m", "axis_mcp.departments.design_mcp"],
