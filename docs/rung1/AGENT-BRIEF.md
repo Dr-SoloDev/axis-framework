@@ -45,17 +45,22 @@
 > **การนับผล:** explorer track — บันทึกผลเชิงคุณภาพ (ทำได้/ติดอะไร/เวลา/ใช้ AI ช่วยไหม) · **ไม่นับ M1–M6 และไม่ปิด E1**
 
 ```bash
+curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6   # OpenCode V2 (pin 2.6.6)
+opencode --version   # ต้องเห็น v2.6.6; ถ้าเห็น 1.x ใช้ ~/.opencode/bin/opencode
+
 git clone https://github.com/Dr-SoloDev/axis-framework.git
 cd axis-framework
-opencode "@ceo-turbo สวัสดี"
+python3 scripts/setup-outside.py
+opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"   # ไม่มี key ก็ลองได้
+# หรือใส่ key ของตัวเอง: opencode auth login → opencode "@ceo-turbo สวัสดี"
 ```
 
-| ใช้ได้ทันที (หลัง clone + มี OpenCode/model ของผู้ใช้เอง) | ต้องตั้งค่าเองก่อน |
+| ใช้ได้ทันที (หลัง clone + มี OpenCode V2 2.6.6) | ต้องตั้งค่าเองก่อน |
 |:--|:--|
-| อ่าน `rules/` `profiles/` `docs/` | MCP servers 12 รายการ (เปิด 11 · ปิด 1 คือ `stealth-browser`) — 11 ตัวที่เปิดฝัง **absolute path เฉพาะเครื่องทีม AXIS**: 9 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp` (`stealth-browser` ปิดอยู่และใช้ path relative `tools/stealth-browser-mcp/...`) |
-| เปิด OpenCode ใน repo แล้วคุยกับ CEO agent ([`docs/OPENCODE-GUIDE.md`](../OPENCODE-GUIDE.md) · `README.md`) | แก้ path ใน `opencode.jsonc` เป็นเครื่องผู้ใช้ + สร้าง `.venv` + ติดตั้ง dependencies (repo prep: `source .venv/bin/activate && export PYTHONPATH=.`) · งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers |
+| อ่าน `rules/` `profiles/` `docs/` | รัน `python3 scripts/setup-outside.py` ครั้งเดียว: สร้าง `.venv` + `pip install -r requirements.txt` + แปลง absolute path ใน `opencode.jsonc` (9 MCP servers → `<clone>/.venv/bin/python3`, `SALES_MCP_WORKSPACE` → `<clone>/sales`) + ปิด `legal-new`/`sales-new` ให้ถ้าเครื่องไม่มี repo ภายนอก (`axis-legal-mcp`, `axis-sales-mcp`) · 12 รายการใน config (เปิด 11 · ปิด 1 คือ `stealth-browser`) |
+| เปิด OpenCode ใน repo แล้วคุยกับ CEO agent ([`docs/OPENCODE-GUIDE.md`](../OPENCODE-GUIDE.md) · `README.md`) | งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers · `.env` ถ้าจะใช้ key ของตัวเอง (turn ทดสอบใช้ free model `opencode/*-free` ได้โดยไม่ต้องมี key) |
 
-- **ข้อเท็จจริงที่ต้องพูดตรง:** บนเครื่องคนนอกที่ clone ใหม่ **MCP servers จะไม่สตาร์ท** จนกว่าจะแก้ path — นี่คือข้อจำกัดที่รู้อยู่ ไม่ใช่สิ่งที่ผู้ใช้ทำผิด
+- **ข้อเท็จจริงที่ต้องพูดตรง:** บนเครื่องคนนอกที่ clone ใหม่ **ต้องรัน `python3 scripts/setup-outside.py` ก่อน** ไม่งั้น MCP servers จะไม่สตาร์ท (absolute path ยังชี้เครื่องทีม AXIS) · repo ภายนอก 2 ตัว (`legal-new`/`sales-new`) ไม่ได้แจกใน clone — script จะปิดให้เอง · CLI v1.19.x ใช้ไม่ได้ (ต้อง OpenCode V2) · ทดสอบ clone สะอาดบนเครื่องทีม 2026-12-20: 9 MCP connected + CEO turn free model exit 0
 - **ยังไม่ได้ทดสอบบนเครื่องนอก** — เอกสาร/hand-off ใด ๆ ต้องคงเครื่องหมายนี้จนกว่าจะมีหลักฐานรันจริงบนเครื่องคนนอก
 
 ### ทาง App (SoloCorp App) — pre-alpha ยังไม่เสร็จ ("ตึกของเรายังไม่เสร็จ") · path ที่ E1 วัด

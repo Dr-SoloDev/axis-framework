@@ -6,14 +6,20 @@
 ## สำหรับคน (Human quickstart)
 
 ```bash
+curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6   # OpenCode V2 (pin 2.6.6)
+opencode --version   # ต้องเห็น v2.6.6; ถ้าเห็น 1.x ใช้ ~/.opencode/bin/opencode
+
 git clone https://github.com/Dr-SoloDev/axis-framework.git
 cd axis-framework
-opencode "@ceo-turbo สวัสดี"
+python3 scripts/setup-outside.py     # .venv + deps + แปลง absolute path ใน opencode.jsonc ให้เป็น clone นี้
+opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"   # ไม่มี key ก็ลองได้ (free model)
+# หรือใส่ key ของตัวเอง: opencode auth login → opencode "@ceo-turbo สวัสดี"
 ```
 
-> ⚠️ **บนเครื่องใหม่ (ยังไม่ได้ทดสอบบนเครื่องนอก · 2026-12-15):** `mcp.servers` ใน `opencode.jsonc` มี 12 รายการ (เปิด 11 · ปิด 1 คือ `stealth-browser`) — 11 ตัวที่เปิดฝัง absolute path เฉพาะเครื่องทีม AXIS: 9 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp` (`stealth-browser` ปิดอยู่และใช้ path relative `tools/stealth-browser-mcp/...`)
-> → **MCP servers จะไม่สตาร์ทบนเครื่องคุณ** จนกว่าจะแก้ path เป็นของตัวเอง + สร้าง `.venv` + ติดตั้ง dependencies
-> · **ใช้ได้ทันที:** อ่าน `rules/` `profiles/` `docs/` + คุยกับ CEO agent (OpenCode + model ของคุณเอง) · รายละเอียด: [`docs/rung1/OUTSIDER-KIT.md`](rung1/OUTSIDER-KIT.md) «เริ่มตรงไหนก่อน»
+> ⚠️ **บนเครื่องใหม่ (ทดสอบ clone สะอาดบนเครื่องทีม · 2026-12-20 — ยังไม่มีมนุษย์ภายนอก):** `mcp.servers` ใน `opencode.jsonc` มี 12 รายการ (เปิด 11 · ปิด 1 คือ `stealth-browser`) — 11 ตัวที่เปิดฝัง absolute path เฉพาะเครื่องทีม AXIS: 9 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp` (`stealth-browser` ปิดอยู่และใช้ path relative `tools/stealth-browser-mcp/...`)
+> → `scripts/setup-outside.py` สร้าง `.venv` + ติดตั้ง `requirements.txt` + แปลง absolute path เป็น clone ของคุณ (absolute ตาม Worktree MCP Contract) + ปิด `legal-new`/`sales-new` ให้ถ้าไม่มี repo ภายนอก
+> · **ใช้ได้ทันที:** อ่าน `rules/` `profiles/` `docs/` + คุยกับ CEO agent · รายละเอียด: [`docs/rung1/OUTSIDER-KIT.md`](rung1/OUTSIDER-KIT.md) «เริ่มตรงไหนก่อน»
+> · **ต้องใช้ OpenCode V2** — repo ทดสอบกับ **2.6.6** (`@opencode/cli` latest ณ 2026-12-20); CLI v1.19.x ปฏิเสธ permission rules แบบ V2
 
 1. คุยกับ **CEO เทอโบ** ก่อนเสมอ — บอกงานภาษาคนได้เลย
 2. งานใหญ่ → CEO จะแตกงานแล้วเปิด **ห้องแยกให้แต่ละแผนก** (ดูหัวข้อ multi-chat)

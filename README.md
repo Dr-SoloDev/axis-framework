@@ -108,10 +108,11 @@ keyword นำก่อน, ใช้โมเดลเฉพาะบรีฟ�
 > ส่วนนี้ใช้กับ workflow ของ repo (agents/commands/skills) ที่ผูกกับ OpenCode
 > **การติดตั้งแอปด้านบนไม่ต้องใช้ OpenCode**
 
-- **OpenCode CLI on `PATH`** — the bundled client adapters are OpenCode-only (Owner direction, L5, 2026-11-08). Confirm with:
+- **OpenCode CLI V2 on `PATH`** — pinned **2.6.6** (`@opencode/cli` latest 2026-12-20; V1 1.19.x rejects the V2 config schema):
   ```bash
-  opencode --version
-  python3 --version   # 3.12 in CI
+  curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6   # or: npm install -g @opencode/cli@2.6.6
+  opencode --version   # must show v2.6.x — if it shows 1.x, PATH still points at V1: use ~/.opencode/bin/opencode
+  python3 --version    # 3.10+ (3.12 in CI)
   ```
 - **Python 3.12** with the project virtualenv (repo Python prep):
   ```bash
@@ -126,10 +127,13 @@ keyword นำก่อน, ใช้โมเดลเฉพาะบรีฟ�
 ```bash
 git clone https://github.com/Dr-SoloDev/axis-framework.git
 cd axis-framework
+python3 scripts/setup-outside.py     # creates .venv + deps + localizes opencode.jsonc paths to this clone
 source .venv/bin/activate && export PYTHONPATH=.
 
 # Start the CEO session (config default: axis-ceo; ceo-turbo alias available)
 opencode "@ceo-turbo Start my day — show me the queue, then brief me on what needs L2/L3 decisions."
+# No provider key yet? A free-model smoke turn works without auth:
+#   opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"
 ```
 
 From there:
@@ -360,8 +364,8 @@ Still unverified — do not quote until someone verifies it in a commit:
 
 ## Get Started
 
-1. Install OpenCode and ensure `opencode` is on `PATH`.
-2. Clone this repo, activate the venv, and run `opencode "@ceo-turbo Start my day — show me the queue."`
+1. Install OpenCode V2 (pinned 2.6.6): `curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6`, confirm `opencode --version` shows v2.6.x.
+2. Clone this repo, run `python3 scripts/setup-outside.py` (creates `.venv`, installs deps, localizes `opencode.jsonc` paths, disables the two private-repo MCPs if absent), then run `opencode "@ceo-turbo Start my day — show me the queue."` (or no-key smoke turn: `opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"`).
 3. Use `@mention` to reach a Head directly.
 4. Run `/pipeline <feature>` for a cross-department cycle.
 5. Start Central Bus only when bus-dependent work needs it:

@@ -18,16 +18,32 @@ OpenCode คือโปรแกรมที่ทีม AXIS เปิด repo
 ถ้าคุณอยากลอง "สนามที่มีความพร้อมกว่าตอนนี้" → **เริ่มทางนี้**
 > **สถานะการนับผล:** OpenCode path = **explorer track** — บันทึกผลเชิงคุณภาพ (ทำได้/ติดอะไร/เวลา/ใช้ AI ช่วยไหม) · **ไม่นับ M1–M6 และไม่ปิด E1** (E1 วัดที่ App path เท่านั้น)
 
+### 0. ติดตั้ง OpenCode V2 (pin 2.6.6)
+
+```bash
+curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6
+opencode --version      # ต้องเห็น v2.6.6 — ถ้าเห็น 1.x แปลว่า PATH ยังชี้ตัวเก่า → ใช้ ~/.opencode/bin/opencode
+```
+> ทางเลือก: `npm install -g @opencode/cli@2.6.6` (official docs 2026-12-20; `@opencode/cli` latest = 2.6.6) · CLI v1.19.x **ปฏิเสธ** `opencode.jsonc` (permission schema V2)
+
 ```bash
 git clone https://github.com/Dr-SoloDev/axis-framework.git
 cd axis-framework
-opencode "@ceo-turbo สวัสดี"
+python3 scripts/setup-outside.py      # สร้าง .venv + ติดตั้ง deps + แปลง path ใน opencode.jsonc ให้เป็น clone ของคุณ
+# ยังไม่มี provider key? ลอง turn แรกด้วย free model:
+opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"
+# หรือใส่ key ของคุณเอง (opencode auth login) แล้วใช้: opencode "@ceo-turbo สวัสดี"
 ```
 
-- **ต้องมี:** OpenCode + model/key ของคุณเอง + Git
-- **ใช้ได้ทันที (หลัง clone):** อ่าน `rules/` `profiles/` `docs/` · เปิด OpenCode ใน repo แล้วคุยกับ CEO agent ตาม [`docs/OPENCODE-GUIDE.md`](../OPENCODE-GUIDE.md) (เช่น ถามแผนก/กติกา/ให้ช่วยวางแผน)
-- **ต้องตั้งค่าเองก่อน:** MCP servers 12 รายการ (เปิด 11 · ปิด 1 คือ `stealth-browser`) — ใน 11 ตัวที่เปิด `opencode.jsonc` ฝัง **absolute path เฉพาะเครื่องทีม AXIS** ไว้ทั้ง 11 ตัว: 9 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp` (`stealth-browser` ปิดอยู่และใช้ path relative `tools/stealth-browser-mcp/...`) → **MCP ไม่สตาร์ทบนเครื่องคุณ** จนกว่าจะแก้ path + สร้าง `.venv`/ติดตั้ง dependencies เอง · งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers ก็ต้องเปิด service เอง
-- ⚠️ **ยังไม่ได้ทดสอบบนเครื่องนอก (ณ 2026-12-15)** — คำอธิบายนี้มาจาก config จริงใน repo ไม่ใช่ผลรันบนเครื่องคนนอก
+- **ต้องมี:** OpenCode V2 (pin 2.6.6) + Git + Python 3.10+ · model/key ของคุณเอง **หรือ** free model `opencode/*-free` สำหรับ turn ทดสอบ — พิสูจน์ 2026-12-20: `opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "…"` → exit 0 ตอบ `OK` โดยไม่ใช้ key (ส่วน `opencode run` เปล่า ๆ เลือก `prime-intellect/intellect-4` แล้ว fail `No cookie auth credentials found`)
+- **`scripts/setup-outside.py` ทำอะไร (รันซ้ำได้ ไม่ลบอะไร):**
+  1. สร้าง `.venv` + `pip install -r requirements.txt` (ข้ามถ้า venv มี dependencies ครบแล้ว · `--dry-run` ดูอย่างเดียวก่อนได้)
+  2. แปลง absolute path ใน `opencode.jsonc` เป็นของ clone คุณ: 9 MCP servers ใน repo (`.venv/bin/python3`) + `SALES_MCP_WORKSPACE` → `<clone>/sales` (ยังคงเป็น absolute ตาม Worktree MCP Contract — ห้ามใช้ relative)
+  3. ถ้าเครื่องคุณไม่มี repo ภายนอก `axis-legal-mcp` / `axis-sales-mcp` → เขียน `.opencode/opencode.json` (gitignored) ปิด 2 ตัวนั้น (`legal-new`, `sales-new`) ให้เอง · `stealth-browser` ปิดอยู่แล้ว (config 12 รายการ: เปิด 11 · ปิด 1)
+- **หลัง setup:** `opencode mcp list` ควรเห็น MCP ใน repo 9 ตัว connected (`central-bus`, `cto`, `content-creator`, `departments`, `cmo`, `web3`, `cfo`, `coo`, `axis-status`) · `stealth-browser` disabled · `legal-new` / `sales-new` disabled (ถ้าไม่มี repo ภายนอก)
+  - ถ้าเป็นครั้งแรกที่ service เพิ่งสตาร์ท `mcp list` อาจยังขึ้น `No MCP servers configured` — รันซ้ำอีกครั้งจะเห็นสถานะจริง (ทดสอบ 2026-12-20)
+- **ยังต้องตั้งค่าเอง:** `.env` เฉพาะเมื่อจะใช้ key ของตัวเอง (`cp .env.example .env` แล้วใส่ key) · งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers ก็ต้องเปิด service เอง
+- **สถานะทดสอบ (2026-12-20):** clone สะอาด + venv ใหม่ + HOME แยก บนเครื่องทีม → setup exit 0 · V2 `debug config` ผ่าน · `opencode mcp list` = 9 connected + 3 disabled · CEO turn ผ่านด้วย free model — **ยังไม่ใช่เครื่องคน Outsider จริง/ยังไม่มีมนุษย์ภายนอกทดสอบ**
 
 ### ทาง App (SoloCorp App) — ตึกของเราที่ยังไม่เสร็จ (pre-alpha)
 

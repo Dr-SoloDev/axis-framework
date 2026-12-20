@@ -1,14 +1,37 @@
 {
   "_meta": {
     "schema_version": 1,
-    "note": "Owner fills positioning and voice; empty values are reported as not configured, never invented."
+    "note": "Owner fills positioning and voice; empty values are reported as not configured, never invented.",
+    "approved": {
+      "date": "2026-12-20",
+      "by": "Owner via CEO",
+      "event_name": "AXIS Founding Testers — ผู้ทดสอบรุ่นก่อตั้ง (option A)",
+      "source": "CMO launch proposal — draft only, no post/schedule/send"
+    }
   },
-  "name": "SoloCorp OS",
-  "positioning": "",
-  "value_props": [],
+  "name": "AXIS Framework",
+  "positioning": "AXIS Framework is a local-first AI org on your own machine — a CEO agent delegates to departments (Content, CFO, CMO, COO, CTO, Legal, Web3…), works through OpenCode, and turns each brief into a real file you can verify with SHA-256, with data kept local and your own API key.",
+  "value_props": [
+    "Evidence, not chat — every brief becomes a real file you can verify with SHA-256 (verify.sh).",
+    "Local-first + BYOK + OpenCode — runs on your machine, data stays local, your own API key; public repo github.com/Dr-SoloDev/axis-framework.",
+    "A full AI org — a CEO agent delegates to departments (Content, CFO, CMO, COO, CTO, Legal, Web3) and each brief leaves a traceable file."
+  ],
   "voice": {
-    "attributes": [],
-    "avoid": []
+    "attributes": [
+      "honest about pre-release status — always state E1 (outside-human test) is not passed yet",
+      "evidence-first and plain: file paths, SHA-256, exit codes, no hype",
+      "English-first main post, Thai reply for Thai builders",
+      "short sentences; state limits before asking for a click"
+    ],
+    "avoid": [
+      "production ready / stable / works on any machine (Phase 0 path fix not done)",
+      "E1 passed / validated by outside testers / E2-E7 reported as product verification (they are internal checks)",
+      "App ready or available (pre-alpha) / works with any client other than OpenCode in this launch",
+      "tested across vendors (Content E2E = 1 vendor, maxplus.ai) / one-click install / secure or certified",
+      "fully autonomous replaces engineers / free forever / unmeasured numbers (10x, invented tester stats), fake urgency, dark patterns"
+    ]
   },
-  "links": []
+  "links": [
+    "https://github.com/Dr-SoloDev/axis-framework"
+  ]
 }

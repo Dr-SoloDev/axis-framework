@@ -35,7 +35,11 @@
 
 - [ ] clone + เปิด OpenCode ใน repo ได้
 - [ ] คุยกับ CEO agent ได้
-- [ ] MCP server ไม่สตาร์ท (คาดไว้แล้ว — absolute path เฉพาะเครื่องทีม AXIS ใน `opencode.jsonc`) → แก้ path เองได้ / ไม่ได้
+- [ ] OpenCode V2 `opencode --version` = v2.6.x (ไม่ใช่ 1.x)
+- [ ] รัน `python3 scripts/setup-outside.py` ได้ (ถ้าไม่ได้ วาง error ด้านล่าง)
+- [ ] `opencode mcp list` — MCP ใน repo 9 ตัว connected: ___ ตัว / ไม่ connected: ___ ตัว
+- [ ] ลอง turn แรก: `opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"` ได้ / ไม่ได้
+- [ ] MCP server ไม่สตาร์ท (ระบุชื่อ + error — ถ้ามี)
 - ทำได้อะไร / ติดอะไร / เวลา (นาที):
 - ติดตรงไหน (วางข้อความ error ถ้ามี):
 

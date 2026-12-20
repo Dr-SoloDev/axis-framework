@@ -570,7 +570,7 @@
         "command": ["/home/drsolodev/axis-sales-mcp/.venv/bin/python3", "mcp_server.py"],
         "cwd": "/home/drsolodev/axis-sales-mcp",
         "environment": {
-          "SALES_MCP_WORKSPACE": "/tmp/opencode/sales-new-ws"
+          "SALES_MCP_WORKSPACE": "/data/projects/Lab-solocorp-os2.4/sales"
         },
         "disabled": false,
         "timeout": {
