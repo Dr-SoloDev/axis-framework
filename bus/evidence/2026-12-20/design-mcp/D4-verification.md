@@ -102,3 +102,55 @@ No verdict, artifact id, sha256 or run result was altered in the docs (`D3-eval.
 | Commit re-verified | `93df11a` (`feat/design-mcp`) |
 | Commands + exit code | R1 literal §4 **127** (F2 open) · R2 override `ok 6 True` **0** · R3 pytest 36 passed **0** · R4 replay 29/29 **0** · R5 compile **0** |
 | Verdict | **D1–D4 PASS unchanged; 1 LOW finding open (F2)** — no code/evidence regression, protected files untouched |
+
+---
+
+## 5. Re-verify addendum #2 — F2 fix (`c968dca` + `9061490`)
+
+> **Checker:** Reality Checker (independent, ≠ maker) · **Timestamp (UTC):** 2026-12-20T15:41:12Z
+> **Commits re-verified:** `c968dca` (runbook §4 `$PY` fallback) + `9061490` (runbook §3 same pattern) on `feat/design-mcp`
+> **Environment:** fresh clean clone `/tmp/opencode/design-mcp-f2-*` (HEAD `9061490`, **no `.venv`**), `PY` unset, `PYTHONPATH=.`
+
+### 5.1 Change review
+
+- `git show c968dca --stat` → `docs/runbooks/DESIGN-MCP.md` only (2 insertions, 1 deletion): §4 `PY=` line → `PY="${PY:-.venv/bin/python}"; [ -x "$PY" ] || PY=/data/projects/Lab-solocorp-os2.4/.venv/bin/python` + comment.
+- `git show 9061490 --stat` → `docs/runbooks/DESIGN-MCP.md` only (2 insertions, 1 deletion): same fallback line in §3.
+- `git diff --name-status ba07664 HEAD` → **only** `M docs/runbooks/DESIGN-MCP.md`; no other file, verdict, or hash changed since `ba07664`.
+- `grep -n "PY=\|\.venv" docs/runbooks/DESIGN-MCP.md` → no literal `PY=.venv/bin/python` assignment remains in any bash block; both blocks use `${PY:-.venv/bin/python}` with main-repo fallback. Remaining `.venv` mentions are prose (§2), the JSON client fragment (`<repo>/.venv/bin/python3`), and §10 history text.
+
+### 5.2 Literal execution (fresh clone, no `.venv`, `PY` unset)
+
+**§4 block — extracted verbatim from runbook, executed as-is:**
+
+| Result | Exit |
+|:--|:--:|
+| `ok 6 True` | **0** |
+
+**§3 block — extracted verbatim (only the `cd <repo-root-or-worktree>` placeholder replaced with the clone dir); all lines executed in one shell:**
+
+| Step | Result | Exit |
+|:--|:--|:--:|
+| `PY` fallback resolves | `/data/projects/Lab-solocorp-os2.4/.venv/bin/python` | — |
+| 1) pytest | `36 passed in 1.68s` | **0** |
+| 2) `scripts/verify-design.py` | `19/19 checks passed` · `result: PASS` | **0** |
+| 3) `d3_design_eval.py --verify-against …/D3-eval.json` | `VERIFY PASSED — 29 cases reproduced … (3 files; harness excluded)` | **0** |
+| 4) `d3_design_eval.py` (fresh) | `cases=29 pass=29 fail=0` · `evidence: not written` · `result: PASS` | **0** |
+| 5a) `d3_design_eval.py --mutate` | `refusing to overwrite … — use --force` | **1** (by design) |
+| 5b) `d3_design_eval.py --mutate --force` | `mutations=7 ok=7 restored=True` · `result: PASS` | **0** |
+| 5c) `git checkout -- …/D3-mutation.json` | restored | **0** |
+
+### 5.3 Finding status
+
+| Finding | Status |
+|:--|:--:|
+| **F2** | **CLOSED** — literal §4 snippet exits 0 (`ok 6 True`) and literal §3 block reproduces all expected results/exit codes in a clone without `.venv` |
+| F1, F3, F4, F5, F6 | remain CLOSED (no change since `93df11a`; runbook-only diff) |
+
+### 5.4 Sign-off
+
+| Field | Value |
+|:--|:--|
+| Verifier | Reality Checker — independent (≠ maker) |
+| Commits re-verified | `c968dca`, `9061490` (`feat/design-mcp`) |
+| Commands + exit code | §4 literal `ok 6 True` **0** · §3 literal: pytest **0**, D2 19/19 **0**, replay 29/29 **0**, fresh 29/29 **0**, `--mutate` **1**, `--mutate --force` **0**, checkout **0** |
+| Verdict | **F2 CLOSED · D1–D4 PASS · 0 findings open** |

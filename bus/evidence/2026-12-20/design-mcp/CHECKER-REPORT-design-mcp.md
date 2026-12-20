@@ -124,3 +124,49 @@ F1, F3, F4, F5, F6 are closed. No regression: protected files untouched, pytest 
 - Branch still not pushed.
 
 **Checker:** Reality Checker · **Re-verify timestamp:** 2026-12-20T15:36:42Z · **Status:** D1–D4 PASS unchanged · F1/F3/F4/F5/F6 CLOSED · **F2 OPEN (LOW, doc)**
+
+---
+
+## 8. Re-verify addendum #2 — F2 fix (`c968dca` + `9061490`)
+
+> **Checker:** Reality Checker (independent, ≠ maker) · **Timestamp (UTC):** 2026-12-20T15:41:12Z
+> **Commits re-verified:** `c968dca` (runbook §4 `$PY` fallback) + `9061490` (runbook §3 same pattern)
+> **Environment:** fresh clean clone `/tmp/opencode/design-mcp-f2-*` (HEAD `9061490`, no `.venv`, `PY` unset)
+
+### 8.1 Verdict
+
+**F2 = CLOSED · D1–D4 PASS (unchanged) · 0 findings open.**
+All six LOW findings F1–F6 are now closed (F6 as documented limitation in runbook §8).
+
+### 8.2 Change review
+
+- `c968dca`: `docs/runbooks/DESIGN-MCP.md` only — §4 `PY` line now `PY="${PY:-.venv/bin/python}"; [ -x "$PY" ] || PY=/data/projects/Lab-solocorp-os2.4/.venv/bin/python`.
+- `9061490`: `docs/runbooks/DESIGN-MCP.md` only — same fallback line in §3.
+- `git diff --name-status ba07664 HEAD` = `M docs/runbooks/DESIGN-MCP.md` only → no code, tests, config, artifacts, verdicts, or hashes touched since `ba07664`.
+- `grep -n "PY=\|\.venv" docs/runbooks/DESIGN-MCP.md` → no literal `PY=.venv/bin/python` assignment in any bash block; remaining `.venv` strings are prose (§2), the JSON client fragment, and §10 history.
+
+### 8.3 Commands re-run (literal extraction from runbook)
+
+| Block | Command | Result | Exit |
+|:--|:--|:--|:--:|
+| §4 literal | block copied verbatim | `ok 6 True` | **0** |
+| §3 literal (cd placeholder → clone dir) | pytest | `36 passed in 1.68s` | **0** |
+| §3 | `scripts/verify-design.py` | `19/19 checks passed` · PASS | **0** |
+| §3 | `d3_design_eval.py --verify-against …/D3-eval.json` | `VERIFY PASSED — 29 cases reproduced …` | **0** |
+| §3 | `d3_design_eval.py` (fresh) | `cases=29 pass=29 fail=0` · evidence not written | **0** |
+| §3 | `d3_design_eval.py --mutate` | refusal (by design) | **1** |
+| §3 | `d3_design_eval.py --mutate --force` | `mutations=7 ok=7 restored=True` | **0** |
+| §3 | `git checkout -- …/D3-mutation.json` | restored | **0** |
+
+### 8.4 Finding status
+
+| Finding | Status |
+|:--|:--:|
+| F1 | CLOSED (93df11a) |
+| **F2** | **CLOSED (c968dca + 9061490)** — literal §3 and §4 blocks work in a clone without `.venv` |
+| F3 | CLOSED (93df11a) |
+| F4 | CLOSED (93df11a) |
+| F5 | CLOSED (93df11a) |
+| F6 | CLOSED as documented limitation (93df11a, runbook §8) |
+
+**Checker:** Reality Checker · **Timestamp:** 2026-12-20T15:41:12Z · **Status:** D1–D4 PASS · **0 findings open**
