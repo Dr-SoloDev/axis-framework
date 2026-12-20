@@ -176,6 +176,7 @@ bus/queue/
 bus/projects/
 bus/verdicts/
 bus/evidence/
+bus/monitor/
 bus/inbox/
 bus/system/
 bus/news/seen.json
