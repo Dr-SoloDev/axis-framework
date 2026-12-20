@@ -162,6 +162,21 @@ Place the sales data contract files here:
 A missing file is reported as `missing_data` with the expected path.
 Set `SOLOCORP_WORKSPACE` to move this workspace.
 """,
+    "outreach": """# Outreach workspace
+
+Runtime data written by the AXIS Outreach module (all local, never commit):
+
+- `companies.jsonl`, `contacts.jsonl` — append-only company/contact records
+- `signals.json`, `campaigns.json`, `outbox.json` — observations, campaigns, immutable drafts
+- `approvals/` — pending requests + append-only human decision records
+- `suppressions.json` — canonical do-not-contact list (restrictive-only, fail-closed)
+- `events.jsonl` — append-only audit events
+
+The tracked contract lives at `outreach/README.md` in the source repository.
+A missing file is reported as `missing_data`; approval decisions are written
+only by the human CLI (`scripts/outreach_approve.py`, TTY required).
+Set `SOLOCORP_OUTREACH_DIR` to move this workspace.
+""",
     "marketing": """# Marketing workspace
 
 Place the marketing data contract files here:

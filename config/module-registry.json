@@ -249,9 +249,30 @@
     "description": "AI operations: model routing policy, quota/context, usage audit, guarded worker override (locked/allowlisted/TTL/thrash-guarded, reversible), AI-health handoff to COO. Never touches the app provider config, never guesses a price or limit, always human review.",
     "updated_at": "2026-12-08T02:48:14.230869+00:00"
   },
+  "outreach": {
+    "status": "disabled",
+    "transport": "stdio",
+    "command": [
+      "self",
+      "-m",
+      "axis_mcp.outreach.server"
+    ],
+    "name": "AXIS Outreach",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "AXIS Outreach — shared platform module (not a department; Sales + CMO): local deterministic outreach engine (import, signals, campaign/outbox, pre-send gate, pending approval request, restrictive suppression). No send, approve, inbox, network or LLM tools.",
+    "updated_at": "2026-12-20T12:00:00+00:00"
+  },
   "_meta": {
-    "last_updated": "2026-12-08T02:48:17.083743+00:00",
-    "total_modules": 12,
+    "last_updated": "2026-12-20T12:00:00+00:00",
+    "total_modules": 13,
     "schema_version": 2
   }
 }

@@ -235,3 +235,7 @@ web3/reviews.jsonl
 
 # Codegraph index (build artifact — regenerate with `codegraph init`)
 .codegraph/
+
+# AXIS Outreach runtime data (PII, draft/approval trail) — contract only is tracked
+outreach/*
+!outreach/README.md

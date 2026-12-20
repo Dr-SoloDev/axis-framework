@@ -82,6 +82,36 @@ def test_planned_departments_have_no_mcp(org, module_ids) -> None:
         )
 
 
+def test_shared_services_layer_is_outreach_only_and_not_a_department(
+    org, module_ids
+) -> None:
+    """Owner-approved shared_services layer (ADR-044): outreach is a shared
+    platform service module, not an operational/planned department."""
+
+    layers = [
+        layer for layer in org["support_layers"] if layer["layer"] == "shared_services"
+    ]
+    assert len(layers) == 1
+    layer = layers[0]
+    assert layer["mcps"] == ["outreach"]
+    assert not layer.get("profiles"), (
+        "shared_services must not claim department profiles"
+    )
+    note = layer.get("note", "").lower()
+    assert "not a department" in note
+    assert "outreach" in module_ids, (
+        "outreach must be registered in config/module-registry.json"
+    )
+    dept_ids = {dept["id"] for dept in org["operational"]} | {
+        dept["id"] for dept in org["planned"]
+    }
+    assert "outreach" not in dept_ids, "outreach is not a department"
+    for layer_other in org["support_layers"]:
+        if layer_other is layer:
+            continue
+        assert "outreach" not in layer_other.get("mcps", [])
+
+
 def test_retired_modules_are_gone(org, module_ids) -> None:
     for retired in ("engineering", "qa"):
         assert retired not in module_ids, (
