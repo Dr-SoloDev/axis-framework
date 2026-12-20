@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-19T19:20:00Z",
+  "last_updated": "2026-12-20T00:50:00Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -1024,6 +1024,33 @@
         "F1–F8 residuals + old follow-ups (hermeticity bus/queue · EX-7/6/10 · OQ4/OQ5 · :8766 rehearsal · Q12/Q7/Q4 · E1 outsider · app-shell D3/D4 · Concat proof · provider coverage)",
         "docs/STATUS.md ยังล้า — sync คราวหน้า"
       ]
+    },
+    {
+      "date": "2026-12-20",
+      "duration": "Session: N=5 G2 gate — implement, COO sign-off, enable, dogfood closed (INT-20261220-02) — ORDER COMPLETE",
+      "summary": "N=5 G2 gate (structural only) implemented (PR #246) → COO-SIGNOFF 5f3fee86 → enabling 5ee26d74 (G2–G6 true) → dogfood INT-20261220-02 G0→G8 closed (PR #247 merge 39f25f0) · register ORDER COMPLETE (G5→G4→G6→G3→G2 all enabled)",
+      "key_decisions": [
+        "N=5 = G2 (final in order) structural only: marker + gate never creates/interprets verdict; spec structural parser (sections, AC rows + test token, flags status ∈ resolved/accepted/deferred, security keywords + data classification)",
+        "Writer 2 edits: automated-only G2 refs.head + _check_automated_records tuple add G2 (legacy manual G2 valid)",
+        "Change control: G3–G6 flags false during script edit → re-rehearse G3–G6 + G2 rollout → re-pin → COO sign-off ใหม่ covers G3–G6 re-enable + G2 enable → single enabling commit (G2+G3+G4+G5+G6=true)",
+        "Accepted-risk P4-3 N=5 only (final) + compensating controls",
+        "Owner approved G7 ('Approve — merge + close') → merge PR #247 → G8 closed"
+      ],
+      "achievements": [
+        "PR #246 merge af2b99f — G2 gate: red 70a83c29 → green 113d797f → docs ef80d340 · COO-SIGNOFF 5f3fee86 · enabling 5ee26d74 · align 0e8e9ae0",
+        "Dogfood INT-20261220-02 G0→G8 closed — 9 transitions cursor closed validate 0 (G4 9b5d7508 · G5 89484201 · G6 5c8a88df · G7 2b434e4d · G8 b9ba4828)",
+        "PR #247 merge 39f25f0 — docs sync G2 runbook + FOUNDATIONS",
+        "PHASE4-REGISTER: N=5 ENABLED/MERGED + dogfood closed + ORDER COMPLETE block; gates.G2..G6 enabled=true; brain updated"
+      ],
+      "pending_next": [
+        "Phase 4 transition automation ORDER COMPLETE (N=1..N=5) — no N=6; G0/G1/G7/G8 manual/human",
+        "Phase 5 prerequisite: app :8766 real-process rehearsal (EX-10) before Phase 5",
+        "docs/STATUS.md sync (ล้า)",
+        "reviewer capacity: single role-reviewer identity → risk:high fails closed; Owner/CTO expand registry",
+        "local test_mcp_diagnose env-only failure (host duplicate axis_mcp) → cleanup/hermetic",
+        "facts freshness/TTL · workflow check-name spoof · app_id 15368 hardcode · role-level identity · OQ-P4-3 Owner tightening still open",
+        "old follow-ups: hermeticity bus/queue · EX-7/6/10 · OQ4/OQ5 · Q12/Q7/Q4 · E1 outsider · app-shell D3/D4 · Concat proof · provider coverage"
+      ]
     }
   ],
   "current_assessment": {
@@ -1053,8 +1080,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-19T19:20:00+00:00",
-  "latest_commit": "1a3d66e",
+  "saved_at": "2026-12-20T00:50:00+00:00",
+  "latest_commit": "39f25f0",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
