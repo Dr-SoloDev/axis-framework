@@ -56,9 +56,9 @@ python3 --version
 
 ### C2 — ตรวจไฟล์ก่อนติดตั้ง
 ```bash
-sha256sum solocorp-0.1.0-py3-none-any.whl
+sha256sum solocorp-0.1.1-py3-none-any.whl
 ```
-✅ ต้องได้ `f62b5e5d63b7b145864a57a3b281007fe24e984e74cf8f3dd963cdaab470ff6b`
+✅ ต้องได้ `ed213f9fecd42fc1e06ee8f1f2a3a9152ad671793ac7bc5041775a639b30a106`
 **พิสูจน์:** ไฟล์ไม่ถูกแก้ระหว่างทาง — **ขั้นนี้คือ trust boundary แรก**
 
 ---
@@ -68,7 +68,7 @@ sha256sum solocorp-0.1.0-py3-none-any.whl
 > ต้องมีอินเทอร์เน็ตตอนติดตั้ง (pip ดึง dependencies จาก PyPI)
 
 ```bash
-pipx install ./solocorp-0.1.0-py3-none-any.whl
+pipx install ./solocorp-0.1.1-py3-none-any.whl
 which solocorp
 ```
 ✅ `~/.local/bin/solocorp` (หรือ pipx bin ของคุณ)
@@ -238,7 +238,7 @@ du -sh ~/.local/share/solocorp/     # ดูขนาดก่อนตัดส
 ### C12 — ติดตั้งซ้ำ (ถ้าอยากลองเส้นทางคนนอกจริง ๆ)
 ```bash
 rm -rf ~/.local/share/solocorp      # ลบข้อมูลที่ทดสอบ (ระวัง: งานเก่าหาย)
-pipx install ./solocorp-0.1.0-py3-none-any.whl
+pipx install ./solocorp-0.1.1-py3-none-any.whl
 solocorp
 ```
 **พิสูจน์:** เครื่องสะอาด → ใช้งานได้ภายใน 2 นาที
@@ -301,4 +301,4 @@ solocorp
 
 ---
 
-*CEO · 2026-12-04 · ทุกคำสั่งผ่านการทดสอบจาก wheel `solocorp-0.1.0` (sha256 `f62b5e5d…`) บน venv สะอาด*
+*CEO · 2026-12-04 · ปรับปรุง 2026-12-20: อัปเดตเป็น wheel `solocorp-0.1.1` (sha256 `ed213f9f…`) · ทดสอบซ้ำจาก wheel ใหม่บน venv สะอาด (App-path smoke: ติดตั้ง · `/modules` locks + disabled · `solocorp draft` ไม่ใช้ key → ไฟล์ + sha256 · exit 1 + ข้อความ disabled · `solocorp evidence` + `verify.sh` exit 0 / tamper exit 1)*

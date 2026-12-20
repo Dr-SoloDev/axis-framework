@@ -132,7 +132,7 @@
     <span class="pill">35–45 นาที</span>
     <span class="pill">12 checkpoints</span>
     <span class="pill grey">ไม่นับเป็น E1 (Owner ติด D1)</span>
-    <span class="pill grey">wheel sha256 f62b5e5d…</span>
+    <span class="pill grey">wheel sha256 ed213f9f…</span>
   </div>
 
   <div class="progress-box">
@@ -204,8 +204,8 @@ content_mcp  cfo_mcp   legal_mcp …   (โมดูลของแต่ละ�
   <div class="cp" data-cp="c2">
     <label class="cp-head"><input type="checkbox"><span class="cp-id">C2</span><span class="cp-title">ตรวจไฟล์ก่อนติดตั้ง (trust boundary)</span></label>
     <div class="cp-body">
-      <div class="cmd"><button class="copy">คัดลอก</button><pre>sha256sum solocorp-0.1.0-py3-none-any.whl</pre></div>
-      <div class="expect"><b>ต้องได้:</b> <code>f62b5e5d63b7b145864a57a3b281007fe24e984e74cf8f3dd963cdaab470ff6b</code></div>
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>sha256sum solocorp-0.1.1-py3-none-any.whl</pre></div>
+      <div class="expect"><b>ต้องได้:</b> <code>ed213f9fecd42fc1e06ee8f1f2a3a9152ad671793ac7bc5041775a639b30a106</code></div>
       <div class="proves"><b>พิสูจน์:</b> ไฟล์ไม่ถูกแก้ระหว่างทาง — นี่คือจุดที่คุณเริ่ม “เชื่อ” ได้</div>
       <div class="fails">ถ้าไม่ตรง → หยุดทันที อย่าติดตั้ง</div>
     </div>
@@ -217,7 +217,7 @@ content_mcp  cfo_mcp   legal_mcp …   (โมดูลของแต่ละ�
     <div class="cp-body">
       <div class="warnbox"><b>ห้ามแตกไฟล์ .whl</b> — ข้างในเป็น zip จริง แต่ต้องส่งไฟล์ให้ pipx ตรง ๆ
         ถ้าแตกเองจะไม่มี dependencies และไม่มีคำสั่ง <code>solocorp</code> · ต้องมีอินเทอร์เน็ตตอนติดตั้ง (pip ดึง deps จาก PyPI)</div>
-      <div class="cmd"><button class="copy">คัดลอก</button><pre>pipx install ./solocorp-0.1.0-py3-none-any.whl
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>pipx install ./solocorp-0.1.1-py3-none-any.whl
 which solocorp</pre></div>
       <div class="expect"><b>ควรเห็น:</b> <code>~/.local/bin/solocorp</code></div>
       <div class="proves"><b>พิสูจน์:</b> ได้คำสั่งเดียว ไม่ต้อง activate venv</div>
@@ -342,7 +342,7 @@ du -sh ~/.local/share/solocorp/</pre></div>
     <label class="cp-head"><input type="checkbox"><span class="cp-id">C12</span><span class="cp-title">ติดตั้งซ้ำจากเครื่องสะอาด</span></label>
     <div class="cp-body">
       <div class="cmd"><button class="copy">คัดลอก</button><pre>rm -rf ~/.local/share/solocorp      # ระวัง: งานทดสอบเก่าหาย
-pipx install ./solocorp-0.1.0-py3-none-any.whl
+pipx install ./solocorp-0.1.1-py3-none-any.whl
 solocorp</pre></div>
       <div class="proves"><b>พิสูจน์:</b> reproducibility — เครื่องสะอาดใช้งานได้ใน ~2 นาที</div>
     </div>
@@ -428,8 +428,8 @@ solocorp</pre></div>
 </main>
 
 <footer>
-  AXIS · Rung 1 · Owner Walkthrough · 2026-12-04 ·
-  ทุกคำสั่งทดสอบจาก wheel <code>solocorp-0.1.0</code> (sha256 <code>f62b5e5d…</code>) บน venv สะอาด ·
+  AXIS · Rung 1 · Owner Walkthrough · 2026-12-04 · ปรับปรุง 2026-12-20: wheel <code>solocorp-0.1.1</code> (sha256 <code>ed213f9f…</code>) ·
+  ทดสอบซ้ำจาก wheel ใหม่บน venv สะอาด (App-path smoke: ติดตั้ง · <code>/modules</code> locks + disabled · <code>solocorp draft</code> ไม่ใช้ key → ไฟล์ + sha256 · exit 1 + ข้อความ disabled · <code>solocorp evidence</code> + <code>verify.sh</code> exit 0 / tamper exit 1) ·
   เอกสารนี้ไม่นับเป็น E1
 </footer>
 </div>

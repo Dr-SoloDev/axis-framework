@@ -61,7 +61,7 @@ This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, 
 **ต้องมี:** Python **3.10+** · `pipx` · อินเทอร์เน็ตตอนติดตั้ง
 **ไม่ต้องมี:** OpenCode · repo · Docker · GPU · account
 
-**[⬇ ดาวน์โหลด wheel (Releases)](https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.1.0-rung1)** — `solocorp-0.1.0-py3-none-any.whl` + `SHA256SUMS`
+**[⬇ ดาวน์โหลด wheel (Releases)](https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.1.1-rung1)** — `solocorp-0.1.1-py3-none-any.whl` + `SHA256SUMS`
 
 ```bash
 # A) จาก repo (ถ้ามี checkout)
@@ -69,8 +69,8 @@ pipx install .
 solocorp                      # → http://127.0.0.1:8766  (loopback only)
 
 # B) จากไฟล์ wheel ที่ดาวน์โหลดมา (ไม่ต้องมี repo)
-sha256sum solocorp-0.1.0-py3-none-any.whl    # เทียบกับ SHA256SUMS
-pipx install ./solocorp-0.1.0-py3-none-any.whl
+sha256sum solocorp-0.1.1-py3-none-any.whl    # เทียบกับ SHA256SUMS
+pipx install ./solocorp-0.1.1-py3-none-any.whl
 solocorp workspace init          # สร้างไฟล์ตัวอย่างข้อมูลแผนกใน workspace
 ```
 

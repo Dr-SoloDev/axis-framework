@@ -13,6 +13,6 @@ independent app-shell certification are still pending. Current facts:
 
 from __future__ import annotations
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 
 __all__ = ["APP_VERSION"]
