@@ -468,6 +468,81 @@ def test_collect_config_invalid_and_runtime_root_missing_exit_2(tmp_path):
     assert proc4.returncode == 2
 
 
+def test_runtime_root_requires_git_repo_and_bus_dir(tmp_path):
+    # not a git repo
+    notgit = tmp_path / "notgit"
+    notgit.mkdir()
+    proc = _run(
+        [
+            "blind-check",
+            "--runtime-root",
+            str(notgit),
+            "--config",
+            str(tmp_path / "cfg.json"),
+            "--now",
+            _iso(NOW),
+        ]
+    )
+    assert proc.returncode == 2
+    # git repo but missing bus/
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    proc2 = _run(
+        [
+            "blind-check",
+            "--runtime-root",
+            str(repo),
+            "--config",
+            str(tmp_path / "cfg.json"),
+            "--now",
+            _iso(NOW),
+        ]
+    )
+    assert proc2.returncode == 2
+
+
+def test_inbox_strict_send_asserts_queues_routes_no_auto_create(tmp_path):
+    root = tmp_path / "runtime"
+    (root / "bus/inbox/config").mkdir(parents=True)
+    _write_json(root / "bus/inbox/config/routes.json", {"routes": {"ceo": ["__all__"]}})
+    env = {
+        **os.environ,
+        "SOLOCORP_RUNTIME_ROOT": str(root),
+        "SOLOCORP_INBOX_STRICT": "1",
+    }
+    # queues dir missing → exit 3 fail-closed, never auto-created
+    p1 = subprocess.run(
+        [sys.executable, str(INBOX), "send", "ceo", "architect", "subj", "body"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env=env,
+    )
+    assert p1.returncode == 3
+    assert not (root / "bus/inbox/queues").exists()
+    # with queues dir + valid route → success and message id
+    (root / "bus/inbox/queues").mkdir(parents=True)
+    p2 = subprocess.run(
+        [sys.executable, str(INBOX), "send", "ceo", "architect", "subj", "body"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env=env,
+    )
+    assert p2.returncode == 0, p2.stdout + p2.stderr
+    assert "msg-" in p2.stdout
+    # unknown target profile → exit 3 fail-closed
+    p3 = subprocess.run(
+        [sys.executable, str(INBOX), "send", "ceo", "sre", "subj", "body"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env=env,
+    )
+    assert p3.returncode == 3
+
+
 # ── D1 decision table / evaluator ───────────────────────────────────────
 
 
