@@ -1,9 +1,9 @@
-# SoloCorp OS — Current State (2026-12-15)
+# SoloCorp OS — Current State (2026-12-20)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** `origin/main` at `4f003fd` (Merge PR #220 docs/ex10-wording-fix, 2026-12-15T07:26:28+07:00); verified 2026-12-15.
-**Previous snapshot:** `b98222f` (PR #216 feat/governance-wave2, 2026-12-15T06:57:33+07:00).
-**Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron).
+**Snapshot:** `origin/main` at `8429526` (Merge PR #254 feat/phase5-baseline-report, 2026-12-20T07:25:24Z); verified 2026-12-20.
+**Previous snapshot:** `4f003fd` (Merge PR #220 docs/ex10-wording-fix, 2026-12-15T07:26:28+07:00).
+**Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron, Phase 5 monitor / baseline pin).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
 ---
@@ -24,6 +24,9 @@
 | Installable package (Rung 1) | **Implemented** | `pyproject.toml` + `solocorp` console script; clean-venv `pip install .` verified; `QUICKSTART.md` |
 | Cost estimate before running (E7) | **Implemented** | `solocorp_app/cost.py`, `config/model-prices.json`; unknown model = `unknown`, no HTTP call |
 | Evidence bundle + verify (E6) | **Implemented** | `solocorp evidence --task <id>` → MANIFEST/task/artifact/SHA256SUMS/usage/`verify.sh`; tamper 7 ways → exit 1 |
+| SDLC transition automation (Phase 4) | **Implemented — ORDER COMPLETE** | gates G2–G6 `enabled:true` (`config/sdlc-loop.json`; G0/G1/G7/G8 manual/human) · dogfood N=1..N=5 closed · `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` · PRs #233–#247 |
+| Production monitoring 5.1 | **Implemented (report-only; evaluator not scheduled)** | `scripts/ops-monitor.py` (collect / evaluate / blind-check / ack / resolve), `loop_runner/loops/ops_monitor.py` (daily ≥06:00), `config/ops-monitor.json` v1-draft, alert event model + delivery, retention `bus/monitor/`, `scripts/validate-incident-intent.py`, `docs/runbooks/PRODUCTION-MONITORING.md` · PR #250 `680ae31` |
+| Baseline report generator (5.2 prep) | **Implemented — artifact run pending window** | `scripts/baseline-report.py` + `tests/test_baseline_report.py` (31 tests) · CTO review PASS (C1–C4 closed) · fail-closed smoke only — artifact run after 2026-12-28 · PR #254 `8429526` |
 | Rung 1 external-user test (E1) | **Not passed** | no outside user yet; kit in `docs/rung1/OUTSIDER-KIT.md` |
 | Independent app-shell certification | **Not passed** | department certifications are tracked separately in `profiles/CERTIFICATION-REGISTRY.md` |
 
@@ -38,7 +41,7 @@
 | OpenCode agent files (`.opencode/agents/*.md`) | **95** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
 | MCP servers (`opencode.jsonc` → `mcp.servers`) | **12** (11 enabled, `stealth-browser` disabled) |
-| Registry modules (`config/module-registry.json`) | **12** entries (9 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-15); the other 9 start disabled and are enabled from the MCP hub |
+| Registry modules (`config/module-registry.json`) | **12** entries (9 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-20); the other 9 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **2** — Sales · Support |
 | Profile classification | **22/22** in `config/departments.json` (operational / function / planned / support) |
@@ -75,12 +78,27 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
 - `caio` MCP — D1–D4 (2026-12-06: 46/46 D3, 30/30 D2, D4 runbook replay by
   `Reality Checker` (independent); never touches the app provider config, never
   guesses a price/limit, guarded reversible worker override only).
+- `axis-on-opencode` (docs track) — D1 8/8 (`docs/axis-on-opencode/00-INDEX…07-faq`, no-code) +
+  D2 (`scripts/verify-axis-on-opencode-d2.py` 6/6) + D3 19/20 VALID
+  (`docs/certification/D3-axis-on-opencode-2026-12-15.md`; 1 honest FAIL — hash chain not
+  direct, content equivalent), 2026-12-15.
 - App shell — D3 not passed (operational runs, not independent D3/D4)
 
 Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTRY.md). Do not describe a department as D3/D4 unless the registry says so.
 
 ## 4. Explicitly NOT done
 
+- **Phase 5 production loop NOT open** — exit criteria E1–E4 pending + Owner+CEO approval
+  (plan v0.2 §11); monitor stays report-only. (Phase 5 exit criterion `E1` = 7-day baseline
+  artifact — **not** the Rung 1 external-user test `E1`.)
+- **Alert evaluation not running** — no `*/5 evaluate` cron (installed only in 5.2 after
+  baseline accepted + thresholds frozen); `config/ops-monitor.json` is `v1-draft`,
+  `baselines: {}`.
+- **7-day baseline window in progress** — 2026-12-21T00:00Z → 2026-12-28T00:00Z; no baseline
+  artifact yet; no runtime/config change during window (§10.2).
+- **`sec.auth_failures` / `health.error_rate` unavailable** — I-11 findings (no structured
+  source; "ตรวจไม่ได้" ≠ pass; recorded unavailable in the baseline artifact, needs CEO
+  waiver/fix before 5.2).
 - Provider coverage beyond the one tested vendor (`maxplus.ai`); gateways that only expose `/responses` are unsupported (the app calls `/chat/completions`).
 - Independent D3/D4 certification of the real-vendor app path (operational run only).
 - CTO MCP **build** tools (`engineering_build_backend/frontend`, `engineering_code_review`)
@@ -94,7 +112,7 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 - Degraded publication (NO-GO pending a D1 waiver + real degraded render).
 - Full MVP delivery; hosted multi-user service, billing, all departments, full autonomous worker pool.
 
-## 5. Runtime ops (2026-11-30)
+## 5. Runtime ops (2026-12-20)
 
 | Ops | State | Where |
 |:--|:--|:--|
@@ -107,8 +125,12 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 | Agent worker cron | **disabled** (4,429 runs with 0 tasks vs 1 run with work); queue is served by `pipeline_executor` | re-enable by uncommenting the crontab line (backup: `~/.opencode/crontab-before-levelbc-20261130.txt`) |
 | Restarting MCPs | `scripts/restart-mcp.sh --yes` kills generations, but the **host marks them failed and does not reconnect by itself**; reconnect each server via `opencode api post "/api/experimental/mcp/<server>/connect?location[directory]=$PWD"` | 2026-11-30: after a kill, `axis-status`/`cto`/`departments`/`central-bus`/`content-creator` all showed `failed: MCP server process exited` until reconnected |
 | MCP freshness / restart (PR #210) | per-location freshness (each process measured against its own `cwd`) · location-aware restart · protocol pin in `opencode.jsonc` | `ff97023` (2026-12-14) · `axis_mcp/runtime_freshness.py` · `axis_mcp/status/sources.py` · `scripts/restart-mcp.sh` · `docs/runbooks/WORKTREE-MCP-CONTRACT.md` |
-| Evidence retention (Q12, 2026-12-15) | 90-day retention · report-only warn 7d/1d · **no deletes without Owner batch approval** (Q12a/e Owner · b/c/d CEO) · daily loop notifies `__human__` only on warnings | `scripts/evidence-retention.py` · `loop_runner/loops/evidence_retention.py` · `docs/runbooks/EVIDENCE-RETENTION.md` |
+| Evidence retention (Q12, 2026-12-15; extended 2026-12-20) | 90-day retention · report-only warn 7d/1d · **no deletes without Owner batch approval** (Q12a/e Owner · b/c/d CEO) · daily loop notifies `__human__` only on warnings · roots now `bus/evidence` + `bus/monitor` (B0-7, 7 monitor entries; expired 57 reported, none deleted) | `scripts/evidence-retention.py` · `loop_runner/loops/evidence_retention.py` · `docs/runbooks/EVIDENCE-RETENTION.md` |
 | MCP pooling (`"pool": true`) | **NO-GO** for the 10 local `axis_mcp` servers (10/10 location-bound; pool key includes resolved cwd) — PR #212 | `docs/plans/POOL-AUDIT-D1.md` · `scripts/pool-audit-evidence.py` |
+| Phase 5 monitor (2026-12-20) | crontab `*/5 collect` + `*/5 blind-check` **only** (evaluator NOT installed — 5.2) · `SOLOCORP_RUNTIME_ROOT` pinned `/data/projects/Lab-solocorp-os2.4` · logs `bus/monitor/logs/` · daily aggregator loop `ops_monitor` (loop_runner `*/30`, date-gate ≥06:00) → `bus/monitor/daily/<date>.json` | crontab · `scripts/ops-monitor.py` · `loop_runner/loops/ops_monitor.py` |
+| systemd user services (2026-12-20) | `solocorp-bus.service` + `solocorp-app.service` **enabled/active** · app `:8766/healthz` ok (F-7a app as service with supervision) | `systemctl --user status solocorp-bus solocorp-app` |
+| Baseline pin (Day 1) | runtime `bus/evidence/2026-12-20/phase5/b0-12-day1-pin.json` sha `240993f3…` · window `2026-12-21T00:00:00Z` → `2026-12-28T00:00:00Z` (7 UTC days) · runtime/runner commit `412f4ab` · config shas `e6f916c9…` (sdlc-loop) / `b1148026…` (ops-monitor) / `089fddd4…` (manifest) · `origin/main` `8429526` is source-only until after window (§10.2) | pin file · `PHASE5-B0-GATE-CEO-DECISION-2026-12-20.md` |
+| Day-1 known conditions (B0-9, accepted) | K1 watchdog LLM-health FAIL · K2 duplicate host `axis_mcp` sets (3×9) · K3 stale expired quota lock (inert) · `ALERT-20261220-01` (`monitor.no_baseline`) active by design until baselines accepted · blind live negative **861 s** (14m21s ≤ 15m) resolved | `PHASE5-B0-9-KNOWN-FAIL-DISPOSITIONS-2026-12-20.md` (`ded88264…`) · `bus/evidence/2026-12-20/phase5/` |
 
 ## 6. Verify
 
@@ -118,45 +140,50 @@ python -m pytest tests/test_solocorp_app_runtime.py tests/test_solocorp_app_boun
 python3 scripts/check-model-health.py              # name check (fast)
 python3 scripts/check-model-health.py --verify-all # real inference (5 calls)
 python -m solocorp_app --port 8766   # open http://127.0.0.1:8766/
+# Phase 5 sanity (read-only)
+curl -s http://127.0.0.1:8099/v1/health
+curl -s http://127.0.0.1:8766/healthz
+crontab -l | grep ops-monitor
+python -m pytest tests/test_ops_monitor.py tests/test_ops_monitor_loop.py tests/test_baseline_report.py -q
 ```
 
-**Last full run — CI run `49429063260` on `4f003fd` (2026-12-15): success — Tests + Coverage Gate 2595 passed, 7 skipped, 3 deselected · Config Lint ✓ · App smoke ubuntu/windows/macos ✓ · CodeQL Analyze (actions) ✓ (job `152149111378`).**
-(Previous CI run `49424468580` on `b98222f`: 2589 passed, 7 skipped, 3 deselected. Local run 2026-12-15 at `4f003fd`: 2600 passed, 2 skipped, 3 deselected, exit 0, 306.37s.)
-The red-18 at `75a3d98` is closed as no-op at this HEAD.
+**Last verified CI — PR #254 run `50595188094` on `cd7b497` (2026-12-20): 9/9 pass — Tests + Coverage Gate (11m55s) · Config Lint ✓ · App smoke ubuntu/windows/macos ✓ · CodeQL ✓ · Analyze (actions) ✓ · PR Intent / Spec Check ✓ · Security Veto Label Check ✓; merged `8429526` 2026-12-20T07:25:24Z (push run `50596298759` in progress at snapshot).**
+Phase 5 sanity measured 2026-12-20 at `8429526`: `pytest tests/test_ops_monitor.py tests/test_ops_monitor_loop.py tests/test_baseline_report.py -q` → **69 passed** (27.51s).
+(Historical — CI run `49429063260` on `4f003fd` (2026-12-15): Tests + Coverage Gate 2595 passed, 7 skipped, 3 deselected · Config Lint ✓ · App smoke ubuntu/windows/macos ✓ · CodeQL Analyze (actions) ✓; earlier CI `49424468580` on `b98222f`: 2589 passed, 7 skipped, 3 deselected; local full suite 2026-12-15 at `4f003fd`: 2600 passed, 2 skipped, 3 deselected, 306.37s; the red-18 at `75a3d98` was closed as no-op at `4f003fd`.)
 
-## 7. Delta re-verified 2026-12-15 (at `4f003fd`, `origin/main`, tree clean)
+## 7. Delta re-verified 2026-12-20 (at `8429526`, `origin/main`, tree clean)
 
-✅ **Phase 5 — legacy `sales` MCP retired (Owner decision A, 2026-12-18):** complete across 4 waves — 1 config block `2cdd37e` · 2 registry `3e8a77d` · 3 harnesses/tests + sales→planned `e52b0e6` · 4 source + docs archive (this commit). Counts: operational **9** · planned **2** (`sales` · `support`); standalone `sales-new` MCP stands (`docs/axis-on-opencode/03-mcp-wiring.md`).
+✅ **Phase 4 — SDLC transition automation ORDER COMPLETE (2026-12-19/20):** gates G2–G6 enabled (`config/sdlc-loop.json`), G7/G8 manual/human; dogfood N=1..N=5 closed (G5→G4→G6→G3→G2) — PR series #233–#247 · register `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` · no N=6.
 
-✅ Governance + QA wave since `ff97023` (PRs #212–#216, 2026-12-15):
-- **ADR-029 Accepted** — X1–X12 closed with authority rank + addendum 2026-12-15 (#213 · #215).
-- **X1** COO L3 gatekeeper recorded in `rules/01-receive.md`; rules/SOP synced X2/X3/X6–X12 (#215 · #216).
-- **EX-6** baseline recorded · **EX-9** 3 rollback runbooks · **EX-7** Test Trust Policy **ACTIVE** + 7 locked tests enforced in CI (manifest↔marker guard + PR diff gate requires label `test-change`) (#214 · #216 F-1).
-- **Q12** evidence retention: waivers (Q12c) + daily report-only loop (Q12d, no deletes) (#213 · #216).
-- **Pool audit** (`"pool": true`): **NO-GO** for the 10 local `axis_mcp` servers (#212).
-- Inventory §2 reflects **12** MCP servers (11 enabled; `legal-new` + `sales-new` side-by-side; legacy `sales` config block removed in phase5 wave1) (#214 `7166a12`; old `sales` disabled in main `735b7da`).
+✅ **EX-10 app `:8766` rehearsal (2026-12-20):** real-process restart **RTO 1,044 ms** (kill TERM → `/healthz` ok · PIDs 1189888→1190741; stop 194 + gap 62 + startup 788), CTO accept — PR #249 `f106e04` · `bus/evidence/2026-12-20/rollback-rehearsal/path-c-app/` (56/56) · manifest `unrehearsed[]` cleared + F-1 targets (PR #251 `60ecb1d`).
 
-✅ Since `b98222f` (PRs #217–#220, 2026-12-15):
-- **#217** `test(loop)` — `evidence_retention.should_run` date-gate covered (`tests/test_evidence_retention_loop.py`).
-- **#218** docs(status) sync snapshot to `b98222f`.
-- **#219 / #220** **EX-10 rehearsal complete on real paths** — `docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` v0.7 + 3 rollback runbooks §8: (A) `git revert` on a real temp worktree/branch (17 ms, exit 0) · (B) host-level reconnect via `opencode api …/connect` on a temp location (kill 1768 ms + connect 1445 ms = 3213 ms; real `axis_status` tool call PASS) · (C) systemd unit `solocorp-bus.service` via `scripts/restart-solocorp.sh --yes` (MainPID 1191→201684, RTO health 1825 ms, exit 0). #220 corrects Path-B RTO wording (sum of kill+connect, not wall clock) + host runtime location note (QA N1/N2).
+✅ **Phase 5 kickoff → plan v0.2 (2026-12-20):** CEO kickoff · plan v0.2 closes COO M1–M11 (`a670d119…`) → CEO APPROVED (`018f04c6…`) · Owner decisions: F-1 RTO targets (A revert-only ≤2s · change→verified ≤5s · B ≤10s end-to-end · C ≤10s/service) · F-2 (9% floor only) · F-5 (Central Bus only) · F-7a (app as service + supervision) · CEO F-3/F-4/F-6/F-8.
 
-✅ Re-verified (measured, not claimed):
-- `feat/sellbird-thai-dashboard` fully merged — `43459b0` (merge #184) is an ancestor of HEAD; archive tag `archive/sellbird-thai-dashboard` has 0 commits ahead of HEAD; no local/remote branch by that name remains.
-- Registry enabled 3 = `solocorp` · `central-bus` · `cto` (matches DEFAULT; other 9 disabled).
-- Inventory counts via `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 12 (11 enabled, `stealth-browser` disabled) · commands 13.
+✅ **Phase 5.1 ops-monitor — PR #250 `680ae31`** (red `6859b158…` → green `c45eda36…` → C1/C2 fix `fa2f09cd…`): collector / evaluator / blind-check, event-sourced alert model, delivery, retention `bus/monitor/`, `validate-incident-intent.py`, runbook `PRODUCTION-MONITORING.md`; COO review PASS WITH CONDITIONS → C1 (dedupe `monitor.no_baseline`) + C2 (atomic alert_id) fixed.
+
+✅ **B0 host ops → B0 GATE PASS (2026-12-20):** `solocorp-app.service` enabled/active · cron `*/5 collect` + `*/5 blind-check` only (evaluator NOT installed — 5.2) · delivery dry-run `ALERT-20261220-01` → `__human__`/`ceo`/`architect` (`msg-…641/642/643`) · blind live negative **861 s** (14m21s ≤ 15m) resolved · retention report rc 0 · B0-9 known conditions K1/K2/K3 (`ded88264…`) · `PHASE5-B0-GATE-CEO-DECISION-2026-12-20.md` (`a7a7b930…`) → **baseline window 2026-12-21T00:00Z → 2026-12-28T00:00Z** (7 UTC days) · Day-1 pin `b0-12-day1-pin.json` (`240993f3…`; runtime/runner `412f4ab`; config shas `e6f916c9…` / `b1148026…` / `089fddd4…`; refreshed pre-window after brain PR #253).
+
+✅ **Also since `4f003fd`:** legacy `sales` MCP retired across 4 waves (`2cdd37e`→`8b0ba12`, 2026-12-18/19; modules 13→12; `sales-new` stands) · PRs #221–#232 (STATUS sync #221 · CTO/QA sign-off EX-6/7/9/10 durable #222 · preflight absolute-venv #224 · Rung 1 E1 kit dual-track #225 · B1 verdict fail-open regression tests #226 · PHASE2 doc sync #227 · EX-8 red→green #228 · test hermeticity #229 · Phase 4 foundations #230) · `axis-on-opencode` docs certification D1 8/8 + D2 6/6 + D3 19/20 (`docs/certification/D3-axis-on-opencode-2026-12-15.md`).
+
+✅ **PR #252 `18c48ae`** `.gitignore bus/monitor/` (B0 finding 1) · **PR #253 `412f4ab`** brain session (docs only; pin refreshed pre-window) · **PR #254 `8429526`** baseline report generator `scripts/baseline-report.py` + 31 tests + runbook §15 (CTO review PASS, C1–C4 closed; artifact run after window).
+
+✅ Re-verified (measured, 2026-12-20 at `8429526`):
+- `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 12 (11 enabled, `stealth-browser` disabled) · commands 13.
+- `config/sdlc-loop.json` gates: G2–G6 `enabled:true` · G7/G8 `false` (G0/G1 `false`).
+- `config/ops-monitor.json`: `version: v1-draft` / `status: draft-defaults` · `baselines: {}` · posture app `service`, mcp `group`.
+- `config/module-registry.json`: enabled 3 = `solocorp` · `central-bus` · `cto` (12 modules + `_meta`).
 - `scripts/validate-opencode-config.py` → `result: OK` (permission-lint 7 grants · 136 permission rules · deploy-qa-gate threshold 9).
-- Local full suite 2026-12-15 at `4f003fd`: 2600 passed, 2 skipped, 3 deselected (306.37s, exit 0; `tests/ central_bus/tests/`).
-- busd process up — `/v1/health` 200; no-key `/v1/facts` returns 401 `UNAUTHORIZED`; `bus/queue/` backends present (`high.jsonl` 2 lines, `normal.jsonl` 4 lines — runtime, gitignored).
+- Pinned runtime `412f4ab` (pin `240993f3…`); `origin/main` `8429526` is **source-only** until after the window (§10.2).
+- Phase 5 sanity tests: `pytest tests/test_ops_monitor.py tests/test_ops_monitor_loop.py tests/test_baseline_report.py -q` → 69 passed (27.51s).
 
 🔴 Still pending / not verifiable in this worktree:
-- SDLC phase-2 gates still open (`docs/plans/SDLC-PHASE2-TEST-ROLLBACK-TRUST-v0.1.md` §5): **EX-1** (CEO/CTO read 3 docs) · **EX-2** (CTO signs B1–B5 registry) · **EX-3** (B1 regression test) · **EX-8** (red→green example in `plan.md` + 1 real PR). **EX-6/7/9/10 = ✅ CTO/QA ตรวจรับ PASS 2026-12-15** (independent QA checker; `bus/evidence/2026-12-15/cto-qa-signoff-EX-6-7-9-10-2026-12-15.md`); EX-10 still leaves real-process `:8766` app restart unrehearsed. Minor follow-ups from that check: EX-7 lock-diff gate is PR-only (push to main not gated) · EX-6 baseline is point-in-time (refresh before quoting 79.0% as "today") · EX-10 paths A/B have no standalone scripts.
-- Q12 follow-ups still open (per SDLC doc): actual-delete policy/access · monthly `Axis.md` review automation (Q7) · git copy of evidence (Q4).
-- 2026-12-15 evidence (`qa-baseline-2c966bd.*`, `rollback-rehearsal/`, `SHA256SUMS.txt`, `PROVENANCE.md`, CTO/QA sign-off) is **gitignored (Q4)** — stored durably at `/data/projects/Lab-solocorp-os2.4/bus/evidence/2026-12-15/` (moved out of `/tmp/opencode` 2026-12-15; `SHA256SUMS.txt` 63/63 OK · `rollback-rehearsal/sha256sums.txt` 56/56 OK).
-- Phase-1 v5 approval record **present on `main`** — restored in `40cf3ca`: `central_bus/content/campaign-campaign_synth_phase1_20261107-approval-v5_20261107T031906146707Z.json` (`gate_passed=false`, 7 overrides; records approval only, does NOT publish).
-- Frozen-hash artifacts **absent** — `central_bus/content/local_media/` and `concat_renders/` do not exist here, so the Phase 1–3 SHAs in docs cannot be re-verified on this host.
-- Real-vendor E2E evidence `bus/evidence/2026-12-04/real-vendor-e2e/` **absent** here — the §1 "Verified (app path + CLI, 1 real vendor)" row is not re-verifiable in this worktree.
-- MCP freshness: `runtime.restart_required` must be checked via `scripts/restart-mcp.sh` before trusting a running MCP's answers (edits after MCP startup are invisible to the running process).
+- **Phase 5 exit criteria E1–E4** — E1 baseline artifact (after 2026-12-28: `bus/evidence/sdlc-loop/phase5/baseline-7d-2026-12-21--2026-12-27.{json,md}` + SHA256SUMS, maker SRE ≠ checker CTO, CEO accept) · E2 real alert · E3 incident → new intent (`validate-incident-intent.py` exit 0) · E4 Owner+CEO approve opening the production loop · 5.2 thresholds v1 freeze (`config/ops-monitor.json` v1) + enabling `*/5 evaluate` + delivery.
+- **Baseline window running** (2026-12-21 → 27 UTC) — no artifact yet; `phase5-b0-checklist.json` must exist in the runtime root (or be passed via `--b0-checklist`) before the artifact run (CTO review N4); blind/invalid day → §10.5 (CEO waiver or extend); K1/K2/K3 recorded in the artifact header (B0-9); `ALERT-20261220-01` (`monitor.no_baseline`) active by design until baselines accepted.
+- **I-11 unavailable metrics** — `sec.auth_failures` + `health.error_rate` ("ตรวจไม่ได้" ≠ pass; needs parser/waiver before 5.2).
+- **Follow-ups:** I-7 monthly `Axis.md` review automation · reviewer capacity / registry expansion · facts freshness / TTL · OQ-P4-3 Owner branch-protection tightening · K2 host cleanup post-baseline · Rung 1 external-user test E1 (no outsider yet) · independent app-shell D3/D4 · Concat render proof (`render_campaign_with_concat` never run here) · provider coverage beyond `maxplus.ai` · full MVP delivery.
+- **Runtime host evidence is gitignored** — `bus/monitor/`, `bus/evidence/2026-12-20/phase5/`, `bus/evidence/sdlc-loop/phase5/` live only at runtime root `/data/projects/Lab-solocorp-os2.4` (not verifiable here); frozen-hash artifacts (`central_bus/content/local_media/`, `concat_renders/`) and real-vendor E2E evidence (`bus/evidence/2026-12-04/real-vendor-e2e/`) remain absent in this worktree.
+- **MCP freshness:** check `runtime.restart_required` via `scripts/restart-mcp.sh` before trusting a running MCP's answers.
+- **Q12 retention:** report-only; no real delete without Owner batch approval. **Q4 / F-5:** evidence stays Central Bus only (no git copy) throughout Phase 5.
 
 ## 8. Related
 
