@@ -42,7 +42,7 @@
     {
       "id": "app-busd-restart",
       "runbook": "docs/runbooks/rollback-app-busd-restart.md",
-      "runbook_sha256": "144a89f8fc78b790d44fb3f0576143dcbf7a162174e7c4a98dd48b5edd100e60",
+      "runbook_sha256": "0a51e57d16855a9b87ed3de9aacf415931ac3b494a4fb230d710672b8d386679",
       "scripts": [
         {
           "path": "scripts/restart-solocorp.sh",
@@ -57,10 +57,9 @@
       "evidence_dir": "bus/evidence/2026-12-15/rollback-rehearsal/path-c/",
       "rto_ms": 1825,
       "unrehearsed": [
-        "app :8766 real-process restart (EX-10) — rehearse before Phase 5",
         "systemd user unit solocorp-bus.service (outside repo — not hash-pinned; verify at rehearsal)"
       ],
-      "notes": "systemd solocorp-bus.service real restart 2026-12-15: MainPID 1191 -> 201684, RTO health OK 1825 ms"
+      "notes": "systemd solocorp-bus.service real restart 2026-12-15: MainPID 1191 -> 201684, RTO health OK 1825 ms; app :8766 real-process rehearsal 2026-12-20 (EX-10 closed): RTO 1044 ms (kill -TERM -> /healthz ok; stop 194 + idle gap 62 + startup 788 ms; PIDs 1189888 -> 1190741), state returns equal, restored stopped; evidence bus/evidence/2026-12-20/rollback-rehearsal/path-c-app/"
     }
   ],
   "automation": [
@@ -95,7 +94,5 @@
       "evidence_ref": "bus/evidence/sdlc-loop/phase4/p4-5-rehearsal/hook-tests/"
     }
   ],
-  "unrehearsed": [
-    "app :8766 real-process restart (EX-10) — rehearse before Phase 5 (OQ-P4-8)"
-  ]
+  "unrehearsed": []
 }
