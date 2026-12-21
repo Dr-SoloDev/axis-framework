@@ -472,6 +472,19 @@
         },
         "description": "AXIS Content Creator MCP — Content production, video, audio, campaign artifacts (includes Concat + Earshot)"
       },
+      "outreach": {
+        "type": "local",
+        "protocol": "2026-07-28",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.outreach.server"],
+        "cwd": ".",
+        "disabled": true,
+        "timeout": {
+          "startup": 60000,
+          "catalog": 60000,
+          "execution": 60000
+        },
+        "description": "AXIS Outreach (MVP-0) — shared platform module for Sales + CMO: local deterministic pre-send gate + pending-only approval request; no send, approve, inbox, network or LLM tools (disabled by default until enabled from the MCP hub)"
+      },
       "departments": {
         "type": "local",
         "protocol": "2026-07-28",

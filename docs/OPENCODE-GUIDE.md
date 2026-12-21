@@ -16,7 +16,7 @@ opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัส
 # หรือใส่ key ของตัวเอง: opencode auth login → opencode "@ceo-turbo สวัสดี"
 ```
 
-> ⚠️ **บนเครื่องใหม่ (ทดสอบ clone สะอาดบนเครื่องทีม · 2026-12-20 — ยังไม่มีมนุษย์ภายนอก):** `mcp.servers` ใน `opencode.jsonc` มี 12 รายการ (เปิด 11 · ปิด 1 คือ `stealth-browser`) — 11 ตัวที่เปิดฝัง absolute path เฉพาะเครื่องทีม AXIS: 9 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp` (`stealth-browser` ปิดอยู่และใช้ path relative `tools/stealth-browser-mcp/...`)
+> ⚠️ **บนเครื่องใหม่ (ทดสอบ clone สะอาดบนเครื่องทีม · 2026-12-20 — ยังไม่มีมนุษย์ภายนอก):** `mcp.servers` ใน `opencode.jsonc` มี 13 รายการ (เปิด 11 · ปิด 2 คือ `stealth-browser` + `outreach`) — 12 ตัวฝัง absolute path เฉพาะเครื่องทีม AXIS: 10 ตัวชี้ `/data/projects/Lab-solocorp-os2.4/.venv/bin/python3` (รวม `outreach` ที่ปิดอยู่) · 2 ตัวชี้ `/home/drsolodev/axis-legal-mcp` และ `/home/drsolodev/axis-sales-mcp` (`stealth-browser` ปิดอยู่และใช้ path relative `tools/stealth-browser-mcp/...`)
 > → `scripts/setup-outside.py` สร้าง `.venv` + ติดตั้ง `requirements.txt` + แปลง absolute path เป็น clone ของคุณ (absolute ตาม Worktree MCP Contract) + ปิด `legal-new`/`sales-new` ให้ถ้าไม่มี repo ภายนอก
 > · **ใช้ได้ทันที:** อ่าน `rules/` `profiles/` `docs/` + คุยกับ CEO agent · รายละเอียด: [`docs/rung1/OUTSIDER-KIT.md`](rung1/OUTSIDER-KIT.md) «เริ่มตรงไหนก่อน»
 > · **ต้องใช้ OpenCode V2** — repo ทดสอบกับ **2.6.6** (`@opencode/cli` latest ณ 2026-12-20); CLI v1.19.x ปฏิเสธ permission rules แบบ V2

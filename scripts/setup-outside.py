@@ -314,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     print("Next:")
     print(f"  1) cd {REPO}")
     print(
-        "  2) opencode mcp list        # 9 in-repo AXIS servers should connect; legal-new/sales-new show disabled if absent"
+        "  2) opencode mcp list        # 10 in-repo AXIS servers registered (9 connect; outreach disabled by default); legal-new/sales-new show disabled if absent"
     )
     print('  3) opencode "@ceo-turbo สวัสดี"')
     return 0

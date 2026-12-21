@@ -57,10 +57,10 @@ opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัส
 
 | ใช้ได้ทันที (หลัง clone + มี OpenCode V2 2.6.6) | ต้องตั้งค่าเองก่อน |
 |:--|:--|
-| อ่าน `rules/` `profiles/` `docs/` | รัน `python3 scripts/setup-outside.py` ครั้งเดียว: สร้าง `.venv` + `pip install -r requirements.txt` + แปลง absolute path ใน `opencode.jsonc` (9 MCP servers → `<clone>/.venv/bin/python3`, `SALES_MCP_WORKSPACE` → `<clone>/sales`) + ปิด `legal-new`/`sales-new` ให้ถ้าเครื่องไม่มี repo ภายนอก (`axis-legal-mcp`, `axis-sales-mcp`) · 12 รายการใน config (เปิด 11 · ปิด 1 คือ `stealth-browser`) |
+| อ่าน `rules/` `profiles/` `docs/` | รัน `python3 scripts/setup-outside.py` ครั้งเดียว: สร้าง `.venv` + `pip install -r requirements.txt` + แปลง absolute path ใน `opencode.jsonc` (10 MCP servers → `<clone>/.venv/bin/python3`, `SALES_MCP_WORKSPACE` → `<clone>/sales`) + ปิด `legal-new`/`sales-new` ให้ถ้าเครื่องไม่มี repo ภายนอก (`axis-legal-mcp`, `axis-sales-mcp`) · 13 รายการใน config (เปิด 11 · ปิด 2 คือ `stealth-browser`, `outreach`) |
 | เปิด OpenCode ใน repo แล้วคุยกับ CEO agent ([`docs/OPENCODE-GUIDE.md`](../OPENCODE-GUIDE.md) · `README.md`) | งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers · `.env` ถ้าจะใช้ key ของตัวเอง (turn ทดสอบใช้ free model `opencode/*-free` ได้โดยไม่ต้องมี key) |
 
-- **ข้อเท็จจริงที่ต้องพูดตรง:** บนเครื่องคนนอกที่ clone ใหม่ **ต้องรัน `python3 scripts/setup-outside.py` ก่อน** ไม่งั้น MCP servers จะไม่สตาร์ท (absolute path ยังชี้เครื่องทีม AXIS) · repo ภายนอก 2 ตัว (`legal-new`/`sales-new`) ไม่ได้แจกใน clone — script จะปิดให้เอง · CLI v1.19.x ใช้ไม่ได้ (ต้อง OpenCode V2) · ทดสอบ clone สะอาดบนเครื่องทีม 2026-12-20: 9 MCP connected + CEO turn free model exit 0
+- **ข้อเท็จจริงที่ต้องพูดตรง:** บนเครื่องคนนอกที่ clone ใหม่ **ต้องรัน `python3 scripts/setup-outside.py` ก่อน** ไม่งั้น MCP servers จะไม่สตาร์ท (absolute path ยังชี้เครื่องทีม AXIS) · repo ภายนอก 2 ตัว (`legal-new`/`sales-new`) ไม่ได้แจกใน clone — script จะปิดให้เอง · CLI v1.19.x ใช้ไม่ได้ (ต้อง OpenCode V2) · ทดสอบ clone สะอาดบนเครื่องทีม 2026-12-20: 9 MCP connected (`outreach` registered disabled) + CEO turn free model exit 0
 - **ยังไม่ได้ทดสอบบนเครื่องนอก** — เอกสาร/hand-off ใด ๆ ต้องคงเครื่องหมายนี้จนกว่าจะมีหลักฐานรันจริงบนเครื่องคนนอก
 
 ### ทาง App (SoloCorp App) — pre-alpha ยังไม่เสร็จ ("ตึกของเรายังไม่เสร็จ") · path ที่ E1 วัด
@@ -113,4 +113,4 @@ opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัส
 | หลักการ repo | `AGENTS.md` · `rules/INDEX.md` · `profiles/INDEX.md` |
 
 *2026-12-15 · เอกสารคู่ของ `OUTSIDER-KIT.md` — ปรับตามทิศทาง Owner 2026-12-15 (dual-track: มนุษย์ + AI ผู้ช่วยส่วนตัว)*
-*ปรับปรุง 2026-12-20: อัปเดต wheel `v0.1.1-rung1` · MCP counts ปัจจุบัน (12 รายการ · เปิด 11 · ปิด 1) · สถานะข้อจำกัด (F04/F06/F07 แก้แล้วใน wheel `v0.1.1`)*
+*ปรับปรุง 2026-12-20: อัปเดต wheel `v0.1.1-rung1` · MCP counts ปัจจุบัน (13 รายการ · เปิด 11 · ปิด 2 คือ `stealth-browser`, `outreach`) · สถานะข้อจำกัด (F04/F06/F07 แก้แล้วใน wheel `v0.1.1`)*

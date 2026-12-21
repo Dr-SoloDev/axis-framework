@@ -84,7 +84,9 @@ def test_root_helpers_referenced_by_shipped_code_are_declared() -> None:
                 re.findall(r"^from (solocorp_[a-z_]+) import", text, re.MULTILINE)
             )
     missing = sorted(referenced - modules)
-    assert missing == [], f"root modules imported by shipped code but not packaged: {missing}"
+    assert missing == [], (
+        f"root modules imported by shipped code but not packaged: {missing}"
+    )
 
 
 def test_runtime_dependencies_cover_a_clean_install() -> None:
@@ -158,7 +160,7 @@ def test_tracked_registry_defaults_to_ceo_bus_and_cto_only() -> None:
     """Owner product policy (2026-12-08): Default = CEO + Central Bus + CTO.
 
     The tracked config is what a checkout ships; ``DEFAULT_MODULES`` is what a
-    fresh install seeds. Both must express the same intent, with all 12 module
+    fresh install seeds. Both must express the same intent, with all 13 module
     entries kept so the MCP hub can enable the rest later.
     """
 
@@ -166,7 +168,7 @@ def test_tracked_registry_defaults_to_ceo_bus_and_cto_only() -> None:
 
     document = json.loads(REGISTRY.read_text(encoding="utf-8"))
     modules = {k: v for k, v in document.items() if k != "_meta"}
-    assert len(modules) == 12
+    assert len(modules) == 13
     enabled = {
         module_id
         for module_id, entry in modules.items()

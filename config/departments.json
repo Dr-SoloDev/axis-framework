@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 1,
-    "updated_at": "2026-12-18T00:00:00+00:00",
+    "updated_at": "2026-12-20T12:00:00+00:00",
     "principle": "1 MCP = 1 department. A unit is an operational department only if it owns an MCP module; profiles without an MCP are functions, planned work, or support layers.",
     "decided_by": "Owner (L5) + CEO — session 2026-11-30",
     "adr": "decisions/ADR-041-one-mcp-one-department.md",
@@ -148,6 +148,13 @@
         "axis-status"
       ],
       "note": "โครงสร้างพื้นฐาน: org/routing, bus, observability — ไม่มี domain งาน"
+    },
+    {
+      "layer": "shared_services",
+      "mcps": [
+        "outreach"
+      ],
+      "note": "shared capability — not a department (Owner-approved 2026-12-20; ADR-044): outreach serves Sales + CMO and has no Head/profile/roster"
     },
     {
       "layer": "os_functions",

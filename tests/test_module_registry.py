@@ -56,7 +56,7 @@ def test_default_module_set_is_ceo_bus_and_cto_only() -> None:
         if entry["status"] == "enabled"
     }
     assert enabled == set(module_registry.CORE_MODULE_IDS)
-    assert len(defaults) == 12
+    assert len(defaults) == 13
     assert {
         module_id
         for module_id, entry in defaults.items()

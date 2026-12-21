@@ -322,6 +322,23 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
             "guesses a price or limit, always human review."
         ),
     },
+    "outreach": {
+        "status": "disabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.outreach.server"],
+        "name": "AXIS Outreach",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "AXIS Outreach — shared platform module (not a department; Sales + CMO): "
+            "local deterministic outreach engine (import, signals, campaign/outbox, "
+            "pre-send gate, pending approval request, restrictive suppression). "
+            "No send, approve, inbox, network or LLM tools."
+        ),
+    },
     "departments": {
         "status": "disabled",
         "transport": "stdio",

@@ -38,12 +38,12 @@ opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัส
 - **ต้องมี:** OpenCode V2 (pin 2.6.6) + Git + Python 3.10+ · model/key ของคุณเอง **หรือ** free model `opencode/*-free` สำหรับ turn ทดสอบ — พิสูจน์ 2026-12-20: `opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "…"` → exit 0 ตอบ `OK` โดยไม่ใช้ key (ส่วน `opencode run` เปล่า ๆ เลือก `prime-intellect/intellect-4` แล้ว fail `No cookie auth credentials found`)
 - **`scripts/setup-outside.py` ทำอะไร (รันซ้ำได้ ไม่ลบอะไร):**
   1. สร้าง `.venv` + `pip install -r requirements.txt` (ข้ามถ้า venv มี dependencies ครบแล้ว · `--dry-run` ดูอย่างเดียวก่อนได้)
-  2. แปลง absolute path ใน `opencode.jsonc` เป็นของ clone คุณ: 9 MCP servers ใน repo (`.venv/bin/python3`) + `SALES_MCP_WORKSPACE` → `<clone>/sales` (ยังคงเป็น absolute ตาม Worktree MCP Contract — ห้ามใช้ relative)
-  3. ถ้าเครื่องคุณไม่มี repo ภายนอก `axis-legal-mcp` / `axis-sales-mcp` → เขียน `.opencode/opencode.json` (gitignored) ปิด 2 ตัวนั้น (`legal-new`, `sales-new`) ให้เอง · `stealth-browser` ปิดอยู่แล้ว (config 12 รายการ: เปิด 11 · ปิด 1)
-- **หลัง setup:** `opencode mcp list` ควรเห็น MCP ใน repo 9 ตัว connected (`central-bus`, `cto`, `content-creator`, `departments`, `cmo`, `web3`, `cfo`, `coo`, `axis-status`) · `stealth-browser` disabled · `legal-new` / `sales-new` disabled (ถ้าไม่มี repo ภายนอก)
+  2. แปลง absolute path ใน `opencode.jsonc` เป็นของ clone คุณ: 10 MCP servers ใน repo (`.venv/bin/python3`) + `SALES_MCP_WORKSPACE` → `<clone>/sales` (ยังคงเป็น absolute ตาม Worktree MCP Contract — ห้ามใช้ relative)
+  3. ถ้าเครื่องคุณไม่มี repo ภายนอก `axis-legal-mcp` / `axis-sales-mcp` → เขียน `.opencode/opencode.json` (gitignored) ปิด 2 ตัวนั้น (`legal-new`, `sales-new`) ให้เอง · `stealth-browser` ปิดอยู่แล้ว (config 13 รายการ: เปิด 11 · ปิด 2 คือ `stealth-browser`, `outreach`)
+- **หลัง setup:** `opencode mcp list` ควรเห็น MCP ใน repo 10 ตัว registered — 9 ตัว connected (`central-bus`, `cto`, `content-creator`, `departments`, `cmo`, `web3`, `cfo`, `coo`, `axis-status`) + `outreach` disabled (เปิดจาก MCP hub เมื่อพร้อม) · `stealth-browser` disabled · `legal-new` / `sales-new` disabled (ถ้าไม่มี repo ภายนอก)
   - ถ้าเป็นครั้งแรกที่ service เพิ่งสตาร์ท `mcp list` อาจยังขึ้น `No MCP servers configured` — รันซ้ำอีกครั้งจะเห็นสถานะจริง (ทดสอบ 2026-12-20)
 - **ยังต้องตั้งค่าเอง:** `.env` เฉพาะเมื่อจะใช้ key ของตัวเอง (`cp .env.example .env` แล้วใส่ key) · งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers ก็ต้องเปิด service เอง
-- **สถานะทดสอบ (2026-12-20):** clone สะอาด + venv ใหม่ + HOME แยก บนเครื่องทีม → setup exit 0 · V2 `debug config` ผ่าน · `opencode mcp list` = 9 connected + 3 disabled · CEO turn ผ่านด้วย free model — **ยังไม่ใช่เครื่องคน Outsider จริง/ยังไม่มีมนุษย์ภายนอกทดสอบ**
+- **สถานะทดสอบ (2026-12-20):** clone สะอาด + venv ใหม่ + HOME แยก บนเครื่องทีม → setup exit 0 · V2 `debug config` ผ่าน · `opencode mcp list` = 9 connected + 4 disabled (`stealth-browser`, `outreach`, `legal-new`, `sales-new`) · CEO turn ผ่านด้วย free model — **ยังไม่ใช่เครื่องคน Outsider จริง/ยังไม่มีมนุษย์ภายนอกทดสอบ**
 
 ### ทาง App (SoloCorp App) — ตึกของเราที่ยังไม่เสร็จ (pre-alpha)
 
