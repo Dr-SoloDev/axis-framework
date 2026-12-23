@@ -34,6 +34,18 @@ separation. We added two harder sets:
 Raw: `results/benchmark-20261223T071901Z` (easy) ·
 `results/benchmark-hard-20261223T072412Z` · `results/benchmark-blind-20261223T072821Z`
 
+## Second model on the blind set (`opencode/big-pickle`, 2026-12-23)
+
+| Task set | arm | catch | false-pass | clean ok | consistency | evidence | errors |
+|:--|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| blind (model: `opencode/big-pickle`) | bare | **0.20** | **0.60** | 0.90 | **0.60** (12/20) | 0.00 | 2 |
+| blind (`opencode/big-pickle`) | cto | **1.00** | **0.00** | 1.00 | **1.00** | **1.00** | 0 |
+
+Raw: `results/benchmark-blind-20261223T074839Z` (duration 226.2 s).
+Same workflow arm (deterministic, no LLM). Second model family amplifies the
+blind-set separation: bare catch 0.20 / false-pass 0.60 vs cto 1.00 / 0.00.
+(2 bare calls errored → counted as ERROR; they are not PASS/FAIL.)
+
 ## Interpretation (honest)
 
 - On *hard* runtime-semantics traps, the bare model still caught 10/10 by
