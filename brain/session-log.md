@@ -2082,3 +2082,86 @@ State tracking files: 0
 - Owner decisions post-window: OQ-P4-3 branch protection · reviewer identity · 5.2 caps (F-6)
 
 **หลักฐาน:** `bus/evidence/sdlc-loop/phase5/` (prep drafts shas ใน NEXT) · `bus/evidence/2026-12-20/phase5/` · PR #254/#255/#258 · release `v0.1.1-rung1`
+
+## Session Auto-Summary — 2026-12-20 16:29 UTC
+
+### Git
+```
+5605c98 feat(outreach): Phase 2 — keyed approval anchor, send/receive, reply triage (MVP-1)
+9cea83c test(mcp): update configured totals for outreach (13 modules, 10 in-repo MCP servers)
+248cfa0 chore(ci): re-run PR checks with intent id/spec in PR body (INT-20261220-03 v0.1)
+db52b81 feat(outreach): AXIS Outreach MVP-0 — own MIT outreach engine (shared module)
+a1a9d19 docs(marketing): update Founding Testers honesty suffix after Phase 0 clean-clone 3/3
+c5b24ab feat(rung1): Phase 0 outside setup +
+```
+Uncommitted: 0 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- WAIT baseline 7 UTC days 2026-12-21→2026-12-28T00:00Z — do not touch runtime/evaluator/config; runtime pinned 412f4ab
+- After 2026-12-28T00:00Z: daily aggregates valid → phase5-b0-checklist.json (N4) → baseline-report.py → CTO checker → CEO accept = E1 → 5.2 thresholds v1 + change control + evaluator gaps before `*/5 evaluate` → E2 → 5.3 incident→intent (E3) → E4 Owner+CEO open production loop
+- Before/with artifact: copy prep drafts from worktree gitignored bus/evidence/sdlc-loop/phase5/ to runtime evidence
+- Owner decisions post-window: OQ-P4-3 branch protection tightening + reviewer identity expansion (coordinated config PR); F-6 caps (I-12)
+- Follow-ups: I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · known K1/K2/K3 · ALERT-20261220-01 active by design
+
+---
+
+## Session Auto-Summary — 2026-12-23 05:50 UTC
+
+### Git
+```
+49da509 docs(outreach): accept ADR-046/047 zero-storage + consent-first (Owner approval A1–A8)
+7993128 feat(outreach): Phase 2 — keyed approval anchor, send/receive, reply triage (MVP-1)
+45aea99 Merge pull request #260 from Dr-SoloDev/feat/axis-outreach
+9cea83c test(mcp): update configured totals for outreach (13 modules, 10 in-repo MCP servers)
+248cfa0 chore(ci): re-run PR checks with intent id/spec in PR body (INT-20261220-03 v0.1)
+db52b81 feat(outreach): AXIS Outreach MVP-0 — own MIT outreach
+```
+Uncommitted: 4 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- WAIT baseline 7 UTC days 2026-12-21→2026-12-28T00:00Z — do not touch runtime/evaluator/config; runtime pinned 412f4ab
+- After 2026-12-28T00:00Z: daily aggregates valid → phase5-b0-checklist.json (N4) → baseline-report.py → CTO checker → CEO accept = E1 → 5.2 thresholds v1 + change control + evaluator gaps before `*/5 evaluate` → E2 → 5.3 incident→intent (E3) → E4 Owner+CEO open production loop
+- Before/with artifact: copy prep drafts from worktree gitignored bus/evidence/sdlc-loop/phase5/ to runtime evidence
+- Owner decisions post-window: OQ-P4-3 branch protection tightening + reviewer identity expansion (coordinated config PR); F-6 caps (I-12)
+- Follow-ups: I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · known K1/K2/K3 · ALERT-20261220-01 active by design
+
+---
+
+## Session Log — 2026-12-23 (CEO — MCP restart · อธิบายงานค้าง · ADR-046/047 อนุมัติ)
+
+**Mode:** CEO (เทอโบ) — session controller
+**Head:** `49da509` (branch `feat/axis-outreach-phase2`)
+
+### ปิดงาน
+1. **AXIS status + restart MCP** — เริ่ม 75/100 amber · 9 generations stale 60h (pid 299889–299902, newest source `axis_mcp/outreach/triage.py` 12-21) → `scripts/restart-mcp.sh --yes` (TERM 9 ตัว · 1 ต้อง KILL) → respawn on-demand → ตรวจ `content_department_info` / `cmo` / `web3` / `cto unified_technical_health` (healthy · 13 pipelines · 4 QA suites) → `axis_status force` = **90/100 🟢 healthy** · browse relay down = ปกติ
+2. **Bootstrap (subagent)** — health 100/100 structural · git `7993128` dirty · queue ว่าง (high=0 normal=0 dead=0)
+3. **อธิบายงานค้างทีละงานให้ Owner** — #1 baseline window 21→28 ธ.ค. (~5 วันเหลือ) · #2 ปิดรอบ E1 (5 ด่าน) · #3 thresholds 5.2 + change control + evaluator gaps G1–G11 · #6 Owner decisions (OQ-P4-3 · reviewer identity · F-6) · #4 E2→E3 (real-only alert · incident→intent M10)
+4. **Triage ความเร่งด่วน** — ไม่มีอะไรเร่งด่วน · ข้อห้ามจริง: ห้ามแตะ runtime/evaluator/config/merge main (head_sha fail-closed) จน `2026-12-28T00:00Z` · ทำตอนนี้ได้: commit docs · Owner เคาะ decisions · หา human outsider (E1) ล่วงหน้า
+5. **Owner อนุมัติ ADR-046 + ADR-047 (A1–A8) → Accepted** — A1 ทิศทาง zero-storage + consent-first · A2 5th tool `outreach_consent_checklist()` static no-input + consent labels + reject attestation keys (`invalid_data`) · A3 ชื่อ tools (`outreach_*`) · A4 ฝัง enum `reply_intents` + drift test · A5 คงกฎ gate v1.1.0 + bump `check_version` → 1.2.0 · A6 คง `outreach/README.md` path + `shared_services` + module disabled · A7 ปิด PR #261 (superseded) + removal PR บน main แยกหลัง window · A8 maker≠checker (CEO ตรวจ + Owner L5)
+   - OQ ทั้ง 14 ข้อใน 2 ADR → มีคำตอบแล้ว
+   - approval record: `bus/evidence/2026-12-23/adr-046-047-owner-approval-2026-12-23.md` — ADR-046 sha256 `a41026ae…` · ADR-047 sha256 `04753137…` (add -f: approval record linked from ADR; bus/evidence gitignored)
+   - commit `49da509` 12 ไฟล์ +1,373 (ADR-046/047 + PRD v0.2/v0.3 + design/legal/eng/CMO/Sales notes) → push `origin/feat/axis-outreach-phase2` — **ไม่ merge main**
+
+### บทเรียน
+- MCP process เก่า 60h (stale 9/9) → คำตอบ MCP เชื่อไม่ได้จนกว่า restart · `axis_status force` ยืนยัน 90/100
+- `bus/evidence/` gitignored แต่ tracked 616 ไฟล์ → approval record ต้อง `git add -f` (precedent เดิม)
+- merge main ระหว่าง window = `repo head_sha` mismatch → baseline report fail-closed → ห้าม
+- ADR accepted = docs only — การแก้โค้ด/config รอหลัง `2026-12-28T00:00Z`
+
+### ค้าง/ต่อไป (session ใหม่หลัง bootstrap)
+- **WAIT window** 2026-12-21 → 2026-12-28T00:00Z (ห้ามแตะ runtime/evaluator/config · runtime pinned `412f4ab`)
+- หลัง window: ปิด PR #261 (superseded) · docs PR → main · CTO removal PR (~2–3 วัน: ลบ storage/CLI · gate pure · 5 tools + tests) · E1 flow (aggregates → B0 checklist → baseline-report → CTO checker → CEO accept) → 5.2 → E2 → E3 → E4
+- Owner ยังค้าง: OQ-P4-3 (branch protection tightening) · reviewer identity expansion · F-6 caps (รอ baseline — ห้ามเดาเลข)
+- Left untracked: `bus/media/creator/dr-solodev/2026-12-2{1,2,3}/` (media artifacts) — ปล่อยตามเดิม
+
+**หลักฐาน:** `bus/evidence/2026-12-23/adr-046-047-owner-approval-2026-12-23.md` · commit `49da509` · `axis_status` 90/100 (force)
+
+---
