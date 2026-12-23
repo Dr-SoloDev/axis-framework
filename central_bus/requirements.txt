@@ -21,7 +21,7 @@ mcp==2.3.0                    # axis_mcp/server.py, legal_vault/mcp_server/serve
                              # ⚠️ ห้ามปล่อย 2.x — API ของ _tool_manager เปลี่ยน → test_web_reader fail
                              #   และ MCP server ค้างไม่ปิด process → CI hang ตอนจบ run
 PyYAML>=6.0                     # routing.yaml / config.yaml loading
-requests>=2.31.0                # workers/maxplus_llm_provider.py
+requests>=2.34.2                # workers/maxplus_llm_provider.py
 python-dotenv>=1.0.0            # โหลด .env
 GitPython>=3.1.0                # govctl (อ่าน git history ตอนสร้าง ADR)
 jsonschema>=4.0.0               # ตรวจ schema ของ bus message / ADR
