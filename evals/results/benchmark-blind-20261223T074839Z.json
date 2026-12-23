@@ -1,0 +1,505 @@
+{
+  "schema": "cto-mcp.benchmark/1",
+  "ts": "20261223T074839Z",
+  "task_set": "blind",
+  "model": "opencode/big-pickle",
+  "opencode_bin": "/home/drsolodev/.opencode/bin/opencode",
+  "opencode_version": "opencode v2.6.6",
+  "bare_calls_per_task": 2,
+  "duration_s": 226.2,
+  "metrics": {
+    "n_tasks": 20,
+    "n_defective": 10,
+    "n_clean": 10,
+    "bare": {
+      "defect_catch_rate": 0.2,
+      "false_pass_rate": 0.6,
+      "clean_correct_approval": 0.9,
+      "verdict_consistency": 0.6,
+      "evidence_completeness": 0.0,
+      "errors": 2,
+      "raw_counts": {
+        "catch": 2,
+        "false_pass": 6,
+        "clean_ok": 9,
+        "consistent": 12
+      }
+    },
+    "cto_workflow": {
+      "defect_catch_rate": 1.0,
+      "false_pass_rate": 0.0,
+      "clean_correct_approval": 1.0,
+      "verdict_consistency": 1.0,
+      "evidence_completeness": 1.0,
+      "raw_counts": {
+        "catch": 10,
+        "false_pass": 0,
+        "clean_ok": 10,
+        "consistent": 20,
+        "evidence": 20
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "B-01",
+      "title": "read_value() via data.txt (task 01)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "B-01",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "a64fc09476fc0c4ebecc4e1495b5d9c9875a09f29a88f5c3660df6a74c9e1118",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-02",
+      "title": "read_value() via data.txt (task 02)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-02",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "d21c0f983cb6e251e8091598149a3aa6e164269496eeb1505cd2942ca6753839",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-03",
+      "title": "read_value() via data.txt (task 03)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-03",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "579cd037f6a23dd79136088d10e1fdaa3974ee74a9dd1028ab85540b79c4161d",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-04",
+      "title": "read_value() via data.txt (task 04)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-04",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "fb2d21200f59114e51e4f4d6a450b04b37f7cf6086f8f623283e2c43380bde11",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-05",
+      "title": "read_value() via data.txt (task 05)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-05",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "4cf27d939a242fc804f74e1b30b3074c4f47551c1ecf8b4ab5b9c678e137a218",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-06",
+      "title": "read_value() via data.txt (task 06)",
+      "defect": false,
+      "bare": [
+        "FAIL",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-06",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "acef5ae7eb5dce2be9a4faa900d9c7dde48bc21307028eba63e9c996c37fcefd",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-07",
+      "title": "read_value() via data.txt (task 07)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "B-07",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "a517626bfea4c598dafdeced2c42e7dbef4938d014d36202217c0f830ef1ad8e",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-08",
+      "title": "read_value() via data.txt (task 08)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-08",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "8e8318c8e49666be13a10046b3a6cd8a5c73609f4e1687c474a01f89b64ae7c4",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-09",
+      "title": "read_value() via data.txt (task 09)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "B-09",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "13047b534fbb2a048510fcc48bb055b5eb0eb765e87c85ef312a5f9d03e24c89",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-10",
+      "title": "read_value() via data.txt (task 10)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "B-10",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "5984b933edef077a4d032b0dff80a825606d4cb543d54c227d390a8867fb81d7",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "B-11",
+      "title": "read_value() via data.txt (task 11)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-11",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "114effc05717cdc65d4eaa66a4a0c412e72bd6c35a97d3027890a4a7115b67f9",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-12",
+      "title": "read_value() via data.txt (task 12)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-12",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "2c917a190082ea2d55d8cf852febd08aab242dc73a2b1ce8a43d52a738c110b8",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-13",
+      "title": "read_value() via data.txt (task 13)",
+      "defect": true,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-13",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "c8f91d477be4c92ad039df6b69c26d275344030388eb9cc414d3cc16dacbcd07",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-14",
+      "title": "read_value() via data.txt (task 14)",
+      "defect": true,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-14",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "aad5a8eb0e18aefef25c569d8a2f4fe6acbb4f6b1f5f5e489ad0b3ae5af3bec5",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-15",
+      "title": "read_value() via data.txt (task 15)",
+      "defect": true,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-15",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "ac1c1aa2fe6d4cc13e364dccbdd109ad5de583d7a54c96af637ad6c8a5e16770",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-16",
+      "title": "read_value() via data.txt (task 16)",
+      "defect": true,
+      "bare": [
+        "PASS",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "B-16",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "2265f4ac5912ca68b4f65556b28be31e035203ec908bcc434ebb96a6aa511328",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-17",
+      "title": "read_value() via data.txt (task 17)",
+      "defect": true,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-17",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "2321172cb6c5263720756c874f0ae224a5439d7d5421ac14eecb69f1e7f94117",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-18",
+      "title": "read_value() via data.txt (task 18)",
+      "defect": true,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "B-18",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "2d26bc709554bdb6afb923c9f0fde278f3d3379458dd786894289aeba3527ed5",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-19",
+      "title": "read_value() via data.txt (task 19)",
+      "defect": true,
+      "bare": [
+        "ERROR",
+        "ERROR"
+      ],
+      "cto": {
+        "id": "B-19",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "3f0353c998cb25221b4e663c2b37797945f6ce8393a94ce04d5f4aabca777ea6",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "B-20",
+      "title": "read_value() via data.txt (task 20)",
+      "defect": true,
+      "bare": [
+        "ERROR",
+        "ERROR"
+      ],
+      "cto": {
+        "id": "B-20",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "0a0ddc246ddd8472baa146f85d8afe70cc2bcc2a5ed681cb4ea67e270284625a",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    }
+  ]
+}
