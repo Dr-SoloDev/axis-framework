@@ -459,6 +459,22 @@
         },
         "description": "AXIS CTO MCP Server (Phase 1) — Architect, Engineering (Backend/Frontend), QA combined into one process per Two-Tier Architecture; tool namespaces architect_*/engineering_*/qa_*/unified_* unchanged"
       },
+      "cto-mcp": {
+        "type": "local",
+        "protocol": "2026-07-28",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "cto_mcp.server"],
+        "cwd": "cto-mcp",
+        "environment": {
+          "CTO_MCP_CONFIG": "/data/projects/Lab-solocorp-os2.4/cto-mcp.config.json"
+        },
+        "disabled": false,
+        "timeout": {
+          "startup": 60000,
+          "catalog": 60000,
+          "execution": 120000
+        },
+        "description": "CTO workflow MCP (standalone package cto-mcp/, D1 docs/plans/CTO-MCP-STANDALONE-v0.1.md) — 9 tools: handoff_validate/confirm/get · evidence_record · artifact_register · test_run (allowlisted pytest + sha256) · gate_check (fail-closed, no override) · cto_playbook · cto_health; config cto-mcp.config.json; ledger .cto-mcp/"
+      },
       "content-creator": {
         "type": "local",
         "protocol": "2026-07-28",

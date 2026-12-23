@@ -40,7 +40,7 @@
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **34** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **95** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
-| MCP servers (`opencode.jsonc` → `mcp.servers`) | **13** (11 enabled, `stealth-browser` + `outreach` disabled) |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **14** (12 enabled, `stealth-browser` + `outreach` disabled) |
 | Registry modules (`config/module-registry.json`) | **13** entries (9 department + 3 platform/bridge + 1 shared service `outreach`, not a department; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-20); the other 10 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **2** — Sales · Support |

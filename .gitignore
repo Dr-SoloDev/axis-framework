@@ -239,3 +239,6 @@ web3/reviews.jsonl
 # AXIS Outreach runtime data (PII, draft/approval trail) — contract only is tracked
 outreach/*
 !outreach/README.md
+
+# CTO-MCP workflow runtime (ledger + evidence) — cto-mcp.config.json storage
+.cto-mcp/
