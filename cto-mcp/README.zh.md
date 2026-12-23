@@ -1,4 +1,4 @@
-# cto-mcp — 独立 CTO 工作流 MCP 服务器
+# cto-workflow-mcp — 独立 CTO 工作流 MCP 服务器
 
 [English](README.md) · [ไทย](README.th.md) · **中文**
 

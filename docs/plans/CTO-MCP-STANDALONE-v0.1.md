@@ -273,12 +273,12 @@ DRAFT ──handoff_validate──▶ VALIDATED ──handoff_confirm(acknowledg
 
 ---
 
-## 14. คำถามที่รอ Owner (ไม่ block D1)
+## 14. คำถามที่รอ Owner — ✅ ตอบครบแล้ว (Owner 2026-12-23)
 
-1. ชื่อ repo: `cto-mcp` / `axis-cto-mcp` / อื่น?
-2. License: MIT (เหมือน repo นี้) หรือไม่?
-3. เผยแพร่ public GitHub หรือ private ก่อน?
-4. Persona ภาษา: อังกฤษ default + Thai variant หรือ Thai default?
+1. ชื่อ repo: **`cto-workflow-mcp`** (Owner เลือก 2026-12-23 จาก 3 ตัวเลือก + สำรอง)
+2. License: **MIT** (ยืนยัน; ไฟล์ `LICENSE` = `Copyright (c) 2026 SoloCorp Organization (Dr-SoloDev)`)
+3. เผยแพร่: **private ก่อน** → เปิด public เมื่อพร้อม
+4. ภาษา: **English (primary) + ไทย + 中文** — language switcher 3 ทางบน README หน้าแรก (`README.md` / `README.th.md` / `README.zh.md`)
 
 ---
 

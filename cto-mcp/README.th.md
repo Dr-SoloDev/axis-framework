@@ -1,4 +1,4 @@
-# cto-mcp — เซิร์ฟเวอร์ MCP สำหรับ workflow ของ CTO (standalone)
+# cto-workflow-mcp — เซิร์ฟเวอร์ MCP สำหรับ workflow ของ CTO (standalone)
 
 [English](README.md) · **ไทย** · [中文](README.zh.md)
 

@@ -34,7 +34,7 @@ No network, no LLM, no telemetry. Caller-supplied paths must stay inside the
 project root; test_run accepts only a suite id from the config allowlist.
 """
 
-mcp = MCPServer("cto-mcp", instructions=INSTRUCTIONS)
+mcp = MCPServer("cto-workflow-mcp", instructions=INSTRUCTIONS)
 
 
 def _ctx_or_error():
