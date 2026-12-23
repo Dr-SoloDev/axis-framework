@@ -1,5 +1,7 @@
 # cto-mcp — standalone CTO workflow MCP server
 
+**English** · [ไทย](README.th.md) · [中文](README.zh.md)
+
 > Structure > model · **No evidence, no deploy** · fail-closed
 
 A small MCP server (stdio) that gives any coding/tech agent a CTO workflow:
