@@ -1,4 +1,4 @@
-# cto-mcp — standalone CTO workflow MCP server
+# cto-workflow-mcp — standalone CTO workflow MCP server
 
 **English** · [ไทย](README.th.md) · [中文](README.zh.md)
 
