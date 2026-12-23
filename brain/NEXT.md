@@ -53,3 +53,10 @@ ls /data/projects/Lab-solocorp-os2.4/bus/monitor/daily/ 2>/dev/null
 - สถานะ ack: ยังไม่มี (06:22 UTC · 20 นาทีหลังส่ง)
 - issue #256 ตอบกลับแล้ว (comment 7981602686) · label `dispatch:from-sister` ติดที่ PR #1 แล้ว
 - deadlines: T5 (secret hygiene) 24 ธ.ค. · T1 26 ธ.ค. · T2/T6 31 ธ.ค. · T3/T4 5 ม.ค.
+
+## 🧭 2026-12-23 — Baseline window RESTART (Owner Option A)
+- Head drift finding: `bus/evidence/2026-12-23/baseline-window-head-drift-finding.md` (baseline-report exit 1 — `repo_head_sha_mismatch_pin`; observed heads ≠ `412f4ab`)
+- Owner confirmed **A** → new branch `work/phase5-baseline-v2` @ current head; new pin `bus/evidence/2026-12-23/phase5-b0-12-day1-pin-v2.json`
+- New window **2026-12-24T00:00:00Z → 2026-12-31T00:00:00Z** (UTC days 24–30)
+- ⛔ FREEZE runtime-root checkout until 2026-12-31T00:00Z: no commits/edits/checkout (else head_sha mismatch again)
+- After window: baseline-report (--pin v2) → E1 → 5.2 → E2 → E3 → E4
