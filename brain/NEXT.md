@@ -46,3 +46,10 @@ ls /data/projects/Lab-solocorp-os2.4/bus/monitor/daily/ 2>/dev/null
 - **Owner decisions (post-window):** OQ-P4-3 branch protection (coordinated config PR) · reviewer identity expansion
 - **Follow-ups:** I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · local env-only `test_mcp_diagnose`
 - **Known conditions:** K1 watchdog LLM-health FAIL · K2 dup axis_mcp (3×9) · K3 stale quota lock · `ALERT-20261220-01` monitor.no_baseline active by design
+
+## 🆕 2026-12-23 — CMD-007 GINVA-legacy ack watcher
+- dispatch: `bus/dispatch/2026-12-23/CMD-007-ginva-legacy-critical-fixes.json` (commit `d1e3747`) → ส่งเข้า bus ของ web3 + cto (`CMD-007_20261223T060241*.md`)
+- automation: `cmd-007-ack-watch` · id `aut_2a18f35b2001zUd3TYG34pzTMz` · every 15 min · expires 2026-12-26 13:20 +07 · code action: list bus web3/cto → เจอไฟล์ใหม่ → send prompt เข้า session
+- สถานะ ack: ยังไม่มี (06:22 UTC · 20 นาทีหลังส่ง)
+- issue #256 ตอบกลับแล้ว (comment 7981602686) · label `dispatch:from-sister` ติดที่ PR #1 แล้ว
+- deadlines: T5 (secret hygiene) 24 ธ.ค. · T1 26 ธ.ค. · T2/T6 31 ธ.ค. · T3/T4 5 ม.ค.
