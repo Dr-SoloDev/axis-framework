@@ -40,9 +40,18 @@
 New sha256: `D3.md` `ba1f9cbc866f71af816e968f5a4a1827ed91f516183bf60928fe0344b4f83d08` ·
 `D3-addendum-tasksets.md` `7216549b6ee7b269511479f77ec5832d01a9c2fddce389ad6d7136aded1e3795`
 
-## Round 2 (re-verify)
+## Round 2 (re-verify) — ✅ D3 CHECK: PASS
 
-Requested from the same checker session (ses_d5e2f8fdbffe8ol1RXFOoCrnjn) after the fixes.
-Result recorded below when returned.
+Re-verified by the same checker session after the fixes (no remaining mismatches):
 
-- **Round 2 verdict:** _pending at time of writing_
+| Check | Result |
+|:--|:--:|
+| D3.md metric table vs easy JSON / recompute (bare 1.00/0.00/1.00/0.90/0.00 · cto 1/0/1/1/1) | PASS |
+| D3.md 20-row table vs easy rows (ids, defect, expected, bare, verdict, sha-16) | PASS |
+| D3.md interpretation items 3–4 (no 0.80 / false-reject claims) | PASS |
+| Addendum 6 result rows vs recompute | PASS |
+| Addendum blind consistency prose = 9 consistent / 11 flapped | PASS |
+| Residual bad numbers (0.80, 8/10, false reject, +0.20, nine flapped) | PASS (none) |
+| JSON `metrics` vs recompute (all 3 runs) | PASS |
+
+**Final: D3 CHECK: PASS** · sign-off copy: `cto-mcp/evals/D3-CHECK.md`
