@@ -18,7 +18,7 @@ keywords = ["mcp", "agents", "local-first", "solocorp"]
 # that was verified. Bump both files together, then re-run the suite.
 dependencies = [
   "fastapi==0.165.0",
-  "uvicorn[standard]==0.50.0",
+  "uvicorn[standard]==0.54.0",
   "starlette==1.10.0",
   "jinja2==3.1.6",
   "pydantic==2.13.4",
