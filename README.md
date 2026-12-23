@@ -1,162 +1,75 @@
-<!--
-  AXIS — README (Powered by SoloCorp OS Architecture)
-  Funnel: Hook → Prerequisite → Try → Evidence
-  Counts below are from the git tree (config-file rows) plus one runtime row
-  verified 2026-11-08 with `opencode mcp list`. No number without a verify command.
-  v2.4.0 is the product-pack line, not "the OS is finished".
--->
+# AXIS Framework
 
-<details>
-<summary><strong>AXIS</strong> — ASCII banner (click to expand)</summary>
+OpenCode-native framework for running AI as an organization — named owners, specialist agents, and a central bus instead of one overloaded prompt.
 
-```text
-================================================================================
-  ███████  ██████  ██       ██████   ██████  ██████  ██████  ██████
-  ██      ██    ██ ██      ██    ██ ██      ██    ██ ██   ██ ██   ██
-  ███████ ██    ██ ██      ██    ██ ██      ██    ██ ██████  ██████
-       ██ ██    ██ ██      ██    ██ ██      ██    ██ ██   ██ ██
-  ███████  ██████  ███████  ██████   ██████  ██████  ██   ██ ██
-
-
-   ██████  ███████  ███████   ██   ██
-  ██    ██ ██            ██   ██   ██
-  ██    ██ ███████  ███████ █ ███████
-  ██    ██      ██  ██      █      ██
-   ██████  ███████  ███████        ██
-================================================================================
-              PACK LINE v2.4  ·  SYSTEM STILL PRE-RELEASE
-================================================================================
-```
-
-</details>
-
-# ⚡ AXIS — OpenCode-Native Multi-Agent Framework
-
-> **One Axis, Multiple Identities.**
-> *The premier multi-agent department architecture framework built 100% for OpenCode (Desktop, CLI, Web, and Mobile). Powered by SoloCorp OS Architecture.*
-> Vision — วิสัยทัศน์ AXIS
-> "โลกทั้งใบ เปลี่ยนได้ด้วยพลังของคนคนเดียว — AXIS"
-> "One builder. World-scale impact — AXIS."
-
-**An organizational OS for AI agents.** Turn a single AI into a workforce where every unit of work has a named owner, a specialist executor, and an explicit handoff — coordinated through a central bus, not a single overloaded prompt.
-
-> **Brand mapping (display → repo ID, runtime unchanged):** `axis-ceo` → `ceo-turbo` · `skills/@axis/` → `skills/@axis/` · `AXIS Central Bus` → `central_bus/` + `axis_mcp.bus_mcp`. Agent IDs and paths stay as-is until a rename runbook lands; display names above are brand-only.
-
-This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, Legal, Content Creator). It is not a claim that the operating system is finished.
-
-**Status:**
-[![version](https://img.shields.io/badge/packs-v2.4.0--pre--release-%23FF6B35?style=flat-square)](https://github.com/Dr-SoloDev/axis-framework/releases/tag/v2.4.0-pre)
-[![status](https://img.shields.io/badge/system-pre--release-%23FF6B35?style=flat-square)](https://github.com/Dr-SoloDev/axis-framework/releases)
 [![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+[![status](https://img.shields.io/badge/status-pre--release-%23FF6B35?style=flat-square)](https://github.com/Dr-SoloDev/axis-framework/releases)
+[![release](https://img.shields.io/badge/release-v0.1.1--rung1-blue?style=flat-square)](https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.1.1-rung1)
 
-> **License:** [MIT](LICENSE) — use, modify, and sell copies freely. Keep the copyright notice.
-> ⭐ If this helped you, **star the repo** and share your team in [Discussions](https://github.com/Dr-SoloDev/axis-framework/discussions).
+**For builders using OpenCode / MCP** who want multiple AI agents to work like a real team:
+- every task has a **named owner**,
+- work is **handed off** explicitly,
+- coordination goes through a **central bus** — not one overloaded prompt.
 
-> **Current product direction (2026-11-29):** build a local-first SoloCorp App with one CEO experience, optional department MCPs, a module registry, and a task queue. Department MCPs remain independently usable from external MCP clients (PRD FR-07). The **app shell, home UI, module registry, provider settings and app-level tracked task path are implemented** in `solocorp_app`; the real Content module end-to-end run and independent app-shell certification are still pending. The app remains pre-release, not a delivered MVP. Source of truth: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md) · current facts: [`docs/STATUS.md`](docs/STATUS.md).
+> Pre-release. Verified facts and known limits: [docs/STATUS.md](docs/STATUS.md) (source of truth).
 
----
+## Try it (5 minutes) — get a real file + SHA-256
+**Requires:** Python 3.10+ · `pipx`  ·  **No** OpenCode / Docker / GPU / account needed.
 
-## ติดตั้งแอป (Install — 30 วินาที)
-
-**ต้องมี:** Python **3.10+** · `pipx` · อินเทอร์เน็ตตอนติดตั้ง
-**ไม่ต้องมี:** OpenCode · repo · Docker · GPU · account
-
-**[⬇ ดาวน์โหลด wheel (Releases)](https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.1.1-rung1)** — `solocorp-0.1.1-py3-none-any.whl` + `SHA256SUMS`
-
-```bash
-# A) จาก repo (ถ้ามี checkout)
-pipx install .
-solocorp                      # → http://127.0.0.1:8766  (loopback only)
-
-# B) จากไฟล์ wheel ที่ดาวน์โหลดมา (ไม่ต้องมี repo)
-sha256sum solocorp-0.1.1-py3-none-any.whl    # เทียบกับ SHA256SUMS
-pipx install ./solocorp-0.1.1-py3-none-any.whl
-solocorp workspace init          # สร้างไฟล์ตัวอย่างข้อมูลแผนกใน workspace
-```
-
-> ⚠️ **ห้ามแตกไฟล์ `.whl`** — ข้างในเป็น zip จริง แต่ต้องส่งไฟล์ให้ `pipx` ตรง ๆ
-> ถ้าแตกเองจะไม่มี dependencies และไม่มีคำสั่ง `solocorp` (ทดสอบแล้ว: `ImportError: jinja2`)
-
-**งานแรก — ได้ไฟล์จริงโดยยังไม่ต้องใช้ key:** เปิด **Content Creator** ที่ `/modules` 1 คลิกก่อน
-
-```bash
-solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็กต้องมีระบบ" --audience "เจ้าของธุรกิจ"
-# → JSON: status=completed · task_id · artifact path · sha256
-```
-
-> ⚠️ การติดตั้งใหม่เปิดแค่ `solocorp`, `central-bus`, `cto` — `content-creator` ปิดอยู่
-> ยังไม่เปิดแล้วสั่ง `solocorp draft` → **exit 1** + hint ชี้ไปหน้า MCP hub (ถูกต้อง ไม่ใช่บั๊ก)
-
-จากนั้นใส่ provider key ของคุณเองที่ `http://127.0.0.1:8766/settings`
-(เก็บในเครื่องคุณ, `provider.credentials.json` mode 0600 — ไม่ผ่านเซิร์ฟเวอร์เรา)
-
-| เอกสาร | สำหรับ |
-|:--|:--|
-| [`QUICKSTART.md`](QUICKSTART.md) | ขั้นตอนเต็ม · ที่เก็บข้อมูล · ข้อจำกัด · ถอนการติดตั้ง |
-| [`docs/rung1/OUTSIDER-KIT.md`](docs/rung1/OUTSIDER-KIT.md) | ชุดส่งมอบให้ผู้ใช้ภายนอก (ไม่มีศัพท์เทคนิค) |
-| [`docs/rung1/OWNER-WALKTHROUGH.html`](docs/rung1/OWNER-WALKTHROUGH.html) | คู่มือ 12 checkpoints แบบอ่านง่าย (เปิดในเบราว์เซอร์) |
-
-**ข้อมูลอยู่ที่ไหน:** package install → `~/.local/share/solocorp/` (override ด้วย `SOLOCORP_DATA_DIR`)
-· repo checkout ยังใช้ `bus/`, `central_bus/`, `config/` เมื่อไม่ได้ตั้ง env
-
-**Intent router + argument form:** `SOLOCORP_INTENT_ROUTER=auto|llm|keyword` (ค่าเริ่มต้น `auto` = hybrid:
-keyword นำก่อน, ใช้โมเดลเฉพาะบรีฟที่กำกวมและมี provider ตั้งค่าแล้ว). Tool ที่ต้องใช้ arguments
-จะแสดงฟอร์มให้กรอก (หรือสกัดจากบรีฟ) แล้วตรวจกับ schema ของ tool ก่อนเรียกเสมอ — ไม่เดาค่า
-
-## Prerequisite (development workflow — OpenCode)
-
-> ส่วนนี้ใช้กับ workflow ของ repo (agents/commands/skills) ที่ผูกกับ OpenCode
-> **การติดตั้งแอปด้านบนไม่ต้องใช้ OpenCode**
-
-- **OpenCode CLI V2 on `PATH`** — pinned **2.6.6** (`@opencode/cli` latest 2026-12-20; V1 1.19.x rejects the V2 config schema):
-  ```bash
-  curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6   # or: npm install -g @opencode/cli@2.6.6
-  opencode --version   # must show v2.6.x — if it shows 1.x, PATH still points at V1: use ~/.opencode/bin/opencode
-  python3 --version    # 3.10+ (3.12 in CI)
-  ```
-- **Python 3.12** with the project virtualenv (repo Python prep):
-  ```bash
-  source .venv/bin/activate && export PYTHONPATH=.
-  ```
-- **Git** for cloning. The generic MCP servers themselves speak standard stdio MCP and can be attached to any compatible client (see `axis_mcp/server.py` + `archive/multi-client/MCP_CLIENT_CONFIGS.md` for the generic contract) — but the bundled skills, agents, and commands in this repo are wired for OpenCode.
-
-> **Multi-client archives (2026-11-08 → 2026-11-22):** bundles for Hermes, Codex, Grok, Claude Code, and Copilot were retired from the active path by the L5 Owner direction. They are preserved in tag `archive/multi-client-2026-11-08` — do not treat any `.grok/`, `dist/codex/`, or Copilot path in the working tree as an active target; check that tag if you need the old multi-client material. Legacy helpers `scripts/build-profiles.py` and `scripts/export-codex-agents.py` were archived to `archive/multi-client/` on 2026-11-22 (branch `chore/archive-multi-client`, guard tag `archive/opencode-cutover-20261122`) — canonical config is `opencode.jsonc`.
-
-## Try it
+**[Download wheel (Releases)](https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.1.1-rung1)** — `solocorp-0.1.1-py3-none-any.whl` + `SHA256SUMS`
 
 ```bash
 git clone https://github.com/Dr-SoloDev/axis-framework.git
 cd axis-framework
-python3 scripts/setup-outside.py     # creates .venv + deps + localizes opencode.jsonc paths to this clone
-source .venv/bin/activate && export PYTHONPATH=.
-
-# Start the CEO session (config default: axis-ceo; ceo-turbo alias available)
-opencode "@ceo-turbo Start my day — show me the queue, then brief me on what needs L2/L3 decisions."
-# No provider key yet? A free-model smoke turn works without auth:
-#   opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"
+pipx install .
+solocorp                      # opens http://127.0.0.1:8766 (local only)
 ```
 
-From there:
+Open `/modules` and enable **Content Creator** once, then:
 
-- `@mention` a department head directly (e.g. `@product-produck`, `@engineering-changful`, `@qa`).
-- Run a cross-department cycle with `/pipeline <feature>` (Spec → Plan → Build → QA → Deliver).
-- Use `/workspace <dept> <task>` for cross-department work that needs a separate agent room (manual OpenCode workflow for work spanning departments — specialists never talk cross-department directly, only through the Central Bus).
+```bash
+solocorp draft --title "Test" --topic "Why small teams need a system" --audience "Small business owners"
+# -> completed · task_id · artifact path · sha256 (a real file on your machine)
+```
 
-### Pipeline commands
+> New install enables only `solocorp`, `central-bus`, `cto`; `content-creator` is off until you enable it at `/modules` (by design).
+> Do not unzip the `.whl` — install it with `pipx` directly.
 
-Defined in `opencode.jsonc` (`commands` block, 13 commands):
+Provider key is optional for the draft path; add your own key at `/settings` for model replies (stored locally, `0600`, never sent to our server). Full steps / limits / uninstall: [QUICKSTART.md](QUICKSTART.md).
 
-| Command | Purpose |
-|:--------|:--------|
-| `/pipeline` | Full cycle: spec → plan → build → qa → deliver |
-| `/handoff` | Structured handoff between departments with a context pack |
-| `/pipeline-bridge` | Cross-department bridge with audit trail |
-| `/mirror-check`, `/mirror` | Mirror Check protocol (L3+ decisions) |
-| `/bootstrap`, `/summary` | Session start / end context |
-| `/triage`, `/orchestrate` | Queue classification and dispatch decomposition |
-| `/status`, `/audit`, `/brain` | System status, pipeline audit, brain memory |
-| `/sprint-plan`, `/daily-ops`, `/budget-check`, `/smoke-test`, `/rfc-new`, `/eng-deploy` | Department skill shortcuts |
-| `/workspace` | Open a separate department workroom for a task (no direct `@mention` across departments) |
+## How it works
+- **Named ownership** — every work item has a Head who owns the outcome.
+- **Specialists do the work** — Heads decide; specialists execute.
+- **Two-Tier flow** — control (status/approvals) goes Head-to-Head; data (code/docs/reports) goes through the Central Bus.
+- **OpenCode-native** — agents/commands/skills wired for OpenCode, and MCP modules usable standalone.
+
+```
+CONTROL (Head-to-Head)        DATA (Central Bus)
+Head A ──handoff──▶ Head B    Specialist A ──▶ BUS ──▶ Specialist B
+(decisions/approvals)         (code/docs/reports, audited)
+```
+
+## What this is NOT (yet)
+Pre-release. Not a hosted SaaS, not “finished”, not certified end-to-end for every module.
+Known NOT-done (do not overclaim): Rung 1 outsider E1 not passed; independent app-shell D3/D4 not passed; Concat render proof not passed; provider coverage limited (1 real vendor tested; `/responses`-only gateways unsupported). Details: [docs/STATUS.md](docs/STATUS.md).
+
+## Docs
+| For | Read |
+|---|---|
+| Install / first run | [QUICKSTART.md](QUICKSTART.md) |
+| Current verified facts (SSOT) | [docs/STATUS.md](docs/STATUS.md) |
+| Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Agent quickstart / rules | [AGENTS.md](AGENTS.md) · [rules/INDEX.md](rules/INDEX.md) |
+| Security / community | [SECURITY.md](SECURITY.md) · [COMMUNITY.md](COMMUNITY.md) |
+
+## Advanced: OpenCode development workflow
+> The install above does **not** require OpenCode. This section is for the repo agent/command workflow.
+
+- **OpenCode CLI V2** pinned `2.6.6` (`curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6`) + Python 3.10+ (`3.12` in CI)
+- Clone, then `python3 scripts/setup-outside.py` (creates `.venv`, installs deps, localizes `opencode.jsonc`)
+- Start a CEO session: `opencode "@ceo-turbo Start my day — show me the queue."` (or no-key smoke: `opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "hello"`)
+
+Pipeline commands (from `opencode.jsonc`): `/pipeline`, `/handoff`, `/pipeline-bridge`, `/workspace`, `/status`, `/audit` (see table below for full list).
 
 ---
 
@@ -178,15 +91,15 @@ SoloCorp answers with named ownership, a Two-Tier control/data split, and tools 
 
 ## What is actually in the tree
 
-Counts verified 2026-11-29 (PR base `origin/main` c3a8988). Regenerate with `python3 scripts/report-doc-counts.py`.
+> **Source of truth for counts:** [`docs/STATUS.md`](docs/STATUS.md) (regenerate with `python3 scripts/report-doc-counts.py`). Numbers below synced 2026-12-23.
 
 | Item | Count | Source of truth | Verify |
 |:-----|:-----:|:----------------|:-------|
-| Profile directories | **21** | `profiles/` (incl. `02-coo`, `cto`) | `python3 scripts/report-doc-counts.py` |
-| Canonical skills | **25** | `skills/@axis/**/SKILL.md` | `python3 scripts/report-doc-counts.py` |
-| OpenCode agent files | **87** | `.opencode/agents/*.md` | `python3 scripts/report-doc-counts.py` |
+| Profile directories | **22** | `profiles/` (incl. `02-coo`, `cto`, `20-caio`) | `python3 scripts/report-doc-counts.py` |
+| Canonical skills | **34** | `skills/@axis/**/SKILL.md` | `python3 scripts/report-doc-counts.py` |
+| OpenCode agent files | **95** | `.opencode/agents/*.md` | `python3 scripts/report-doc-counts.py` |
 | Config agents (primary) | **24 (3 primary)** | `opencode.jsonc` → `agents` (`axis-ceo`, `ceo-turbo`, `coo-kit`) | `python3 scripts/report-doc-counts.py` |
-| MCP servers — tracked config | **13 (11 enabled, 2 disabled)** | `opencode.jsonc` → `mcp.servers`; `stealth-browser` + `outreach` disabled | `python3 scripts/report-doc-counts.py` |
+| MCP servers — tracked config | **14 (12 enabled, 2 disabled)** | `opencode.jsonc` → `mcp.servers`; `stealth-browser` + `outreach` disabled | `python3 scripts/report-doc-counts.py` |
 | Pipeline commands | **13** | `opencode.jsonc` → `commands` | `python3 scripts/report-doc-counts.py` |
 
 > **Config note (2026-11-29):** `opencode.json` is retired; only `opencode.jsonc` is tracked. Historical ADRs may still mention the old file. Runtime MCP connections are host-dependent — use `opencode mcp list` for the live view, not a repo count.
@@ -285,7 +198,7 @@ Local-only renderer: Piper + FFmpeg CLI (6×15s/10×10s, per-step/fallback/lock)
 
 ## The Team
 
-**Historical chart:** the table below is a 20-row historical view; the current roster has **21 profile directories** (includes `02-coo` and `cto`). See [`profiles/INDEX.md`](profiles/INDEX.md). Specialist headcount is not printed here until a manifest exists.
+**Historical chart:** the table below is a 20-row historical view; the current roster has **22 profile directories** (includes `02-coo`, `cto`, `20-caio`) — see [`docs/STATUS.md`](docs/STATUS.md) (SSOT) / [`profiles/INDEX.md`](profiles/INDEX.md). Specialist headcount is not printed here until a manifest exists.
 
 | # | Department | Head | Scope |
 |:--:|:-----------|:-----|:------|
@@ -364,14 +277,13 @@ Still unverified — do not quote until someone verifies it in a commit:
 
 ## Get Started
 
-1. Install OpenCode V2 (pinned 2.6.6): `curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6`, confirm `opencode --version` shows v2.6.x.
-2. Clone this repo, run `python3 scripts/setup-outside.py` (creates `.venv`, installs deps, localizes `opencode.jsonc` paths, disables the two private-repo MCPs if absent), then run `opencode "@ceo-turbo Start my day — show me the queue."` (or no-key smoke turn: `opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"`).
-3. Use `@mention` to reach a Head directly.
-4. Run `/pipeline <feature>` for a cross-department cycle.
-5. Start Central Bus only when bus-dependent work needs it:
-   ```bash
-   uvicorn central_bus.main:app --host 127.0.0.1 --port 8099
-   ```
+**Primary (app / 5-minute path):** see [Try it](#try-it-5-minutes--get-a-real-file--sha-256) above and [QUICKSTART.md](QUICKSTART.md).
+
+**OpenCode development workflow (agents/commands):**
+1. Install OpenCode V2 (pinned 2.6.6) and confirm `opencode --version` shows v2.6.x.
+2. Clone, run `python3 scripts/setup-outside.py`, then `opencode "@ceo-turbo Start my day — show me the queue."`
+3. `@mention` a Head directly, or run `/pipeline <feature>` for a cross-department cycle.
+4. Start Central Bus only when bus-dependent work needs it: `uvicorn central_bus.main:app --host 127.0.0.1 --port 8099`
 
 **Reference docs:**
 
