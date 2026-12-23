@@ -29,6 +29,9 @@ standard is a language bar at the top of each README file linking the variants
 - `cto-mcp/README.th.md` — Thai translation (same structure, same top switcher)
 - `cto-mcp/README.zh.md` — Simplified Chinese translation (same structure, same top switcher)
 
+## Resolved 2026-12-23
+- Owner chose **`cto-workflow-mcp`** → private repo created: https://github.com/Dr-SoloDev/cto-workflow-mcp (main @ `45a1fd3`) — see `cto-mcp-github-repo-created.md`
+
 ## Still pending
-- Owner picks final repo name (recommendation: `cto-mcp`) → create **private** GitHub repo from staged branch `feat/cto-mcp-standalone` → later flip to public
+- Flip repo to public when Owner ready
 - Baseline head-drift restart decision (A/B) still open
