@@ -41,8 +41,8 @@ Raw: `results/benchmark-20261223T071901Z` (easy) ·
   where the verdict can be derived from the source text alone.
 - On the **blind** set (verdict depends on runtime state the model cannot
   see), separation appears: bare catch **0.60** with false-pass **0.40**,
-  clean approval **0.20**, verdict consistency **0.45** (same prompt, nine
-  tasks flapped), evidence **0.00**. The workflow arm was **1.00 / 0.00 /
+  clean approval **0.20**, verdict consistency **0.45** (same prompt: 9
+  tasks consistent / 11 flapped), evidence **0.00**. The workflow arm was **1.00 / 0.00 /
   1.00 / 1.00 / 1.00**.
 - Conclusion: the workflow's measurable advantage is **execution-grounded
   verdicts** (real pytest exit code + sha256) where the decision depends on
