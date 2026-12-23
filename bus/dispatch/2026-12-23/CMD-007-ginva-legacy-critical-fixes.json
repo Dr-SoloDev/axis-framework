@@ -1,0 +1,124 @@
+{
+  "command": {
+    "id": "CMD-007",
+    "type": "CEO_DISPATCH",
+    "timestamp": "2026-12-23T06:30:00Z",
+    "priority": "P1",
+    "severity": "CRIT (security) — per-project",
+    "from": "CEO เทอโบ (Turbo)",
+    "to": "@web3-aywa (อัยวา — Head of Web3, owner) + @cto (เวคเตอร์ — Head of CTO, co-owner / checker tooling)",
+    "title": "CMD-007 — GINVA-legacy: แก้ Critical C-01→C-07 + build SBF + validator (รีวิวจากหนุมาน ❌ NOT PASSED)",
+    "context": "หนุมาน (พี่น้อง darinsupanikorn-rgb) รีวิวอิสระ Dr-SoloDev/ginva-legacy @ develop c5d2d24 (PR Dr-SoloDev/ginva-legacy#1, issue axis-framework#256) → Verdict ❌ NOT PASSED — DO NOT DEPLOY · 7 Critical / 9 High / 9 Medium / 6 Low. รายงานเต็ม docs/reviews/REVIEW-2026-12-20-hanuman.md (ใน PR#1) + 5 mechanical patches P-01..P-05. GINVA = Fair Decentralized Pawn Shop on Solana (Pinocchio) — program บน devnet DyCM1XX7xVpPjR2GLYRTZybk25cBSzC3nzmy1gMVRm47 (executable, upgradeable, authority YyAuJHVHbST1tFKjjeuokauLMWbADUnLQUiiUpsdVU3). รีโปเป็น public — app/.env ถูก track มี PINATA_API_KEY/PINATA_SECRET_KEY (H-10) → ต้อง rotate ทันที (Owner ทำ) + purge.",
+    "current_state_summary": "develop @ c5d2d24 · PR #1 OPEN (fork darinsupanikorn-rgb, branch dispatch/2026-12-20-review-ginva-legacy, +1059/-5, 5 files = report + 5 mechanical fixes) · cargo +stable check exit 0 · cargo +stable test exit 101 (LNK2019 sol_create_program_address — host ไม่มี SBF shim) · cargo test ตาม rust-toolchain 1.89.0-sbpf-solana-v1.52 exit 1 (toolchain ไม่มีใน host) · ไม่มี cargo build-sbf/docker บนเครื่องผู้ตรวจ → ยังไม่ verify บน SBF · CI 12/12 runs ล่าสุด = failure · program devnet มีจริงแต่จับคู่ source c5d2d24 ไม่ได้ · Critical: C-01 layout duality (struct 384 vs const 300 · 288 vs 260 → deposit ProtocolPaused / repay LoanNotActive) · C-02 guard OOB write byte 371 ของ account 300 · C-03 Withdraw ไม่มี position/ownership check · C-04 CPI layer ใช้ไม่ได้ (token id ปลอม [6,0,…], account ผิดช่อง, signer flags, PDA seeds) · C-05 Clock sysvar ไม authenticate + อ่านผิด (40B vs 259B, ts @49) · C-06 Borrow เขียนทับ arbitrary loan_account (ไม่มี PDA/owner/discriminator/len) · C-07 Pyth/Switchboard ไม authenticate + offset ผิด",
+    "disposition_note": "Owner (L5) รับทราบ verdict และสั่งให้ Web3 + CTO เริ่มแผนแก้ทันที (2026-12-23 ผ่าน CEO) — งานอยู่ใน repo Dr-SoloDev/ginva-legacy เท่านั้น ไม่แตะ Lab-solocorp-os2.4 runtime/config (baseline window ถึง 2026-12-28T00:00Z)",
+    "tasks": [
+      {
+        "id": "CMD-007-T1",
+        "owner": "Web3 (อัยวา)",
+        "priority": "P0",
+        "description": "วางแผนแก้ Critical C-01→C-07 (ลำดับ: C-01 layout duality → C-02 → C-03 → C-06 → C-05 → C-07 → C-04 CPI) + High ที่ผูก (H-01/H-02/H-03/H-05/H-06/H-07/H-08/H-09)",
+        "deliverable": "FIX-PLAN 1 ไฟล์ต่อ finding: root cause → fix approach (ไฟล์:บรรทัด) → regression test ที่จะเขียน → ลำดับพึ่งพา; single source of truth ของ account layout (size_of/offset_of) + ตารางเทียบกับ const ที่ hard-code ทุกตัว",
+        "acceptance_criteria": [
+          "ครบทั้ง 7 Critical + High 9 ข้อ มี mapping ต่อข้อ (ไม่ปิดเงียบ ไม่ข้าม)",
+          "C-01 ระบุ layout canonical + test ที่ fail ถ้า struct/const ไม่ตรง (size_of + offset_of! และ discriminator)",
+          "ระบุ auth check ที่ต้องมีทุก instruction ที่เขียน state: owner/PDA seeds/discriminator/len",
+          "C-04 ระบุ token program id จริง + account mapping + signer flags + PDA signing seeds ที่ถูกต้อง",
+          "C-05/C-07 ระบุ sysvar/oracle authentication + offset ที่ถูกต้องตาม layout จริง",
+          "อ้าง filing:line จากรีวิว ไม่เดา"
+        ],
+        "deadline": "2026-12-26"
+      },
+      {
+        "id": "CMD-007-T2",
+        "owner": "Web3 (อัยวา) — implement; Engineering ช่วยได้ผ่าน Web3",
+        "priority": "P0",
+        "description": "Implement fixes C-01..C-07 + High (H-01..H-09) + regression tests (แดงก่อนแก้ → เขียวหลังแก้)",
+        "deliverable": "commits + tests + หลักฐาน red→green ต่อ finding (exit code + บันทึกผล)",
+        "acceptance_criteria": [
+          "Critical 7 + High 9 แก้ครบ หรือมี accepted-risk ที่ Owner เซ็นรายข้อ (ห้ามปิดเงียบ)",
+          "ทุก finding มี regression test ที่ fail บน c5d2d24 และผ่านหลังแก้",
+          "layout test ใช้ size_of/offset_of จริง (หรือ rustc const assert) — fail ถ้าไม่ตรง",
+          "cargo build-sbf exit 0 (ดู T3) + test ผ่านบน SBF/test-validator",
+          "ไม่แตะ app/.env (ต้อง purge ตาม T5 ก่อน push ใด ๆ)"
+        ],
+        "deadline": "2026-12-31"
+      },
+      {
+        "id": "CMD-007-T3",
+        "owner": "CTO (เวคเตอร์) — tooling/CI; Web3 ส่ง build",
+        "priority": "P0",
+        "description": "พิสูจน์ build จริงบน SBF + test harness ที่รันได้ + CI เขียว",
+        "deliverable": "หลักฐาน cargo build-sbf exit 0 (sha256 ของ .so) · test runner บน SBF (solana-program-test / test-validator / docker) exit 0 · CI run green (แก้ L-03 + toolchain 1.89.0-sbpf-solana-v1.52)",
+        "acceptance_criteria": [
+          "cargo build-sbf exit 0 + sha256 ของ program .so",
+          "ระบุวิธีรัน tests ที่ bypass LNK2019 (host shim) ได้ หรือยอมรับข้อจำกัด host พร้อมวิธีใน CI",
+          "CI: จาก 12/12 failure → green (แนบ run id + exit)",
+          "pin toolchain/วิธีติดตั้งใน CI (ไม่พึ่ง toolchain ที่ไม่มีใน host)",
+          "ไม่ใช้ 'ตรวจไม่ได้' เป็นเหตุผลของ 'ผ่าน' (fail-closed)"
+        ],
+        "deadline": "2027-01-05"
+      },
+      {
+        "id": "CMD-007-T4",
+        "owner": "CTO (เวคเตอร์) — checker (≠ maker)",
+        "priority": "P0",
+        "description": "Validator + re-review — ตรวจว่าทุก finding มี regression test (แดง→เขียว) และไม่มีข้อใหม่",
+        "deliverable": "validator script (รันได้, exit code) + re-review verdict (ตรวจโดยผู้ไม่ใช่คนแก้: หนุมาน หรือ CTO)",
+        "acceptance_criteria": [
+          "validator ตรวจ: ทุก C/H มี test · test fail ที่ baseline (c5d2d24) · ผ่านที่ fix commit",
+          "re-review verdict เขียนชัด PASS/NOT PASS + หลักฐาน",
+          "ถ้าใช้คำว่า 'ผ่าน' ต้องมี exit code 0 ของทุกคำสั่งที่อ้าง",
+          "รายงาน residual/accepted-risk ต่อ Owner — ห้าม partial pass"
+        ],
+        "deadline": "2027-01-05"
+      },
+      {
+        "id": "CMD-007-T5",
+        "owner": "Web3 (อัยวา) + Owner (rotate keys เอง)",
+        "priority": "P0 — ทำทันที",
+        "description": "Secret hygiene: PINATA_API_KEY/PINATA_SECRET_KEY ถูก track ใน app/.env (H-10)",
+        "deliverable": "Owner rotate key ที่ Pinata (เพิกถอนเก่า) · ลบ app/.env ออกจาก repo + .gitignore · purge ออกจาก git history (ไม่ใช่แค่ commit ลบไฟล์) · สแกน secret อื่น",
+        "acceptance_criteria": [
+          "Owner ยืนยัน rotate key แล้ว (ไม่พิมพ์ค่าในรายงาน)",
+          "git log --all -- app/.env ไม่พบไฟล์หลัง purge (หรือหลักฐาน purge)",
+          "grep pattern key/token ใน tree ไม่พบ",
+          "หลักฐานไม่เปิดเผยค่า secret"
+        ],
+        "deadline": "2026-12-24"
+      },
+      {
+        "id": "CMD-007-T6",
+        "owner": "Web3 (อัยวา)",
+        "priority": "P1",
+        "description": "รับ mechanical patches P-01..P-05 จาก PR #1 (length check 24→26, switchboard 529/600→634 ×2, release guard KeeperNotAuthorized ×2, STOREFRONT_SIZE 73→97) — merge หรือ re-implement",
+        "deliverable": "commit/PR ที่รวม patch + test ยืนยัน",
+        "acceptance_criteria": [
+          "5 patch ครบหรือมีเหตุผลไม่รับเป็นรายข้อ (P-01..P-05)",
+          "ไม่นับ patch เป็น 'ผ่าน' ของ Critical/High"
+        ],
+        "deadline": "2026-12-31"
+      }
+    ],
+    "constraints": [
+      "ห้าม deploy / upgrade program บน devnet (DyCM1XX7xVpPjR2GLYRTZybk25cBSzC3nzmy1gMVRm47) จนกว่าจะผ่าน re-review (T4) + Owner อนุมัติ (upgrade authority = Owner)",
+      "งานนี้ทำใน repo Dr-SoloDev/ginva-legacy เท่านั้น — ห้ามแตะ Lab-solocorp-os2.4 runtime/config (baseline window ถึง 2026-12-28T00:00Z)",
+      "maker ≠ checker: ผู้แก้ ไม่ใช่ผู้รีวิวซ้ำ",
+      "หลักฐานทุกข้อต้องมี exit code + ไฟล์/บรรทัด — 'ตรวจไม่ได้' = ไม่ผ่าน",
+      "ห้ามใส่ secret ลงใน dispatch/evidence/comment/PR",
+      "ถ้าต้องใช้ label dispatch:from-sister ที่ PR #1 — maintainer ติดให้ (repo ไม่มี label นี้; reviewer สร้างไม่ได้)"
+    ],
+    "artifacts": [
+      "https://github.com/Dr-SoloDev/ginva-legacy/pull/1",
+      "https://github.com/Dr-SoloDev/axis-framework/issues/256",
+      "docs/reviews/REVIEW-2026-12-20-hanuman.md (ใน PR #1)",
+      "docs/reviews/evidence/layout_check.{rs,txt} (ใน PR #1)"
+    ],
+    "references": {
+      "issue": "axis-framework#256",
+      "pr": "Dr-SoloDev/ginva-legacy#1",
+      "sop": "SOP-03 (handoff payload) · SOP-07 (cross-instance dispatch) · rules/06-certification (make ≠ check, exit code)",
+      "review_verdict": "NOT PASSED — DO NOT DEPLOY · 7 Critical / 9 High / 9 Medium / 6 Low",
+      "owner_ack": "Dr.solodev 2026-12-23 (ผ่าน CEO)"
+    }
+  }
+}
