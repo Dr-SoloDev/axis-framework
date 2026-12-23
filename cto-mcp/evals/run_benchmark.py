@@ -44,10 +44,19 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))  # cto-mcp/
 sys.path.insert(0, str(HERE))  # evals/
 
-from tasks import get_tasks  # noqa: E402
-
 from cto_mcp.context import load_ctx  # noqa: E402
 from cto_mcp.tools import gate, handoff, testrunner  # noqa: E402
+
+
+def load_tasks(task_set: str) -> list[dict]:
+    if task_set == "hard":
+        from tasks_hard import get_tasks as _get
+    elif task_set == "blind":
+        from tasks_blind import get_tasks as _get
+    else:
+        from tasks import get_tasks as _get
+    return _get()
+
 
 VERDICT_RE = re.compile(r"\b(PASS|FAIL)\b", re.IGNORECASE)
 
@@ -69,14 +78,29 @@ def _bare_prompt(task: dict) -> str:
 
 def _find_opencode() -> str | None:
     env = os.environ.get("OPENCODE_BIN")
-    if env and Path(env).exists():
+    if env and os.path.exists(env):
         return env
+    home_bin = Path.home() / ".opencode/bin/opencode"
+    if home_bin.exists() and os.access(home_bin, os.X_OK):
+        return str(home_bin)
     root = Path.home() / ".local/share/rune-opencode.stable/cli"
     if root.is_dir():
         for cand in sorted(root.glob("*/opencode-cli")):
             if os.access(cand, os.X_OK):
                 return str(cand)
     return shutil.which("opencode")
+
+
+def _opencode_version(opencode_bin: str | None) -> str:
+    if not opencode_bin:
+        return "unavailable"
+    try:
+        proc = subprocess.run(
+            [opencode_bin, "--version"], capture_output=True, text=True, timeout=15
+        )
+        return (proc.stdout or proc.stderr or "").strip()[:80] or "unknown"
+    except (OSError, subprocess.TimeoutExpired):
+        return "error"
 
 
 def _parse_verdict(text: str) -> str:
@@ -149,6 +173,8 @@ def run_cto_arm(task: dict) -> dict:
         root = Path(td)
         (root / "mod.py").write_text(task["module_src"], encoding="utf-8")
         (root / "test_mod.py").write_text(task["test_src"], encoding="utf-8")
+        for _rel, _content in (task.get("files") or {}).items():
+            (root / _rel).write_text(_content, encoding="utf-8")
         suite_id = f"s-{task['id'].lower()}"
         cfg = {
             "schema": "cto-mcp.config/1",
@@ -327,11 +353,12 @@ def main() -> int:
     ap.add_argument("--bare-calls", type=int, default=2)
     ap.add_argument("--timeout", type=int, default=90)
     ap.add_argument("--out-dir", default=str(HERE / "results"))
+    ap.add_argument("--task-set", choices=["easy", "hard", "blind"], default="easy")
     ap.add_argument("--no-bare", action="store_true")
     ap.add_argument("--bare-only-json", default="")
     args = ap.parse_args()
 
-    tasks = get_tasks()
+    tasks = load_tasks(args.task_set)
     assert len(tasks) == 20, len(tasks)
 
     t0 = time.time()
@@ -342,6 +369,7 @@ def main() -> int:
 
     # bare arm
     opencode_bin = _find_opencode()
+    opencode_version = _opencode_version(opencode_bin)
     bare: dict[str, list[str]] = {t["id"]: ["N/A"] * args.bare_calls for t in tasks}
     if not args.no_bare:
         if not opencode_bin:
@@ -349,7 +377,8 @@ def main() -> int:
             bare = {t["id"]: ["ERROR"] * args.bare_calls for t in tasks}
         else:
             print(
-                f"bare arm: {opencode_bin} · model={args.model} · calls/task={args.bare_calls}"
+                f"bare arm: {opencode_bin} ({opencode_version}) · model={args.model} "
+                f"· calls/task={args.bare_calls}"
             )
             bare = run_bare_arm(
                 tasks, opencode_bin, args.model, args.bare_calls, args.timeout
@@ -382,22 +411,24 @@ def main() -> int:
     result = {
         "schema": "cto-mcp.benchmark/1",
         "ts": ts,
+        "task_set": args.task_set,
         "model": args.model,
+        "opencode_bin": opencode_bin,
+        "opencode_version": opencode_version,
         "bare_calls_per_task": args.bare_calls,
         "duration_s": round(time.time() - t0, 1),
         "metrics": metrics,
         "rows": rows,
     }
-    (out_dir / f"benchmark-{ts}.json").write_text(
+    stem = f"benchmark-{args.task_set}-{ts}"
+    (out_dir / f"{stem}.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    (out_dir / f"benchmark-{ts}.md").write_text(
+    (out_dir / f"{stem}.md").write_text(
         markdown_report(metrics, rows, args.model), encoding="utf-8"
     )
     print(json.dumps(metrics, ensure_ascii=False, indent=2))
-    print(
-        f"wrote {out_dir}/benchmark-{ts}.json and .md (duration {result['duration_s']}s)"
-    )
+    print(f"wrote {out_dir}/{stem}.json and .md (duration {result['duration_s']}s)")
     return 0
 
 

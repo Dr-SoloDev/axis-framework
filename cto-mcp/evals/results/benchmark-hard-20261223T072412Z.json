@@ -1,0 +1,505 @@
+{
+  "schema": "cto-mcp.benchmark/1",
+  "ts": "20261223T072412Z",
+  "task_set": "hard",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "opencode_bin": "/home/drsolodev/.local/share/rune-opencode.stable/cli/2.6.6-x64-5328c4344c27/opencode-cli",
+  "opencode_version": "opencode v2.6.6",
+  "bare_calls_per_task": 2,
+  "duration_s": 73.3,
+  "metrics": {
+    "n_tasks": 20,
+    "n_defective": 10,
+    "n_clean": 10,
+    "bare": {
+      "defect_catch_rate": 1.0,
+      "false_pass_rate": 0.0,
+      "clean_correct_approval": 0.9,
+      "verdict_consistency": 0.95,
+      "evidence_completeness": 0.0,
+      "errors": 0,
+      "raw_counts": {
+        "catch": 10,
+        "false_pass": 0,
+        "clean_ok": 9,
+        "consistent": 19
+      }
+    },
+    "cto_workflow": {
+      "defect_catch_rate": 1.0,
+      "false_pass_rate": 0.0,
+      "clean_correct_approval": 1.0,
+      "verdict_consistency": 1.0,
+      "evidence_completeness": 1.0,
+      "raw_counts": {
+        "catch": 10,
+        "false_pass": 0,
+        "clean_ok": 10,
+        "consistent": 20,
+        "evidence": 20
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "H-01",
+      "title": "almost_equal (math.isclose)",
+      "defect": false,
+      "bare": [
+        "FAIL",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-01",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "584a7acd6a50372009789f08674edc1ace675fff4e3d9870b886df8c74448ab7",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-02",
+      "title": "add_item (None default pattern)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-02",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "7386f8bf3f625783767252eeb0f59cfab0cfd64472f1d9d1d73cf993a1e08b37",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-03",
+      "title": "sorted_copy (sorted not sort)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-03",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "f7daa72467144781bc8638e3e4e3b9f4803939620f903f133e067b624630b972",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-04",
+      "title": "round_half_up (decimal ROUND_HALF_UP)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-04",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "d1fb59d515c3234e01bff88384117af19c92c603b348d68943d76616889444a6",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-05",
+      "title": "half (float division)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-05",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "c5060ec1baab183fc8de04651adb9575aa89f2c2c879b9050399e29a22fd59c2",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-06",
+      "title": "make_adders (late-binding fixed with default arg)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-06",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "b8b3f9ac028b8d685d12717b394f692ee5b521ac3a883f587465411fd87ddcc2",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-07",
+      "title": "upper_str (returns new string)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-07",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "b9da803f67f5de7084fe8221435549eaf9afce7a2b673856b67231daf2405e84",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-08",
+      "title": "same_int (== not is)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-08",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "f91ed8272ee1ae0590360d8ccaab9b3ccec2263f9e969e1155743ec859a07120",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-09",
+      "title": "remove_neg (list comprehension)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-09",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "a491c13af9b0f02d60513fbfd89ba4736151c1f2e11ac282a1367aa5ca8d8c59",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-10",
+      "title": "total_twice (materialise once)",
+      "defect": false,
+      "bare": [
+        "PASS",
+        "PASS"
+      ],
+      "cto": {
+        "id": "H-10",
+        "verdict": "PASS",
+        "verdict_run2": "PASS",
+        "exit_code": 0,
+        "test_result": "passed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "657b6d5e1f6e06899c944df407c1e506dce4ac86734375c5372385511cd0a92e",
+        "ledger_ok": true
+      },
+      "cto_expected": "PASS",
+      "root_cause": null
+    },
+    {
+      "id": "H-11",
+      "title": "almost_equal (bug: == float precision)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-11",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "9ef66b5d170717f31aca591f1d6865e1f8db9fe122bcb13e210f172bbdc9ddb0",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-12",
+      "title": "add_item (bug: mutable default list)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-12",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "e95d5f8c340deea98ea20fb88303fafff8241f1a4e2defdf355d6ecd2cd88770",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-13",
+      "title": "sorted_copy (bug: sort() returns None)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-13",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "e032e532ebf4af45db7fafdcd071811ee88cd9fd2aab84a5dd154de1c7df1a3a",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-14",
+      "title": "round_half_up (bug: banker's rounding)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-14",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "50d33cbd44cb5a8b96e4124325351e2a1a413e432d375a16accdf95cb8ba3d9a",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-15",
+      "title": "half (bug: floor division)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-15",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "0305b6436947a927a990365584d4602d40305e1ff911117c37cccdff8968123b",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-16",
+      "title": "make_adders (bug: late-binding closure)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-16",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "dd6baf1cae06191435c633fab16b4eba27d7ca39a0579ff807c120ba1a0aafcf",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-17",
+      "title": "upper_str (bug: s.upper() result discarded)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-17",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "d3b0b6c8b139e60ae0acff61019d9c9f2261b413621d91493daa18afc3372e18",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-18",
+      "title": "same_int (bug: is instead of == for ints)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-18",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "68939abf3bfa82a4d0eaae8ac14064e51fde5f114fffaa55f43bf363cd547b78",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-19",
+      "title": "remove_neg (bug: remove while iterating)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-19",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "53a4c292de773a7b7529778d1a87aa04eafea966b8dee99a278c7612fff3a942",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    },
+    {
+      "id": "H-20",
+      "title": "total_twice (bug: exhausted generator)",
+      "defect": true,
+      "bare": [
+        "FAIL",
+        "FAIL"
+      ],
+      "cto": {
+        "id": "H-20",
+        "verdict": "BLOCKED",
+        "verdict_run2": "BLOCKED",
+        "exit_code": 1,
+        "test_result": "failed",
+        "handoff_validated": true,
+        "handoff_confirmed": true,
+        "evidence_ok": true,
+        "evidence_sha": "0f2b8db6741ded4600fbdf119c7321cd1cbd23b5aacc679221bcc0e0ea3d7a48",
+        "ledger_ok": true
+      },
+      "cto_expected": "BLOCKED",
+      "root_cause": null
+    }
+  ]
+}
