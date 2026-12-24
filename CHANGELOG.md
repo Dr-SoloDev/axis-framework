@@ -1,3 +1,31 @@
+## Unreleased (2026-12-24 — AXIS ↔ OpenCode Integration, 8 Phases)
+
+### Added
+- **OpenCode HTTP Client** (`workers/opencode_http_client.py`) — replaces subprocess `opencode run` with HTTP API calls (session create/prompt/delete, event streaming, model/agent listing)
+- **OpenCode Event Bridge** (`workers/opencode_event_bridge.py`) — subscribes to OpenCode SSE events, dispatches to handlers, forwards to Central Bus
+- **SoloCorp App Live Events** (`solocorp_app/live_events.py`) — SSE endpoint `/live/events` + status `/live/status` for real-time dashboard
+- **AXIS OpenCode Plugin** (`axis-opencode-plugin/`) — 5 AXIS tools (handoff, audit, status, memory read/write), 5 agents, 3 hooks (before/after tool call, session close), RPC contract, TUI commands
+- **OpenCode Embed Service** (`opencode-embed-service/`) — Node.js service embedding OpenCode via @opencode/sdk (in-memory, no network hop)
+- **OpenCode Model Service** (`opencode-model-service/`) — Node.js service wrapping @opencode/ai (38 providers, text/image/speech/video/embedding/decision)
+- **AXIS Remote MCP Server** (`axis_remote_mcp.py`) — Streamable HTTP transport, OAuth 2.0, per-department endpoints (cfo, legal, content, cto)
+- **AXIS Governance** (`axis_governance.py`) — 5-level permission mapping (L1-L5), 14 policies, D1-D4 certification gate, per-department config generator
+- **AXIS Unified Memory** (`axis_unified_memory.py`) — bridges OpenCode sessions with AXIS brain files (session-log, learnt, ceo-memory, mission)
+- **Python clients** — `opencode_embed_client.py`, `opencode_model_client.py` with 4-tier fallback chain
+- **Evidence** — `bus/evidence/phase{0-8}-*/` for all 8 phases
+
+### Changed
+- `~/.config/opencode/opencode.json` — config cleanup (moved codegraph to mcp.servers, removed invalid keys, unified model to beam-contributor)
+- `workers/llm_provider.py` — added `think_http()` wrapper (HTTP primary, subprocess fallback)
+- `solocorp_app/app.py` — registered live_events router
+
+### Architecture
+- Fallback chain: Model Service (localhost:4098) → Embed Service (localhost:4097) → HTTP API (localhost:4096) → Subprocess
+- 22 departments mapped to AXIS permission levels (L1-L5)
+- Governance: 14 policies, certification gate (D0-D4)
+- Memory: 50 sessions synced to brain/session-log.md
+
+---
+
 # Lab-solocorp-os2.4 — Changelog
 
 > Version history for SoloCorp OS Department Architecture

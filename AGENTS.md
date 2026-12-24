@@ -41,6 +41,22 @@ solocorp draft --title "…" --topic "…" --audience "…"   # ไฟล์จ�
 
 Default agent is `axis-ceo` (config `default_agent`); `ceo-turbo` remains available as a primary alias. Owner (Dr.solodev) decides L5 only.
 
+## OpenCode Integration (8 Phases — 2026-12-24)
+
+AXIS now integrates deeply with OpenCode via HTTP API, plugins, and governance:
+
+- **HTTP API Client** (`workers/opencode_http_client.py`) — replaces subprocess `opencode run`
+- **Event Bridge** (`workers/opencode_event_bridge.py`) — real-time SSE → Central Bus
+- **AXIS Plugin** (`axis-opencode-plugin/`) — 5 tools, 5 agents, 3 hooks, RPC contract
+- **Embed Service** (`opencode-embed-service/`) — in-memory OpenCode via @opencode/sdk
+- **Model Service** (`opencode-model-service/`) — multi-provider via @opencode/ai (38 providers)
+- **Remote MCP** (`axis_remote_mcp.py`) — Streamable HTTP + OAuth 2.0
+- **Governance** (`axis_governance.py`) — 5-level permissions, 14 policies, D1-D4 cert gate
+- **Unified Memory** (`axis_unified_memory.py`) — brain ↔ session sync
+
+Evidence: `bus/evidence/phase{0-8}-*/`. Full plan: see conversation history.
+
+
 ## Hierarchy + escalation (do-not-break)
 
 ```

@@ -28,6 +28,11 @@ from pathlib import Path
 from typing import Optional
 
 from workers import token_ledger
+try:
+    from workers.opencode_http_client import think_http as _think_http
+    _HTTP_AVAILABLE = True
+except ImportError:
+    _HTTP_AVAILABLE = False
 
 log = logging.getLogger(__name__)
 
@@ -605,3 +610,37 @@ def count_tokens(text: str) -> int:
     thai_chars = len(re.findall(r"[\u0E00-\u0E7F]", text))
     eng_words = len(re.findall(r"[a-zA-Z]+", text))
     return thai_chars + eng_words + len(text.split())
+
+
+# ── HTTP API Wrapper (Phase 1: Decouple from subprocess) ─────────────────────
+
+async def think_http(
+    prompt: str,
+    system_prompt: str = "",
+    model: str = None,
+    max_tokens: int = 500,
+    agent: str = "",
+    directory: str = "/data/projects/Lab-solocorp-os2.4",
+) -> str:
+    """ใช้ OpenCode HTTP API แทน subprocess (เร็วกว่า, streaming, token usage built-in).
+
+    Fallback ไป subprocess ถ้า HTTP API ไม่พร้อม.
+    """
+    full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+
+    if _HTTP_AVAILABLE:
+        try:
+            result = await _think_http(full_prompt, directory=directory)
+            if result and not result.startswith("⚠️"):
+                return result[:max_tokens]
+        except Exception as e:
+            log.warning(f"HTTP API failed ({e}), falling back to subprocess")
+
+    # Fallback to subprocess
+    return await think(
+        prompt=prompt,
+        system_prompt=system_prompt,
+        model=model or DEFAULT_MODEL,
+        max_tokens=max_tokens,
+        agent=agent,
+    )

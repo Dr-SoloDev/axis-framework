@@ -67,6 +67,7 @@ from .i18n import (
 from .live import live_status, queue_depths
 from .provider import PROVIDER_PRESETS, ProviderError
 from .runtime import AppRuntime, UnknownModuleError
+from .live_events import router as live_events_router
 from .security import (
     CSRF_COOKIE,
     DEFAULT_HEADERS,
@@ -2663,3 +2664,4 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     app.include_router(reads)
     app.include_router(writes)
+    app.include_router(live_events_router)

@@ -32,6 +32,25 @@
 
 > “Tracked task path implemented at app level” means: brief → route → task record → module tool call → terminal status. It does **not** mean the Content Creator module has been certified end-to-end on this host.
 
+## 1b. OpenCode Integration (8 Phases — 2026-12-24)
+
+| Area | Status | Evidence |
+|:--|:--|:--|
+| Config cleanup (mcp.codegraph, agent/agents) | **Done** | `~/.config/opencode/opencode.json` |
+| HTTP API client (replaces subprocess) | **Done** | `workers/opencode_http_client.py` |
+| Event bridge (SSE → Central Bus) | **Done** | `workers/opencode_event_bridge.py` |
+| SoloCorp App live events (SSE) | **Done** | `solocorp_app/live_events.py` |
+| AXIS OpenCode Plugin (tools, hooks, agents) | **Done** | `axis-opencode-plugin/src/` |
+| OpenCode Embed Service (@opencode/sdk) | **Done** | `opencode-embed-service/src/index.ts` |
+| OpenCode Model Service (@opencode/ai) | **Done** | `opencode-model-service/src/index.ts` |
+| Remote MCP Server (Streamable HTTP + OAuth) | **Done** | `axis_remote_mcp.py` |
+| Governance (permissions, policies, cert gate) | **Done** | `axis_governance.py` |
+| Unified Memory (brain ↔ session) | **Done** | `axis_unified_memory.py` |
+| Python clients (embed, model) | **Done** | `solocorp_app/opencode_embed_client.py`, `opencode_model_client.py` |
+
+> **8 phases complete.** All evidence in `bus/evidence/phase{0-8}-*/`.
+
+
 ## 2. Inventory (tracked tree + `opencode.jsonc`)
 
 | Item | Count |

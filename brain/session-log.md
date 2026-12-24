@@ -2165,3 +2165,480 @@ State tracking files: 0
 **หลักฐาน:** `bus/evidence/2026-12-23/adr-046-047-owner-approval-2026-12-23.md` · commit `49da509` · `axis_status` 90/100 (force)
 
 ---
+
+## Session: ses_d5abd7e80ffdFhlpgwzCfNNikd
+- **Agent**: axis-ceo
+- **Model**: beam-contributor
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=347420, output=56451
+- **Closed**: 2026-12-24T02:30:09.317682+00:00
+
+
+## Session: ses_d5ebc798dffeE7dp6IjO74OkQz
+- **Agent**: unknown
+- **Model**: iceman-contributor-free
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=2449322, output=185033
+- **Closed**: 2026-12-24T02:30:09.358537+00:00
+
+
+## Session: ses_d6c0dae23ffeHKTft4XDvMOZ8a
+- **Agent**: unknown
+- **Model**: deepseek-v4.1-flash
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=273205, output=17402
+- **Closed**: 2026-12-24T02:30:09.390001+00:00
+
+
+## Session: ses_d71e7d00dffehtsGbki2HZxs59
+- **Agent**: axis-ceo
+- **Model**: deepseek-v4.1-flash
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=8404240, output=284214
+- **Closed**: 2026-12-24T02:30:09.424750+00:00
+
+
+## Session: ses_d5a495701ffe702okJrlIyUYUr
+- **Agent**: unknown
+- **Model**: unknown
+- **Messages**: 0
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.431351+00:00
+
+
+## Session: ses_d5a4b65d3ffeBDtj1lKCFrPfZZ
+- **Agent**: unknown
+- **Model**: unknown
+- **Messages**: 0
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.437112+00:00
+
+
+## Session: ses_d5a4b8c0affeV90c3jkmt8eNlt
+- **Agent**: unknown
+- **Model**: unknown
+- **Messages**: 0
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.442678+00:00
+
+
+## Session: ses_d5aa19221ffeIUObsClykaKumo
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.450841+00:00
+
+
+## Session: ses_d5aa5cd02ffew0qEEE0Mj5kj7n
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.458265+00:00
+
+
+## Session: ses_d92020ab0ffea9UJQVRvZ0s865
+- **Agent**: axis-ceo
+- **Model**: big-pickle
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=2284574, output=139586
+- **Closed**: 2026-12-24T02:30:09.486604+00:00
+- **Last response**: ใส่ใบรับรองให้แล้วครับ ✅
+
+- เพิ่มใน repo: `media/agent-stack-48-certificate.jpg` (+ PNG)  
+- Push ขึ้น https://github.com/Dr-SoloDev/axis-legal-mcp แล้ว (commit `ebfc70d`)
+
+ส่วน “รูปนี้” อีกใบ ผมยังไม
+
+
+## Session: ses_d5afd945cffe040CxWgeSdW5eX
+- **Agent**: axis-ceo
+- **Model**: iceman-contributor-free
+- **Messages**: 38
+- **Cost**: $0.0000
+- **Tokens**: input=134151, output=1520
+- **Closed**: 2026-12-24T02:30:09.507527+00:00
+- **Last response**: **Executive Brief**
+เทอโบ (AXIS CEO) พร้อมรับภารกิจ — พร้อมวิเคราะห์ เป้าหมาย แยกงาน และมอบหมายให้ Department Heads ตามขอบเขตความรับผิดชอบ เพื่อขับเคลื่อนงานให้ถึงผลลัพธ์ที่ตรวจสอบได้
+
+**สถานะพร้อมปฏิ
+
+
+## Session: ses_d5adf4baeffex19bhaBQE454ch
+- **Agent**: build
+- **Model**: muse-ember-1.1-free
+- **Messages**: 8
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.518925+00:00
+
+
+## Session: ses_d5afd93f5ffeerNmxwpMmM1hQS
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.529152+00:00
+
+
+## Session: ses_d89f01641ffehFTWi9h6F8F7px
+- **Agent**: axis-ceo
+- **Model**: deepseek-v4.1-flash
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=2576556, output=82890
+- **Closed**: 2026-12-24T02:30:09.579617+00:00
+- **Last response**: ## 1. Executive Brief
+แก้ 6 FAIL เสร็จแล้วครับ — **full CI 2882 passed เหลือ 1 FAIL (`test_departments_map` org-model รอ Owner ตัดสิน) · env duplicate /data prune แล้ว 0 dup** ✅
+
+## 2. Action Plan & D
+
+
+## Session: ses_d6d009bb6ffefjExIFM9RVFlhk
+- **Agent**: unknown
+- **Model**: muse-ember-1.1
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=1670546, output=98037
+- **Closed**: 2026-12-24T02:30:09.597911+00:00
+
+
+## Session: ses_d5c32c177ffeShJtmxUsnppPSW
+- **Agent**: axis-ceo
+- **Model**: iceman-contributor-free
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=137852, output=12023
+- **Closed**: 2026-12-24T02:30:09.648760+00:00
+
+
+## Session: ses_d5c32488dffenaKNZuhcbAQyL6
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.656079+00:00
+
+
+## Session: ses_d5c3e95feffev1uc65dZH4D0jm
+- **Agent**: unknown
+- **Model**: unknown
+- **Messages**: 9
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.666460+00:00
+
+
+## Session: ses_d5c3d8cfcffevbPva5kqMeJync
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.674460+00:00
+
+
+## Session: ses_d5c3e2e69ffeovU5VjSbb3eXbt
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.682419+00:00
+
+
+## Session: ses_d5c3e9409ffea5N2ZXDZaFFruP
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.690959+00:00
+
+
+## Session: ses_d5c3f32b9ffe99PK9Wl3nvCnT6
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.698379+00:00
+
+
+## Session: ses_d5c4ccc23ffeVfcfnfu4ea3L66
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.705620+00:00
+
+
+## Session: ses_d5c4dd45effeTwEKwxN4v6xVlc
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.713279+00:00
+
+
+## Session: ses_d5e20d393ffebzS3D0MJbIxcxH
+- **Agent**: plan
+- **Model**: iceman-contributor-free
+- **Messages**: 8
+- **Cost**: $0.0000
+- **Tokens**: input=18087, output=42
+- **Closed**: 2026-12-24T02:30:09.725480+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e206728ffeXEv3dD7uFKWogK
+- **Agent**: plan
+- **Model**: iceman-contributor-free
+- **Messages**: 11
+- **Cost**: $0.0000
+- **Tokens**: input=17804, output=29
+- **Closed**: 2026-12-24T02:30:09.736750+00:00
+
+
+## Session: ses_d5d38bb91ffeS1X44UBggJOEQ0
+- **Agent**: architect-songsak
+- **Model**: iceman-contributor-free
+- **Messages**: 23
+- **Cost**: $0.0000
+- **Tokens**: input=137566, output=5857
+- **Closed**: 2026-12-24T02:30:09.782797+00:00
+
+
+## Session: ses_d5d51dbaaffe5ROvksXahW2P9M
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.794908+00:00
+
+
+## Session: ses_d5d5562daffeftEYwh22heuES6
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.805648+00:00
+
+
+## Session: ses_d5d568cc7ffeaWGq0SILkZP957
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.818272+00:00
+
+
+## Session: ses_d62ba258dffesFwBZpSKiNGQt5
+- **Agent**: unknown
+- **Model**: deepseek-v4.1-flash
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=584302, output=44474
+- **Closed**: 2026-12-24T02:30:09.909200+00:00
+
+
+## Session: ses_d5e205a3bffeRjB5kYNL66tKxs
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.922112+00:00
+
+
+## Session: ses_d5e205b8bffexcTvDS4e334Lqk
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.934136+00:00
+
+
+## Session: ses_d5e209385ffe6zx43Zq60Via7t
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:09.946446+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e205d8bffeblGgvS9u2xuuBm
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.954636+00:00
+
+
+## Session: ses_d5e205e4bffe17sW8yJWoE65mY
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.962213+00:00
+
+
+## Session: ses_d5e205fb7ffee3A8YI0F81qrOV
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.969102+00:00
+
+
+## Session: ses_d5e20623affeGLjkfVBK2e70yn
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.975813+00:00
+
+
+## Session: ses_d5e206657ffe2DspTjzD159wM6
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.981367+00:00
+
+
+## Session: ses_d5e20aed2ffefbwVLQA1Kql3CT
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:09.988310+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e20a190ffezt7RnbNoSnk1Sd
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:09.994636+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e20dd9fffe5yawfUaP95dJoU
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=17417, output=15
+- **Closed**: 2026-12-24T02:30:10.001417+00:00
+- **Last response**: FAIL
+
+
+## Session: ses_d5e20f97bffeamPDKIDwSMvWIB
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=28
+- **Closed**: 2026-12-24T02:30:10.008835+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e219258ffeV5TNBWgebBVqe5
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=17669, output=21
+- **Closed**: 2026-12-24T02:30:10.017014+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e2117b0ffe0ZMzcDhxb6xlG8
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.023649+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e215369ffejXUBJsg6skH50P
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.029784+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e214e3affeOYjvzfJkxuvCTR
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.035539+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e2189f1ffeFQbdIYyiUmRSaE
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=30
+- **Closed**: 2026-12-24T02:30:10.042537+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e21a039ffedSQ3q4iQ5G5c2Z
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.049720+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e21b46bffeQcQbABxJJOK3aj
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.056801+00:00
+- **Last response**: PASS
+
