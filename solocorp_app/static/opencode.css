@@ -534,3 +534,188 @@ code, pre, kbd, samp {
   white-space: nowrap;
   word-break: keep-all;
 }
+
+
+/* ── Non-Hover Affordances (Mobile/Touch) ──────────────── */
+
+/* Nav items: always show icon + label hint on mobile */
+@media (max-width: 720px) {
+  .sidebar-nav a {
+    /* Always visible on mobile (no hover needed) */
+    color: var(--oc-fg-muted);
+  }
+
+  .sidebar-nav a .label {
+    opacity: 1; /* Always visible on mobile */
+  }
+
+  .sidebar-nav a.active {
+    background: var(--oc-accent-soft);
+    color: var(--oc-accent);
+    /* Left border indicator (not just color) */
+    border-left: 3px solid var(--oc-accent);
+    padding-left: calc(var(--oc-space-3, 12px) - 3px);
+  }
+
+  /* Tap target minimum 44px */
+  .sidebar-nav a,
+  .bottom-tabs a,
+  .btn,
+  .input {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Interactive elements: always show affordance (not hover-only) */
+.affordance-chevron::after {
+  content: "›";
+  color: var(--oc-fg-subtle);
+  margin-left: var(--oc-space-2, 8px);
+  font-size: var(--oc-text-lg, 16px);
+  transition: transform var(--oc-transition-fast, 100ms);
+}
+
+.affordance-chevron.open::after {
+  transform: rotate(90deg);
+}
+
+/* Toggle affordance: show state visually */
+.toggle-affordance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oc-space-2, 8px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-affordance .toggle-track {
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--oc-bg-elevated);
+  border: 1px solid var(--oc-border);
+  position: relative;
+  transition: background var(--oc-transition-fast, 100ms);
+}
+
+.toggle-affordance .toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--oc-fg-muted);
+  transition: transform var(--oc-transition-fast, 100ms), background var(--oc-transition-fast, 100ms);
+}
+
+.toggle-affordance.on .toggle-track {
+  background: var(--oc-accent);
+  border-color: var(--oc-accent);
+}
+
+.toggle-affordance.on .toggle-thumb {
+  transform: translateX(16px);
+  background: #fff;
+}
+
+/* Card affordance: show it's clickable */
+.card-interactive {
+  cursor: pointer;
+  position: relative;
+}
+
+.card-interactive::after {
+  content: "";
+  position: absolute;
+  top: var(--oc-space-3, 12px);
+  right: var(--oc-space-3, 12px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--oc-accent);
+  opacity: 0;
+  transition: opacity var(--oc-transition-fast, 100ms);
+}
+
+.card-interactive:hover::after,
+.card-interactive:focus::after {
+  opacity: 1;
+}
+
+/* Button affordance: always show border (not just on hover) */
+.btn {
+  border: 1px solid var(--oc-border);
+}
+
+/* Link affordance: underline on focus (not just hover) */
+a:focus {
+  text-decoration: underline;
+}
+
+/* Icon button affordance: show background on focus */
+.icon-btn:focus {
+  background: var(--oc-bg-hover);
+}
+
+/* Expandable section affordance */
+.expandable-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: var(--oc-space-2, 8px) 0;
+  border-bottom: 1px solid var(--oc-border-subtle);
+}
+
+.expandable-header .expand-icon {
+  transition: transform var(--oc-transition-fast, 100ms);
+}
+
+.expandable-header.open .expand-icon {
+  transform: rotate(180deg);
+}
+
+/* Tooltip for first-time users */
+.affordance-tooltip {
+  position: absolute;
+  background: var(--oc-bg-elevated);
+  border: 1px solid var(--oc-border);
+  border-radius: var(--oc-radius-md, 6px);
+  padding: var(--oc-space-2, 8px) var(--oc-space-3, 12px);
+  font-size: var(--oc-text-xs, 11px);
+  color: var(--oc-fg-muted);
+  box-shadow: var(--oc-shadow-sm);
+  z-index: var(--oc-z-dropdown, 100);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Hint text for interactive elements */
+.interactive-hint {
+  font-size: var(--oc-text-xs, 11px);
+  color: var(--oc-fg-subtle);
+  margin-top: var(--oc-space-1, 4px);
+}
+
+/* Status indicator (not just color) */
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oc-space-1, 4px);
+}
+
+.status-indicator::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-indicator.success::before { background: var(--oc-success, #22c55e); }
+.status-indicator.info::before { background: var(--oc-info, #3b82f6); }
+.status-indicator.warning::before { background: var(--oc-warning, #f59e0b); }
+.status-indicator.danger::before { background: var(--oc-danger, #ef4444); }
+.status-indicator.neutral::before { background: var(--oc-fg-subtle, #555); }
