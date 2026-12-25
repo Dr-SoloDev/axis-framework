@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ locale }}" data-theme="light">
+<html lang="{{ locale }}" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,9 +7,16 @@
     <script src="/static/theme.js"></script>
     <title>{% block title %}AXIS{% endblock %} — AXIS</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
-    <link rel="stylesheet" href="/static/app.css" />
-    <link rel="stylesheet" href="/static/home.css" />
-    <link rel="stylesheet" href="/static/mobile.css" />
+    <!-- Font preload -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" as="style" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <!-- Design system -->
+    <link rel="stylesheet" href="/static/opencode.css?v=1" />
+    <link rel="stylesheet" href="/static/app.css?v=1" />
+    <link rel="stylesheet" href="/static/home.css?v=1" />
+    <link rel="stylesheet" href="/static/mobile.css?v=1" />
   </head>
   <body>
     {% include "_icons.html" %}

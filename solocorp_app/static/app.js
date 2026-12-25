@@ -641,16 +641,18 @@
     app.classList.add("resizing");
     document.body.style.cursor = "col-resize";
 
+    var lastSidebarW = startW;
+    var lastPanelW = startW;
     var move = function (e) {
       var dx = e.clientX - startX;
       if (kind === "sidebar") {
         var w = clamp(startW + dx, 220, 420);
         app.style.setProperty("--sidebar-expanded-w", w + "px");
-        try { localStorage.setItem("axis.home.sidebarW", String(w)); } catch (err) {}
+        lastSidebarW = w;
       } else {
         var pw = clamp(startW - dx, 300, 640);
         app.style.setProperty("--panel-expanded-w", pw + "px");
-        try { localStorage.setItem("axis.home.panelW", String(pw)); } catch (err) {}
+        lastPanelW = pw;
       }
     };
     var stop = function () {
@@ -659,6 +661,11 @@
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
+      // Save to localStorage only on pointerup (not every frame)
+      try {
+        if (kind === "sidebar") localStorage.setItem("axis.home.sidebarW", String(lastSidebarW));
+        else localStorage.setItem("axis.home.panelW", String(lastPanelW));
+      } catch (err) {}
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop, { once: true });
