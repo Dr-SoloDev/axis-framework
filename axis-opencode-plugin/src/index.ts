@@ -120,6 +120,74 @@ export default Plugin.define({
       },
     })
 
+    // ── SerpAPI Search Tool ───────────────────────────────────
+
+    await ctx.tool.register("axis_serp_search", {
+      description: "Search Google/Bing/YouTube/DuckDuckGo via SerpAPI for research, trends, and market intelligence",
+      input: z.object({
+        query: z.string().describe("Search query"),
+        engine: z.enum(["google", "bing", "youtube", "duckduckgo"]).default("google").describe("Search engine"),
+        num: z.number().default(10).describe("Number of results (max 100)"),
+        location: z.string().optional().describe("Location for geo-targeted results (e.g., 'Bangkok, Thailand')"),
+      }),
+      execute: async (input) => {
+        const apiKey = process.env.SERPAPI_API_KEY
+        if (!apiKey) {
+          return { error: "SERPAPI_API_KEY not set. Add it to .env file." }
+        }
+        const params = new URLSearchParams({
+          q: input.query,
+          engine: input.engine,
+          num: input.num.toString(),
+          api_key: apiKey,
+        })
+        if (input.location) params.set("location", input.location)
+
+        try {
+          const resp = await fetch(`https://serpapi.com/search?${params}`)
+          if (!resp.ok) {
+            return { error: `SerpAPI error: ${resp.status} ${resp.statusText}` }
+          }
+          const data = await resp.json()
+
+          // Extract relevant results
+          const organic = (data.organic_results || []).slice(0, input.num).map((r: any) => ({
+            title: r.title,
+            link: r.link,
+            snippet: r.snippet,
+            position: r.position,
+          }))
+
+          const related = (data.related_searches || []).map((r: any) => r.query)
+          const knowledgeGraph = data.knowledge_graph || null
+
+          // Log to AXIS audit
+          try {
+            await busRequest("/api/audit", "POST", {
+              type: "serp_search",
+              department: "content",
+              action: `Searched: ${input.query} (${input.engine})`,
+              details: { query: input.query, engine: input.engine, results: organic.length },
+              timestamp: new Date().toISOString(),
+            })
+          } catch (e) {
+            // Don't block on audit failure
+          }
+
+          return {
+            query: input.query,
+            engine: input.engine,
+            organic_results: organic,
+            related_searches: related,
+            knowledge_graph: knowledgeGraph,
+            total_results: data.search_information?.total_results || 0,
+          }
+        } catch (e: any) {
+          return { error: `SerpAPI request failed: ${e.message || e}` }
+        }
+      },
+    })
+
     // ── Configure AXIS Agents ────────────────────────────────
 
     await ctx.agent.transform((agents) => {
