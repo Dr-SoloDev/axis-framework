@@ -1,0 +1,13 @@
+{# Reusable status badge with icon (accessibility: not color-only) #}
+{# Variables: status (success/info/warning/danger/neutral), status_text, status_icon #}
+{% set icons = {
+  "success": "✓",
+  "info": "ℹ",
+  "warning": "⚠",
+  "danger": "✕",
+  "neutral": "○"
+} %}
+<span class="badge-icon badge-{{ status|default('neutral') }}" role="status" aria-label="{{ status_text }}">
+  <span aria-hidden="true">{{ status_icon|default(icons[status|default('neutral')]) }}</span>
+  <span>{{ status_text }}</span>
+</span>
