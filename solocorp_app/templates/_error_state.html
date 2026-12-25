@@ -1,0 +1,14 @@
+{# Reusable error state component #}
+{# Variables: error_title, error_desc, error_retry_href, error_retry_text #}
+<div class="error-state" style="text-align: center; padding: var(--oc-space-8, 32px);">
+  <div style="font-size: 32px; margin-bottom: var(--oc-space-4, 16px);">⚠️</div>
+  <div style="font-size: var(--oc-text-lg, 16px); font-weight: 600; color: var(--oc-fg, #ededed); margin-bottom: var(--oc-space-2, 8px);">
+    {{ error_title|default("เกิดข้อผิดพลาด") }}
+  </div>
+  <div style="font-size: var(--oc-text-sm, 13px); color: var(--oc-fg-muted, #888); margin-bottom: var(--oc-space-4, 16px); max-width: 360px; margin-left: auto; margin-right: auto;">
+    {{ error_desc|default("ไม่สามารถเชื่อมต่อได้ในขณะนี้ — ลองใหม่อีกครั้ง") }}
+  </div>
+  {% if error_retry_href %}
+  <a href="{{ error_retry_href }}" class="btn btn-primary">{{ error_retry_text|default("ลองใหม่") }}</a>
+  {% endif %}
+</div>
