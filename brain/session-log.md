@@ -2642,3 +2642,28 @@ State tracking files: 0
 - **Closed**: 2026-12-24T02:30:10.056801+00:00
 - **Last response**: PASS
 
+
+## Session Auto-Summary — 2026-12-24 17:37 UTC
+
+### Git
+```
+a128e41 feat(integration): AXIS ↔ OpenCode 8-phase integration
+0789fa6 docs(phase5): restart baseline window — Owner Option A (new branch work/phase5-baseline-v2, window 2026-12-24..31, pin v2)
+f51ecf9 docs(evidence): cto-workflow-mcp private GitHub repo created (MIT, main @45a1fd3, 3-language README) + name decision resolved
+5f62934 docs(cto-mcp): repo name cto-workflow-mcp — README titles (EN/TH/ZH), pyproject name, server name, LICENSE (MIT), D1 §14 Owner answers
+d966a8f docs(cto-mcp): trilin
+```
+Uncommitted: 6 files
+
+### State
+Active dispatch files: 30
+State tracking files: 0
+
+### Pending
+- WAIT baseline 7 UTC days 2026-12-21→2026-12-28T00:00Z — do not touch runtime/evaluator/config; runtime pinned 412f4ab
+- After 2026-12-28T00:00Z: daily aggregates valid → phase5-b0-checklist.json (N4) → baseline-report.py → CTO checker → CEO accept = E1 → 5.2 thresholds v1 + change control + evaluator gaps before `*/5 evaluate` → E2 → 5.3 incident→intent (E3) → E4 Owner+CEO open production loop
+- Before/with artifact: copy prep drafts from worktree gitignored bus/evidence/sdlc-loop/phase5/ to runtime evidence
+- Owner decisions post-window: OQ-P4-3 branch protection tightening + reviewer identity expansion (coordinated config PR); F-6 caps (I-12)
+- Follow-ups: I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · known K1/K2/K3 · ALERT-20261220-01 active by design
+
+---
