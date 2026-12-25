@@ -1,0 +1,131 @@
+/* ── Onboarding Overlay ─────────────────────────────────── */
+
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--oc-z-modal, 300);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn var(--oc-transition-normal, 200ms) ease;
+}
+
+.onboarding-card {
+  background: var(--oc-bg-surface, #141414);
+  border: 1px solid var(--oc-border, #2a2a2a);
+  border-radius: var(--oc-radius-xl, 12px);
+  padding: var(--oc-space-6, 24px);
+  max-width: 420px;
+  width: 90%;
+  box-shadow: var(--oc-shadow-lg, 0 8px 24px rgba(0,0,0,0.5));
+  text-align: center;
+}
+
+.onboarding-card .step-indicator {
+  display: flex;
+  gap: var(--oc-space-2, 8px);
+  justify-content: center;
+  margin-bottom: var(--oc-space-4, 16px);
+}
+
+.onboarding-card .step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--oc-border, #2a2a2a);
+  transition: background var(--oc-transition-fast, 100ms);
+}
+
+.onboarding-card .step-dot.active {
+  background: var(--oc-accent, #3b82f6);
+}
+
+.onboarding-card .step-dot.done {
+  background: var(--oc-success, #22c55e);
+}
+
+.onboarding-card .step-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto var(--oc-space-4, 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--oc-accent-soft, rgba(59,130,246,0.12));
+  color: var(--oc-accent, #3b82f6);
+  font-size: 24px;
+}
+
+.onboarding-card h2 {
+  font-size: var(--oc-text-xl, 20px);
+  font-weight: 600;
+  margin-bottom: var(--oc-space-2, 8px);
+  color: var(--oc-fg, #ededed);
+}
+
+.onboarding-card p {
+  font-size: var(--oc-text-sm, 13px);
+  color: var(--oc-fg-muted, #888);
+  line-height: var(--oc-leading-relaxed, 1.6);
+  margin-bottom: var(--oc-space-6, 24px);
+}
+
+.onboarding-card .actions {
+  display: flex;
+  gap: var(--oc-space-3, 12px);
+  justify-content: center;
+}
+
+.onboarding-card .actions .btn {
+  min-width: 100px;
+}
+
+/* Spotlight highlight */
+.onboarding-spotlight {
+  position: fixed;
+  border: 2px solid var(--oc-accent, #3b82f6);
+  border-radius: var(--oc-radius-lg, 8px);
+  box-shadow: 0 0 0 4px var(--oc-accent-soft, rgba(59,130,246,0.12)),
+              0 0 20px rgba(59,130,246,0.3);
+  z-index: calc(var(--oc-z-modal, 300) - 1);
+  pointer-events: none;
+  transition: all var(--oc-transition-normal, 200ms) ease;
+}
+
+.onboarding-tooltip {
+  position: fixed;
+  z-index: var(--oc-z-modal, 300);
+  background: var(--oc-bg-elevated, #1e1e1e);
+  border: 1px solid var(--oc-border, #2a2a2a);
+  border-radius: var(--oc-radius-lg, 8px);
+  padding: var(--oc-space-3, 12px) var(--oc-space-4, 16px);
+  max-width: 280px;
+  font-size: var(--oc-text-sm, 13px);
+  color: var(--oc-fg, #ededed);
+  box-shadow: var(--oc-shadow-md, 0 4px 12px rgba(0,0,0,0.4));
+}
+
+.onboarding-tooltip .tooltip-title {
+  font-weight: 600;
+  margin-bottom: var(--oc-space-1, 4px);
+}
+
+.onboarding-tooltip .tooltip-desc {
+  color: var(--oc-fg-muted, #888);
+  font-size: var(--oc-text-xs, 11px);
+  line-height: var(--oc-leading-normal, 1.5);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-overlay { animation: none; }
+  .onboarding-spotlight { transition: none; }
+}
