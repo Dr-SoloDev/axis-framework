@@ -54,17 +54,18 @@ log = logging.getLogger(__name__)
 #    muse-spark-1.3-contributor-free, space-bunny-free
 # ⚠️ โมเดลที่มีอยู่แต่ใช้ไม่ได้จาก repo root:
 #    beam-free (gateway ปฏิเสธ agents_md), glm-5.3-flash-free (unknown_parameter)
-DEFAULT_MODEL = "opencode-go/muse-spark-1.3-contributor"
+DEFAULT_MODEL = "opencode-go/beam-contributor"
 # 2026-11-12: เปลี่ยน default เป็น Muse Spark 1.3 Contributor (Opencode Go subscription)
 # 200K → 1M context, subscription ไม่ติด free-limit — ยืนยันแล้วว่าใช้ได้จริงจาก repo root (ทดสอบ 2026-11-12)
 # ดูวิธีทดสอบ: python scripts/check-model-health.py --verify <model>
 MODEL_FALLBACKS = [
-    "opencode-go/muse-spark-1.3-contributor",  # ตัวหลัก · subscription · 1M context
-    "opencode/deepseek-v4.1-flash-free",  # fallback 1 · 15.1s · steadier สุด
-    "opencode/nemotron-3.5-lightning-free",  # fallback 2 · 13.2s · ไทย 1087
-    "opencode/big-pickle",  # fallback 3 · 19.8s · ไทย 871
-    "opencode/mimo-v2.6-flash-free",  # fallback 4 · 82.9s + ชอบเรียก tool · ท้ายสุด
+    "opencode-go/beam-contributor",  # ตัวหลัก · subscription · 1M context (verified 2026-12-25)
+    "opencode-go/deepseek-v4.1-flash",  # fallback 1 · 4.6s · steadier
+    "opencode-go/nemotron-3.5-lightning",  # fallback 2 · 13.2s · ไทย 1087
+    "opencode-go/big-pickle",  # fallback 3 · 19.8s · ไทย 871
 ]
+# Removed (2026-12-26): muse-spark-1.3-contributor (disabled), deepseek-v4.1-flash-free (quota exhausted),
+# mimo-v2.6-flash-free (quota exhausted), nemotron-3.5-lightning-free (not in catalog)
 # 2026-11-13 (W1b): ตัด opencode/nemotron-3-ultra-free ออก — ยืนยันหายจาก
 # `opencode models` แล้ว (grep=0) เหลือ chain 5 ตัวที่ verify ว่ามีจริงทั้งหมด
 # Dead models — ถ้ามี caller ส่งชื่อเก่ามา ให้ map เข้า fallback chain ทันที
@@ -78,6 +79,11 @@ DEAD_MODELS = {
     # หาย upstream 2026-10-25 (Model unavailable) — เดิมอยู่ใน chain
     "opencode/minimax-m3.1-flash-free",
     "opencode/longcat-2.5-preview-free",
+    # Disabled 2026-12-26 (verified: model unavailable in org)
+    "opencode-go/muse-spark-1.3-contributor",
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/mimo-v2.6-flash-free",
+    "opencode/nemotron-3.5-lightning-free",
     # ยืนยันหาย 2026-11-13 (W1b: grep=0 ใน `opencode models`) — เดิม fallback 3
     "opencode/nemotron-3-ultra-free",
     # มีอยู่แต่ gateway free-tier ปฏิเสธ agents_md / unknown_parameter
@@ -234,7 +240,8 @@ def audit_models(use_cache: bool = True) -> dict:
     }
 
 
-_CMD = os.environ.get("OPENCODE_BIN", os.path.expanduser("~/.opencode/bin/opencode"))
+import shutil as _shutil
+_CMD = os.environ.get("OPENCODE_BIN") or _shutil.which("opencode") or os.path.expanduser("~/.opencode/bin/opencode")
 # agent สำหรับงาน LLM แบบ one-shot: ต้อง read-only/ไม่มี tool ที่ต้องขออนุญาต
 # default agent ของโปรเจกต์ (ceo-turbo) มี shell/write → subprocess ที่ไม่มี TTY
 # จะค้างที่ "permission requested: shell" แล้วล้มทั้ง chain
