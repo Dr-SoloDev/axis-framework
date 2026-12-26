@@ -353,6 +353,7 @@ async def think(
     temperature: float = 0.7,
     timeout: Optional[int] = None,
     agent: str = "",
+    prompt_version: str = "",
 ) -> str:
     """ให้ LLM คิดและตอบกลับ — ใช้ได้จากทุก Agent
 
@@ -453,6 +454,7 @@ async def think(
                     ok=True,
                     prompt_chars=len(full_prompt),
                     result_chars=len(result),
+                    prompt_version=prompt_version,
                 )
 
                 if not result:
@@ -476,6 +478,7 @@ async def think(
                     ok=False,
                     error=f"timeout ({timeout or _LLM_TIMEOUT}s)",
                     prompt_chars=len(full_prompt),
+                    prompt_version=prompt_version,
                 )
                 log.warning(
                     f"LLM timeout {model_name} attempt {attempt}/{_MAX_RETRIES}"
@@ -501,6 +504,7 @@ async def think(
                     ok=False,
                     error=str(e),
                     prompt_chars=len(full_prompt),
+                    prompt_version=prompt_version,
                 )
                 log.warning(
                     f"LLM error {model_name} attempt {attempt}/{_MAX_RETRIES}: {e}"
@@ -550,6 +554,7 @@ def _record_call(
     error: str = "",
     prompt_chars: int = 0,
     result_chars: int = 0,
+    prompt_version: str = "",
 ) -> None:
     """เขียน 1 บรรทัดลง ledger — ห้าม raise (accounting ต้องไม่ฆ่า LLM call)"""
     try:
@@ -561,6 +566,7 @@ def _record_call(
             "duration_ms": duration_ms,
             "prompt_chars": prompt_chars,
             "result_chars": result_chars,
+            "prompt_version": prompt_version or "",
             "error": (error or "")[:300],
         }
         for key in (
@@ -681,6 +687,7 @@ async def think_http(
     max_tokens: int = 500,
     agent: str = "",
     directory: str = "/data/projects/Lab-solocorp-os2.4",
+    prompt_version: str = "",
 ) -> str:
     """ใช้ OpenCode HTTP API แทน subprocess (เร็วกว่า, streaming, token usage built-in).
 
@@ -708,4 +715,5 @@ async def think_http(
         model=model or DEFAULT_MODEL,
         max_tokens=max_tokens,
         agent=agent,
+        prompt_version=prompt_version,
     )

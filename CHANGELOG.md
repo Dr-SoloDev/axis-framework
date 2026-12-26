@@ -1,3 +1,17 @@
+## Unreleased (2026-12-26 — Production Prompt Hardening, 6 tasks)
+
+### Added
+- **Compact CEO prompt** (`profiles/ceo/SOUL-COMPACT.md`) — formal "AXIS CEO" identity, 3.8KB vs 28KB original (~950 vs ~7,000 tokens); `axis-ceo`/`ceo-turbo` load it via `{file:...}` in `opencode.jsonc`
+- **Prompt caching** — provider-level `cache.ttl="30m"` for `opencode-go` (the only value beam-contributor upstream accepts; verified live, cache hit 51,136 tokens)
+- **Exponential backoff + jitter** (`workers/llm_provider.py`) — env-tunable `SOLOCORP_LLM_RETRY_*`, applied to timeout/generic/HTTP retry paths
+- **LLM monitoring** (`workers/llm_metrics.py`, `scripts/llm-monitor.py`) — latency/error/cost by model, agent, and prompt version; CLI text/JSON/HTML + `GET /live/llm-metrics`
+- **Prompt registry + A/B** (`prompts/registry.json`, `workers/prompt_registry.py`, `scripts/prompt-admin.py`) — sha256-verified versions (fail-closed), deterministic variant assignment, `prompt_version` recorded in token ledger for A/B measurement
+
+### Changed
+- `workers/llm_provider.py` — `shutil.which("opencode")` binary resolution; disabled models removed from fallback chain; `think(prompt_version=...)` tagging
+
+---
+
 ## Unreleased (2026-12-24 — AXIS ↔ OpenCode Integration, 8 Phases)
 
 ### Added

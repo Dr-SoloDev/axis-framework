@@ -115,12 +115,20 @@ def summarize(
     by_model: dict[str, dict] = {}
     model_groups: dict[str, list[dict]] = {}
     agent_groups: dict[str, list[dict]] = {}
+    version_groups: dict[str, list[dict]] = {}
     for e in windowed:
         model_groups.setdefault(str(e.get("model") or "unknown"), []).append(e)
         agent_groups.setdefault(str(e.get("agent") or "unknown"), []).append(e)
+        version_groups.setdefault(
+            str(e.get("prompt_version") or "unversioned"), []
+        ).append(e)
     for model, group in model_groups.items():
         by_model[model] = _aggregate(group)
     by_agent = {agent: _aggregate(group) for agent, group in agent_groups.items()}
+    # A/B measurement surface: แยกตาม prompt_version ที่ caller ส่งให้ think()
+    by_prompt_version = {
+        ver: _aggregate(group) for ver, group in sorted(version_groups.items())
+    }
 
     error_counter: Counter[str] = Counter()
     for e in windowed:
@@ -138,6 +146,7 @@ def summarize(
         "overall": overall,
         "by_model": dict(sorted(by_model.items(), key=lambda kv: -kv[1]["calls"])),
         "by_agent": dict(sorted(by_agent.items(), key=lambda kv: -kv[1]["calls"])),
+        "by_prompt_version": by_prompt_version,
         "top_errors": top_errors,
     }
 
@@ -185,6 +194,12 @@ def format_text(summary: dict) -> str:
         lines.append(
             f"{agent[:44]:<45} {a['calls']:>6} {a['error_rate'] * 100:>6.1f}% "
             f"{a['latency_ms']['p95']:>8.0f} {a['cost_usd']:>9.4f}"
+        )
+    lines += ["", "--- by prompt version (A/B) ---"]
+    for ver, v in summary.get("by_prompt_version", {}).items():
+        lines.append(
+            f"{ver[:44]:<45} {v['calls']:>6} {v['error_rate'] * 100:>6.1f}% "
+            f"{v['latency_ms']['p95']:>8.0f} {v['cost_usd']:>9.4f}"
         )
     if summary["top_errors"]:
         lines += ["", "--- top errors ---"]
