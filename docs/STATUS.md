@@ -1,8 +1,8 @@
 # SoloCorp OS — Current State (2026-12-20)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** `origin/main` at `8429526` (Merge PR #254 feat/phase5-baseline-report, 2026-12-20T07:25:24Z); verified 2026-12-20.
-**Previous snapshot:** `4f003fd` (Merge PR #220 docs/ex10-wording-fix, 2026-12-15T07:26:28+07:00).
+**Snapshot:** working tree `work/phase5-baseline-v2` at `1582897` (feat(mobile): un-park v1); head-of-line commit on this branch `ccb81e1` (feat(prompts): prompt registry); verified 2026-12-26 (refreshed by UI wiring + mobile un-park + production-prompt hardening).
+**Previous snapshot:** `8429526` (Merge PR #254 feat/phase5-baseline-report, 2026-12-20T07:25:24Z).
 **Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron, Phase 5 monitor / baseline pin).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
@@ -56,15 +56,16 @@
 
 | Item | Count |
 |:--|:--:|
-| Profile directories | **22** (incl. `02-coo`, `cto`, `20-caio`) |
+| Profile directories | **23** (incl. `02-coo`, `cto`, `20-caio`, `ceo` (compact production prompt)) |
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **34** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **95** |
+| UI test fixtures (`tests/ui/fixtures/data/`) | **3** task records (completed/cancelled/failed) + provider/config freeze |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
 | MCP servers (`opencode.jsonc` → `mcp.servers`) | **14** (12 enabled, `stealth-browser` + `outreach` disabled) |
-| Registry modules (`config/module-registry.json`) | **13** entries (9 department + 3 platform/bridge + 1 shared service `outreach`, not a department; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-20); the other 10 start disabled and are enabled from the MCP hub |
+| Registry modules (`config/module-registry.json`) | **14** entries (9 department + 3 platform/bridge + 1 shared service `outreach` + `_meta`; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`); the other 11 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **2** — Sales · Support |
-| Profile classification | **22/22** in `config/departments.json` (operational / function / planned / support) |
+| Profile classification | **23/23** in `config/departments.json` (operational / function / planned / support) |
 | Pipeline commands (`opencode.jsonc` → `commands`) | **13** |
 
 **Org model source of truth:** [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md).
@@ -98,6 +99,7 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
 - `caio` MCP — D1–D4 (2026-12-06: 46/46 D3, 30/30 D2, D4 runbook replay by
   `Reality Checker` (independent); never touches the app provider config, never
   guesses a price/limit, guarded reversible worker override only).
+- `axis-ceo` (compact prompt) — Production Prompt Hardening 6/6 tasks (binary path, compact prompt 86% smaller, cache ttl=30m, retry backoff, monitoring, versioning/A-B). Evidence: `bus/evidence/production-prompt/`
 - `axis-on-opencode` (docs track) — D1 8/8 (`docs/axis-on-opencode/00-INDEX…07-faq`, no-code) +
   D2 (`scripts/verify-axis-on-opencode-d2.py` 6/6) + D3 19/20 VALID
   (`docs/certification/D3-axis-on-opencode-2026-12-15.md`; 1 honest FAIL — hash chain not
