@@ -1,0 +1,14 @@
+{
+  "task_id": "task-111111111111",
+  "dept": "cfo",
+  "module": "finance",
+  "task_type": "finance",
+  "status": "completed",
+  "brief": "fixture brief: completed task for visual baseline",
+  "created_at": "2026-11-01T09:00:00+00:00",
+  "started_at": "2026-11-01T09:01:00+00:00",
+  "completed_at": "2026-11-01T09:05:00+00:00",
+  "error": null,
+  "error_detail": null,
+  "result_ref": null
+}

@@ -10,6 +10,9 @@ if ! curl -s http://127.0.0.1:8000/ > /dev/null 2>&1; then
   echo "Starting SoloCorp App on port 8000..."
   source .venv/bin/activate
   export PYTHONPATH=.
+  # Fixture data root — เหมือนกับ playwright.config.ts (deterministic ทุกเครื่อง)
+  export SOLOCORP_DATA_DIR="/data/projects/Lab-solocorp-os2.4/tests/ui/fixtures/data"
+  export MAXPLUS_FREE_CREDITS_API_KEY=""
   export OPENCODE_SERVER_PASSWORD="${OPENCODE_SERVER_PASSWORD:-}"
   python -m solocorp_app --port 8000 &
   SERVER_PID=$!

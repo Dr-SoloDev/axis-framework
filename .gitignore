@@ -161,6 +161,9 @@ test-results/
 tests/ui/node_modules/
 tests/ui/playwright-report/
 .lighthouseci/
+# Fixture data root: runtime files the app generates during UI tests
+tests/ui/fixtures/data/secret/
+tests/ui/fixtures/data/central_bus/conversations/*.json
 
 # Logs
 logs/

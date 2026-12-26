@@ -44,5 +44,11 @@ export default defineConfig({
     url: 'http://127.0.0.1:8000',
     reuseExistingServer: !process.env.CI,
     timeout: 60000,
+    // Fixture data root: baseline ต้องนิ่งทุกเครื่อง (tasks/conversations/
+    // registry ล้วนมาจากที่นี่ ไม่ใช่ข้อมูลจริงของเครื่องที่รัน)
+    env: {
+      SOLOCORP_DATA_DIR: '/data/projects/Lab-solocorp-os2.4/tests/ui/fixtures/data',
+      MAXPLUS_FREE_CREDITS_API_KEY: '',
+    },
   },
 });
