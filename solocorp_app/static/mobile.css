@@ -281,8 +281,25 @@
   .chat-home {
     padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 16px);
   }
-  .modules-pc { display: none; }
-  .modules-legacy { display: grid; }
+  /* Mobile MCP catalog: การ์ด v2 แบบ expandable (un-park v1 §4, 2026-12-26)
+     desktop ใช้ .modules-pc อยู่แล้ว — mobile สลับจาก legacy มาใช้ตัวเดียวกัน */
+  .modules-pc { display: block; }
+  .modules-legacy { display: none; }
+  .modules-pc-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    padding: 8px 0;
+  }
+  /* Toggle: กว้าง 48 ตามสเปค แต่สูง 44 เพื่อผ่านเกณฑ์ tap target §6 */
+  .toggle-switch { width: 48px; height: 44px; }
+  .toggle-switch .toggle-knob { width: 20px; height: 20px; }
+  .toggle-switch.is-on .toggle-knob { transform: translateX(22px); }
+  .module-chevron { min-width: 44px; min-height: 44px; }
+  .hub-tab { min-height: 44px; display: inline-flex; align-items: center; }
+  /* การ์ด MCP เรียงแถวเดียวบนมือถือ (desktop minmax 360px ล้นจอแคบ) */
+  .module-card-grid { grid-template-columns: 1fr; }
 
   .chat-home.chat-thread {
     padding: 12px 16px calc(56px + env(safe-area-inset-bottom, 0px) + 16px);

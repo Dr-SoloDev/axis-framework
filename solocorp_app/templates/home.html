@@ -37,6 +37,7 @@
                         {% with raw_status=turn.task.status %}{% include "_task_status.html" %}{% endwith %}
                         {% if turn.task.completed_at %}<span class="chat-task-time">{{ turn.task.completed_at | short_ts }}</span>{% endif %}
                       </div>
+                      <div class="chat-task-audit mono muted small">task {{ turn.task_id }}{% if turn.task.module %} · {{ turn.task.module }}{% endif %}{% if turn.task.tool %} · {{ turn.task.tool }}{% endif %}</div>
                       {% if turn.task.artifacts %}
                       <div class="chat-task-artifacts">
                         {% for artifact in turn.task.artifacts %}

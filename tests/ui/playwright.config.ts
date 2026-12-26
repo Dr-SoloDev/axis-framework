@@ -39,16 +39,14 @@ export default defineConfig({
   ],
   webServer: {
     // Playwright spawns via /bin/sh — `source` ไม่ทำงาน ใช้ venv python ตรง ๆ
-    command: '.venv/bin/python -m solocorp_app --port 8000',
+    // Fixture: copy data root ไป temp ทุกครั้งที่ start — แอปเขียน state/
+    // index กลับลง data dir ระหว่างรัน ถ้าชี้ตรง fixture จริง baseline จะ drift
+    command:
+      'rm -rf /tmp/opencode/ui-fixture-data && cp -r tests/ui/fixtures/data /tmp/opencode/ui-fixture-data && ' +
+      'SOLOCORP_DATA_DIR=/tmp/opencode/ui-fixture-data MAXPLUS_FREE_CREDITS_API_KEY= .venv/bin/python -m solocorp_app --port 8000',
     cwd: '/data/projects/Lab-solocorp-os2.4',
     url: 'http://127.0.0.1:8000',
     reuseExistingServer: !process.env.CI,
     timeout: 60000,
-    // Fixture data root: baseline ต้องนิ่งทุกเครื่อง (tasks/conversations/
-    // registry ล้วนมาจากที่นี่ ไม่ใช่ข้อมูลจริงของเครื่องที่รัน)
-    env: {
-      SOLOCORP_DATA_DIR: '/data/projects/Lab-solocorp-os2.4/tests/ui/fixtures/data',
-      MAXPLUS_FREE_CREDITS_API_KEY: '',
-    },
   },
 });

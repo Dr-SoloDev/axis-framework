@@ -12,8 +12,10 @@ test.beforeEach(async ({ page }) => {
 });
 
 // Visual regression: screenshot comparison at multiple breakpoints
+// chat ใช้ fixture conversation (c-111111111111) จาก data root จำลอง
 const pages = [
   { name: 'home', path: '/' },
+  { name: 'chat', path: '/?c=c-111111111111' },
   { name: 'modules', path: '/modules' },
   { name: 'tasks', path: '/tasks' },
   { name: 'settings', path: '/settings' },
@@ -42,20 +44,56 @@ test('mobile: no horizontal scroll at 320px', async ({ page }) => {
 // Tap targets >= 44px on mobile (mobile projects only — desktop มี icon เล็กโดยตั้งใจ)
 test('mobile: tap targets >= 44px', async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith('mobile'), 'mobile projects only');
+  const countSmall = () =>
+    page.evaluate(() => {
+      const elements = document.querySelectorAll('a, button, input, [role="button"]');
+      let count = 0;
+      elements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44)) {
+          count++;
+        }
+      });
+      return count;
+    });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  const smallTargets = await page.evaluate(() => {
-    const elements = document.querySelectorAll('a, button, input, [role="button"]');
-    let count = 0;
-    elements.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44)) {
-        count++;
-      }
-    });
-    return count;
-  });
-  expect(smallTargets).toBe(0);
+  expect(await countSmall()).toBe(0);
+  await page.goto('/modules');
+  await page.waitForLoadState('networkidle');
+  expect(await countSmall()).toBe(0);
+});
+
+// Mobile v1 §4: module card expand (chevron) — client-side, ไม่ยิง toggle API
+test('mobile: module card expands', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('mobile'), 'mobile projects only');
+  await page.goto('/modules');
+  await page.waitForLoadState('networkidle');
+  const chevron = page.locator('[data-module-expand]').first();
+  await expect(chevron).toBeVisible();
+  const controls = await chevron.getAttribute('aria-controls');
+  await chevron.click();
+  await expect(chevron).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator(`#${controls}`)).toBeVisible();
+});
+
+// Mobile v1 §1/§6: active bottom tab มี aria-current="page"
+test('mobile: active tab has aria-current', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('mobile'), 'mobile projects only');
+  await page.goto('/modules');
+  await page.waitForLoadState('networkidle');
+  const active = page.locator('.mobile-tab.is-active');
+  await expect(active).toBeVisible();
+  await expect(active).toHaveAttribute('aria-current', 'page');
+});
+
+// Chat: audit line จากข้อมูลจริง (task_id/module/tool ของ fixture task)
+test('chat: task audit line renders', async ({ page }) => {
+  await page.goto('/?c=c-111111111111');
+  await page.waitForLoadState('networkidle');
+  const audit = page.locator('.chat-task-audit');
+  await expect(audit).toBeVisible();
+  await expect(audit).toContainText('task-111111111111');
 });
 
 // Theme toggle works

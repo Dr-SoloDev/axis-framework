@@ -1,0 +1,29 @@
+{
+  "id": "c-111111111111",
+  "participant": "axis-ceo",
+  "title": "Fixture chat",
+  "created_at": "2026-11-01T09:00:00+00:00",
+  "updated_at": "2026-11-01T09:05:00+00:00",
+  "turns": [
+    {
+      "role": "user",
+      "text": "fixture brief: completed task",
+      "ts": "2026-11-01T09:00:00+00:00",
+      "task_id": null
+    },
+    {
+      "role": "assistant",
+      "text": "fixture assistant reply with task card",
+      "ts": "2026-11-01T09:05:00+00:00",
+      "task_id": "task-111111111111",
+      "task": {
+        "module": "finance",
+        "tool": "fixture_tool",
+        "status": "completed",
+        "task_type": "finance",
+        "completed_at": "2026-11-01T09:05:00+00:00",
+        "artifacts": []
+      }
+    }
+  ]
+}
