@@ -557,13 +557,24 @@ code, pre, kbd, samp {
     padding-left: calc(var(--oc-space-3, 12px) - 3px);
   }
 
-  /* Tap target minimum 44px */
+  /* Tap target minimum 44px (ตรวจด้วย Playwright: mobile tap targets test) */
   .sidebar-nav a,
   .bottom-tabs a,
   .btn,
-  .input {
+  .input,
+  .icon-btn,
+  .mh-panel,
+  .model-chip,
+  .suggestion,
+  .skip-link {
     min-height: 44px;
     min-width: 44px;
+  }
+
+  .mh-status {
+    min-height: 44px;
+    min-width: 44px;
+    align-items: center;
   }
 }
 

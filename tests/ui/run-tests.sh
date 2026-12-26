@@ -22,7 +22,7 @@ MODE="${1:-all}"
 case "$MODE" in
   visual)
     echo "=== Running Visual Regression Tests ==="
-    npx playwright test --config=tests/ui/playwright.config.ts
+    tests/ui/node_modules/.bin/playwright test --config=tests/ui/playwright.config.ts
     ;;
   axe)
     echo "=== Running axe-core Accessibility Audit ==="
@@ -30,13 +30,13 @@ case "$MODE" in
     ;;
   lighthouse)
     echo "=== Running Lighthouse CI ==="
-    npx lhci autorun
+    tests/ui/node_modules/.bin/lhci autorun
     ;;
   all)
     echo "=== Running All UI Tests ==="
-    npx playwright test --config=tests/ui/playwright.config.ts
+    tests/ui/node_modules/.bin/playwright test --config=tests/ui/playwright.config.ts
     node tests/ui/axe-audit.js
-    npx lhci autorun
+    tests/ui/node_modules/.bin/lhci autorun
     ;;
   *)
     echo "Usage: $0 [visual|axe|lighthouse|all]"

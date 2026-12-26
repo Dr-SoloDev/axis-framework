@@ -1,5 +1,16 @@
 import { test, expect } from '@playwright/test';
 
+// จำลองผู้ใช้เก่า: ข้าม onboarding overlay ไม่งั้นทุก screenshot โดนบัง
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('axis-onboarding-done', '1');
+    } catch {
+      /* storage unavailable */
+    }
+  });
+});
+
 // Visual regression: screenshot comparison at multiple breakpoints
 const pages = [
   { name: 'home', path: '/' },
@@ -28,8 +39,9 @@ test('mobile: no horizontal scroll at 320px', async ({ page }) => {
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 });
 
-// Tap targets >= 44px on mobile
-test('mobile: tap targets >= 44px', async ({ page }) => {
+// Tap targets >= 44px on mobile (mobile projects only — desktop มี icon เล็กโดยตั้งใจ)
+test('mobile: tap targets >= 44px', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('mobile'), 'mobile projects only');
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   const smallTargets = await page.evaluate(() => {

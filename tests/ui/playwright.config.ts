@@ -12,18 +12,21 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
+  // หมายเหตุ: mobile/tablet ใช้ Chromium (browserName ทับ device) เพราะ
+  // WebKit ของ Playwright ต้องใช้ system deps ที่ติดตั้งแบบไม่ sudo ไม่ได้
+  // บนเครื่องนี้ — viewport ยังคง 320/390/768 ตามเดิม
   projects: [
     {
       name: 'mobile-320',
-      use: { ...devices['iPhone SE'], viewport: { width: 320, height: 568 } },
+      use: { ...devices['iPhone SE'], browserName: 'chromium', viewport: { width: 320, height: 568 } },
     },
     {
       name: 'mobile-390',
-      use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } },
+      use: { ...devices['iPhone 14'], browserName: 'chromium', viewport: { width: 390, height: 844 } },
     },
     {
       name: 'tablet-768',
-      use: { ...devices['iPad Mini'], viewport: { width: 768, height: 1024 } },
+      use: { ...devices['iPad Mini'], browserName: 'chromium', viewport: { width: 768, height: 1024 } },
     },
     {
       name: 'desktop-1280',
@@ -35,8 +38,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'cd /data/projects/Lab-solocorp-os2.4 && source .venv/bin/activate && python -m solocorp_app --port 8000',
+    // Playwright spawns via /bin/sh — `source` ไม่ทำงาน ใช้ venv python ตรง ๆ
+    command: '.venv/bin/python -m solocorp_app --port 8000',
+    cwd: '/data/projects/Lab-solocorp-os2.4',
     url: 'http://127.0.0.1:8000',
     reuseExistingServer: !process.env.CI,
+    timeout: 60000,
   },
 });

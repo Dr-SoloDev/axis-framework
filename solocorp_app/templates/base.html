@@ -26,7 +26,7 @@
     <div class="app{% if not panel_open %} rp-closed{% endif %}" id="app">
       {% include "_sidebar.html" %}
 
-      <div class="resizer resizer-left" id="resizeSidebar" role="separator" aria-orientation="vertical" tabindex="0" title="{{ strings.resize_sidebar }}"></div>
+      <div class="resizer resizer-left" id="resizeSidebar" role="separator" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="420" aria-valuenow="280" tabindex="0" title="{{ strings.resize_sidebar }}"></div>
 
       <main class="main" id="mainContent">
         {% set mobile_header_panel = panel_enabled %}
@@ -61,7 +61,7 @@
       </main>
 
       {% if panel_enabled %}
-      <div class="resizer resizer-right" id="resizePanel" role="separator" aria-orientation="vertical" tabindex="0" title="{{ strings.resize_panel }}"></div>
+      <div class="resizer resizer-right" id="resizePanel" role="separator" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="640" aria-valuenow="380" tabindex="0" title="{{ strings.resize_panel }}"></div>
       <aside class="rightpanel" id="rightpanel" aria-label="{{ strings.panel_aria }}">
         {% block panel %}{% endblock %}
       </aside>

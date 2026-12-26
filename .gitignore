@@ -158,6 +158,9 @@ state.db
 # Test artifacts
 test-results/
 .last-run.json
+tests/ui/node_modules/
+tests/ui/playwright-report/
+.lighthouseci/
 
 # Logs
 logs/

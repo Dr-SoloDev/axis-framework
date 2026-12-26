@@ -39,7 +39,7 @@ html[data-theme="dark"] {
   --line-soft: #1e1e22;
   --text: #fcfcfc;
   --muted: #9e9e9e;
-  --faint: #767676;
+  --faint: #8c8c8c; /* WCAG AA: #767676 was 4.35:1 on --bg-soft (axe, 2026-12-26) */
   --hover: #1e1e21;
   --accent: #a78bfa;
   --accent-2: #7c6cf0;
