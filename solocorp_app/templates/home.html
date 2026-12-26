@@ -34,7 +34,7 @@
                       <div class="chat-task-head">
                         <span class="chip">{{ strings.task_assigned_prefix }} {{ (turn.task.module or '—')|upper }}</span>
                         {% if turn.task.tool %}<span class="mono chat-task-tool">tool: {{ turn.task.tool }}</span>{% endif %}
-                        <span class="status status--{{ turn.task.status }}">{{ turn.task.status }}</span>
+                        {% with raw_status=turn.task.status %}{% include "_task_status.html" %}{% endwith %}
                         {% if turn.task.completed_at %}<span class="chat-task-time">{{ turn.task.completed_at | short_ts }}</span>{% endif %}
                       </div>
                       {% if turn.task.artifacts %}

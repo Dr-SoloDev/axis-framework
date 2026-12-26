@@ -30,7 +30,7 @@
         <td class="mono">{{ task.task_id }}</td>
         <td>{{ task.dept or '—' }}</td>
         <td>{{ task.module or '—' }}</td>
-        <td><span class="status status--{{ task.status or 'disabled' }}">{{ task.status or 'unknown' }}</span></td>
+        <td>{% with raw_status=task.status %}{% include "_task_status.html" %}{% endwith %}</td>
         <td class="mono">{{ task.created_at | short_ts }}</td>
         <td class="mono">{{ task.completed_at | short_ts }}</td>
         <td class="mono">
@@ -72,12 +72,6 @@
   </table>
 </div>
 {% else %}
-<div class="card">
-  <p><strong>No tasks yet.</strong></p>
-  <p class="muted">
-    Task records appear here after a CEO brief runs through the tracked task
-    path. This page is read-only and never invents a task.
-  </p>
-</div>
+{% with empty_icon="📋", empty_title="No tasks yet", empty_desc="Task records appear here after a CEO brief runs through the tracked task path. This page is read-only and never invents a task.", empty_cta_text="Start your first task", empty_cta_href="/" %}{% include "_empty_state.html" %}{% endwith %}
 {% endif %}
 {% endblock %}
