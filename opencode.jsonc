@@ -24,6 +24,7 @@
       "mode": "primary",
       "level": 4,
       "color": "#FFD700",
+      "system": "{file:profiles/ceo/SOUL-COMPACT.md}",
       "permissions": [
         { "action": "read", "resource": "*", "effect": "allow" }
       ]
@@ -33,6 +34,7 @@
       "mode": "primary",
       "level": 4,
       "color": "#FFD700",
+      "system": "{file:profiles/ceo/SOUL-COMPACT.md}",
       "permissions": [
         { "action": "read", "resource": "*", "effect": "allow" }
       ]
