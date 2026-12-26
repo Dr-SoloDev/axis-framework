@@ -65,7 +65,7 @@ def collect_repo_snapshot(max_files: int = 120, max_chars: int = 12000) -> str:
 
 async def llm(prompt: str, max_tokens: int = 2000) -> str:
     from workers.llm_provider import think
-    return await think(prompt, max_tokens=max_tokens)
+    return await think(prompt, max_tokens=max_tokens, agent="media-pipeline")
 
 
 def cmd_ingest(out: str) -> None:

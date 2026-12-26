@@ -75,7 +75,7 @@ class SubscriptionAuditLoop(Loop):
         try:
             loop = asyncio.new_event_loop()
             result = loop.run_until_complete(
-                think(prompt, system_prompt="You are CFO meetoo of SoloCorp OS. Output in Thai.")
+                think(prompt, system_prompt="You are CFO meetoo of SoloCorp OS. Output in Thai.", agent="subscription-audit")
             )
             loop.close()
 
@@ -96,7 +96,7 @@ class SubscriptionAuditLoop(Loop):
         try:
             loop = asyncio.new_event_loop()
             result = loop.run_until_complete(
-                think(prompt, system_prompt="You are SoloCorp CFO. Be concise.", max_tokens=300)
+                think(prompt, system_prompt="You are SoloCorp CFO. Be concise.", max_tokens=300, agent="subscription-audit")
             )
             loop.close()
             return result

@@ -126,7 +126,7 @@ def _generate_ideas(profile: CreatorProfile, recent_news: str) -> list[dict[str,
         f"ตอบเป็น JSON array เท่านั้น ไม่ต้องมีคำอธิบายอื่น:\n"
         f'[{{"title":"...","why":"...","hook":"..."}}]'
     )
-    raw = asyncio.run(think(prompt, max_tokens=1500, timeout=240))
+    raw = asyncio.run(think(prompt, max_tokens=1500, timeout=240, agent="creator-daily"))
     if raw.startswith("⚠️ LLM ไม่พร้อย"):
         return []
     return _parse_json_array(raw)
