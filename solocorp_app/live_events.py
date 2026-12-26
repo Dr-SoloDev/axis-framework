@@ -94,8 +94,26 @@ async def live_status():
                 sessions = sessions_resp.json()
                 if isinstance(sessions, dict):
                     sessions = sessions.get("data", [])
-                status["active_sessions"] = len(sessions) if isinstance(sessions, list) else 0
+                status["active_sessions"] = (
+                    len(sessions) if isinstance(sessions, list) else 0
+                )
     except Exception as e:
         status["error"] = str(e)
 
     return status
+
+
+@router.get("/llm-metrics")
+async def llm_metrics(days: int = 7):
+    """LLM monitoring summary (latency/error/cost by model & agent).
+
+    Data source: bus/system/token-ledger.jsonl via workers.llm_metrics.
+    Same aggregation as `scripts/llm-monitor.py` — one source of truth.
+    """
+    try:
+        from workers.llm_metrics import summarize_ledger
+
+        return summarize_ledger(days=max(1, min(days, 90)))
+    except Exception as e:  # fail-closed: บอก error ชัดเจน ไม่คืนค่าเดา
+        logger.error(f"llm-metrics failed: {e}")
+        return {"error": str(e), "overall": {"calls": 0, "error_rate": 0.0}}
