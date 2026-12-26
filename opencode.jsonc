@@ -409,6 +409,16 @@
           "limit": { "context": 47000, "output": 4096 }
         }
       }
+    },
+    // Prompt caching (2026-12-26): provider-level TTL for opencode-go.
+    // Verified live against beam-contributor upstream: the Responses route
+    // accepts ONLY prompt_cache_options.ttl="30m" — "5m"/"1h" are rejected
+    // with provider.invalid-request (400). Agent-level cache settings are
+    // NOT used — the V2 runner does not send them.
+    "opencode-go": {
+      "settings": {
+        "cache": { "ttl": "30m" }
+      }
     }
   },
 
