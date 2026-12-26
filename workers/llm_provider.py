@@ -21,6 +21,7 @@ import asyncio
 import json
 import logging
 import os
+import random
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -28,8 +29,10 @@ from pathlib import Path
 from typing import Optional
 
 from workers import token_ledger
+
 try:
     from workers.opencode_http_client import think_http as _think_http
+
     _HTTP_AVAILABLE = True
 except ImportError:
     _HTTP_AVAILABLE = False
@@ -241,7 +244,12 @@ def audit_models(use_cache: bool = True) -> dict:
 
 
 import shutil as _shutil
-_CMD = os.environ.get("OPENCODE_BIN") or _shutil.which("opencode") or os.path.expanduser("~/.opencode/bin/opencode")
+
+_CMD = (
+    os.environ.get("OPENCODE_BIN")
+    or _shutil.which("opencode")
+    or os.path.expanduser("~/.opencode/bin/opencode")
+)
 # agent สำหรับงาน LLM แบบ one-shot: ต้อง read-only/ไม่มี tool ที่ต้องขออนุญาต
 # default agent ของโปรเจกต์ (ceo-turbo) มี shell/write → subprocess ที่ไม่มี TTY
 # จะค้างที่ "permission requested: shell" แล้วล้มทั้ง chain
@@ -249,6 +257,40 @@ _AGENT = os.environ.get("OPENCODE_AGENT", "plan")
 _MAX_CONCURRENT = 3
 _LLM_TIMEOUT = 60
 _MAX_RETRIES = 3
+
+
+def _retry_env_float(name: str, default: float) -> float:
+    """อ่านค่า float จาก env แบบปลอดภัย (ผิดรูปแบบ/ว่าง → default)"""
+    try:
+        return float(os.environ.get(name, "") or default)
+    except (TypeError, ValueError):
+        return default
+
+
+def _backoff_delay(attempt: int, *, jitter: float | None = None) -> float:
+    """Exponential backoff ก่อน retry — ใช้ร่วมทุก branch (timeout + generic)
+
+    attempt = ลำดับครั้งที่เพิ่งล้ม (1-indexed).
+    delay = min(cap, base * 2**(attempt-1)) + U(0, jitter_frac * delay)
+
+    Env (อ่านตอนเรียกใช้ ปรับได้โดยไม่ restart logic):
+      SOLOCORP_LLM_RETRY_BASE_S  default 1.0
+      SOLOCORP_LLM_RETRY_MAX_S   default 30.0
+      SOLOCORP_LLM_RETRY_JITTER  default 0.25 (เศษส่วน)
+    """
+    base = max(0.0, _retry_env_float("SOLOCORP_LLM_RETRY_BASE_S", 1.0))
+    cap = max(base, _retry_env_float("SOLOCORP_LLM_RETRY_MAX_S", 30.0))
+    frac = (
+        _retry_env_float("SOLOCORP_LLM_RETRY_JITTER", 0.25)
+        if jitter is None
+        else jitter
+    )
+    delay = min(cap, base * (2 ** max(0, attempt - 1)))
+    if frac > 0:
+        delay += random.uniform(0.0, frac * delay)
+    return delay
+
+
 _CWD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # จะได้ reuse context ทุกครั้ง (ไม่ต้อง search path ใหม่)
@@ -439,6 +481,12 @@ async def think(
                     f"LLM timeout {model_name} attempt {attempt}/{_MAX_RETRIES}"
                 )
                 last_error = f"{model_name}: timeout ({timeout or _LLM_TIMEOUT}s)"
+                if attempt < _MAX_RETRIES:
+                    delay = _backoff_delay(attempt)
+                    log.info(
+                        f"LLM retry in {delay:.1f}s ({model_name} attempt {attempt + 1}/{_MAX_RETRIES})"
+                    )
+                    await asyncio.sleep(delay)
                 continue
 
             except Exception as e:
@@ -478,7 +526,11 @@ async def think(
                     stop_chain = True
                     break
                 if attempt < _MAX_RETRIES:
-                    await asyncio.sleep(attempt)
+                    delay = _backoff_delay(attempt)
+                    log.info(
+                        f"LLM retry in {delay:.1f}s ({model_name} attempt {attempt + 1}/{_MAX_RETRIES})"
+                    )
+                    await asyncio.sleep(delay)
                 continue
         if stop_chain:
             break
@@ -621,6 +673,7 @@ def count_tokens(text: str) -> int:
 
 # ── HTTP API Wrapper (Phase 1: Decouple from subprocess) ─────────────────────
 
+
 async def think_http(
     prompt: str,
     system_prompt: str = "",
@@ -636,12 +689,17 @@ async def think_http(
     full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
 
     if _HTTP_AVAILABLE:
-        try:
-            result = await _think_http(full_prompt, directory=directory)
-            if result and not result.startswith("⚠️"):
-                return result[:max_tokens]
-        except Exception as e:
-            log.warning(f"HTTP API failed ({e}), falling back to subprocess")
+        for http_attempt in range(1, 3):
+            try:
+                result = await _think_http(full_prompt, directory=directory)
+                if result and not result.startswith("⚠️"):
+                    return result[:max_tokens]
+                log.warning(f"HTTP API empty/unavailable (attempt {http_attempt}/2)")
+            except Exception as e:
+                log.warning(f"HTTP API failed ({e}) attempt {http_attempt}/2")
+            if http_attempt < 2:
+                await asyncio.sleep(_backoff_delay(http_attempt))
+        log.warning("HTTP API failed after 2 attempts, falling back to subprocess")
 
     # Fallback to subprocess
     return await think(
