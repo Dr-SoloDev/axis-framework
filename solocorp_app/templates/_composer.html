@@ -3,7 +3,7 @@
   {% if conversation %}<input type="hidden" name="conversation_id" value="{{ conversation.id }}" />{% endif %}
   <div class="composer-pill">
     <button type="button" class="icon-btn composer-attach" title="{{ strings.composer_attach }}" aria-label="{{ strings.composer_attach }}"><svg class="ico"><use href="#i-clip"/></svg></button>
-    <textarea id="brief" name="brief" rows="1" maxlength="2000" required autofocus placeholder="{% if conversation %}{{ strings.composer_ph_continue }}{% else %}{{ strings.composer_ph_new }}{% endif %}"></textarea>
+    <textarea id="brief" name="brief" rows="1" maxlength="2000" required autofocus enterkeyhint="send" placeholder="{% if conversation %}{{ strings.composer_ph_continue }}{% else %}{{ strings.composer_ph_new }}{% endif %}"></textarea>
     <div class="composer-bar">
       <button type="button" class="model-chip" title="{{ strings.composer_model_title }}"><b>AXIS Core</b></button>
       <button type="button" class="icon-btn" title="{{ strings.composer_mic }}" aria-label="{{ strings.composer_mic }}"><svg class="ico"><use href="#i-mic"/></svg></button>
