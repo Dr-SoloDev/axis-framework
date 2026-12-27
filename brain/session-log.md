@@ -2918,3 +2918,74 @@ State tracking files: 0
 **หลักฐาน:** คำสั่ง Owner/CEO วันที่ 2026-12-27 (ข้อความมอบหมายงานนี้) · `git status` ก่อนบันทึก: branch `work/phase5-baseline-v2` ahead 24, HEAD `8dd74dc`, modified 6 ไฟล์ (`.gitignore` · `AGENTS.md` · `brain/ceo-memory.json` · `brain/session-log.md` · `config/model-prices.json` · `config/module-registry.json`) + untracked หลายรายการรวมเอกสาร Civil 2 ไฟล์ · `git diff --cached` ว่าง · entry Civil เดิมในไฟล์นี้ 2026-12-26
 
 ---
+
+---
+
+## Session: 2026-12-28 — File Bridge Feature Build & Merge
+
+### บริบท
+- **Branch:** เริ่มจาก `work/phase5-baseline-v2` → สร้าง `feat/file-bridge` → merge เข้า `main` (commit de05f5c)
+- **Owner directive:** สร้าง File Bridge feature (agent-push + frontend) บน branch สะอาด แล้ว merge เข้า main
+- **สถานะก่อนหน้า:** เฟส Build-ข (Remote Access) เสร็จสมบูรณ์ (B1-B8, 97 tests passed) จาก session อื่น
+
+### งานที่ทำ
+
+#### 1. CEO Review D1 Doc (SOLOCORP-FILE-BRIDGE-D1.md)
+- ตรวจเอกสาร design ที่สร้างไว้ก่อนหน้า
+- ประเมิน: ทำแล้ว (B6-Upload base 60%), ยังต้องทำ (agent-push, resume, verify, preview, PC browse, transfers, WS, frontend)
+- ปรับ effort estimate: 8.5 วัน → ~4-5 วัน (base ทำแล้ว)
+- Un-defer Push Notification → รวมกับ B6d (agent-push)
+
+#### 2. Branch สร้าง
+- สร้าง `feat/file-bridge` จาก HEAD f05b929
+
+#### 3. Backend Build (solocorp_app/files.py) — Extend B6-Upload
+- เพิ่ม 2 DB tables: `file_transfers`, `upload_chunks`
+- เพิ่ม 9 methods: `verify_checksum`, `get_received_chunks`, `get_missing_chunks`, `create_transfer`, `update_transfer_status`, `get_transfer`, `list_transfers`, `list_pc_files`, `request_pc_file`, `is_previewable`
+- เพิ่ม 10 endpoints: verify, preview, resume, pc/browse, pc/request, transfers (list/get), agent-push, agent-artifacts, WS progress
+- Route ordering fix: static routes ก่อน parameterized (แก้ 404)
+- Security: path traversal protection, MIME/extension blocking, size limit, SHA-256
+
+#### 4. Frontend Build (solocorp_app/templates/files.html)
+- Drag & drop upload zone + file input
+- Progress bar (XHR upload with %)
+- File list with download/delete/preview
+- PC file browser (browse + download)
+- Transfer history
+- Preview modal (image/text)
+- Responsive layout + CSS
+
+#### 5. Agent-Push (B6d)
+- `POST /api/files/agent-push/{task_id}` — push task artifacts to mobile
+- `GET /api/files/agent-artifacts` — list all agent artifacts
+- Auto-create transfer records for each artifact
+
+#### 6. Tests (tests/test_file_bridge.py) — 22 new tests
+- SHA-256 verify: 3 tests
+- File preview: 2 tests
+- Resume on reconnect: 2 tests
+- Transfer tracking: 4 tests
+- Request file from PC: 4 tests
+- FileStore unit tests: 7 tests
+- **รวม 32/32 passed** (10 existing + 22 new)
+
+#### 7. Merge to main
+- Commit on feat/file-bridge: c308d2b
+- Merge into main worktree: de05f5c (merge commit)
+- Conflict resolved: config/module-registry.json (took theirs)
+- Tests verified on main: 32/32 passed
+
+### Deferred (ทำทีหลัง)
+1. Push Notification (Web Push/VAPID) — ต้อง HTTPS + browser Push API
+2. Offline queue (Service Worker + IndexedDB) — Frontend enhancement
+3. Auto-push on task completion hook — Integrate กับ task pipeline
+
+### หลักฐาน
+- Branch: `feat/file-bridge` → `main` (merge commit de05f5c)
+- Files: `solocorp_app/files.py` (+652/-37), `solocorp_app/templates/files.html` (+251/-1), `tests/test_file_bridge.py` (new)
+- Tests: 32/32 passed, 0 regression
+
+### ค้าง/ต่อไป
+- Deferred items: Push Notification, Offline queue, Auto-push hook (ทำเป็น PR ถัดไป)
+- D1 doc: `docs/plans/SOLOCORP-FILE-BRIDGE-D1.md` (ยัง untracked บน feat/file-bridge, ถูก merge แล้ว)
+

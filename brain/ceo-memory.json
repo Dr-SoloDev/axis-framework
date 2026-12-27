@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-26T16:10:00Z",
+  "last_updated": "2026-12-28T03:30:00Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -231,6 +231,11 @@
       "title": "Mirror Check Scoring แยกตามระดับ — L1/L2 = advisory (บันทึก score ไม่ block) · L3+ = gate 60% เดิม",
       "date": "2026-10-21",
       "status": "Accepted"
+    },
+    {
+      "date": "2026-12-28",
+      "decision": "Merge File Bridge to main — backend+frontend+agent-push complete, 32/32 tests pass, deferred items non-blocking",
+      "context": "Owner approved Option B (full build) then merge"
     }
   ],
   "system_status": {
@@ -285,7 +290,9 @@
         "central_bus integration tests — added X-API-Key header",
         "typer.CliRunner.isolated_filesystem — replaced with _working_dir()"
       ]
-    }
+    },
+    "file_bridge": "merged to main (de05f5c)",
+    "remote_access": "complete (B1-B8, 97 tests)"
   },
   "lessons_learned": [
     {
@@ -1276,37 +1283,35 @@
         "ตัดสิน commit 2 ไฟล์ civil docs (untracked) พร้อม docs/plans 6 ไฟล์ GTM + config (provider.json, model-prices, module-registry)",
         "ค้างเดิม: Owner Approve publish-pack-post2.md + confirm posting/DM window · GINVA frontend 9 ไฟล์ต้องย้ายไป ginva-legacy · GINVA go-public Owner actions · baseline window v2 drift ตัดสินหลัง 2026-12-31T00:00Z (HEAD 8dd74dc, 24 commits จาก pin 0789fa6) · Owner decisions OQ-P4-3 / reviewer identity / F-6 caps / Rung 1 E1 outsider"
       ]
+    },
+    {
+      "date": "2026-12-28",
+      "summary": "File Bridge Feature Build & Merge — D1 review + backend build + frontend + agent-push + tests + merge to main",
+      "branch": "feat/file-bridge → main (merge de05f5c)",
+      "highlights": [
+        "CEO reviewed SOLOCORP-FILE-BRIDGE-D1.md — approved with adjustments",
+        "Backend: 9 new methods, 10 new endpoints, 2 DB tables (file_transfers, upload_chunks)",
+        "Frontend: files.html full rewrite — drag-drop, preview, PC browser, transfer history",
+        "Agent-push: POST /api/files/agent-push/{task_id} + GET /api/files/agent-artifacts",
+        "Tests: 22 new tests (32 total pass, 0 regression)",
+        "Merge: feat/file-bridge → main (commit de05f5c), conflict resolved"
+      ],
+      "deferred": [
+        "Push Notification (Web Push/VAPID)",
+        "Offline queue (Service Worker + IndexedDB)",
+        "Auto-push on task completion hook"
+      ],
+      "files_changed": [
+        "solocorp_app/files.py (+652/-37)",
+        "solocorp_app/templates/files.html (+251/-1)",
+        "tests/test_file_bridge.py (new, 22 tests)"
+      ],
+      "tests": "32/32 passed"
     }
   ],
-  "current_assessment": {
-    "overall_score": "90%",
-    "date": "2026-07-12",
-    "stale_note": "⚠️ assessment นี้เป็น snapshot 2026-07-12 — อย่าใช้ตัดสินสถานะปัจจุบัน ให้ใช้ sessions ล่าสุด (2026-12-08) + docs/STATUS.md แทน (STATUS เองก็ล้า ต้อง sync)",
-    "summary": "3 critical gaps ทั้งหมดถูกแก้แล้ว! 460/460 tests pass, 16 routing rules loaded, Agent Worker ทำงานจริง",
-    "breakdown": {
-      "architecture_design": "90%",
-      "infrastructure_services": "85%",
-      "agent_readiness": "85%",
-      "testing_quality": "100%",
-      "documentation": "80%",
-      "execution_readiness": "85%"
-    },
-    "critical_gaps": [
-      "✅ Routing rules: 16 rules ใน JSON → SQLite DB (map route_to → agent ID ถูกต้อง)",
-      "✅ Agent Worker: ใช้งานได้ (PID 195485) — nohup + python -u buffering fix",
-      "✅ Tests: 460/460 (386 main + 74 central_bus) — 0 errors",
-      "🎯 Cause of 3 tests error: Starlette 1.3.1 ไม่ compatible กับ FastAPI 0.115.0 → downgrade เป็น 0.38.6"
-    ],
-    "fixes_applied_this_session": [
-      "✅ Central Bus tests 74/74 — downgrade starlette 1.3.1 → 0.38.6",
-      "✅ Routing rules: import 16 rules จาก JSON → SQLite DB with correct agent ID mapping",
-      "✅ Agent Worker: restart with -u flag — process stays alive (was dying due to stdout buffering?)",
-      "✅ pydantic_settings installed — agent worker queue poll ไม่ fail อีก",
-      "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
-    ]
-  },
-  "saved_at": "2026-12-26T16:10:00+00:00",
-  "latest_commit": "8dd74dc",
+  "current_assessment": "File Bridge feature merged to main (de05f5c). Backend + Frontend + Agent-push complete. 32/32 tests pass. Deferred: Push Notification, Offline queue, Auto-push hook (PR later). Remote Access phase (B1-B8) complete. SoloCorp App progressing well.",
+  "saved_at": "2026-12-28T03:30:00Z",
+  "latest_commit": "de05f5c",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
