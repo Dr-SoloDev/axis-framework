@@ -76,6 +76,12 @@ from .security import (
     new_csrf_token,
     require_csrf,
 )
+from .auth import TokenStore, auth_router
+from .pairing import pairing_router, DeviceStore, reset_default_device_store
+from .device import device_router
+from .files import file_router, FileStore
+from .network import network_info
+from .cert import CertManager, cert_router
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = PACKAGE_DIR / "templates"
@@ -316,6 +322,14 @@ def create_app(
         app_runtime.automation_runner = AutomationRunner(
             app_runtime.automations, app_runtime.run_ceo_turn
         )
+    if not hasattr(app_runtime, "auth_store"):
+        app_runtime.auth_store = TokenStore()
+    if not hasattr(app_runtime, "device_store"):
+        app_runtime.device_store = DeviceStore()
+    if not hasattr(app_runtime, "file_store"):
+        app_runtime.file_store = FileStore()
+    if not hasattr(app_runtime, "cert_manager"):
+        app_runtime.cert_manager = CertManager()
 
     lifespan = None
     if install_lifespan:
@@ -354,7 +368,12 @@ def create_app(
         name="static",
     )
 
-    _register_routes(app, app_runtime)
+    _register_routes(app, app_runtime, static_dir or STATIC_DIR)
+    app.include_router(auth_router)
+    app.include_router(pairing_router)
+    app.include_router(device_router)
+    app.include_router(file_router)
+    app.include_router(cert_router)
     return app
 
 
@@ -1400,7 +1419,9 @@ def _redirect(url: str) -> RedirectResponse:
     return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
 
 
-def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
+def _register_routes(
+    app: FastAPI, runtime: AppRuntime, static_root: Path = STATIC_DIR
+) -> None:
     reads = APIRouter()
     writes = APIRouter(dependencies=[Depends(require_csrf)])
 
@@ -1409,6 +1430,31 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
     @reads.get("/favicon.ico", include_in_schema=False)
     def favicon():
         return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+
+    @reads.get("/sw.js", include_in_schema=False)
+    def service_worker():
+        """Service worker at the ROOT so its scope covers the whole app.
+
+        The static mount lives under /static/, and a worker script can only
+        control pages at or below its own path — a worker served from
+        /static/ could never control /, /modules, … (D1 §5.4, B2-SW).
+        ``no-cache`` keeps the browser re-checking this file on update
+        checks, so a fixed worker replaces a broken one instead of a stale
+        copy running for a day.
+        """
+        sw_path = static_root / "sw.js"
+        if not sw_path.is_file():
+            return JSONResponse(
+                {"detail": "service worker not installed"}, status_code=404
+            )
+        return FileResponse(
+            sw_path,
+            media_type="text/javascript",
+            headers={
+                "Cache-Control": "no-cache, max-age=0, must-revalidate",
+                "Service-Worker-Allowed": "/",
+            },
+        )
 
     @reads.get("/", include_in_schema=False)
     def index(request: Request):
@@ -1535,7 +1581,9 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 conversation_value if isinstance(conversation_value, str) else ""
             )
             replace_value = form.get("replace_draft_id", "")
-            replace_draft_id = replace_value.strip() if isinstance(replace_value, str) else ""
+            replace_draft_id = (
+                replace_value.strip() if isinstance(replace_value, str) else ""
+            )
 
         trimmed = brief_raw.strip() if isinstance(brief_raw, str) else ""
         conversation_id = (
@@ -1602,7 +1650,9 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         drafts = _brief_drafts()
         draft = drafts.get(draft_id)
         if draft is None:
-            return _invalid_brief(request, conversation_id, "confirmation expired or already used")
+            return _invalid_brief(
+                request, conversation_id, "confirmation expired or already used"
+            )
 
         # Conversation id used in rendering comes from server-side draft, not a
         # possibly edited hidden form field.
@@ -1634,9 +1684,12 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             )
 
         brief = str(draft.get("brief") or "").strip()
-        if not brief or len(brief) > 2000 or hashlib.sha256(
-            brief.encode("utf-8")
-        ).hexdigest() != draft.get("brief_sha256"):
+        if (
+            not brief
+            or len(brief) > 2000
+            or hashlib.sha256(brief.encode("utf-8")).hexdigest()
+            != draft.get("brief_sha256")
+        ):
             drafts.pop(draft_id, None)
             return _invalid_brief(request, conversation_id, "stored brief is invalid")
 
@@ -1691,7 +1744,9 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             else ""
         )
         if draft:
-            conversation_id = str(draft.get("conversation_id") or conversation_id).strip()
+            conversation_id = str(
+                draft.get("conversation_id") or conversation_id
+            ).strip()
         _, conversation = _brief_conversation(conversation_id)
         return _render_brief_stage(
             request,
@@ -2649,6 +2704,38 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     # ---------------------------------------------------------------- health
 
+    @reads.get("/onboarding", include_in_schema=False)
+    def onboarding_page(request: Request):
+        ctx = _base_context(request, "settings")
+        return templates.TemplateResponse(request=request, name="onboarding.html", context=ctx)
+
+    @reads.get("/devices", include_in_schema=False)
+    def devices_page(request: Request):
+        ctx = _base_context(request, "settings")
+        return templates.TemplateResponse(request=request, name="devices.html", context=ctx)
+
+    @reads.get("/files", include_in_schema=False)
+    def files_page(request: Request):
+        ctx = _base_context(request, "settings")
+        return templates.TemplateResponse(request=request, name="files.html", context=ctx)
+
+    @reads.get("/uploads", include_in_schema=False)
+    def uploads_page(request: Request):
+        ctx = _base_context(request, "settings")
+        return templates.TemplateResponse(request=request, name="files.html", context=ctx)
+
+    @reads.get("/offline", include_in_schema=False)
+    def offline_page(request: Request):
+        return FileResponse(STATIC_DIR / "offline.html", media_type="text/html")
+
+    @reads.get("/api/connection/status", include_in_schema=False)
+    def connection_status(request: Request):
+        return JSONResponse({"status": "connected", "connected": True, "reconnecting": False})
+
+    @reads.get("/api/devices/info", include_in_schema=False)
+    def device_info(request: Request):
+        return JSONResponse({"device_name": "unknown", "last_seen": None})
+
     @reads.get("/healthz", include_in_schema=False)
     def healthz() -> JSONResponse:
         provider = runtime.provider.status()
@@ -2659,8 +2746,13 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             "provider_state": provider["state"],
             "registry_valid": registry["valid"],
             "modules": runtime.counts(),
+            "network": network_info(),
         }
         return JSONResponse(payload, status_code=status.HTTP_200_OK)
+
+    @reads.get("/api/network/info", include_in_schema=False)
+    def network_info_endpoint() -> JSONResponse:
+        return JSONResponse(network_info())
 
     app.include_router(reads)
     app.include_router(writes)

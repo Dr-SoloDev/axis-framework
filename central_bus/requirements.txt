@@ -32,6 +32,7 @@ pytest>=8.0
 pytest-cov>=5.0
 pytest-asyncio>=0.23.0          # Required: asyncio_mode=auto (root pytest.ini) + pytest_asyncio fixtures
 pillow==11.3.0                  # tests/test_thai_shaping_raqm.py — Thai shaping guard imports PIL at
+qrcode>=8.0,<9.0                 # solocorp_app pairing QR generator (B2-Pairing)
                                 # module scope. Test-only: the product image path does not import PIL.
                                 # manylinux wheels bundle raqm/harfbuzz/fribidi, so the guard runs in CI.
 
