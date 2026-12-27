@@ -2707,22 +2707,37 @@ def _register_routes(
     @reads.get("/onboarding", include_in_schema=False)
     def onboarding_page(request: Request):
         ctx = _base_context(request, "settings")
-        return templates.TemplateResponse(request=request, name="onboarding.html", context=ctx)
+        return templates.TemplateResponse(
+            request=request, name="onboarding.html", context=ctx
+        )
 
     @reads.get("/devices", include_in_schema=False)
     def devices_page(request: Request):
         ctx = _base_context(request, "settings")
-        return templates.TemplateResponse(request=request, name="devices.html", context=ctx)
+        return templates.TemplateResponse(
+            request=request, name="devices.html", context=ctx
+        )
+
+    @reads.get("/auth-tokens", include_in_schema=False)
+    def auth_tokens_page(request: Request):
+        ctx = _base_context(request, "settings")
+        return templates.TemplateResponse(
+            request=request, name="auth_tokens.html", context=ctx
+        )
 
     @reads.get("/files", include_in_schema=False)
     def files_page(request: Request):
         ctx = _base_context(request, "settings")
-        return templates.TemplateResponse(request=request, name="files.html", context=ctx)
+        return templates.TemplateResponse(
+            request=request, name="files.html", context=ctx
+        )
 
     @reads.get("/uploads", include_in_schema=False)
     def uploads_page(request: Request):
         ctx = _base_context(request, "settings")
-        return templates.TemplateResponse(request=request, name="files.html", context=ctx)
+        return templates.TemplateResponse(
+            request=request, name="files.html", context=ctx
+        )
 
     @reads.get("/offline", include_in_schema=False)
     def offline_page(request: Request):
@@ -2730,7 +2745,9 @@ def _register_routes(
 
     @reads.get("/api/connection/status", include_in_schema=False)
     def connection_status(request: Request):
-        return JSONResponse({"status": "connected", "connected": True, "reconnecting": False})
+        return JSONResponse(
+            {"status": "connected", "connected": True, "reconnecting": False}
+        )
 
     @reads.get("/api/devices/info", include_in_schema=False)
     def device_info(request: Request):
