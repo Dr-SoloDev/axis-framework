@@ -723,41 +723,6 @@ async def get_transfer(transfer_id: str, request: Request):
     return JSONResponse(transfer)
 
 
-# --- Parameterized routes (after static) ---
-
-
-@file_router.get("/api/files/{file_id}", include_in_schema=False)
-async def download_file(file_id: str, request: Request, verify: bool = False):
-    store = _request_file_store(request)
-    info = store.get(file_id)
-    if info is None:
-        return JSONResponse({"detail": "not found"}, status_code=404)
-    path = Path(info["path"])
-    if not path.is_file():
-        return JSONResponse({"detail": "not found"}, status_code=404)
-    if verify:
-        v = store.verify_checksum(file_id)
-        if not v["valid"]:
-            return JSONResponse(
-                {"detail": "checksum verification failed", "reason": v.get("reason")},
-                status_code=422,
-            )
-    return FileResponse(
-        path,
-        filename=info["name"],
-        media_type=info.get("mime_type") or "application/octet-stream",
-    )
-
-
-@file_router.delete("/api/files/{file_id}", include_in_schema=False)
-async def delete_file(file_id: str, request: Request):
-    store = _request_file_store(request)
-    ok = store.delete(file_id)
-    if not ok:
-        return JSONResponse({"detail": "not found"}, status_code=404)
-    return JSONResponse({"deleted": True, "file_id": file_id})
-
-
 # --- File Bridge: agent-push ---
 
 
@@ -847,6 +812,42 @@ async def list_agent_artifacts(request: Request):
         except Exception:
             pass
     return JSONResponse({"artifacts": result})
+
+
+
+# --- Parameterized routes (after static) ---
+
+
+@file_router.get("/api/files/{file_id}", include_in_schema=False)
+async def download_file(file_id: str, request: Request, verify: bool = False):
+    store = _request_file_store(request)
+    info = store.get(file_id)
+    if info is None:
+        return JSONResponse({"detail": "not found"}, status_code=404)
+    path = Path(info["path"])
+    if not path.is_file():
+        return JSONResponse({"detail": "not found"}, status_code=404)
+    if verify:
+        v = store.verify_checksum(file_id)
+        if not v["valid"]:
+            return JSONResponse(
+                {"detail": "checksum verification failed", "reason": v.get("reason")},
+                status_code=422,
+            )
+    return FileResponse(
+        path,
+        filename=info["name"],
+        media_type=info.get("mime_type") or "application/octet-stream",
+    )
+
+
+@file_router.delete("/api/files/{file_id}", include_in_schema=False)
+async def delete_file(file_id: str, request: Request):
+    store = _request_file_store(request)
+    ok = store.delete(file_id)
+    if not ok:
+        return JSONResponse({"detail": "not found"}, status_code=404)
+    return JSONResponse({"deleted": True, "file_id": file_id})
 
 
 # --- WebSocket progress ---
