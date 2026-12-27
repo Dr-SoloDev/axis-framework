@@ -18,6 +18,9 @@ solocorp                                            # → http://127.0.0.1:8766
 solocorp draft --title "…" --topic "…" --audience "…"   # ไฟล์จริง + sha256
 ```
 
+- `solocorp draft` is a real subcommand (base `--help` only shows the app server). It fails if `content-creator` is disabled in `config/module-registry.json` or provider is unconfigured.
+- Provider config: `config/provider.json` (tracked choice: provider/model/base_url/api_key_ref) + `config/provider.credentials.json` (gitignored secret). Presets include OpenRouter/MAXPLUS; `base_url` is the API root — app appends `/chat/completions` (do not include `/chat/completions` or `/responses`).
+
 | เอกสาร | ใช้ทำอะไร |
 |:--|:--|
 | [`docs/rung1/OUTSIDER-KIT.md`](docs/rung1/OUTSIDER-KIT.md) | ชุดส่งมอบให้ผู้ใช้ภายนอก (ไม่มีศัพท์เทคนิค) |
@@ -40,21 +43,6 @@ solocorp draft --title "…" --topic "…" --audience "…"   # ไฟล์จ�
 - **Content Creator standalone strategy (2026-11-02):** ADR-030 accepts the open-core boundary (MCP adapter open / content engine closed); ADR-031 keeps Sound Designer as a Content Creator specialist and Earshot as an internal dependency. Release remains free-first behind a quality floor, with signal-triggered monetization and 3 weekly metrics reviewed after 90 days (first: 2027-02-02). Split executes at PRD Phase 3, not as parallel work. Full reference: [Content MCP strategy](docs/plans/CONTENT-MCP-STRATEGY-v1.0.md).
 
 Default agent is `axis-ceo` (config `default_agent`); `ceo-turbo` remains available as a primary alias. Owner (Dr.solodev) decides L5 only.
-
-## OpenCode Integration (8 Phases — 2026-12-24)
-
-AXIS now integrates deeply with OpenCode via HTTP API, plugins, and governance:
-
-- **HTTP API Client** (`workers/opencode_http_client.py`) — replaces subprocess `opencode run`
-- **Event Bridge** (`workers/opencode_event_bridge.py`) — real-time SSE → Central Bus
-- **AXIS Plugin** (`axis-opencode-plugin/`) — 5 tools, 5 agents, 3 hooks, RPC contract
-- **Embed Service** (`opencode-embed-service/`) — in-memory OpenCode via @opencode/sdk
-- **Model Service** (`opencode-model-service/`) — multi-provider via @opencode/ai (38 providers)
-- **Remote MCP** (`axis_remote_mcp.py`) — Streamable HTTP + OAuth 2.0
-- **Governance** (`axis_governance.py`) — 5-level permissions, 14 policies, D1-D4 cert gate
-- **Unified Memory** (`axis_unified_memory.py`) — brain ↔ session sync
-
-Evidence: `bus/evidence/phase{0-8}-*/`. Full plan: see conversation history.
 
 
 ## Hierarchy + escalation (do-not-break)
@@ -120,7 +108,8 @@ python -m pytest tests/ central_bus/tests/ --tb=short --cov-report=json:.coverag
 python workers/auto_qa_gate.py --threshold=9 --project-id=auto-qa-pipeline --test-path="tests central_bus/tests"
 ```
 
-- ⚠️ **Never run bare `pytest`** from root — profile-embedded tests abort collection and it misses `central_bus/tests/`. (`pytest.ini` defaults to `tests/` only; CI overrides with both paths.)
+- ⚠️ **Never run bare `pytest`** from root — profile-embedded tests abort collection and it misses `central_bus/tests/`. (`pytest.ini` defaults to `tests/` only, `-m "not live"`; CI overrides with both paths.)
+- CI also gates: `python3 scripts/validate-locked-tests.py` (manifest ↔ `@pytest.mark.locked` ↔ collection), PR-only locked-test diff (`scripts/validate-locked-diff.py`, needs `test-change` label + manifest reason), and `python3 scripts/generate-specialist-manifest.py --check`. Don't change locked tests without the manifest/label flow.
 - `tests/test_web_reader.py::TestLiveRead*` hits the live network and fails without it — pre-existing, unrelated to local changes. Don't "fix" or revert them.
 - Coverage baseline is **9** (intentionally low, CI-ready) — do not "fix" by raising it without an ADR.
 - Evidence artifacts go to `bus/evidence/` (see SOP-06).
@@ -138,7 +127,7 @@ Full flow lives in the `/deploy` command template in `opencode.jsonc`.
 
 ## Safety (hard stops)
 
-- **Never commit `.env`** (gitignored; seeded from `.env.example`). Mirror checks need a real `MAXPLUS_API_KEY`, not a placeholder.
+- **Never commit `.env`** or `config/provider.credentials.json` (both gitignored). `config/provider.json` is the tracked, no-secret provider choice; credentials go only in env or the gitignored credentials file. Never paste real keys into tracked files/chat artifacts.
 - Bus runtime files are local-only — never commit `*.db-shm`, `*.db-wal`, logs, or `bus.db` state.
 - `rm -rf`, `sudo`, `chown` are denied; `docker`, `rm`, `chmod` ask first. Outside-repo writes allowed only under `~/.hermes/**`, `~/.claude/**`, `~/.opencode/**`, `~/.config/opencode/**`, `/tmp/**` — anything else asks.
 - **Inspect `git status` + `git diff` before every commit.** No destructive git/db ops without explicit confirmation.
@@ -170,11 +159,3 @@ From `rules/06-certification.md` (incident: work reported complete with zero cod
 | `bus/` | Queue, dispatch records, evidence, proposals |
 | `docs/API-KEY-PROTECTION.md` | Secret-handling full guide |
 
-## Culture (operational, not slogans)
-
-- **SOP > Memory** — read the SOP instead of recalling.
-- **Trust > Permission** — decide L1–L4 and report; escalate L5 only.
-- **Dashboard > Report** — 3–5 lines + status color beats a long report.
-- Good enough + deployed beats perfect + unborn.
-
-> Motto single source: README.md hero (TH/EN AXIS slogan — do not duplicate here).

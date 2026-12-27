@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-12-20T10:28:00Z",
+  "last_updated": "2026-12-26T16:10:00Z",
   "ceo_identity": {
     "manifest": "brain/ceo-identity.md",
     "name": "เทอโบ (Turbo)",
@@ -382,9 +382,74 @@
       "session": "2026-12-08",
       "lesson": "runtime state ที่เขียนทับ tracked config = drift ที่ commit ไปได้ (config/module-registry.json 6 enabled vs DEFAULT_MODULES 3) — เทสต์ packaging ที่เทียบสองแหล่งจับได้ ต้องคืนค่าและกันการเขียน tracked file ตอนรันแอป",
       "impact": "test_packaging + docs_drift แดง; แนวเดิมกับ incident 2026-11-02 (runtime state ปนใน tracked config)"
+    },
+    {
+      "session": "2026-12-26",
+      "lesson": "flagship demo ของ GTM Round 1 (`solocorp draft`) รันไม่ได้ใน env จริง (provider unconfigured) และ provider ที่ตั้งใหม่ (maxplus free credits) ก็ timeout 1/2 calls → proof ที่ได้มาจาก Content MCP path ไม่ใช่คำสั่งที่โพสต์จะบอก",
+      "impact": "ก่อน Post #2 ต้องตัดสิน/แก้ให้ command ที่โพสต์ตรงกับ path ที่เก็บ proof จริง (ห้ามโพสต์ command ที่ไม่ได้รัน) หรือรัน CLI demo บน desktop + capture ใหม่"
+    },
+    {
+      "session": "2026-12-26",
+      "lesson": "LLM-generated publish assets ยังต้องมีคน review: placeholder หลุด ([LESSON_*], [FILE_PATH], [product]) และหลุดบริบท (content-calendar ใช้ตัวอย่างสินค้าคนละเรื่อง) → ห้าม copy ลงโพสต์ตรงๆ",
+      "impact": "Publish Pack ต้องผ่าน checklist (Section 0 + pre-publish QA) ก่อนถึง Owner; ขยับสถานะ 'generated' ≠ 'publish-ready'"
+    },
+    {
+      "session": "2026-12-26",
+      "lesson": "Playwright WebKit ใช้ไม่ได้บนเครื่องนี้ (ขาด system deps ต้อง sudo) → ใช้ Chromium viewport เดิม 320/390/768; baseline ที่ผูกข้อมูลจริงของ host ใช้ซ้ำใน CI ไม่ได้ ต้องใช้ fixture data root (SOLOCORP_DATA_DIR) + copy-to-temp ต่อรอบรัน (ไม่งั้น app เขียน state กลับลง fixture ทำภาพเพี้ยน)",
+      "impact": "tests/ui ใช้ deterministic fixture root (tests/ui/fixtures/data) เป็นค่าเริ่มต้น; state ที่เกิดตอนรัน (secret/, conversations index) ถูก gitignore; 2 รอบติด passed"
+    },
+    {
+      "session": "2026-12-26",
+      "lesson": "error rate LLM 95.5% ใน 7 วันไม่ได้มาจาก provider ล่ม — มาจาก binary path ผิด (แก้ด้วย shutil.which); prompt cache ของ opencode-go Responses route รับเฉพาะ ttl=30m (5m/1h → 400)",
+      "impact": "ก่อนสรุปว่า provider ล่มให้ดู token-ledger/llm_metrics โดย agents/tools ก่อน; cache ที่ตั้งที่ระดับ agent ไม่มีผล — ต้องตั้ง provider-level"
+    },
+    {
+      "session": "2026-12-26",
+      "lesson": "ไฟล์ที่ agent สร้างต้องตรวจ repo ปลายทาง: GINVA frontend 9 ไฟล์ (ตาม PRD ที่ระบุ repo ginva-legacy/app) ไปลง working tree ของ Lab-solocorp-os2.4 (solocorp_app/src/, app/) แบบ untracked",
+      "impact": "untracked ≠ ถูกที่ · ต้องย้าย/ตรวจก่อน commit และก่อนบอกว่างานเสร็จ"
+    },
+    {
+      "session": "2026-12-26",
+      "lesson": "งานช่วย domain expert (น้องชาย วิศวกรโยธา + AutoCAD) ต้องเริ่มจาก Phase 0 domain discovery — interview guide + sample drawing/template ก่อนเขียน D1/โค้ด ไม่เดา workflow หรือ standards เอง",
+      "impact": "plan ล็อกที่ 2 docs (แผน + interview 50 ข้อ) รอคำตอบน้องชาย; คำถามสำคัญสุด 'ถ้า AI ทำให้ได้ 1 อย่าง จะเลือกอะไร' = MVP scope; ใช้ D1–D4 ladder + MCP-department pattern เดิมโดยไม่สร้าง framework ใหม่"
     }
   ],
   "pending_initiatives": [
+    {
+      "priority": "P2",
+      "task": "Civil Engineering MCP — Owner interview น้องชาย (วิศวกรโยธา) ด้วย docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md → Phase 0 domain discovery → D1",
+      "owner": "Owner (Dr.solodev) + น้องชาย (Domain Expert) + CEO (เทอโบ)",
+      "status": "pending",
+      "note": "2 untracked docs written 2026-12-26 22:45 +07: docs/plans/CIVIL-ENGINEERING-MCP-PLAN.md (15,446 bytes, locked plan: department_info + 8 micro-agents [grid-layout, footing-layout, rebar-schedule, dimension, annotation, layer-manager, title-block, section-view] + shared resources [block-library, layer-standards.json, dimension-styles.json, code-rules Thai/ACI/Eurocode] + validation [drawing-validator, code-compliance-checker]; roadmap Phase 0 discovery → D1 → D2 micro-agent #1 Python+pyautocad/AutoCAD COM 50–150 lines → D3 ≥20 real drawings → D4 runbook → MCP department; target reduce drafting time 30–50%; human review mandatory + engineer sign-off; stack Phase 1 Python+pyautocad, Phase 2 C# .NET, Phase 3 Python MCP server + AutoCAD bridge) and docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md (50 questions A–J + 14-task checklist + tips). No code/agent/D1 yet. Waiting on brother's answers + sample drawings."
+    },
+    {
+      "priority": "P1",
+      "task": "GINVA frontend components — relocate 9 untracked files to ginva-legacy (PRD target) + build/test",
+      "owner": "CTO (เวคเตอร์) / Engineering + Product",
+      "status": "pending",
+      "note": "files written 2026-12-26 09:27-09:32 in Lab-solocorp-os2.4: solocorp_app/src/{components/{Stepper,HealthGauge,LoanStatus,RiskDisclosure},pages/{BorrowPage,EarnPage},lib/toast.tsx,lib/solana/transactions.ts} + app/pawnshoppage.tsx (1,869 lines). Untracked, not built, not tested. PRD-GINVA-DeFi-Frontend-Redesign-v1.0 targets github.com/Dr-SoloDev/ginva-legacy branch develop dir app/. Also: GINVA PRD 4 files still D1 draft pending CEO review."
+    },
+    {
+      "priority": "P1",
+      "task": "GINVA go-public — Owner executes docs/ginva-go-public/00-master-checklist.md (untracked docs)",
+      "owner": "Owner (Dr.solodev)",
+      "status": "pending",
+      "note": "5 files written 04:10-04:11: master checklist · Colosseum Eternal prep (signup + week-1 progress video) · Solana Foundation convertible grant draft (Airtable, copy-paste ready) · 60s demo video script · X (@GinvaProtocol/@GinvaDeFi) + Discord setup. All Owner actions (human signups/recording). Decide commit of docs/ginva-go-public/."
+    },
+    {
+      "priority": "P1",
+      "task": "GTM Round 1 India-first — Owner approve Publish Pack Post #2 + confirm posting/DM window; clean placeholders before D5/D7 posts",
+      "owner": "Owner + CMO (มาร์ค) + Content (เสก)",
+      "status": "pending",
+      "note": "proof = Content MCP create_content_draft artifact 99edfa33… (scaffold), NOT `solocorp draft` CLI (provider unconfigured in mobile env) — reconcile command vs proof before Post #2; generated assets still contain placeholders; no approval record yet; D5 2026-12-30 09:30 IST / D7 2027-01-01 / D12 2027-01-06"
+    },
+    {
+      "priority": "P0",
+      "task": "Baseline window v2 head drift — re-pin v3 or CEO waiver after 2026-12-31T00:00Z",
+      "owner": "CEO (เทอโบ) + Owner",
+      "status": "pending",
+      "note": "pin runtime_commit 0789fa6 vs HEAD 8dd74dc — 24 commits during freeze (12 on 12-26: f7ed338..8dd74dc); samples 12-24=2 head_sha, 12-25=8 → baseline-report §5b fail-closed — decide re-pin v3 or CEO waiver after 2026-12-31T00:00Z"
+    },
     {
       "priority": "P0",
       "task": "CEO Identity + Capability System",
@@ -1102,6 +1167,115 @@
         "Owner decisions post-window: OQ-P4-3 branch protection tightening + reviewer identity expansion (coordinated config PR); F-6 caps (I-12)",
         "Follow-ups: I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · known K1/K2/K3 · ALERT-20261220-01 active by design"
       ]
+    },
+    {
+      "date": "2026-12-25",
+      "duration": "Session: SerpAPI tool + slash commands · OpenCode-inspired UI Redesign 8/8 phases (SoloCorp App) · GINVA PRD drafts · baseline window v2 head drift found",
+      "summary": "Owner asked about SerpAPI (free plan) → axis_serp_search tool in AXIS plugin (d21121c) + /serp /trends /seo commands (3a54bb6), key in .env (gitignored), live test OK. Owner asked for OpenCode-style minimal UI → 4 departments (Design/Product/Psychology/Engineering) gave opinions → consensus → Owner approved recommended order + work plan in Central Bus/Loop Runner → 8 phases implemented as 8 commits 4d83bc0..aec14de (opencode.css design system, onboarding, empty/loading/error states, non-hover affordances, status badge a11y, mobile chat thread, a11y.js, tests/ui Playwright+axe+Lighthouse). GINVA DeFi frontend redesign PRD drafts (4 files) written 01:11 (+07) but left untracked. UI is implemented but NOT verified (tests not run, no visual review). Finding while recording: baseline window v2 (12-24→31, pin runtime_commit 0789fa6) drifted — 14 commits landed on branch work/phase5-baseline-v2 during the freeze (a128e41, d21121c, 3a54bb6, ea34d7d + 8 UI commits) → samples 12-24/12-25 show multiple head_sha → baseline-report §5b will fail-closed repo_head_sha_mismatch_pin unless re-pinned v3 or waived after the window.",
+      "key_decisions": [
+        "SerpAPI: use free plan (250 searches/mo) first, evaluate ROI at 90 days before upgrading to paid ($50/mo)",
+        "UI redesign: implement in the consensus recommended order (perf hardening → onboarding → states → non-hover affordances → status badge a11y → mobile chat thread → a11y completion → test infra)",
+        "Work plan (8 phases) stored in Central Bus so work is not lost; Owner asked to put it into Loop Runner",
+        "UI work = implemented, not verified — tests/ui and visual review still pending (not a pass)"
+      ],
+      "achievements": [
+        "SerpAPI: axis_serp_search tool in axis-opencode-plugin/src/index.ts (d21121c) + slash commands /serp /trends /seo in .opencode/commands (3a54bb6) · key in .env gitignored · live test 200 OK 7 results quota 2/250",
+        "UI redesign 8 commits: 4d83bc0 opencode.css 536 lines + perf hardening · 6bc18ef onboarding 3-step + _empty_state · c45683f _loading/_error_state · 778215f non-hover affordances +185 · a6774b1 status badge icons +88 + _status_badge.html · 3b57349 mobile chat thread +224 + _chat_thread.html · 4597c39 a11y.js 163 + +162 · aec14de tests/ui (Playwright 5 viewports, axe audit, Lighthouse CI, run-tests.sh, visual regression) + .lighthouserc.json",
+        "4-department UI review (Design/Product/Psychology/Engineering) captured in session; consensus points recorded",
+        "GINVA PRD drafts untracked: docs/prds/PRD-GINVA-DeFi-Frontend-Redesign-v1.0{,-feature-spec,-success-metrics,-user-stories}.md (D1 draft, pending CEO review)"
+      ],
+      "pending_next": [
+        "Run UI tests (npm install -D @playwright/test @axe-core/playwright → ./tests/ui/run-tests.sh all) + visually review the new app UI",
+        "Baseline window v2 drift: samples 2026-12-24/25 show 2 and 8 distinct repo head_sha vs pin runtime_commit 0789fa6 → baseline-report §5b repo_head_sha_mismatch_pin (fail-closed). After 2026-12-31T00:00Z decide: re-pin v3 at current head + new 7-day window, or CEO waiver §10.5",
+        "After 2026-12-31T00:00Z: drift decision → baseline-report → E1 → 5.2 thresholds/change control/evaluator gaps → E2 → 5.3 (E3) → E4",
+        "Uncommitted/untracked: GINVA PRD 4 files · central_bus/cto|web3/CMD-007*.md · bus/media/creator/dr-solodev/2026-12-21..25/",
+        "Owner decisions still open: OQ-P4-3 branch protection · reviewer identity expansion · F-6 caps · Rung 1 E1 outsider (human)"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "duration": "Session: GTM Round 1 India-first — Owner-confirmed plan · D1/D2 · proof pack (real artifact) · provider/module config · generated publish assets",
+      "summary": "Owner confirmed GTM Round 1 (India-first, EN-first, Option 1+2 = content-in-public + real demo/case study; 14 days 2026-12-26 → 2027-01-09; founder accounts X @AChaisirum + LinkedIn amnaj-chaisirum; CTA DM-only). Drafted 5 docs/plans files: GTM brief (CONFIRMED), CMO plan (ICP-A solo creator/solopreneur India 60% + ICP-B indie builder 40%), Product demo pack (locked workflow `solocorp draft --title --topic --audience --type article`), Content pack (3 EN posts + visual checklist + pre-publish QA with [PROOF_*]/[LESSON_*] placeholders), D1/D2 status. D2: CLI `solocorp draft` returned 'unconfigured (no provider configured)' in mobile env (and later provider maxplus timed out) → unblocked via Content MCP `create_content_draft` producing real artifact campaign-gtm-india-first-round1-2026-12-draft-one-task-one-real_20261225T180239457364Z.md (2781 bytes, sha256 99edfa33…, status scaffold, human_review_required, not published) + manifest; proof pack in bus/evidence/gtm-round1-india-2026-12/. Config touched (uncommitted): config/provider.json (new, maxplus/deepseek-v4.1-flash-1214, free-credits pool), config/provider.credentials.json (gitignored), model-prices.json (+4 models incl. openrouter gemini-2.5-flash-lite, deepseek-chat-v3-0324, gemma-4-31b-it:free, maxplus), module-registry.json (content-creator + cmo disabled→enabled). CMO task task-3530c88b4ab4 (cmo_brand_guide) completed → cmo-task-3530c88b4ab4.md (2591 bytes, sha 80867562…); LLM call 1 ok (527 tok), call 2 failed PROVIDER_UNREACHABLE timeout. Generated 12 draft assets (post1/2/3 X+LinkedIn, case-study-onepager, dm-reply-templates, dm-followup-sequence, profile-bio-options, landing-page-copy, pilot-offer-onepager, content-calendar-14days, meta.json) + publish-pack-post2.md (real proof block) awaiting Owner Approve. Caveats: several generated files still have placeholders / off-context example product; no approval record yet; no commits today (HEAD still aec14de, baseline window v2 drift unresolved).",
+      "key_decisions": [
+        "GTM Round 1 = India-first, EN-first (TH/EN/ZH selectable; HI signal-gated), persona mix 60% creator/solopreneur + 40% indie builder",
+        "Flagship = Option 1+2 combined: build/ship in public + real demo/case-study of Content Creator workflow; core message 'One task → real file/output'",
+        "Channels: founder accounts only for Round 1 (X @AChaisirum, LinkedIn amnaj-chaisirum); Axis-branded handles light setup only; TikTok personal mix not a KPI; website/Discord/Telegram deferred",
+        "CTA = DM-only for Round 1; share quickstart/OUTSIDER-KIT only when asked; Owner review = Approve / Edit one point / Reject (10–15 min per Publish Pack)",
+        "Schedule: D5 Post #1 (2026-12-30 09:30 IST), D7 Post #2 (2027-01-01, only after proof verified), D12 Post #3 (2027-01-06), D14 signal report + Round 2 decision (double down / adjust / add language)",
+        "Risks/guards: no fake proof, no overclaim, no auto-publish; EN-first; one post = one pain + one proof + one CTA"
+      ],
+      "achievements": [
+        "docs/plans/GO-TO-MARKET-INDIA-FIRST-ROUND1-2026-12-26.md — CONFIRMED by Owner; CMO plan, Product demo pack, Content pack, D1 status (STARTED), D2 status (COMPLETED via MCP unblock) all written 00:12–01:03 +07",
+        "D2 real proof: Content MCP create_content_draft → central_bus/content/campaign-gtm-india-first-round1-2026-12-draft-one-task-one-real_20261225T180239457364Z.md · 2781 bytes · sha256 99edfa33fb468645812e9f319571ac0eefdeea79e29d44a675d44bd0ac042ce5 · created_at 2026-12-25T18:02:39.457364+00:00 · manifest …manifest_20261225T180239502917Z.json · scaffold · human_review_required true",
+        "Proof pack bus/evidence/gtm-round1-india-2026-12/ (command.txt, input-brief.txt, cli-run.json, sha256sum.txt, timestamp.txt, proof-block.md, artifact/)",
+        "Config: config/provider.json (maxplus / deepseek-v4.1-flash-1214 / base_url api.maxplus-ai.cc/free-credits-pools/v1 / api_key_ref MAXPLUS_FREE_CREDITS_API_KEY) · provider.credentials.json gitignored · model-prices.json +4 models · module-registry.json content-creator + cmo enabled",
+        "CMO task task-3530c88b4ab4 completed → central_bus/content/cmo-task-3530c88b4ab4.md (2591 bytes, sha 8086756273b5781191c15416968440f9780b1c42757fcf7392451f1f06d842f5)",
+        "Generated draft assets (12 files, meta.json with usage+sha) + publish-pack-post2.md with real proof block and honest limits"
+      ],
+      "pending_next": [
+        "Owner: Approve / Edit one point / Reject publish-pack-post2.md; confirm posting/DM window (D1 open item)",
+        "Before Post #2 (D7 2027-01-01): reconcile proof path vs demo command — proof came from Content MCP create_content_draft, not `solocorp draft` CLI (CLI unconfigured in mobile env); if CLI demo is required, configure provider on desktop and rerun + screen capture",
+        "Content: fill real [PROOF_*] values, strip placeholders ([LESSON_1/2], [FILE_PATH]/[SHA256], [product], [FILL: …]), fix off-context generated pieces (content-calendar uses unrelated example product; dm-followup generic)",
+        "Decide commit: docs/plans 6 files · config (provider.json, model-prices.json, module-registry.json; NEVER provider.credentials.json) · bus/evidence/ is gitignored (needs git add -f)",
+        "maxplus free-credits pool unreliable (1 of 2 calls PROVIDER_UNREACHABLE timeout) — do not depend on it as the only provider for demo; consider openrouter models now priced in model-prices.json",
+        "Baseline window v2 drift still pending (no commits today; HEAD aec14de) → after 2026-12-31T00:00Z decide re-pin v3 / CEO waiver §10.5",
+        "Owner decisions still open: OQ-P4-3 branch protection · reviewer identity expansion · F-6 caps · Rung 1 E1 outsider (human)"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "duration": "Session (ต่อจากรอบเช้า GTM Round 1): Production Prompt Hardening 6/6 · UI wiring + UI test infra + mobile un-park · STATUS refresh · agent= tagging · GINVA go-public docs · GINVA frontend components (untracked)",
+      "summary": "12 commits landed today f7ed338..8dd74dc on work/phase5-baseline-v2 (the morning entry's 'no commits today / head aec14de' is superseded). Production Prompt Hardening 6/6 tasks: f7ed338 fix opencode binary path via shutil.which + remove disabled models (DEFAULT_MODEL beam-contributor); 4aac65a compact CEO prompt profiles/ceo/SOUL-COMPACT.md 3.8KB (86% smaller, no personal name); 66f8f65 prompt caching ttl=30m for opencode-go Responses route (only 30m accepted; live cache.read 51136, call2 input 2032→48 tokens); fb8fd6e exponential backoff with jitter for all retry paths; f60f799 LLM metrics dashboard workers/llm_metrics.py + scripts/llm-monitor.py + GET /live/llm-metrics (7d 134 calls, 95.5% error were pre-fix binary-path failures); ccb81e1 prompt registry (prompts/registry.json ceo@v1, sha256 fail-closed, deterministic A/B assign, scripts/prompt-admin.py, 22 tests). UI: 069e5b0 wire _task_status/_empty_state into tasks/home + remove duplicate _chat_thread.html; a4f6a68 Playwright visual 37 passed/3 skipped, axe 0 violations (aria-valuenow on resizers, --faint contrast to AA), Lighthouse 100/100/92/90, tap targets 44px; 645cccb deterministic fixture data root via SOLOCORP_DATA_DIR (no app code change); 1582897 mobile un-park v1 (v2 MCP cards on mobile, chat audit line, fixture conversation + copy-to-tmp fixture isolation, Playwright 51 passed/9 skipped). 0c5e45a refresh docs/STATUS.md snapshot + config/departments.json ceo under control layer (profiles 23, registry modules 14, axis-ceo compact 6/6 cert). 8dd74dc tag agent= in daily_brief/subscription_audit/creator_daily/media_pipeline think() calls. Also written but UNTRACKED: docs/ginva-go-public/ 5 files (master checklist, Colosseum Eternal prep, Solana Foundation grant draft, 60s demo video script, X/Discord setup — Owner action only); GINVA DeFi frontend components 9 files 1,869 lines (solocorp_app/src/components/{Stepper,HealthGauge,LoanStatus,RiskDisclosure}.tsx, pages/{BorrowPage,EarnPage}.tsx, lib/toast.tsx, lib/solana/transactions.ts, app/pawnshoppage.tsx) — but PRD target repo is ginva-legacy (develop, app/), so files landed in the wrong repo, untracked and not built/tested.",
+      "key_decisions": [
+        "Production prompt hardening order executed as 6 commits (path fix → compact prompt → cache → retry → monitoring → versioning/A-B), each with evidence in bus/evidence/production-prompt/",
+        "Prompt cache for opencode-go beam-contributor must be provider-level ttl=30m (5m/1h rejected 400); agent-level cache settings removed",
+        "LLM monitor reads only token-ledger.jsonl via one aggregation module shared by CLI/HTML/API endpoint (no separate code paths)",
+        "UI baselines run against a frozen fixture data root (SOLOCORP_DATA_DIR) copied to /tmp/opencode/ui-fixture-data per run so app state writes cannot drift snapshots",
+        "Modules status spans left untouched (JS polls [data-status]); duplicate _chat_thread.html removed in favour of canonical home.html thread",
+        "GINVA go-public deliverables are draft- and Owner-action-only (signups/forms/social accounts/video recording are human steps)"
+      ],
+      "achievements": [
+        "Production Prompt Hardening 6/6 done + evidence task3/4/5/6 files; CHANGELOG updated",
+        "UI wiring (tasks/home) + full Playwright visual (37 passed/3 skipped), axe 0 violations, Lighthouse perf 100 / a11y 100 / bp 92 / seo 90; fixture data root for reproducible baselines",
+        "Mobile un-park v1 (v2 MCP cards, audit line, chat baselines across 5 viewports) — Playwright 51 passed/9 skipped, Python 53 passed, 2 consecutive clean runs",
+        "docs/STATUS.md refreshed (snapshot @ 1582897, profiles 23, registry modules 14, 23/23 coverage, axis-ceo compact 6/6)",
+        "docs/ginva-go-public/ 5 files: 00-master-checklist, 01-colosseum-eternal-prep, 02-solana-foundation-grant-draft, 03-demo-video-script, 04-social-media-setup (untracked)",
+        "GINVA DeFi frontend components 9 files / 1,869 lines written per PRD (Trust Through Transparency palette, real wallet adapter, tx state machine, 4-step borrow stepper + risk gate) — untracked, in wrong repo (see pending_next)"
+      ],
+      "pending_next": [
+        "GINVA frontend: move/confirm the 9 untracked files (solocorp_app/src/*, app/pawnshoppage.tsx) against PRD target repo ginva-legacy (branch develop, app/) + build/test — do NOT commit them into Lab-solocorp-os2.4 by accident",
+        "GINVA go-public: Owner to execute 00-master-checklist (Colosseum Eternal signup + week-1 progress video · Solana Foundation Airtable grant · X/Discord setup · 60s demo video); decide whether to commit docs/ginva-go-public/",
+        "Baseline window v2 drift: 24 commits from pin 0789fa6 to HEAD 8dd74dc during freeze 12-24→31 → after 2026-12-31T00:00Z decide re-pin v3 or CEO waiver §10.5",
+        "Still uncommitted: GTM docs/plans 6 files · config (provider.json, model-prices.json, module-registry.json — NEVER provider.credentials.json) · docs/ginva-go-public 5 · GINVA frontend 9",
+        "UI redesign full-page rollout still pending (wiring only tasks/home) · onboarding overlay intentionally skipped in baselines",
+        "Carried from morning: Owner Approve/Edit/Reject publish-pack-post2.md · confirm posting/DM window · clean placeholders in generated posts · maxplus provider flaky",
+        "Owner decisions still open: OQ-P4-3 branch protection · reviewer identity expansion · F-6 caps · Rung 1 E1 outsider (human)"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "duration": "Session (ต่อจากรอบ Prompt Hardening/UI/GINVA): Civil Engineering MCP — แผน + interview guide สำหรับน้องชาย (วิศวกรโยธา) · Phase 0 domain discovery",
+      "summary": "Owner ถามเรื่องช่วยน้องชาย (วิศวกรโยธา) ที่ต้องเขียนแบบ AutoCAD ซ้ำๆ จนอดหลับอดนอน → สร้าง 2 เอกสาร (untracked, 22:45 +07, ยังไม่ commit): docs/plans/CIVIL-ENGINEERING-MCP-PLAN.md (15,446 bytes, 🔒 Locked Plan 2026-12-26) และ docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md (5,373 bytes, 50 คำถามสำหรับน้องชาย). Vision: 'Engineer designs, Agent drafts' — AI ช่วย automate drafting ซ้ำๆ (ไม่ replace engineer) เป้า reduce drafting time 30–50%. โครงสร้างตาม SoloCorp OS MCP-department pattern: department_info + 8 micro-agents (grid-layout, footing-layout, rebar-schedule, dimension, annotation, layer-manager, title-block, section-view) + shared resources (block-library, layer-standards.json, dimension-styles.json, code-rules Thai/ACI/Eurocode) + validation (drawing-validator, code-compliance-checker). Roadmap: Phase 0 Domain Discovery (ตอนนี้ — รอน้องชายตอบ interview + sample drawings) → Phase 1 D1 1-pager → Phase 2 D2 micro-agent #1 (50–150 บรรทัด Python + pyautocad/AutoCAD COM, exit code 0 + output ตรง company standards + time saved ≥50%) → Phase 3 D3 ≥20 real drawings (คาด/จริง/root cause, failure rate <20%) → Phase 4 D4 runbook ที่คนอื่นรันได้ → Phase 5 Expand เป็น MCP department. Technical stack: Phase 1 Python + pyautocad (COM), Phase 2 C# .NET API, Phase 3 Python MCP server + AutoCAD API bridge. Risks: drawing ไม่ compliant → human review mandatory + validation agent; company standards ซับซ้อน → extract จาก template; API เปลี่ยนตามเวอร์ชัน; liability → engineer sign-off. Interview guide = 50 คำถาม 10 กลุ่ม (A บริบทงาน · B AutoCAD env · C บริษัท standards · D daily workflow · E pain points ranked · F repetitive task checklist 14 รายการ · G sample data · H building codes · I integration · J expectations) + tips (เริ่ม A,B,E,F · screen share 30 นาที > ถาม 50 ข้อ · sample drawing 1 ชิ้น = ได้ standards ทั้งหมด · คำถามสำคัญสุด 'ถ้า AI ทำให้ได้ 1 อย่าง จะเลือกอะไร'). สถานะ: ยังเป็นแผน/Phase 0 — ไม่มีโค้ด/agent/D1 · Owner action = ถามน้องชาย · HEAD ยัง 8dd74dc (ไม่มี commit ใหม่หลัง 8dd74dc 20:03) · git status 33 รายการค้างเดิม.",
+      "key_decisions": [
+        "วางเป็น SoloCorp OS MCP department ตาม pattern เดิม (department_info + micro-agents + shared resources + validation) — ไม่สร้าง framework ใหม่",
+        "ไม่เริ่ม D1/โค้ดก่อน Phase 0 domain discovery: รอคำตอบน้องชาย (50 คำถาม) + sample drawings (sanitized) + ระบุ repetitive tasks ที่ ranked ก่อน",
+        "คุณภาพสำคัญกว่าความเร็ว: เริ่มจาก 1 task ที่ทำได้จริง (micro-agent #1) ก่อนขยายเป็น 8 agents; 'Engineer designs, Agent drafts'",
+        "Risk posture: human review mandatory ทุก drawing + validation agent ตรวจ standards/codes + engineer sign-off (liability ชัด)",
+        "น้องชาย = Domain Expert (ไม่ต้อง coding) · Owner = Translator (แปลง domain knowledge → agent spec) · SoloCorp OS = framework ที่มี infrastructure พร้อม"
+      ],
+      "achievements": [
+        "docs/plans/CIVIL-ENGINEERING-MCP-PLAN.md (15,446 bytes · locked 2026-12-26 · untracked) — vision, structure, D1–D4 roadmap, 50-question interview section, 5 technical API options + stack, risks, success criteria, next steps, notes",
+        "docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md (5,373 bytes · untracked) — ฉบับพิมพ์/ถ่ายรูปส่งให้น้องชายได้: 50 คำถาม A–J + checklist 14 repetitive tasks + tips (A,B,E,F ก่อน · screen share 30 นาที · sample drawing 1 ชิ้น · คำถาม 'ถ้า AI ทำให้ได้ 1 อย่าง')",
+        "ยังไม่มีโค้ด/agent/build/commit — Phase 0 (domain discovery) เท่านั้น"
+      ],
+      "pending_next": [
+        "Owner: ถามน้องชายด้วย docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md (แนะนำ screen share 30 นาที + ขอ sample drawing/template sanitized)",
+        "หลังได้คำตอบ: สรุป repetitive tasks ที่ ranked → เขียน D1 1-pager (งานคืออะไร/ทำไมต้อง agent/ใช้ตัวไหน+เครื่องมือ/ขอบเขตสิทธิ/เส้นชัย) → CEO review",
+        "Phase 2: เลือก 1 task ที่ง่าย+ซ้ำบ่อยที่สุด → D2 micro-agent #1 (Python + pyautocad/AutoCAD COM, 50–150 บรรทัด) ทดสอบกับ sample drawing → exit code 0",
+        "ตรวจ AutoCAD version/LT vs Full/OS ก่อนออกแบบ (LT ไม่รองรับ LISP/API บางตัว) — อยู่ในคำถาม B1–B6",
+        "ตัดสิน commit 2 ไฟล์ civil docs (untracked) พร้อม docs/plans 6 ไฟล์ GTM + config (provider.json, model-prices, module-registry)",
+        "ค้างเดิม: Owner Approve publish-pack-post2.md + confirm posting/DM window · GINVA frontend 9 ไฟล์ต้องย้ายไป ginva-legacy · GINVA go-public Owner actions · baseline window v2 drift ตัดสินหลัง 2026-12-31T00:00Z (HEAD 8dd74dc, 24 commits จาก pin 0789fa6) · Owner decisions OQ-P4-3 / reviewer identity / F-6 caps / Rung 1 E1 outsider"
+      ]
     }
   ],
   "current_assessment": {
@@ -1131,8 +1305,8 @@
       "✅ Agent Worker process: no longer zombie — can poll Central Bus queue"
     ]
   },
-  "saved_at": "2026-12-20T10:28:00+00:00",
-  "latest_commit": "6a74195",
+  "saved_at": "2026-12-26T16:10:00+00:00",
+  "latest_commit": "8dd74dc",
   "state_snapshot": {
     "date": "2026-10-10",
     "p0_fixes_today": {
