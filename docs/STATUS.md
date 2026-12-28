@@ -40,9 +40,9 @@
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **34** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **95** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
-| MCP servers (`opencode.jsonc` → `mcp.servers`) | **13** (11 enabled, `stealth-browser` + `outreach` disabled) |
-| Registry modules (`config/module-registry.json`) | **13** entries (9 department + 3 platform/bridge + 1 shared service `outreach`, not a department; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-20); the other 10 start disabled and are enabled from the MCP hub |
-| **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **14** (12 enabled, `stealth-browser` + `outreach` disabled) |
+| Registry modules (`config/module-registry.json`) | **14** entries (10 department + 3 platform/bridge + 1 shared service `outreach`, not a department; `engineering`/`qa` retired — ADR-041 · design added 2026-12-28 — ADR-049) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-20); the other 11 start disabled and are enabled from the MCP hub |
+| **Operational departments** (own MCP, per ADR-041) | **10** — CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO · Design |
 | Planned departments (profile only, no MCP) | **2** — Sales · Support |
 | Profile classification | **22/22** in `config/departments.json` (operational / function / planned / support) |
 | Pipeline commands (`opencode.jsonc` → `commands`) | **13** |
@@ -78,6 +78,10 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
 - `caio` MCP — D1–D4 (2026-12-06: 46/46 D3, 30/30 D2, D4 runbook replay by
   `Reality Checker` (independent); never touches the app provider config, never
   guesses a price/limit, guarded reversible worker override only).
+- `design` MCP — D1–D4 (2026-12-20: D2 19/19, D3 29/29 — 15 success + 14 refusal,
+  7/7 mutation, D4 runbook replayed by `Reality Checker` (independent) → PASS,
+  F1–F6 CLOSED; design-only: never writes code, deploys, publishes or approves;
+  registered 2026-12-28 — ADR-049).
 - `axis-on-opencode` (docs track) — D1 8/8 (`docs/axis-on-opencode/00-INDEX…07-faq`, no-code) +
   D2 (`scripts/verify-axis-on-opencode-d2.py` 6/6) + D3 19/20 VALID
   (`docs/certification/D3-axis-on-opencode-2026-12-15.md`; 1 honest FAIL — hash chain not
@@ -168,10 +172,10 @@ Phase 5 sanity measured 2026-12-20 at `8429526`: `pytest tests/test_ops_monitor.
 ✅ **PR #252 `18c48ae`** `.gitignore bus/monitor/` (B0 finding 1) · **PR #253 `412f4ab`** brain session (docs only; pin refreshed pre-window) · **PR #254 `8429526`** baseline report generator `scripts/baseline-report.py` + 31 tests + runbook §15 (CTO review PASS, C1–C4 closed; artifact run after window).
 
 ✅ Re-verified (measured, 2026-12-20 at `8429526`):
-- `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 13 (11 enabled, `stealth-browser` + `outreach` disabled) · commands 13.
+- `scripts/report-doc-counts.py`: profiles 22 · skills 34 · agent files 95 · config agents 24 · mcp servers 14 (12 enabled, `stealth-browser` + `outreach` disabled) · commands 13.
 - `config/sdlc-loop.json` gates: G2–G6 `enabled:true` · G7/G8 `false` (G0/G1 `false`).
 - `config/ops-monitor.json`: `version: v1-draft` / `status: draft-defaults` · `baselines: {}` · posture app `service`, mcp `group`.
-- `config/module-registry.json`: enabled 3 = `solocorp` · `central-bus` · `cto` (13 modules + `_meta`; `outreach` shared service disabled by default).
+- `config/module-registry.json`: enabled 3 = `solocorp` · `central-bus` · `cto` (14 modules + `_meta`; `design` department module added 2026-12-28 — ADR-049, disabled by default; `outreach` shared service disabled by default).
 - `scripts/validate-opencode-config.py` → `result: OK` (permission-lint 7 grants · 136 permission rules · deploy-qa-gate threshold 9).
 - Pinned runtime `412f4ab` (pin `240993f3…`); `origin/main` `8429526` is **source-only** until after the window (§10.2).
 - Phase 5 sanity tests: `pytest tests/test_ops_monitor.py tests/test_ops_monitor_loop.py tests/test_baseline_report.py -q` → 69 passed (27.51s).

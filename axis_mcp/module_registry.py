@@ -305,6 +305,24 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
             "checklist, protocol risk and append-only review log."
         ),
     },
+    "design": {
+        "status": "disabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.departments.design_mcp"],
+        "name": "Design",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "Design department MCP (design-only): design briefs, UX flows/IA, "
+            "design-system tokens, UI screen specs, WCAG 2.2 AA review, design "
+            "critique and handoff pack to CTO. Never writes code, deploys, publishes, "
+            "approves, calls an LLM or touches credentials; every output requires "
+            "human review."
+        ),
+    },
     "caio": {
         "status": "disabled",
         "transport": "stdio",

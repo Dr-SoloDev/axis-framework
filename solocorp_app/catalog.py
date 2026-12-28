@@ -48,6 +48,7 @@ MODULE_JOBS: dict[str, str] = {
     "product": "engineering",
     "legal": "legal",
     "web3": "web3",
+    "design": "engineering",
     "solocorp": "platform",
     "central-bus": "platform",
     "departments": "platform",
@@ -70,6 +71,7 @@ _SUMMARIES: dict[str, str] = {
     "cmo": "ทิศทางการตลาด แบรนด์ และบรีฟคอนเทนต์ให้ทีมสร้างสรรค์",
     "web3": "รีวิวที่อยู่และโปรโตคอล on-chain แบบออฟไลน์ — ไม่ถือคีย์ ไม่เซ็น ไม่โอนเงิน",
     "caio": "นโยบายโมเดล AI โควตา และต้นทุนการใช้งาน AI ข้ามทั้งองค์กร",
+    "design": "ออกแบบ UX/UI แบบ design-only: brief, flow, design tokens, screen spec, WCAG 2.2 AA review, critique และ handoff ให้ CTO — ไม่เขียนโค้ด ไม่ deploy ไม่อนุมัติ",
 }
 
 _SUITABLE_FOR: dict[str, str] = {
@@ -86,6 +88,7 @@ _SUITABLE_FOR: dict[str, str] = {
     "cmo": "ทีมการตลาดที่ต้องการทิศทางแบรนด์และบรีฟที่พร้อมผลิต",
     "web3": "ผู้ดูแลสินทรัพย์ดิจิทัลที่ต้องการรีวิวความเสี่ยงก่อนตัดสินใจ",
     "caio": "ผู้ดูแลการใช้งาน AI ที่ต้องคุมโควตาและต้นทุนโมเดล",
+    "design": "ทีมออกแบบ UX/UI และผู้พัฒนาที่ต้องการสเปกดีไซน์ที่ตรวจสอบได้",
 }
 
 _SUMMARIES_EN: dict[str, str] = {
@@ -102,6 +105,7 @@ _SUMMARIES_EN: dict[str, str] = {
     "cmo": "Marketing direction, brand and content briefs for the creative team",
     "web3": "Offline on-chain address/protocol review — never holds keys, signs or moves funds",
     "caio": "AI model policy, quotas and usage-cost oversight across the org",
+    "design": "Design-only UX/UI: briefs, user flows, design-system tokens, screen specs, WCAG 2.2 AA review, critique and handoff pack to CTO — never writes code, deploys or approves",
 }
 
 _SUMMARIES_ZH: dict[str, str] = {
@@ -118,6 +122,7 @@ _SUMMARIES_ZH: dict[str, str] = {
     "cmo": "市场方向、品牌与给创意团队的内容 brief",
     "web3": "离线链上地址/协议审查 — 不持密钥、不签名、不转账",
     "caio": "全组织的 AI 模型策略、配额与用量成本",
+    "design": "仅设计的 UX/UI：设计简报、用户流程、设计系统 token、页面规格、WCAG 2.2 AA 审查、设计评审与交接给 CTO — 不写代码、不部署、不审批",
 }
 
 _SUITABLE_EN: dict[str, str] = {
@@ -134,6 +139,7 @@ _SUITABLE_EN: dict[str, str] = {
     "cmo": "Marketing teams needing brand direction and ready-to-produce briefs",
     "web3": "Digital-asset custodians reviewing risk before acting",
     "caio": "AI operators controlling model quotas and costs",
+    "design": "UX/UI designers and developers who need verifiable design specs",
 }
 
 _SUITABLE_ZH: dict[str, str] = {
@@ -150,6 +156,7 @@ _SUITABLE_ZH: dict[str, str] = {
     "cmo": "需要品牌方向和可直接制作 brief 的营销团队",
     "web3": "行动前审查风险的数字资产管理者",
     "caio": "管理模型配额与成本的 AI 运营者",
+    "design": "需要可核查设计规范的 UX/UI 设计师与开发者",
 }
 
 _SUMMARIES_BY_LOCALE: dict[str, dict[str, str]] = {

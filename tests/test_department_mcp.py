@@ -49,6 +49,8 @@ def test_roster_comes_from_agent_soul_files() -> None:
 def test_dedicated_modules_are_named_not_guessed() -> None:
     assert profile_data.module_for("15-content-creator") == "content-creator"
     assert profile_data.module_for("13-legal") == "legal"
+    assert profile_data.module_for("08-design") == "design"  # ADR-049
+    assert profile_data.module_for("09-ui-designer") == "design"  # ADR-049
     assert profile_data.module_for("18-psychology") is None
 
 
@@ -59,7 +61,7 @@ def test_department_list_returns_the_org_model() -> None:
     payload = _payload(department_mcp.department_list())
     assert payload["status"] == "ok"
     assert payload["model"].startswith("1 MCP = 1 department")
-    assert payload["count"] == {"operational": 9, "planned": 2}
+    assert payload["count"] == {"operational": 10, "planned": 2}
 
     operational = {item["id"]: item for item in payload["operational"]}
     assert set(operational) == {
@@ -72,9 +74,12 @@ def test_department_list_returns_the_org_model() -> None:
         "cmo",
         "web3",
         "caio",
+        "design",
     }
     assert operational["cto"]["mcp"] == "cto"
-    assert len(operational["cto"]["functions"]) == 7
+    assert len(operational["cto"]["functions"]) == 5
+    assert operational["design"]["mcp"] == "design"
+    assert len(operational["design"]["functions"]) == 1
     assert operational["coo"]["functions"][0]["profile"] == "04-orchestrator"
     assert all(item["mcp"] for item in payload["operational"])
     assert all(item["mcp"] is None for item in payload["planned"])

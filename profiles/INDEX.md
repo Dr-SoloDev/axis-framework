@@ -1,10 +1,10 @@
 # AXIS — Profile Index (Powered by SoloCorp OS Architecture)
 
 > ⚠️ **Org model (2026-11-30, ADR-041):** a *department* is a unit that owns an MCP.
-> Today that is **9 operational departments** per `config/departments.json` (CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO). Everything below is a **role/identity record**;
-> `05-architect`, `07-engineering`, `08-design`, `09-ui-designer`, `10-qa`, `16-neteng`, `17-cybersec`
-> are **functions inside CTO**, not separate departments. Source of truth:
-> [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md).
+> Today that is **10 operational departments** per `config/departments.json` (CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO · Design). Everything below is a **role/identity record**;
+> `05-architect`, `07-engineering`, `10-qa`, `16-neteng`, `17-cybersec`
+> are **functions inside CTO**, not separate departments. `08-design` + `09-ui-designer` are the **Design** department (own MCP `design`, ADR-049, 2026-12-28). Source of truth:
+> [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md) + [`ADR-049`](../decisions/ADR-049-design-department-2026-12-28.md).
 > If this file and the map disagree, the map wins.
 
 > Master index of all profiles in AXIS.
@@ -66,8 +66,8 @@
 | `05-architect` | **Architect** | [พี่ทรงศักดิ์ (Songsak)](05-architect/01-head-of-architect.md) | Central Bus, Routing, Monitoring | Active |
 | `06-product` | **Product** | [โปรดัค](06-product/SOUL.md) | Feature Roadmap, PRD, Delivery | Active |
 | `07-engineering` | **Engineering** | [ช่างฟูล](07-engineering/SOUL.md) | Backend, Frontend, Architecture | Active |
-| `08-design` | **Design** | [ครีเอท](08-design/SOUL.md) | UX Research, Brand Visual | Active |
-| `09-ui-designer` | **UI Designer** | [UI-Designer](09-ui-designer/SOUL.md) | Interface, Component Library | Active |
+| `08-design` | **Design** | [ครีเอท](08-design/SOUL.md) | UX Research, Brand Visual | 🟢 Operational — MCP `design` (head), D1–D4 |
+| `09-ui-designer` | **UI Designer** | [UI-Designer](09-ui-designer/SOUL.md) | Interface, Component Library | 🟢 Operational — function under Design, MCP `design` |
 | `10-qa` | **QA** | [QA-ทีม](10-qa/SOUL.md) | Testing, Quality, Evidence | Active |
 | `11-sales` | **Sales** | [เซลส์](11-sales/SOUL.md) | B2B Deal Strategy, Pipeline | 🟡 Planned — no MCP |
 | `12-support` | **Support** | [ซัพพอร์ต](12-support/SOUL.md) | Customer Success, Analytics | 🟡 Planned — no MCP |

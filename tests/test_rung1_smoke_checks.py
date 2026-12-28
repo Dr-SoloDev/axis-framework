@@ -56,6 +56,7 @@ def _payload(
             "cmo",
             "web3",
             "caio",
+            "design",
         ][:listed]
     )
     return {

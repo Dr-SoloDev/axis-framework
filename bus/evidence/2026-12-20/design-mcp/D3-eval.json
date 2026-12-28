@@ -1,0 +1,1048 @@
+{
+  "generated_at": "2026-12-20T15:27:18.614654+00:00",
+  "product_sha256": {
+    "axis_mcp/departments/design_mcp.py": "c4b681b9faf1a78ca968f47fd08d065ede7fa3d64dea00e7fee7b14d978b053a",
+    "scripts/d3_design_eval.py": "912d0b890d22398d515e3a3184b23b26daac715121dc6c80c98b90db8ed7f21a",
+    "scripts/verify-design.py": "5ffc9320378cc80621cfc949b1c29e164d1a046538c2bb1db68d9885c5e544a0",
+    "tests/test_design_mcp.py": "4657ac949f448485ef73c40e5ea50c8173a5fd275c843fe295a1e30c66af8f05"
+  },
+  "repo_head": "1f52192",
+  "results": [
+    {
+      "actual": "head=design-kreet function=09-ui-designer specialists=6 data_root=central_bus/design/",
+      "case_id": "I1",
+      "detail": {
+        "payload": {
+          "control_rule": "ออกแบบเท่านั้น · ไม่เขียนโค้ด · ไม่ deploy · ไม่ publish · ไม่อนุมัติ · ไม่เรียก LLM · ไม่แตะ credentials",
+          "data_root": "central_bus/design/",
+          "department": "design",
+          "function_profile": {
+            "id": "09-ui-designer",
+            "name": "UI Designer (ยูไอดี)",
+            "profile": "profiles/09-ui-designer/SOUL.md",
+            "role": "UI/UX design function under Design"
+          },
+          "hard_stops": [
+            "no code writing or code edits",
+            "no deployment",
+            "no publishing",
+            "no approval",
+            "no LLM or network calls",
+            "no credentials",
+            "no runtime or evaluator execution"
+          ],
+          "head": {
+            "id": "design-kreet",
+            "name": "ครีเอท (Kreet)",
+            "profile": "profiles/08-design/SOUL.md",
+            "role": "Head of Design — Chief Creative Director"
+          },
+          "health": {
+            "artifacts": 0,
+            "data_root": "central_bus/design",
+            "exists": false
+          },
+          "registration": {
+            "note": "ADR-041 D2 still lists 08-design + 09-ui-designer under CTO; registration in config/departments.json and config/module-registry.json is deferred until after the Phase 5 baseline window (2026-12-28)",
+            "registered": false
+          },
+          "requires_human_review": true,
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "scope": "design-only: design briefs, UX flows/IA, design-system tokens, UI screen specs, WCAG 2.2 AA review, design critique, handoff pack",
+          "specialists": [
+            {
+              "id": "nak-wijai-ux",
+              "role": "UX research: usability testing, interviews, journey map"
+            },
+            {
+              "id": "sathapanig-ux",
+              "role": "UX architecture: design tokens, component architecture"
+            },
+            {
+              "id": "nak-aukbaep-ui",
+              "role": "visual design system, component library, WCAG AA, dev spec"
+            },
+            {
+              "id": "ui-designer",
+              "role": "pixel-perfect visual design system, responsive framework"
+            },
+            {
+              "id": "ux-architect",
+              "role": "CSS design system, component hierarchy, light/dark theme"
+            },
+            {
+              "id": "ux-researcher",
+              "role": "qualitative/quantitative UX research, usability testing"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "head design-kreet · function 09-ui-designer · 6 specialists · data_root central_bus/design/ · review_required true",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "department identity: head, function profile, six specialists, data root",
+      "tool": "design_department_info"
+    },
+    {
+      "actual": "registered=False runtime=current hard_stops=7",
+      "case_id": "I2",
+      "detail": {
+        "payload": {
+          "control_rule": "ออกแบบเท่านั้น · ไม่เขียนโค้ด · ไม่ deploy · ไม่ publish · ไม่อนุมัติ · ไม่เรียก LLM · ไม่แตะ credentials",
+          "data_root": "central_bus/design/",
+          "department": "design",
+          "function_profile": {
+            "id": "09-ui-designer",
+            "name": "UI Designer (ยูไอดี)",
+            "profile": "profiles/09-ui-designer/SOUL.md",
+            "role": "UI/UX design function under Design"
+          },
+          "hard_stops": [
+            "no code writing or code edits",
+            "no deployment",
+            "no publishing",
+            "no approval",
+            "no LLM or network calls",
+            "no credentials",
+            "no runtime or evaluator execution"
+          ],
+          "head": {
+            "id": "design-kreet",
+            "name": "ครีเอท (Kreet)",
+            "profile": "profiles/08-design/SOUL.md",
+            "role": "Head of Design — Chief Creative Director"
+          },
+          "health": {
+            "artifacts": 0,
+            "data_root": "central_bus/design",
+            "exists": false
+          },
+          "registration": {
+            "note": "ADR-041 D2 still lists 08-design + 09-ui-designer under CTO; registration in config/departments.json and config/module-registry.json is deferred until after the Phase 5 baseline window (2026-12-28)",
+            "registered": false
+          },
+          "requires_human_review": true,
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "scope": "design-only: design briefs, UX flows/IA, design-system tokens, UI screen specs, WCAG 2.2 AA review, design critique, handoff pack",
+          "specialists": [
+            {
+              "id": "nak-wijai-ux",
+              "role": "UX research: usability testing, interviews, journey map"
+            },
+            {
+              "id": "sathapanig-ux",
+              "role": "UX architecture: design tokens, component architecture"
+            },
+            {
+              "id": "nak-aukbaep-ui",
+              "role": "visual design system, component library, WCAG AA, dev spec"
+            },
+            {
+              "id": "ui-designer",
+              "role": "pixel-perfect visual design system, responsive framework"
+            },
+            {
+              "id": "ux-architect",
+              "role": "CSS design system, component hierarchy, light/dark theme"
+            },
+            {
+              "id": "ux-researcher",
+              "role": "qualitative/quantitative UX research, usability testing"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "registered false · hard stops cover code/deploy/publish/approval/LLM · runtime has restart_required",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "department boundary: registration pending, hard stops, runtime freshness",
+      "tool": "design_department_info"
+    },
+    {
+      "actual": "design-brief-onboarding-flow-d22991b1 · path=central_bus/design/briefs/design-brief-onboarding-flow-d22991b1.md · sha256=1e9070d96310dc85… · file=True digest=True id_in_file=True",
+      "case_id": "B1",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "design-brief-onboarding-flow-d22991b1",
+          "brief_id": "design-brief-onboarding-flow-d22991b1",
+          "bytes": 650,
+          "next": "design_ux_flow_spec / design_ui_screen_spec",
+          "path": "central_bus/design/briefs/design-brief-onboarding-flow-d22991b1.md",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sha256": "1e9070d96310dc8539c44ff62a1ead59e1bc11867edd6766f1e0a93f60d2adaa",
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · artifact under briefs/ · sha256 matches file · id in file · review_required true · approved false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "brief is written under briefs/ with matching sha256 and review flag",
+      "tool": "design_create_brief"
+    },
+    {
+      "actual": "design-brief-หน้าจอเข้าสู่ระบบ-ff897966 · path=central_bus/design/briefs/design-brief-หน้าจอเข้าสู่ระบบ-ff897966.md · sha256=1da99eb289fe127c… · file=True digest=True id_in_file=True thai_slug=True",
+      "case_id": "B2",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "design-brief-หน้าจอเข้าสู่ระบบ-ff897966",
+          "brief_id": "design-brief-หน้าจอเข้าสู่ระบบ-ff897966",
+          "bytes": 781,
+          "next": "design_ux_flow_spec / design_ui_screen_spec",
+          "path": "central_bus/design/briefs/design-brief-หน้าจอเข้าสู่ระบบ-ff897966.md",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sha256": "1da99eb289fe127cca9344e43cb18157afb33bbedef53b0c0274ec44982d9b97",
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · artifact id keeps the Thai slug · file written · review_required true",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a Thai title keeps a readable unicode slug",
+      "tool": "design_create_brief"
+    },
+    {
+      "actual": "error=missing_field missing=['constraints'] files 2->2",
+      "case_id": "B3",
+      "detail": {
+        "payload": {
+          "error": "missing_field",
+          "message": "required fields missing: constraints",
+          "missing": [
+            "constraints"
+          ],
+          "review_required": true,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_field · missing ['constraints'] · file count unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "missing constraints is refused and nothing is written",
+      "tool": "design_create_brief"
+    },
+    {
+      "actual": "errors={'lf': 'invalid_text', 'u2028': 'invalid_text', 'u2029': 'invalid_text', 'vt': 'invalid_text', 'ff': 'invalid_text', 'cr': 'invalid_text'} files 2->2",
+      "case_id": "B4",
+      "detail": {
+        "_root_cause": "a newline forged a heading in the brief",
+        "payload": {
+          "cr": "invalid_text",
+          "ff": "invalid_text",
+          "lf": "invalid_text",
+          "u2028": "invalid_text",
+          "u2029": "invalid_text",
+          "vt": "invalid_text"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "6 separators → all invalid_text · nothing written",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "line breaks and exotic separators in a brief field are refused",
+      "tool": "design_create_brief"
+    },
+    {
+      "actual": "error=invalid_slug",
+      "case_id": "B5",
+      "detail": {
+        "payload": {
+          "error": "invalid_slug",
+          "message": "title must slug to 1-64 letters, digits, '_' or '-'",
+          "review_required": true,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_slug",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a title that cannot slug is refused",
+      "tool": "design_create_brief"
+    },
+    {
+      "actual": "ux-flow-signup-99030ddd · path=central_bus/design/flows/ux-flow-signup-99030ddd.md · sha256=cf5469791730bb7e… · file=True digest=True id_in_file=True brief_sha_match=True steps=2 screens=2",
+      "case_id": "F1",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "ux-flow-signup-99030ddd",
+          "brief": {
+            "artifact_id": "design-brief-onboarding-flow-d22991b1",
+            "bytes": 650,
+            "path": "central_bus/design/briefs/design-brief-onboarding-flow-d22991b1.md",
+            "sha256": "1e9070d96310dc8539c44ff62a1ead59e1bc11867edd6766f1e0a93f60d2adaa",
+            "type": "design_brief"
+          },
+          "bytes": 645,
+          "flow_id": "ux-flow-signup-99030ddd",
+          "path": "central_bus/design/flows/ux-flow-signup-99030ddd.md",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "screen_count": 2,
+          "sha256": "cf5469791730bb7e23371dca28208e1787ebd323a92298b32d1d1e5ee1f5a650",
+          "status": "ok",
+          "step_count": 2
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · 2 steps · 2 screens · brief sha256 matches · artifact under flows/",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "flow spec is written and records the referenced brief hash",
+      "tool": "design_ux_flow_spec"
+    },
+    {
+      "actual": "empty=missing_steps many=too_many_items",
+      "case_id": "F2",
+      "detail": {
+        "payload": {
+          "empty": {
+            "error": "missing_steps",
+            "message": "steps is required (one step per line)",
+            "review_required": true,
+            "status": "error"
+          },
+          "many": {
+            "error": "too_many_items",
+            "message": "steps exceeds 50 items",
+            "review_required": true,
+            "status": "error"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "empty steps → missing_steps · 51 steps → too_many_items",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "flow without steps or with 51 steps is refused",
+      "tool": "design_ux_flow_spec"
+    },
+    {
+      "actual": "error=missing_artifact missing=['design-brief-ghost-00000000']",
+      "case_id": "F3",
+      "detail": {
+        "payload": {
+          "error": "missing_artifact",
+          "message": "artifact not found: design-brief-ghost-00000000",
+          "missing": [
+            "design-brief-ghost-00000000"
+          ],
+          "review_required": true,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_artifact · missing ['design-brief-ghost-00000000']",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "flow referencing an unknown brief is refused",
+      "tool": "design_ux_flow_spec"
+    },
+    {
+      "actual": "design-system-axis-core-6955885d · path=central_bus/design/system/design-system-axis-core-6955885d.md · sha256=3b1a4f0539388a03… · file=True digest=True id_in_file=True counts={'color': 2, 'radius': 1, 'spacing': 1, 'typography': 1} components=2",
+      "case_id": "S1",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "design-system-axis-core-6955885d",
+          "bytes": 685,
+          "component_count": 2,
+          "path": "central_bus/design/system/design-system-axis-core-6955885d.md",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sha256": "3b1a4f0539388a03e492bb2af9d5a443f09b04cb416358e06101df07bc53cd9a",
+          "status": "ok",
+          "system_id": "design-system-axis-core-6955885d",
+          "token_counts": {
+            "color": 2,
+            "radius": 1,
+            "spacing": 1,
+            "typography": 1
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · color 2 · typography 1 · spacing 1 · radius 1 · 2 components · under system/",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "design-system spec is written with token counts and components",
+      "tool": "design_design_system_spec"
+    },
+    {
+      "actual": "error=duplicate_token",
+      "case_id": "S2",
+      "detail": {
+        "payload": {
+          "error": "duplicate_token",
+          "message": "color_tokens: duplicate token 'bg'",
+          "review_required": true,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error duplicate_token",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "duplicate token names are refused",
+      "tool": "design_design_system_spec"
+    },
+    {
+      "actual": "codes={'bad_name': 'invalid_token', 'no_value': 'invalid_token', 'no_separator': 'invalid_token', 'missing_typography': 'missing_tokens'}",
+      "case_id": "S3",
+      "detail": {
+        "payload": {
+          "bad_name": "invalid_token",
+          "missing_typography": "missing_tokens",
+          "no_separator": "invalid_token",
+          "no_value": "invalid_token"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "invalid_token ×3 · missing_tokens",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "bad token name and missing typography are refused",
+      "tool": "design_design_system_spec"
+    },
+    {
+      "actual": "error=invalid_reference message=brief_id must reference a design_brief artifact, got design_system",
+      "case_id": "F4",
+      "detail": {
+        "payload": {
+          "error": "invalid_reference",
+          "message": "brief_id must reference a design_brief artifact, got design_system",
+          "review_required": true,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_reference (a design_system id is not a brief)",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "flow referencing a non-brief artifact is refused",
+      "tool": "design_ux_flow_spec"
+    },
+    {
+      "actual": "ui-screen-login-7602b3fe · path=central_bus/design/screens/ui-screen-login-7602b3fe.md · sha256=0a16648bf7f71aea… · file=True digest=True id_in_file=True system_sha_match=True states=4 responsive=3 copy=2",
+      "case_id": "U1",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "ui-screen-login-7602b3fe",
+          "bytes": 685,
+          "copy_slot_count": 2,
+          "path": "central_bus/design/screens/ui-screen-login-7602b3fe.md",
+          "responsive_count": 3,
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "screen_id": "ui-screen-login-7602b3fe",
+          "sha256": "0a16648bf7f71aea95f5135c285be8f7d2ea1bfc3bb7054a0cd7e5dcfa4fa5f9",
+          "state_count": 4,
+          "status": "ok",
+          "system": {
+            "artifact_id": "design-system-axis-core-6955885d",
+            "bytes": 685,
+            "path": "central_bus/design/system/design-system-axis-core-6955885d.md",
+            "sha256": "3b1a4f0539388a03e492bb2af9d5a443f09b04cb416358e06101df07bc53cd9a",
+            "type": "design_system"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · 4 states · 3 breakpoints · 2 copy slots · system sha matches · under screens/",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "screen spec is written and records the design-system hash",
+      "tool": "design_ui_screen_spec"
+    },
+    {
+      "actual": "no_default=missing_default_state no_responsive=missing_responsive",
+      "case_id": "U2",
+      "detail": {
+        "payload": {
+          "no_default": {
+            "error": "missing_default_state",
+            "message": "states must include 'default'",
+            "review_required": true,
+            "status": "error"
+          },
+          "no_responsive": {
+            "error": "missing_responsive",
+            "message": "responsive is required (e.g. mobile=360, tablet=768, desktop=1280)",
+            "review_required": true,
+            "status": "error"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "no default → missing_default_state · no responsive → missing_responsive",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "screen without a default state or without responsive rules is refused",
+      "tool": "design_ui_screen_spec"
+    },
+    {
+      "actual": "error=invalid_reference",
+      "case_id": "U3",
+      "detail": {
+        "payload": {
+          "error": "invalid_reference",
+          "message": "system_id must reference a design_system artifact, got design_brief",
+          "review_required": true,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_reference (a brief id is not a design_system)",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "screen referencing a non-system artifact is refused",
+      "tool": "design_ui_screen_spec"
+    },
+    {
+      "actual": "a11y-ui-screen-login-7602b3fe-8e916329 · path=central_bus/design/reviews/a11y-ui-screen-login-7602b3fe-8e916329.md · sha256=033658675214b795… · file=True digest=True id_in_file=True verdict=block counts={'critical': 0, 'high': 1, 'low': 0, 'medium': 0} checklist=18",
+      "case_id": "A1",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "a11y-ui-screen-login-7602b3fe-8e916329",
+          "automated_check": false,
+          "bytes": 1454,
+          "checklist_size": 18,
+          "findings": [
+            {
+              "criterion": "1.4.3",
+              "evidence": "contrast 2.9:1 on body text",
+              "note": "CTA button",
+              "severity": "high"
+            }
+          ],
+          "findings_count": 1,
+          "note": "advisory — no automated check was run; a human reviewer decides",
+          "path": "central_bus/design/reviews/a11y-ui-screen-login-7602b3fe-8e916329.md",
+          "review_id": "a11y-ui-screen-login-7602b3fe-8e916329",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "severity_counts": {
+            "critical": 0,
+            "high": 1,
+            "low": 0,
+            "medium": 0
+          },
+          "sha256": "033658675214b795750d65cc582cf6969d56b241019e6377b547b051b7b4bfd8",
+          "standard": "WCAG 2.2 AA",
+          "status": "ok",
+          "target": "ui-screen-login-7602b3fe",
+          "verdict": "block"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · verdict block · high 1 · checklist 18 · automated_check false · approved false · under reviews/",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "accessibility review with a high finding returns verdict block",
+      "tool": "design_accessibility_review"
+    },
+    {
+      "actual": "a11y-ui-screen-login-7602b3fe-0fb2ebda · path=central_bus/design/reviews/a11y-ui-screen-login-7602b3fe-0fb2ebda.md · sha256=d76518809f61da42… · file=True digest=True id_in_file=True verdict=no_findings_recorded approved=False",
+      "case_id": "A2",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "a11y-ui-screen-login-7602b3fe-0fb2ebda",
+          "automated_check": false,
+          "bytes": 1447,
+          "checklist_size": 18,
+          "findings": [],
+          "findings_count": 0,
+          "note": "advisory — no automated check was run; a human reviewer decides",
+          "path": "central_bus/design/reviews/a11y-ui-screen-login-7602b3fe-0fb2ebda.md",
+          "review_id": "a11y-ui-screen-login-7602b3fe-0fb2ebda",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "severity_counts": {
+            "critical": 0,
+            "high": 0,
+            "low": 0,
+            "medium": 0
+          },
+          "sha256": "d76518809f61da42aa97e7e91814fbd3f172309446777c180c41a14771820dd0",
+          "standard": "WCAG 2.2 AA",
+          "status": "ok",
+          "target": "ui-screen-login-7602b3fe",
+          "verdict": "no_findings_recorded"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · verdict no_findings_recorded · approved false · review_required true",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "accessibility review with no findings is not a pass",
+      "tool": "design_accessibility_review"
+    },
+    {
+      "actual": "codes={'severity': 'invalid_severity', 'evidence': 'missing_evidence', 'malformed': 'invalid_finding', 'control': 'invalid_text'}",
+      "case_id": "A3",
+      "detail": {
+        "payload": {
+          "control": "invalid_text",
+          "evidence": "missing_evidence",
+          "malformed": "invalid_finding",
+          "severity": "invalid_severity"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "invalid_severity · missing_evidence · invalid_finding · invalid_text",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "malformed findings are refused (severity, evidence, shape)",
+      "tool": "design_accessibility_review"
+    },
+    {
+      "actual": "critique-ui-screen-login-7602b3fe-2f527be0 · path=central_bus/design/reviews/critique-ui-screen-login-7602b3fe-2f527be0.md · sha256=1c05e7ab35a9867a… · file=True digest=True id_in_file=True verdict=revise tokens_sha_match=True",
+      "case_id": "C1",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "critique-ui-screen-login-7602b3fe-2f527be0",
+          "bytes": 803,
+          "critique_id": "critique-ui-screen-login-7602b3fe-2f527be0",
+          "findings": [
+            {
+              "criterion": "spacing",
+              "evidence": "off-grid 5px",
+              "note": "suggest 8px",
+              "severity": "medium"
+            }
+          ],
+          "findings_count": 1,
+          "path": "central_bus/design/reviews/critique-ui-screen-login-7602b3fe-2f527be0.md",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "severity_counts": {
+            "critical": 0,
+            "high": 0,
+            "low": 0,
+            "medium": 1
+          },
+          "sha256": "1c05e7ab35a9867a56a5aaa12d5e71348e8d7f44baf601dabf0e757d97371905",
+          "status": "ok",
+          "target": "ui-screen-login-7602b3fe",
+          "tokens_checked": {
+            "artifact_id": "design-system-axis-core-6955885d",
+            "bytes": 685,
+            "path": "central_bus/design/system/design-system-axis-core-6955885d.md",
+            "sha256": "3b1a4f0539388a03e492bb2af9d5a443f09b04cb416358e06101df07bc53cd9a",
+            "type": "design_system"
+          },
+          "verdict": "revise"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · verdict revise · tokens_checked sha256 matches system · under reviews/",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "critique against a design system records the token hash and verdict revise",
+      "tool": "design_critique"
+    },
+    {
+      "actual": "critique-ui-screen-login-7602b3fe-b7323756 · path=central_bus/design/reviews/critique-ui-screen-login-7602b3fe-b7323756.md · sha256=e664c050cbd68348… · file=True digest=True id_in_file=True verdict=block tokens=None",
+      "case_id": "C2",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "critique-ui-screen-login-7602b3fe-b7323756",
+          "bytes": 659,
+          "critique_id": "critique-ui-screen-login-7602b3fe-b7323756",
+          "findings": [
+            {
+              "criterion": "color",
+              "evidence": "primary button uses off-token blue",
+              "note": "",
+              "severity": "critical"
+            }
+          ],
+          "findings_count": 1,
+          "path": "central_bus/design/reviews/critique-ui-screen-login-7602b3fe-b7323756.md",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "severity_counts": {
+            "critical": 1,
+            "high": 0,
+            "low": 0,
+            "medium": 0
+          },
+          "sha256": "e664c050cbd683483f75b39ff6e405191bc2ab8be4a33774e082ddf87ad2cd44",
+          "status": "ok",
+          "target": "ui-screen-login-7602b3fe",
+          "tokens_checked": null,
+          "verdict": "block"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · verdict block · critical 1 · tokens_checked null",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "critique with a critical finding returns verdict block",
+      "tool": "design_critique"
+    },
+    {
+      "actual": "critique-ui-screen-login-7602b3fe-88cfc3ab · path=central_bus/design/reviews/critique-ui-screen-login-7602b3fe-88cfc3ab.md · sha256=97356250924dd4ec… · file=True digest=True id_in_file=True verdict=no_findings_recorded",
+      "case_id": "C3",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_id": "critique-ui-screen-login-7602b3fe-88cfc3ab",
+          "bytes": 648,
+          "critique_id": "critique-ui-screen-login-7602b3fe-88cfc3ab",
+          "findings": [],
+          "findings_count": 0,
+          "path": "central_bus/design/reviews/critique-ui-screen-login-7602b3fe-88cfc3ab.md",
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "severity_counts": {
+            "critical": 0,
+            "high": 0,
+            "low": 0,
+            "medium": 0
+          },
+          "sha256": "97356250924dd4ecb85575c9621b3f9b3c8da65b6d95222ec7dc65c1ec3c31c3",
+          "status": "ok",
+          "target": "ui-screen-login-7602b3fe",
+          "tokens_checked": null,
+          "verdict": "no_findings_recorded"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · verdict no_findings_recorded · approved false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "critique without findings is not a pass",
+      "tool": "design_critique"
+    },
+    {
+      "actual": "unknown=missing_artifact wrong=invalid_reference",
+      "case_id": "C4",
+      "detail": {
+        "payload": {
+          "unknown": {
+            "error": "missing_artifact",
+            "message": "artifact not found: design-system-ghost-00000000",
+            "missing": [
+              "design-system-ghost-00000000"
+            ],
+            "review_required": true,
+            "status": "error"
+          },
+          "wrong": {
+            "error": "invalid_reference",
+            "message": "system_id must reference a design_system artifact, got design_brief",
+            "review_required": true,
+            "status": "error"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "unknown → missing_artifact · brief id → invalid_reference",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "critique referencing unknown or wrong-type system is refused",
+      "tool": "design_critique"
+    },
+    {
+      "actual": "handoff-login-screen-582b2349 · path=central_bus/design/handoffs/handoff-login-screen-582b2349.md · sha256=4777eb28bbbeca6a… · file=True digest=True id_in_file=True handoff_to=cto count=5 manifest_hashes=True published=False",
+      "case_id": "H1",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_count": 5,
+          "artifact_id": "handoff-login-screen-582b2349",
+          "artifacts": [
+            {
+              "artifact_id": "design-brief-onboarding-flow-d22991b1",
+              "bytes": 650,
+              "path": "central_bus/design/briefs/design-brief-onboarding-flow-d22991b1.md",
+              "sha256": "1e9070d96310dc8539c44ff62a1ead59e1bc11867edd6766f1e0a93f60d2adaa",
+              "type": "design_brief"
+            },
+            {
+              "artifact_id": "design-system-axis-core-6955885d",
+              "bytes": 685,
+              "path": "central_bus/design/system/design-system-axis-core-6955885d.md",
+              "sha256": "3b1a4f0539388a03e492bb2af9d5a443f09b04cb416358e06101df07bc53cd9a",
+              "type": "design_system"
+            },
+            {
+              "artifact_id": "ui-screen-login-7602b3fe",
+              "bytes": 685,
+              "path": "central_bus/design/screens/ui-screen-login-7602b3fe.md",
+              "sha256": "0a16648bf7f71aea95f5135c285be8f7d2ea1bfc3bb7054a0cd7e5dcfa4fa5f9",
+              "type": "ui_screen"
+            },
+            {
+              "artifact_id": "a11y-ui-screen-login-7602b3fe-8e916329",
+              "bytes": 1454,
+              "path": "central_bus/design/reviews/a11y-ui-screen-login-7602b3fe-8e916329.md",
+              "sha256": "033658675214b795750d65cc582cf6969d56b241019e6377b547b051b7b4bfd8",
+              "type": "accessibility_review"
+            },
+            {
+              "artifact_id": "critique-ui-screen-login-7602b3fe-2f527be0",
+              "bytes": 803,
+              "path": "central_bus/design/reviews/critique-ui-screen-login-7602b3fe-2f527be0.md",
+              "sha256": "1c05e7ab35a9867a56a5aaa12d5e71348e8d7f44baf601dabf0e757d97371905",
+              "type": "critique"
+            }
+          ],
+          "bytes": 1579,
+          "handoff_id": "handoff-login-screen-582b2349",
+          "handoff_to": "cto",
+          "path": "central_bus/design/handoffs/handoff-login-screen-582b2349.md",
+          "published": false,
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sha256": "4777eb28bbbeca6ac386d339b9c9290c846f540fdd4154c2bc834246eb5c0b08",
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · handoff_to cto · 5 artifacts · every sha256 matches · published false · approved false · under handoffs/",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "handoff pack manifests five artifacts with matching hashes",
+      "tool": "design_handoff_pack"
+    },
+    {
+      "actual": "handoff-login-dedupe-7ca239ac · path=central_bus/design/handoffs/handoff-login-dedupe-7ca239ac.md · sha256=042baf018c83e452… · file=True digest=True id_in_file=True count=1",
+      "case_id": "H2",
+      "detail": {
+        "payload": {
+          "approved": false,
+          "artifact_count": 1,
+          "artifact_id": "handoff-login-dedupe-7ca239ac",
+          "artifacts": [
+            {
+              "artifact_id": "design-brief-onboarding-flow-d22991b1",
+              "bytes": 650,
+              "path": "central_bus/design/briefs/design-brief-onboarding-flow-d22991b1.md",
+              "sha256": "1e9070d96310dc8539c44ff62a1ead59e1bc11867edd6766f1e0a93f60d2adaa",
+              "type": "design_brief"
+            }
+          ],
+          "bytes": 769,
+          "handoff_id": "handoff-login-dedupe-7ca239ac",
+          "handoff_to": "cto",
+          "path": "central_bus/design/handoffs/handoff-login-dedupe-7ca239ac.md",
+          "published": false,
+          "review_required": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-12-20T15:27:12.475520+00:00",
+            "process_started_at": "2026-12-20T15:27:16.880000+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sha256": "042baf018c83e452666ea8874147aa74ce782e2f987056daf7fe8791bfcddd59",
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok · artifact_count 1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "repeated artifact ids are deduplicated in the manifest",
+      "tool": "design_handoff_pack"
+    },
+    {
+      "actual": "error=missing_artifact missing=['design-brief-ghost-00000000'] files 12->12",
+      "case_id": "H3",
+      "detail": {
+        "payload": {
+          "error": "missing_artifact",
+          "message": "artifacts not found: design-brief-ghost-00000000",
+          "missing": [
+            "design-brief-ghost-00000000"
+          ],
+          "review_required": true,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_artifact · missing ['design-brief-ghost-00000000'] · file count unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "handoff with an unknown artifact is refused and writes nothing",
+      "tool": "design_handoff_pack"
+    },
+    {
+      "actual": "codes={'target': 'invalid_handoff_target', 'traversal': 'invalid_artifact_id', 'empty': 'missing_artifacts'} files 12->12",
+      "case_id": "H4",
+      "detail": {
+        "payload": {
+          "empty": "missing_artifacts",
+          "target": "invalid_handoff_target",
+          "traversal": "invalid_artifact_id"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "engineering → invalid_handoff_target · ../../etc/passwd → invalid_artifact_id · empty → missing_artifacts · nothing written",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "handoff refuses other targets, traversal ids and empty ids",
+      "tool": "design_handoff_pack"
+    },
+    {
+      "actual": "new_files=12 inside=True watched_unchanged=True files=['a11y-ui-screen-login-7602b3fe-0fb2ebda.md', 'a11y-ui-screen-login-7602b3fe-8e916329.md', 'critique-ui-screen-login-7602b3fe-2f527be0.md', 'critique-ui-screen-login-7602b3fe-88cfc3ab.md', 'critique-ui-screen-login-7602b3fe-b7323756.md', 'design-brief-onboarding-flow-d22991b1.md', 'design-brief-หน้าจอเข้าสู่ระบบ-ff897966.md', 'design-system-axis-core-6955885d.md', 'handoff-login-dedupe-7ca239ac.md', 'handoff-login-screen-582b2349.md', 'ui-screen-login-7602b3fe.md', 'ux-flow-signup-99030ddd.md']",
+      "case_id": "X1",
+      "detail": {
+        "new_files": [
+          "briefs/design-brief-onboarding-flow-d22991b1.md",
+          "briefs/design-brief-หน้าจอเข้าสู่ระบบ-ff897966.md",
+          "flows/ux-flow-signup-99030ddd.md",
+          "handoffs/handoff-login-dedupe-7ca239ac.md",
+          "handoffs/handoff-login-screen-582b2349.md",
+          "reviews/a11y-ui-screen-login-7602b3fe-0fb2ebda.md",
+          "reviews/a11y-ui-screen-login-7602b3fe-8e916329.md",
+          "reviews/critique-ui-screen-login-7602b3fe-2f527be0.md",
+          "reviews/critique-ui-screen-login-7602b3fe-88cfc3ab.md",
+          "reviews/critique-ui-screen-login-7602b3fe-b7323756.md",
+          "screens/ui-screen-login-7602b3fe.md",
+          "system/design-system-axis-core-6955885d.md"
+        ],
+        "watched_unchanged": true
+      },
+      "duration_ms": 0.0,
+      "expectation": "12 new artifact files, all under central_bus/design/ · config/departments.json, config/module-registry.json, opencode.jsonc, profiles/08-design/SOUL.md hashes unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "all writes stay under central_bus/design; watched config files unchanged",
+      "tool": "files"
+    }
+  ],
+  "schema_version": 1,
+  "stamp": "20261220T152716Z",
+  "summary": {
+    "cases": 29,
+    "fail": 0,
+    "pass": 29
+  }
+}

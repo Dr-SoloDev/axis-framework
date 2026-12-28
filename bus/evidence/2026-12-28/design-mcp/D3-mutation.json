@@ -1,0 +1,97 @@
+{
+  "generated_at": "2026-12-28T00:36:09.911553+00:00",
+  "mutations": [
+    {
+      "defect": "a missing brief field is accepted",
+      "flip": [
+        "B3"
+      ],
+      "id": "M1",
+      "observed": {
+        "B3": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.964
+    },
+    {
+      "defect": "a newline in a field is accepted again",
+      "flip": [
+        "B4"
+      ],
+      "id": "M2",
+      "observed": {
+        "B4": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.964
+    },
+    {
+      "defect": "a high finding no longer blocks",
+      "flip": [
+        "A1",
+        "C2"
+      ],
+      "id": "M3",
+      "observed": {
+        "A1": "FAIL",
+        "C2": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 1.0
+    },
+    {
+      "defect": "any handoff target is accepted",
+      "flip": [
+        "H4"
+      ],
+      "id": "M4",
+      "observed": {
+        "H4": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.964
+    },
+    {
+      "defect": "duplicate token names are accepted",
+      "flip": [
+        "S2"
+      ],
+      "id": "M5",
+      "observed": {
+        "S2": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.964
+    },
+    {
+      "defect": "a screen without a default state is accepted",
+      "flip": [
+        "U2"
+      ],
+      "id": "M6",
+      "observed": {
+        "U2": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.964
+    },
+    {
+      "defect": "a finding without evidence is accepted",
+      "flip": [
+        "A3"
+      ],
+      "id": "M7",
+      "observed": {
+        "A3": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.964
+    }
+  ],
+  "passed": true,
+  "repo_head": "143df8ca",
+  "restored": true,
+  "schema_version": 1,
+  "source": "axis_mcp/departments/design_mcp.py",
+  "source_sha256": "170cefd16ba1462dd40bd0b74998faf0bcad96da686afdeb05cb4d47dacd254b"
+}

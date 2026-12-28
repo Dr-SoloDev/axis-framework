@@ -35,6 +35,11 @@ Single source of truth: [`config/departments.json`](../../config/departments.jso
 
 ห้ามตั้งแผนกเทคใหม่แยกออกไป (design/UI/neteng/cybersec) เว้นแต่ Owner อนุมัติเป็นวาระใหม่
 
+> **แก้ไข 2026-12-28 (design เท่านั้น):** Owner อนุมัติ (2026-12-20) ให้ `08-design` +
+> `09-ui-designer` ย้ายออกจาก CTO → แผนก **Design** (MCP `design`) — CTO เหลือ 5 function profiles
+> (`05-architect`, `07-engineering`, `10-qa`, `16-neteng`, `17-cybersec`) ดู
+> [`ADR-049`](ADR-049-design-department-2026-12-28.md) ข้ออื่นของ ADR นี้ยังใช้ตามเดิม
+
 ### D3 — ถอด MCP ที่ถูกยุบ
 
 `engineering` และ `qa` ถูกถอดออกจาก `DEFAULT_MODULES` + `config/module-registry.json`

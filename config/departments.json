@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 1,
-    "updated_at": "2026-12-20T12:00:00+00:00",
+    "updated_at": "2026-12-28T00:00:00+00:00",
     "principle": "1 MCP = 1 department. A unit is an operational department only if it owns an MCP module; profiles without an MCP are functions, planned work, or support layers.",
     "decided_by": "Owner (L5) + CEO — session 2026-11-30",
     "adr": "decisions/ADR-041-one-mcp-one-department.md",
@@ -18,14 +18,12 @@
       "function_profiles": [
         "05-architect",
         "07-engineering",
-        "08-design",
-        "09-ui-designer",
         "10-qa",
         "16-neteng",
         "17-cybersec"
       ],
       "certification": "D1–D4 (2026-11-30)",
-      "scope": "งานสร้างทั้งหมด: architecture, backend/frontend, design (UX/UI), QA, network, security — specialist อยู่ใต้หัวหน้า CTO คนเดียว"
+      "scope": "งานสร้างทั้งหมด: architecture, backend/frontend, QA, network, security — specialist อยู่ใต้หัวหน้า CTO คนเดียว (design/UX/UI แยกเป็นแผนก Design ตาม ADR-049)"
     },
     {
       "id": "content-creator",
@@ -110,6 +108,18 @@
       "function_profiles": [],
       "certification": "D1–D4 (2026-12-06, independent checker)",
       "scope": "AI operations: model routing policy, context/quota, usage audit, guarded worker override, AI-health handoff to COO — never touches the app provider config, never guesses a price/limit, always human review"
+    },
+    {
+      "id": "design",
+      "name": "Design",
+      "head": "ครีเอท",
+      "mcp": "design",
+      "head_profile": "08-design",
+      "function_profiles": [
+        "09-ui-designer"
+      ],
+      "certification": "D1–D4 (2026-12-20, independent checker)",
+      "scope": "design-only: design briefs, UX flows/IA, design-system tokens, UI screen specs, WCAG 2.2 AA review, design critique, handoff pack to CTO — never writes code, deploys, publishes, approves, calls an LLM or touches credentials (ADR-049)"
     }
   ],
   "planned": [
