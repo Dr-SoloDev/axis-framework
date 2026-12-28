@@ -152,10 +152,44 @@ def test_department_info_identity_scope_and_health(design) -> None:
     assert data["data_root"] == "central_bus/design/"
     assert data["health"]["exists"] is False
     assert data["health"]["artifacts"] == 0
-    assert data["registration"]["registered"] is False
+    assert data["registration"]["registered"] is True
+    assert data["registration"]["department_entry"] is True
+    assert data["registration"]["module_entry"] is True
+    assert data["registration"]["module_status"] == "disabled"
     assert data["review_required"] is True
     assert data["requires_human_review"] is True
     assert data["runtime"]["status"] in {"current", "stale", "unknown"}
+
+
+def test_registration_reads_the_real_config_at_call_time(
+    design, tmp_path, monkeypatch
+) -> None:
+    """ADR-049: Design is an operational department; the flag is not a snapshot."""
+
+    config = tmp_path / "config"
+    monkeypatch.setenv("SOLOCORP_CONFIG_DIR", str(config))
+    data = _payload(design_mcp.design_department_info())
+    assert data["registration"]["registered"] is False
+    assert data["registration"]["department_entry"] is False
+    assert data["registration"]["module_entry"] is False
+    assert data["registration"]["module_status"] is None
+
+    config.mkdir()
+    (config / "departments.json").write_text(
+        json.dumps({"operational": [{"id": "design", "mcp": "design"}]}),
+        encoding="utf-8",
+    )
+    data = _payload(design_mcp.design_department_info())
+    assert data["registration"]["department_entry"] is True
+    assert data["registration"]["module_entry"] is False
+    assert data["registration"]["registered"] is False
+
+    (config / "module-registry.json").write_text(
+        json.dumps({"design": {"status": "disabled"}}), encoding="utf-8"
+    )
+    data = _payload(design_mcp.design_department_info())
+    assert data["registration"]["registered"] is True
+    assert data["registration"]["module_status"] == "disabled"
 
 
 def test_department_info_health_counts_artifacts(design) -> None:

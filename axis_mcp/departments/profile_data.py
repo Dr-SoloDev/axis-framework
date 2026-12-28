@@ -44,13 +44,15 @@ DEDICATED_MODULES: dict[str, str] = {
     "15-content-creator": "content-creator",
     "06-product": "product",
     "13-legal": "legal",
+    # Design has its own department MCP (ADR-049, 2026-12-28): 08-design is
+    # the head and 09-ui-designer is its function profile.
+    "08-design": "design",
+    "09-ui-designer": "design",
     # Owner 2026-11-30 (ADR-041): every tech function lives inside CTO.
     # The standalone engineering/qa MCPs are retired; these profiles resolve to
     # the cto module so their status is checked against the real owner.
     "05-architect": "cto",
     "07-engineering": "cto",
-    "08-design": "cto",
-    "09-ui-designer": "cto",
     "10-qa": "cto",
     "16-neteng": "cto",
     "17-cybersec": "cto",

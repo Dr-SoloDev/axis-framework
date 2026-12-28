@@ -1,9 +1,9 @@
 # Design MCP — Runbook (D4)
 
 > **เป้าหมาย:** ให้คน/agent อีกคน reproduce Design MCP ได้จาก repo และได้ตัวเลขเดิม:
-> **pytest 36 passed · D2 19/19 · D3 29/29 · mutation 7/7**
+> **pytest 37 passed · D2 19/19 · D3 29/29 · mutation 7/7**
 > **สถานะ:** D4 = เอกสารนี้ + ผลรันของผู้ตรวจอิสระ (§10) — **ผู้ทำ ≠ ผู้ตรวจ**
-> **อ่านคู่กับ:** `bus/evidence/2026-12-20/design-mcp/D1-design-department.md` · `bus/evidence/2026-12-20/design-mcp/D3-design-mcp.md` · ADR-041 · ADR-042 · `rules/06-certification.md`
+> **อ่านคู่กับ:** `bus/evidence/2026-12-20/design-mcp/D1-design-department.md` · `bus/evidence/2026-12-28/design-mcp/D3-design-mcp.md` · ADR-041 · ADR-042 · ADR-049 · `rules/06-certification.md`
 
 ## 1. Purpose + scope
 
@@ -34,7 +34,7 @@ Design MCP (ครีเอท) เป็นแผนก **design-only**: รั
 - **ไม่ต้องมี service ใด ๆ** — อ่าน/เขียนไฟล์อย่างเดียว
 - ข้อมูล: `central_bus/design/{briefs,flows,system,screens,reviews,handoffs}/` (สร้างอัตโนมัติเมื่อเขียนครั้งแรก)
 - `SOLOCORP_DESIGN_DIR` / `SOLOCORP_DESIGN_NOW` เป็น **test knob** ของ harness — **ห้ามตั้งใน production**
-- **ยังไม่ register** ใน `config/departments.json` / `config/module-registry.json` / `opencode.jsonc` (Phase 5 baseline window — หลัง 2026-12-28) — ดู §8
+- **register แล้ว** (2026-12-28, ADR-049): operational department `design` ใน `config/departments.json` · module `design` ใน `config/module-registry.json` (disabled by default) · `mcp.servers.design` ใน `opencode.jsonc` (disabled:false) — ดู §8
 
 ## 3. Install / verify (commands + expected)
 
@@ -51,7 +51,7 @@ $PY -m pytest tests/test_design_mcp.py --no-cov -q -p no:cacheprovider
 $PY scripts/verify-design.py
 
 # 3) D3 replay เทียบ baseline ที่ commit ไว้ (รันใน temp dir — ไม่เพิ่ม artifact ใน repo)
-$PY scripts/d3_design_eval.py --verify-against bus/evidence/2026-12-20/design-mcp/D3-eval.json
+$PY scripts/d3_design_eval.py --verify-against bus/evidence/2026-12-28/design-mcp/D3-eval.json
 
 # 4) fresh D3 — 29 เคส (plain run: ไม่เขียนทับหลักฐาน; เขียน artifact ใหม่ 12 ไฟล์ใต้ central_bus/design/)
 $PY scripts/d3_design_eval.py
@@ -59,12 +59,12 @@ $PY scripts/d3_design_eval.py
 # 5) mutation — ต้องปฏิเสธก่อน แล้วจึงบังคับ + คืนไฟล์
 $PY scripts/d3_design_eval.py --mutate            # exit 1 (refusal — มี D3-mutation.json อยู่)
 $PY scripts/d3_design_eval.py --mutate --force    # 7/7, restored=True
-git checkout -- bus/evidence/2026-12-20/design-mcp/D3-mutation.json
+git checkout -- bus/evidence/2026-12-28/design-mcp/D3-mutation.json
 ```
 
 | # | Command | Expected | Exit |
 |:-:|:--|:--|:--:|
-| 1 | pytest | `36 passed` | 0 |
+| 1 | pytest | `37 passed` | 0 |
 | 2 | D2 harness | `19/19 checks passed` + `result: PASS` | 0 |
 | 3 | replay vs committed baseline | `VERIFY PASSED — 29 cases reproduced` (3 files; harness excluded) | 0 |
 | 4 | fresh D3 | `cases=29 pass=29 fail=0` + `evidence: not written` + `result:   PASS` | 0 |
@@ -80,7 +80,7 @@ git checkout -- bus/evidence/2026-12-20/design-mcp/D3-mutation.json
 
 ## 4. MCP client (stdio)
 
-ยัง**ไม่ wiring** ใน `opencode.jsonc` (registration เลื่อนหลัง baseline window) — fragment สำหรับ client อื่น:
+wiring แล้วใน `opencode.jsonc` (`mcp.servers.design`, `disabled: false`, 2026-12-28 — ADR-049) — fragment:
 
 ```jsonc
 "design": {
@@ -165,7 +165,7 @@ PY
 
 ```bash
 git status --short
-git checkout -- bus/evidence/2026-12-20/design-mcp/D2-eval.json bus/evidence/2026-12-20/design-mcp/D2-eval.log bus/evidence/2026-12-20/design-mcp/D3-mutation.json
+git checkout -- bus/evidence/2026-12-28/design-mcp/D2-eval.json bus/evidence/2026-12-28/design-mcp/D2-eval.log bus/evidence/2026-12-28/design-mcp/D3-mutation.json
 ```
 
 ## 7. Adding data (ทำอย่างปลอดภัย)
@@ -186,7 +186,7 @@ git checkout -- bus/evidence/2026-12-20/design-mcp/D2-eval.json bus/evidence/202
 - **cosmetic (F6):** `|` หรือ backtick ใน `evidence`/`note` ของ findings หรือใน token values ไม่ถูก escape ใน markdown table ของ artifact
   (newline/control-char ถูกปฏิเสธด้วย `invalid_text` แล้ว) — เป็นการจัดรูปแบบเท่านั้น ไม่กระทบข้อมูล; ถ้าต้องการ table สมบูรณ์
   ให้หลีกเลี่ยง `|`/backtick ในค่า; การ escape ในโค้ดเลื่อนไปพร้อมรอบแก้โค้ดถัดไป (รักษา hash ที่ checker ตรวจไว้)
-- **ยังไม่ register** ใน `config/departments.json` / `config/module-registry.json` / `opencode.jsonc` — เลื่อนหลัง Phase 5 baseline window (2026-12-28) พร้อม ADR-046 (แก้ ADR-041 D2 เฉพาะ design)
+- **register แล้ว** (2026-12-28, ADR-049): `config/departments.json` (operational `design`, head_profile `08-design`, function_profiles `[09-ui-designer]`) · `config/module-registry.json` + `DEFAULT_MODULES` (module `design`, status `disabled` — เปิดจาก MCP hub) · `opencode.jsonc` (`design`, `disabled: false`) · CTO เหลือ 5 function profiles
 - ไม่มี D2–D4 ของแผนกอื่นเกี่ยวข้อง
 
 ## 9. Replay evidence
@@ -194,11 +194,11 @@ git checkout -- bus/evidence/2026-12-20/design-mcp/D2-eval.json bus/evidence/202
 | สิ่ง | ที่อยู่ |
 |:--|:--|
 | D1 | `bus/evidence/2026-12-20/design-mcp/D1-design-department.md` |
-| D2 (19/19) | `scripts/verify-design.py` → `bus/evidence/<วัน>/design-mcp/D2-eval.{json,log}` |
-| D3 (29 cases) | `bus/evidence/2026-12-20/design-mcp/D3-design-mcp.md` · `D3-eval.json` · `D3-eval.log` · `D3-table.md` |
-| Mutation (7 defects) | `bus/evidence/2026-12-20/design-mcp/D3-mutation.json` |
-| Artifacts ที่ D3 อ้าง | `central_bus/design/{briefs,flows,system,screens,reviews,handoffs}/` (12 ไฟล์ — id + sha256 อยู่ใน `D3-design-mcp.md`) |
-| D4 ผลรันของผู้ตรวจ | `bus/evidence/2026-12-20/design-mcp/D4-verification.md` — ผู้ตรวจสร้างตอนรัน (ยังไม่มี) |
+| D2 (19/19) | `scripts/verify-design.py` → `bus/evidence/<วัน>/design-mcp/D2-eval.{json,log}` · ล่าสุด `bus/evidence/2026-12-28/design-mcp/D2-eval.{json,log}` |
+| D3 (29 cases) | `bus/evidence/2026-12-28/design-mcp/D3-design-mcp.md` · `D3-eval.json` · `D3-eval.log` · `D3-table.md` (ก่อน register: `bus/evidence/2026-12-20/design-mcp/`) |
+| Mutation (7 defects) | `bus/evidence/2026-12-28/design-mcp/D3-mutation.json` (ก่อน register: `bus/evidence/2026-12-20/design-mcp/D3-mutation.json`) |
+| Artifacts ที่ D3 อ้าง | `central_bus/design/{briefs,flows,system,screens,reviews,handoffs}/` (12 ไฟล์ต่อรอบ — id + sha256 อยู่ใน `D3-design-mcp.md`; รอบ 2026-12-20 และ 2026-12-28) |
+| D4 ผลรันของผู้ตรวจ | `bus/evidence/2026-12-20/design-mcp/D4-verification.md` (Reality Checker) · `CHECKER-REPORT-design-mcp.md` |
 
 ## 10. Sign-off (ผู้ตรวจ ≠ ผู้ทำ)
 

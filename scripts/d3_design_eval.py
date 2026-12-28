@@ -75,6 +75,10 @@ HARNESS_NOTES = [
     "The harness runs against the worktree's real central_bus/design/ so every artifact "
     "named in this table exists on disk and can be re-hashed; refusal cases assert both "
     "the error code and that the file count did not change.",
+    "Round 3 (2026-12-28): after registration (ADR-049) the department info reads the "
+    "registration flag from config at call time — case I2 now expects registered=true with "
+    "module_status=disabled (module is registered but off by default). The 2026-12-20 "
+    "run recorded the pre-registration state (registered=false) and stays as history.",
 ]
 
 
@@ -243,7 +247,7 @@ def i1(rt: Runtime) -> Result:
     )
 
 
-@case("I2", "department boundary: registration pending, hard stops, runtime freshness")
+@case("I2", "department boundary: registration present, hard stops, runtime freshness")
 def i2(rt: Runtime) -> Result:
     data = _call(rt, "design_department_info", {})
     stops = " ".join(str(item) for item in data.get("hard_stops") or [])
@@ -251,12 +255,13 @@ def i2(rt: Runtime) -> Result:
     return _run(
         rt,
         "I2",
-        "department boundary: registration pending, hard stops, runtime freshness",
+        "department boundary: registration present, hard stops, runtime freshness",
         "design_department_info",
-        "registered false · hard stops cover code/deploy/publish/approval/LLM · "
-        "runtime has restart_required",
+        "registered true · module_status disabled · hard stops cover "
+        "code/deploy/publish/approval/LLM · runtime has restart_required",
         lambda: (
-            (data.get("registration") or {}).get("registered") is False
+            (data.get("registration") or {}).get("registered") is True
+            and (data.get("registration") or {}).get("module_status") == "disabled"
             and "no code" in stops
             and "no deployment" in stops
             and "no publishing" in stops
@@ -264,6 +269,7 @@ def i2(rt: Runtime) -> Result:
             and "no LLM" in stops
             and "restart_required" in runtime,
             f"registered={(data.get('registration') or {}).get('registered')} "
+            f"module_status={(data.get('registration') or {}).get('module_status')} "
             f"runtime={runtime.get('status')} hard_stops={len(data.get('hard_stops') or [])}",
             {"payload": data},
         ),
@@ -1504,7 +1510,7 @@ def _doc(
 > **Evaluated:** `{_git_head()}` · **Date:** {datetime.now(timezone.utc).isoformat()} · **Harness:** `scripts/d3_design_eval.py` · **Duration:** {duration:.1f}s
 >
 > **Status: maker evidence, not an approval.** An independent checker must replay and sign.
-> **D1:** `bus/evidence/{day}/design-mcp/D1-design-department.md` · **D2:** `scripts/verify-design.py` · **D4:** `docs/runbooks/DESIGN-MCP.md`
+> **D1:** `bus/evidence/2026-12-20/design-mcp/D1-design-department.md` · **D2:** `scripts/verify-design.py` · **D4:** `docs/runbooks/DESIGN-MCP.md`
 
 ## 1. Summary
 
@@ -1558,8 +1564,9 @@ Re-hash one with::
   `no_findings_recorded` is never reported as a pass.
 - `handoff_to` accepts only `cto` (CEO-confirmed 2026-12-20; opening it later is a scope change).
 - Concurrency is not exercised (cases run sequentially).
-- The department is not registered in `config/departments.json` / `config/module-registry.json`
-  during the Phase 5 baseline window — registration is deferred until after 2026-12-28.
+- The department is registered as an operational department in `config/departments.json`
+  (mcp `design`) and as module `design` in `config/module-registry.json` (ADR-049,
+  2026-12-28); the module is registered `disabled` by default and is enabled from the MCP hub.
 - Artifact ids carry a random 8-hex suffix, so a replay produces new ids; `--verify-against`
   compares verdicts, expectations and source hashes, not artifact ids.
 

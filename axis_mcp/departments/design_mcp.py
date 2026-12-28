@@ -19,6 +19,7 @@ UI screen spec, accessibility review, design critique, handoff pack.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import unicodedata
@@ -388,6 +389,52 @@ def _reference(artifact_id: str, expected_type: str, field: str) -> dict[str, An
     return reference
 
 
+def _registration() -> dict[str, Any]:
+    """Whether Design is registered in the org map and the module registry.
+
+    Read from config at call time (``paths.config_dir()``), never a hardcoded
+    snapshot: ``config/departments.json`` (operational entry whose ``mcp`` is
+    ``design``) and ``config/module-registry.json`` (module entry ``design``).
+    Unreadable config degrades to ``registered: False``.
+    """
+
+    config = paths.config_dir()
+    department_entry = False
+    try:
+        org = json.loads((config / "departments.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeError):
+        org = {}
+    if isinstance(org, dict):
+        for dept in org.get("operational", []) or []:
+            if (
+                isinstance(dept, dict)
+                and dept.get("id") == "design"
+                and dept.get("mcp") == "design"
+            ):
+                department_entry = True
+                break
+    module_entry: Any = None
+    try:
+        registry = json.loads(
+            (config / "module-registry.json").read_text(encoding="utf-8")
+        )
+    except (OSError, json.JSONDecodeError, UnicodeError):
+        registry = {}
+    if isinstance(registry, dict):
+        module_entry = registry.get("design")
+    module_registered = isinstance(module_entry, dict)
+    return {
+        "registered": department_entry and module_registered,
+        "department_entry": department_entry,
+        "module_entry": module_registered,
+        "module_status": (
+            module_entry.get("status") if isinstance(module_entry, dict) else None
+        ),
+        "source": "config/departments.json + config/module-registry.json",
+        "adr": "decisions/ADR-049-design-department-2026-12-28.md",
+    }
+
+
 @mcp.tool()
 def design_department_info() -> str:
     """Head, function profile, specialists, scope, health and hard stops."""
@@ -449,15 +496,7 @@ def design_department_info() -> str:
                 "exists": root.is_dir(),
                 "artifacts": artifacts,
             },
-            "registration": {
-                "registered": False,
-                "note": (
-                    "ADR-041 D2 still lists 08-design + 09-ui-designer under CTO; "
-                    "registration in config/departments.json and "
-                    "config/module-registry.json is deferred until after the "
-                    "Phase 5 baseline window (2026-12-28)"
-                ),
-            },
+            "registration": _registration(),
             "hard_stops": [
                 "no code writing or code edits",
                 "no deployment",

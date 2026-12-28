@@ -147,7 +147,7 @@ def main() -> int:
                 "department_info_boundary",
                 info.get("review_required") is True
                 and info.get("requires_human_review") is True
-                and (info.get("registration") or {}).get("registered") is False
+                and (info.get("registration") or {}).get("registered") is True
                 and "no code" in stops
                 and "no deployment" in stops
                 and "no publishing" in stops
@@ -156,6 +156,9 @@ def main() -> int:
                 {
                     "review_required": info.get("review_required"),
                     "registered": (info.get("registration") or {}).get("registered"),
+                    "module_status": (info.get("registration") or {}).get(
+                        "module_status"
+                    ),
                     "runtime": (info.get("runtime") or {}).get("status"),
                 },
             )

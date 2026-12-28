@@ -537,6 +537,19 @@
         },
         "description": "AXIS CFO (มีตู๋) — read-only finance from finance/budget.json, expenses.jsonl, subscriptions.json and the token ledger. Never moves money or stores credentials; spend requests are advice. D1-D4; runbook docs/runbooks/CFO-MCP.md"
       },
+      "design": {
+        "type": "local",
+        "protocol": "2026-07-28",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.design_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS Design (ครีเอท) — design-only: design briefs, UX flows/IA, design-system tokens, UI screen specs, WCAG 2.2 AA review, design critique and handoff pack to CTO. Never writes code, deploys, publishes or approves, calls an LLM or touches credentials. D1-D4; runbook docs/runbooks/DESIGN-MCP.md"
+      },
       "coo": {
         "type": "local",
         "protocol": "2026-07-28",

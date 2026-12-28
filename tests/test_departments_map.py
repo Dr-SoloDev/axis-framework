@@ -158,14 +158,14 @@ def test_function_profiles_exist(org) -> None:
 
 
 def test_cto_is_the_single_tech_department(org) -> None:
-    """Owner, 2026-11-30: design/UI/neteng/cybersec live under CTO, not beside it."""
+    """Owner, 2026-11-30: neteng/cybersec/qa/engineering/architecture live under
+    CTO, not beside it. Amended for design by ADR-049 (2026-12-28): 08-design +
+    09-ui-designer are the Design department's own operational MCP."""
 
     cto = next(d for d in org["operational"] if d["id"] == "cto")
     expected = {
         "05-architect",
         "07-engineering",
-        "08-design",
-        "09-ui-designer",
         "10-qa",
         "16-neteng",
         "17-cybersec",
@@ -182,6 +182,19 @@ def test_cto_is_the_single_tech_department(org) -> None:
     assert not (claimed & expected), (
         f"tech functions leaked outside CTO: {sorted(claimed & expected)}"
     )
+
+
+def test_design_department_owns_ux_and_ui(org) -> None:
+    """ADR-049 (Owner 2026-12-20): Design is one operational department —
+    08-design is the head, 09-ui-designer is its function profile."""
+
+    design = next(d for d in org["operational"] if d["id"] == "design")
+    assert design["mcp"] == "design"
+    assert design["head_profile"] == "08-design"
+    assert design["function_profiles"] == ["09-ui-designer"]
+    cto = next(d for d in org["operational"] if d["id"] == "cto")
+    assert "08-design" not in cto["function_profiles"]
+    assert "09-ui-designer" not in cto["function_profiles"]
 
 
 def test_bridges_are_declared_with_an_expiry(org) -> None:
