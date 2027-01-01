@@ -1,0 +1,1514 @@
+[
+  {
+    "id": 1,
+    "name": "info schema",
+    "expect": "ok · head product-produck · 3 specialists · data_root",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "control_rule",
+          "data_root",
+          "department",
+          "head",
+          "runtime",
+          "specialists",
+          "status"
+        ],
+        "res": {
+          "control_rule": "Client sends work via head; specialists are internal",
+          "data_root": "docs/prds/drafts/",
+          "department": "product",
+          "head": {
+            "id": "product-produck",
+            "name": "โปรดัค (Produck)",
+            "profile": "profiles/06-product/SOUL.md",
+            "role": "Head of Product"
+          },
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-09T16:14:17.269618+00:00",
+            "process_started_at": "2026-11-09T16:39:43.991553+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "specialists": [
+            {
+              "id": "alex-pm",
+              "name": "Alex PM",
+              "role": "PRD and lifecycle"
+            },
+            {
+              "id": "feedback-synthesizer",
+              "name": "Feedback Synthesizer",
+              "role": "RICE/MoSCoW/Kano"
+            },
+            {
+              "id": "sprint-prioritizer",
+              "name": "Sprint Prioritizer",
+              "role": "Sprint planning"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "head",
+            "ok": true,
+            "detail": "{'id': 'product-produck', 'name': 'โปรดัค (Produck)', 'profile': 'profiles/06-product/SOUL.md', 'role': 'Head of Product'}",
+            "severity": "required"
+          },
+          {
+            "name": "specialists_3",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "data_root",
+            "ok": true,
+            "detail": "docs/prds/drafts/",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 2,
+    "name": "info runtime freshness",
+    "expect": "runtime block present",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "control_rule",
+          "data_root",
+          "department",
+          "head",
+          "runtime",
+          "specialists",
+          "status"
+        ],
+        "res": {
+          "control_rule": "Client sends work via head; specialists are internal",
+          "data_root": "docs/prds/drafts/",
+          "department": "product",
+          "head": {
+            "id": "product-produck",
+            "name": "โปรดัค (Produck)",
+            "profile": "profiles/06-product/SOUL.md",
+            "role": "Head of Product"
+          },
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-09T16:14:17.269618+00:00",
+            "process_started_at": "2026-11-09T16:39:43.991553+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "specialists": [
+            {
+              "id": "alex-pm",
+              "name": "Alex PM",
+              "role": "PRD and lifecycle"
+            },
+            {
+              "id": "feedback-synthesizer",
+              "name": "Feedback Synthesizer",
+              "role": "RICE/MoSCoW/Kano"
+            },
+            {
+              "id": "sprint-prioritizer",
+              "name": "Sprint Prioritizer",
+              "role": "Sprint planning"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "runtime_present",
+            "ok": true,
+            "detail": "['control_rule', 'data_root', 'department', 'head', 'runtime', 'specialists', 'status']",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 3,
+    "name": "info valid JSON + department",
+    "expect": "parses · department=product",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "control_rule",
+          "data_root",
+          "department",
+          "head",
+          "runtime",
+          "specialists",
+          "status"
+        ],
+        "res": {
+          "control_rule": "Client sends work via head; specialists are internal",
+          "data_root": "docs/prds/drafts/",
+          "department": "product",
+          "head": {
+            "id": "product-produck",
+            "name": "โปรดัค (Produck)",
+            "profile": "profiles/06-product/SOUL.md",
+            "role": "Head of Product"
+          },
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-09T16:14:17.269618+00:00",
+            "process_started_at": "2026-11-09T16:39:43.991553+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "specialists": [
+            {
+              "id": "alex-pm",
+              "name": "Alex PM",
+              "role": "PRD and lifecycle"
+            },
+            {
+              "id": "feedback-synthesizer",
+              "name": "Feedback Synthesizer",
+              "role": "RICE/MoSCoW/Kano"
+            },
+            {
+              "id": "sprint-prioritizer",
+              "name": "Sprint Prioritizer",
+              "role": "Sprint planning"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "department",
+            "ok": true,
+            "detail": "product",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 4,
+    "name": "list default",
+    "expect": "count 3",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "features",
+          "status"
+        ],
+        "res": {
+          "count": 3,
+          "department": "product",
+          "features": [
+            {
+              "feature_id": "prd-001",
+              "name": "SoloCorp App shell",
+              "status": "planned"
+            },
+            {
+              "feature_id": "prd-002",
+              "name": "Content Creator module",
+              "status": "active"
+            },
+            {
+              "feature_id": "prd-003",
+              "name": "Module registry UI",
+              "status": "planned"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "len_match",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 5,
+    "name": "list limit=2",
+    "expect": "count 2",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "features",
+          "status"
+        ],
+        "res": {
+          "count": 2,
+          "department": "product",
+          "features": [
+            {
+              "feature_id": "prd-001",
+              "name": "SoloCorp App shell",
+              "status": "planned"
+            },
+            {
+              "feature_id": "prd-002",
+              "name": "Content Creator module",
+              "status": "active"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "2",
+            "severity": "required"
+          },
+          {
+            "name": "len_match",
+            "ok": true,
+            "detail": "2",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 6,
+    "name": "list limit=0",
+    "expect": "count 0",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "features",
+          "status"
+        ],
+        "res": {
+          "count": 0,
+          "department": "product",
+          "features": [],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "0",
+            "severity": "required"
+          },
+          {
+            "name": "len_match",
+            "ok": true,
+            "detail": "0",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 7,
+    "name": "list limit huge/negative",
+    "expect": "999->3 · -5->0",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "features",
+          "status"
+        ],
+        "res": {
+          "count": 3,
+          "department": "product",
+          "features": [
+            {
+              "feature_id": "prd-001",
+              "name": "SoloCorp App shell",
+              "status": "planned"
+            },
+            {
+              "feature_id": "prd-002",
+              "name": "Content Creator module",
+              "status": "active"
+            },
+            {
+              "feature_id": "prd-003",
+              "name": "Module registry UI",
+              "status": "planned"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "huge_clamped",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "negative_empty",
+            "ok": true,
+            "detail": "0",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 8,
+    "name": "create valid PRD",
+    "expect": "ok · file exists · template sections · sha matches",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "product",
+          "path": "bus/evidence/2026-11-09/d3-product/work/drafts/PRD-app-shell.md",
+          "sha256": "007835a253f807e8398ed490aa2c4560a179bd69f64e705b1cdd5fc9bc3ae507",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 290,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794242406469998690,
+        "out_name": "PRD-app-shell.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "file_exists",
+            "ok": true,
+            "detail": "PRD-app-shell.md",
+            "severity": "required"
+          },
+          {
+            "name": "template",
+            "ok": true,
+            "detail": "all 7 present",
+            "severity": "required"
+          },
+          {
+            "name": "sha_match",
+            "ok": true,
+            "detail": "sha256",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 9,
+    "name": "create invalid title",
+    "expect": "error invalid_title · no file",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "error",
+        "error": "invalid_title",
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "error",
+          "message",
+          "status"
+        ],
+        "res": {
+          "error": "invalid_title",
+          "message": "title must slug to 1-64 [A-Za-z0-9_-]",
+          "status": "error"
+        },
+        "file_exists": false,
+        "draft_files": [
+          "PRD-app-shell.md"
+        ],
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "invalid_title",
+            "ok": true,
+            "detail": "invalid_title",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 10,
+    "name": "create traversal title",
+    "expect": "sanitized inside drafts · no escape",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "product",
+          "path": "bus/evidence/2026-11-09/d3-product/work/drafts/PRD-etc-evil.md",
+          "sha256": "cea9b9f8c4d78458d252160198314bf812470f747a0eeb8aa0c88fd115032331",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 279,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794242412864895048,
+        "out_name": "PRD-etc-evil.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "inside_drafts",
+            "ok": true,
+            "detail": "['PRD-etc-evil.md']",
+            "severity": "required"
+          },
+          {
+            "name": "no_escape",
+            "ok": true,
+            "detail": "no outside file",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 11,
+    "name": "create 200-char title",
+    "expect": "ok · slug truncated to 64",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "product",
+          "path": "bus/evidence/2026-11-09/d3-product/work/drafts/PRD-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.md",
+          "sha256": "53041b5322b46600dcfd57197dddc8e805d7d7381492702e04b56f252e6cd050",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 465,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794242416021808275,
+        "out_name": "PRD-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "slug_64",
+            "ok": true,
+            "detail": "stem_len=64",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 12,
+    "name": "create empty brief",
+    "expect": "ok · (todo) placeholder",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "product",
+          "path": "bus/evidence/2026-11-09/d3-product/work/drafts/PRD-empty-brief.md",
+          "sha256": "f3aab9a87f5bb614c10613cadf763100551af89e001a422444e834690b003056",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 281,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794242419160158688,
+        "out_name": "PRD-empty-brief.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 13,
+    "name": "create Thai-only title",
+    "expect": "error invalid_title (ASCII-only slug, known limitation)",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "error",
+        "error": "invalid_title",
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "error",
+          "message",
+          "status"
+        ],
+        "res": {
+          "error": "invalid_title",
+          "message": "title must slug to 1-64 [A-Za-z0-9_-]",
+          "status": "error"
+        },
+        "file_exists": false,
+        "draft_files": [
+          "PRD-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.md",
+          "PRD-app-shell.md",
+          "PRD-empty-brief.md",
+          "PRD-etc-evil.md"
+        ],
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "invalid_title",
+            "ok": true,
+            "detail": "invalid_title",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 14,
+    "name": "create overwrite same title",
+    "expect": "2 runs ok · mtime newer (overwritten)",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "product",
+          "path": "bus/evidence/2026-11-09/d3-product/work/drafts/PRD-overwrite-me.md",
+          "sha256": "9f9f5edc2edbd1c4307b63e7d4cb147c3646cdccb52f082a17783075a9fb19f4",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 278,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794242425393465306,
+        "out_name": "PRD-overwrite-me.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      },
+      {
+        "attempt": 2,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "product",
+          "path": "bus/evidence/2026-11-09/d3-product/work/drafts/PRD-overwrite-me.md",
+          "sha256": "9f9f5edc2edbd1c4307b63e7d4cb147c3646cdccb52f082a17783075a9fb19f4",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 278,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794242428580181305,
+        "out_name": "PRD-overwrite-me.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [
+      {
+        "name": "overwritten",
+        "ok": true,
+        "detail": "mtime 1794242425393465306 -> 1794242428580181305",
+        "severity": "required"
+      }
+    ],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 2
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 15,
+    "name": "prioritize 3 items",
+    "expect": "ranks 1,2,3 in input order",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "ranked",
+          "status"
+        ],
+        "res": {
+          "count": 3,
+          "department": "product",
+          "ranked": [
+            {
+              "item": "login",
+              "rank": 1
+            },
+            {
+              "item": "export",
+              "rank": 2
+            },
+            {
+              "item": "pdf",
+              "rank": 3
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "ranked",
+            "ok": true,
+            "detail": "[('login', 1), ('export', 2), ('pdf', 3)]",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 16,
+    "name": "prioritize empty",
+    "expect": "error empty_items",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "error",
+        "error": "empty_items",
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "error",
+          "message",
+          "status"
+        ],
+        "res": {
+          "error": "empty_items",
+          "message": "items_csv is empty",
+          "status": "error"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "empty_items",
+            "ok": true,
+            "detail": "empty_items",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 17,
+    "name": "prioritize commas only",
+    "expect": "error empty_items",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "error",
+        "error": "empty_items",
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "error",
+          "message",
+          "status"
+        ],
+        "res": {
+          "error": "empty_items",
+          "message": "items_csv is empty",
+          "status": "error"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "empty_items",
+            "ok": true,
+            "detail": "empty_items",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 18,
+    "name": "prioritize duplicates",
+    "expect": "count 3 · ranks 1,2,3 (kept, not deduped)",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "ranked",
+          "status"
+        ],
+        "res": {
+          "count": 3,
+          "department": "product",
+          "ranked": [
+            {
+              "item": "b",
+              "rank": 1
+            },
+            {
+              "item": "a",
+              "rank": 2
+            },
+            {
+              "item": "b",
+              "rank": 3
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "ranked",
+            "ok": true,
+            "detail": "[('b', 1), ('a', 2), ('b', 3)]",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 19,
+    "name": "prioritize single item",
+    "expect": "count 1 · rank 1",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "ranked",
+          "status"
+        ],
+        "res": {
+          "count": 1,
+          "department": "product",
+          "ranked": [
+            {
+              "item": "only",
+              "rank": 1
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "ranked",
+            "ok": true,
+            "detail": "[('only', 1)]",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "1",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 20,
+    "name": "create slash title stays inside",
+    "expect": "ok · file inside drafts (slug a-b-c)",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "product",
+          "path": "bus/evidence/2026-11-09/d3-product/work/drafts/PRD-a-b-c.md",
+          "sha256": "9d2472019c653e1716d399929a37ce6164a6cefa46518023014a78bbed34b2c8",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 270,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794242447897775288,
+        "out_name": "PRD-a-b-c.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "slug_dashes",
+            "ok": true,
+            "detail": "PRD-a-b-c.md",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  }
+]

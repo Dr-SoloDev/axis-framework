@@ -1,0 +1,5 @@
+# D3 harness fingerprint
+# generated: 2026-11-10T00:43:45
+# git HEAD: c7c665b
+7f5e56614f63f22489eb850867b8815c9401733d198641da754abb5dda501739  scripts/d3_legal_eval.py
+e34ed3f5f4d30ed968d3b3121441719e5a2c3cd78645ea4d2e00db7149a4edd8  axis_mcp/departments/legal_mcp.py

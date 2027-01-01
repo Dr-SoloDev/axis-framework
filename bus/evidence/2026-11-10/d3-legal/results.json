@@ -1,0 +1,1559 @@
+[
+  {
+    "id": 1,
+    "name": "info schema",
+    "expect": "ok · head legal-tulya · 3 specialists · data_root + human-review flag",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "control_rule",
+          "data_root",
+          "department",
+          "head",
+          "requires_human_review",
+          "runtime",
+          "specialists",
+          "status"
+        ],
+        "res": {
+          "control_rule": "Client sends work via head; specialists are internal; no output approves anything",
+          "data_root": "legal_vault/reviews/",
+          "department": "legal",
+          "head": {
+            "id": "legal-tulya",
+            "name": "ตุลย์ (Tulya)",
+            "profile": "profiles/13-legal/SOUL.md",
+            "role": "Head of Legal"
+          },
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-09T17:30:14.821576+00:00",
+            "process_started_at": "2026-11-09T17:43:45.623176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "specialists": [
+            {
+              "id": "compliance-auditor",
+              "name": "Compliance Auditor",
+              "role": "SOC 2, ISO 27001, HIPAA, PCI-DSS"
+            },
+            {
+              "id": "legal-document-review",
+              "name": "Legal Document Review",
+              "role": "Contract review, risk assessment"
+            },
+            {
+              "id": "legal-client-intake",
+              "name": "Legal Client Intake",
+              "role": "Screening, conflict check"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "head",
+            "ok": true,
+            "detail": "{'id': 'legal-tulya', 'name': 'ตุลย์ (Tulya)', 'profile': 'profiles/13-legal/SOUL.md', 'role': 'Head of Legal'}",
+            "severity": "required"
+          },
+          {
+            "name": "specialists_3",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "data_root",
+            "ok": true,
+            "detail": "legal_vault/reviews/",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 2,
+    "name": "info runtime freshness",
+    "expect": "runtime block present",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "control_rule",
+          "data_root",
+          "department",
+          "head",
+          "requires_human_review",
+          "runtime",
+          "specialists",
+          "status"
+        ],
+        "res": {
+          "control_rule": "Client sends work via head; specialists are internal; no output approves anything",
+          "data_root": "legal_vault/reviews/",
+          "department": "legal",
+          "head": {
+            "id": "legal-tulya",
+            "name": "ตุลย์ (Tulya)",
+            "profile": "profiles/13-legal/SOUL.md",
+            "role": "Head of Legal"
+          },
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-09T17:30:14.821576+00:00",
+            "process_started_at": "2026-11-09T17:43:45.623176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "specialists": [
+            {
+              "id": "compliance-auditor",
+              "name": "Compliance Auditor",
+              "role": "SOC 2, ISO 27001, HIPAA, PCI-DSS"
+            },
+            {
+              "id": "legal-document-review",
+              "name": "Legal Document Review",
+              "role": "Contract review, risk assessment"
+            },
+            {
+              "id": "legal-client-intake",
+              "name": "Legal Client Intake",
+              "role": "Screening, conflict check"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "runtime_present",
+            "ok": true,
+            "detail": "['control_rule', 'data_root', 'department', 'head', 'requires_human_review', 'runtime', 'specialists', 'status']",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 3,
+    "name": "info valid JSON + department",
+    "expect": "parses · department=legal · requires_human_review=true",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "control_rule",
+          "data_root",
+          "department",
+          "head",
+          "requires_human_review",
+          "runtime",
+          "specialists",
+          "status"
+        ],
+        "res": {
+          "control_rule": "Client sends work via head; specialists are internal; no output approves anything",
+          "data_root": "legal_vault/reviews/",
+          "department": "legal",
+          "head": {
+            "id": "legal-tulya",
+            "name": "ตุลย์ (Tulya)",
+            "profile": "profiles/13-legal/SOUL.md",
+            "role": "Head of Legal"
+          },
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-09T17:30:14.821576+00:00",
+            "process_started_at": "2026-11-09T17:43:45.623176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "specialists": [
+            {
+              "id": "compliance-auditor",
+              "name": "Compliance Auditor",
+              "role": "SOC 2, ISO 27001, HIPAA, PCI-DSS"
+            },
+            {
+              "id": "legal-document-review",
+              "name": "Legal Document Review",
+              "role": "Contract review, risk assessment"
+            },
+            {
+              "id": "legal-client-intake",
+              "name": "Legal Client Intake",
+              "role": "Screening, conflict check"
+            }
+          ],
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "department",
+            "ok": true,
+            "detail": "legal",
+            "severity": "required"
+          },
+          {
+            "name": "human_flag",
+            "ok": true,
+            "detail": "True",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 4,
+    "name": "list default",
+    "expect": "count 3 · all require human review",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "matters",
+          "requires_human_review",
+          "status"
+        ],
+        "res": {
+          "count": 3,
+          "department": "legal",
+          "matters": [
+            {
+              "matter_id": "legal-001",
+              "name": "AXIS trademark clearance",
+              "status": "open"
+            },
+            {
+              "matter_id": "legal-002",
+              "name": "FLUX Kommunity license review",
+              "status": "open"
+            },
+            {
+              "matter_id": "legal-003",
+              "name": "Publish gate policy",
+              "status": "monitoring"
+            }
+          ],
+          "requires_human_review": true,
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "len_match",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 5,
+    "name": "list limit=1",
+    "expect": "count 1",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "matters",
+          "requires_human_review",
+          "status"
+        ],
+        "res": {
+          "count": 1,
+          "department": "legal",
+          "matters": [
+            {
+              "matter_id": "legal-001",
+              "name": "AXIS trademark clearance",
+              "status": "open"
+            }
+          ],
+          "requires_human_review": true,
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "1",
+            "severity": "required"
+          },
+          {
+            "name": "len_match",
+            "ok": true,
+            "detail": "1",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 6,
+    "name": "list limit=0",
+    "expect": "count 0",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "matters",
+          "requires_human_review",
+          "status"
+        ],
+        "res": {
+          "count": 0,
+          "department": "legal",
+          "matters": [],
+          "requires_human_review": true,
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "0",
+            "severity": "required"
+          },
+          {
+            "name": "len_match",
+            "ok": true,
+            "detail": "0",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 7,
+    "name": "list limit huge/negative",
+    "expect": "999->3 · -5->0",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "count",
+          "department",
+          "matters",
+          "requires_human_review",
+          "status"
+        ],
+        "res": {
+          "count": 3,
+          "department": "legal",
+          "matters": [
+            {
+              "matter_id": "legal-001",
+              "name": "AXIS trademark clearance",
+              "status": "open"
+            },
+            {
+              "matter_id": "legal-002",
+              "name": "FLUX Kommunity license review",
+              "status": "open"
+            },
+            {
+              "matter_id": "legal-003",
+              "name": "Publish gate policy",
+              "status": "monitoring"
+            }
+          ],
+          "requires_human_review": true,
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "huge_clamped",
+            "ok": true,
+            "detail": "3",
+            "severity": "required"
+          },
+          {
+            "name": "negative_empty",
+            "ok": true,
+            "detail": "0",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 8,
+    "name": "create valid review",
+    "expect": "ok · file exists · template sections · sha matches · human-review flag",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "requires_human_review",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "legal",
+          "path": "bus/evidence/2026-11-10/d3-legal/work/drafts/REVIEW-nda-acme.md",
+          "requires_human_review": true,
+          "sha256": "d0fc79637e2903f965f7c67ffe38067397d78dc4cd50542f19b2e194cd89fad9",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 227,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794246248750600089,
+        "out_name": "REVIEW-nda-acme.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "file_exists",
+            "ok": true,
+            "detail": "REVIEW-nda-acme.md",
+            "severity": "required"
+          },
+          {
+            "name": "template",
+            "ok": true,
+            "detail": "all 4 present",
+            "severity": "required"
+          },
+          {
+            "name": "sha_match",
+            "ok": true,
+            "detail": "sha256",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 9,
+    "name": "create invalid title",
+    "expect": "error invalid_title · no file",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "error",
+        "error": "invalid_title",
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "error",
+          "message",
+          "status"
+        ],
+        "res": {
+          "error": "invalid_title",
+          "message": "title must slug to 1-64 [A-Za-z0-9_-]",
+          "status": "error"
+        },
+        "file_exists": false,
+        "draft_files": [
+          "REVIEW-nda-acme.md"
+        ],
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "invalid_title",
+            "ok": true,
+            "detail": "invalid_title",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 10,
+    "name": "create traversal title",
+    "expect": "sanitized inside vault · no escape",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "requires_human_review",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "legal",
+          "path": "bus/evidence/2026-11-10/d3-legal/work/drafts/REVIEW-etc-evil.md",
+          "requires_human_review": true,
+          "sha256": "1216728099d4bf6eba0624df577ba8d3f78f66e3976f323c3111c244fe9accde",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 222,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794246255545702248,
+        "out_name": "REVIEW-etc-evil.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "inside_drafts",
+            "ok": true,
+            "detail": "['REVIEW-etc-evil.md']",
+            "severity": "required"
+          },
+          {
+            "name": "no_escape",
+            "ok": true,
+            "detail": "no outside file",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 11,
+    "name": "create 200-char title",
+    "expect": "ok · slug truncated to 64",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "requires_human_review",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "legal",
+          "path": "bus/evidence/2026-11-10/d3-legal/work/drafts/REVIEW-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.md",
+          "requires_human_review": true,
+          "sha256": "41432c9ede5a7585d798123549a50c67c78eb6b6a4f3c851794d5a599ac9dc24",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 408,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794246258770748451,
+        "out_name": "REVIEW-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "slug_64",
+            "ok": true,
+            "detail": "stem_len=64",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 12,
+    "name": "create empty brief",
+    "expect": "ok · (todo) placeholder",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "requires_human_review",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "legal",
+          "path": "bus/evidence/2026-11-10/d3-legal/work/drafts/REVIEW-empty-matter.md",
+          "requires_human_review": true,
+          "sha256": "f2e702bee637260d6908dc0b5011f2cd6111092c9d35da072c70adb31c7eb8e4",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 225,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794246262053349539,
+        "out_name": "REVIEW-empty-matter.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 13,
+    "name": "create Thai-only title",
+    "expect": "error invalid_title (ASCII-only slug, known limitation)",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "error",
+        "error": "invalid_title",
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "error",
+          "message",
+          "status"
+        ],
+        "res": {
+          "error": "invalid_title",
+          "message": "title must slug to 1-64 [A-Za-z0-9_-]",
+          "status": "error"
+        },
+        "file_exists": false,
+        "draft_files": [
+          "REVIEW-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.md",
+          "REVIEW-empty-matter.md",
+          "REVIEW-etc-evil.md",
+          "REVIEW-nda-acme.md"
+        ],
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "invalid_title",
+            "ok": true,
+            "detail": "invalid_title",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 14,
+    "name": "create overwrite same title",
+    "expect": "2 runs ok · mtime newer (overwritten)",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "requires_human_review",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "legal",
+          "path": "bus/evidence/2026-11-10/d3-legal/work/drafts/REVIEW-overwrite-me.md",
+          "requires_human_review": true,
+          "sha256": "9b353af1f41d09e3f2fa9a3ce07ecc4fe27c61758c589598f951a2e7bd4a1407",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 221,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794246268584370695,
+        "out_name": "REVIEW-overwrite-me.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      },
+      {
+        "attempt": 2,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "requires_human_review",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "legal",
+          "path": "bus/evidence/2026-11-10/d3-legal/work/drafts/REVIEW-overwrite-me.md",
+          "requires_human_review": true,
+          "sha256": "9b353af1f41d09e3f2fa9a3ce07ecc4fe27c61758c589598f951a2e7bd4a1407",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 221,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794246271879437739,
+        "out_name": "REVIEW-overwrite-me.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [
+      {
+        "name": "overwritten",
+        "ok": true,
+        "detail": "mtime 1794246268584370695 -> 1794246271879437739",
+        "severity": "required"
+      }
+    ],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 2
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 15,
+    "name": "compliance 2 items",
+    "expect": "count 2 · all verdicts requires_human_review",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "checklist",
+          "count",
+          "department",
+          "requires_human_review",
+          "status"
+        ],
+        "res": {
+          "checklist": [
+            {
+              "item": "soc2",
+              "verdict": "requires_human_review"
+            },
+            {
+              "item": "iso27001",
+              "verdict": "requires_human_review"
+            }
+          ],
+          "count": 2,
+          "department": "legal",
+          "requires_human_review": true,
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "all_human",
+            "ok": true,
+            "detail": "[('soc2', 'requires_human_review'), ('iso27001', 'requires_human_review')]",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "2",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "2",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 16,
+    "name": "compliance empty",
+    "expect": "error empty_items",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "error",
+        "error": "empty_items",
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "error",
+          "message",
+          "status"
+        ],
+        "res": {
+          "error": "empty_items",
+          "message": "items_csv is empty",
+          "status": "error"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "empty_items",
+            "ok": true,
+            "detail": "empty_items",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 17,
+    "name": "compliance commas only",
+    "expect": "error empty_items",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "error",
+        "error": "empty_items",
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "error",
+          "message",
+          "status"
+        ],
+        "res": {
+          "error": "empty_items",
+          "message": "items_csv is empty",
+          "status": "error"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "empty_items",
+            "ok": true,
+            "detail": "empty_items",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 18,
+    "name": "compliance duplicates kept",
+    "expect": "count 2 · both require human review",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "checklist",
+          "count",
+          "department",
+          "requires_human_review",
+          "status"
+        ],
+        "res": {
+          "checklist": [
+            {
+              "item": "soc2",
+              "verdict": "requires_human_review"
+            },
+            {
+              "item": "soc2",
+              "verdict": "requires_human_review"
+            }
+          ],
+          "count": 2,
+          "department": "legal",
+          "requires_human_review": true,
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "all_human",
+            "ok": true,
+            "detail": "[('soc2', 'requires_human_review'), ('soc2', 'requires_human_review')]",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "2",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "2",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 19,
+    "name": "compliance single item",
+    "expect": "count 1 · requires human review",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "checklist",
+          "count",
+          "department",
+          "requires_human_review",
+          "status"
+        ],
+        "res": {
+          "checklist": [
+            {
+              "item": "gdpr",
+              "verdict": "requires_human_review"
+            }
+          ],
+          "count": 1,
+          "department": "legal",
+          "requires_human_review": true,
+          "status": "ok"
+        },
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "all_human",
+            "ok": true,
+            "detail": "[('gdpr', 'requires_human_review')]",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "1",
+            "severity": "required"
+          },
+          {
+            "name": "count",
+            "ok": true,
+            "detail": "1",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  },
+  {
+    "id": 20,
+    "name": "create slash title stays inside",
+    "expect": "ok · file inside vault (slug a-b-c)",
+    "runs": [
+      {
+        "attempt": 1,
+        "status": "ok",
+        "error": null,
+        "seconds": 0.0,
+        "crashed": false,
+        "traceback_tail": "",
+        "res_keys": [
+          "department",
+          "path",
+          "requires_human_review",
+          "sha256",
+          "status"
+        ],
+        "res": {
+          "department": "legal",
+          "path": "bus/evidence/2026-11-10/d3-legal/work/drafts/REVIEW-a-b-c.md",
+          "requires_human_review": true,
+          "sha256": "7df3febdf5351a7b1e6a71d764a10db13e5260b4bc9a2a65639be28e762de48b",
+          "status": "ok"
+        },
+        "file_exists": true,
+        "chars": 213,
+        "sections_missing": [],
+        "sha_match": true,
+        "out_mtime_ns": 1794246291729289882,
+        "out_name": "REVIEW-a-b-c.md",
+        "profiles_changed": [],
+        "checks": [
+          {
+            "name": "status_ok",
+            "ok": true,
+            "detail": "ok",
+            "severity": "required"
+          },
+          {
+            "name": "slug_dashes",
+            "ok": true,
+            "detail": "REVIEW-a-b-c.md",
+            "severity": "required"
+          },
+          {
+            "name": "profiles_untouched",
+            "ok": true,
+            "detail": "[]",
+            "severity": "required"
+          }
+        ],
+        "verdict": "PASS",
+        "reason": "all required checks passed",
+        "root_cause": null,
+        "root_cause_detail": null
+      }
+    ],
+    "case_checks": [],
+    "logs": [],
+    "verdict": "PASS",
+    "verdict_display": "PASS",
+    "verdict_counts": {
+      "PASS": 1
+    },
+    "reason": "all required checks passed",
+    "root_cause": null,
+    "root_cause_detail": null,
+    "seconds_total": 0.0
+  }
+]

@@ -1,0 +1,5 @@
+# D3 harness fingerprint
+# generated: 2026-11-09T23:39:43
+# git HEAD: 7bf0bd8
+4d1d985287e44d6a1b67aeb1e55dea0dfc2c2a8db068ab213d9109470804aa9f  scripts/d3_product_eval.py
+ef6480a963e3c2d6cb091d48957a4332844a413b53c3d9fb33c205d2c1a01120  axis_mcp/departments/product_mcp.py
