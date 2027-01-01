@@ -29,7 +29,7 @@
 | Production monitoring 5.1 | **Implemented (report-only; evaluator not scheduled)** | `scripts/ops-monitor.py` (collect / evaluate / blind-check / ack / resolve), `loop_runner/loops/ops_monitor.py` (daily ≥06:00), `config/ops-monitor.json` v1-draft, alert event model + delivery, retention `bus/monitor/`, `scripts/validate-incident-intent.py`, `docs/runbooks/PRODUCTION-MONITORING.md` · PR #250 `680ae31` |
 | Baseline report generator (5.2 prep) | **Implemented — artifact run pending window** | `scripts/baseline-report.py` + `tests/test_baseline_report.py` (31 tests) · CTO review PASS (C1–C4 closed) · fail-closed smoke only — artifact run after 2026-12-28 · PR #254 `8429526` |
 | Rung 1 external-user test (E1) | **Not passed** | no outside user yet; kit in `docs/rung1/OUTSIDER-KIT.md` |
-| Independent app-shell certification | **Not passed** | department certifications are tracked separately in `profiles/CERTIFICATION-REGISTRY.md` |
+| Independent app-shell certification | **D3 + D4 passed (checker-signed 2027-01-01)** | registry `app-shell` D1–D4 ✅ in `profiles/CERTIFICATION-REGISTRY.md` · D3 `docs/certification/D3-app-shell-2027-01-01.md` (24 cases: 23 PASS / 0 FAIL / 1 SKIP-NA case 24 vendor no credit) · D4 `docs/runbooks/APP-SHELL.md` rev1 + independent replay PASS (`bus/evidence/2027-01-01/d4-app-shell/verifier-report.md`); Linux full, Windows/macOS smoke via CI |
 
 > “Tracked task path implemented at app level” means: brief → route → task record → module tool call → terminal status. It does **not** mean the Content Creator module has been certified end-to-end on this host.
 
