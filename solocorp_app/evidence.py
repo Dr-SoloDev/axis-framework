@@ -120,6 +120,47 @@ def _git_commit(repo_root: Path) -> str:
     return completed.stdout.strip() if completed.returncode == 0 else "unknown"
 
 
+def _build_anchor(anchor_path: Path | None = None) -> dict[str, Any] | None:
+    """Read the build anchor baked into the package at build time (F10/P0-4).
+
+    ``setup.py`` overwrites the committed placeholder in the built wheel with
+    the real source commit. A dev checkout keeps the placeholder
+    (``source_commit: "unknown"``), which counts as *no* anchor.
+    """
+
+    path = anchor_path or Path(__file__).resolve().parent / "_build_anchor.json"
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(document, dict):
+        return None
+    commit = document.get("source_commit")
+    if not isinstance(commit, str) or not commit.strip() or commit == "unknown":
+        return None
+    return document
+
+
+def _commit_anchor(repo_root: Path, anchor_path: Path | None = None) -> tuple[str, str]:
+    """Resolve ``(commit, source)``: git checkout → baked anchor → unknown.
+
+    ``source`` is ``"git"``, ``"baked"`` or ``"unknown"`` and is recorded in
+    the manifest so a reader can tell a live checkout from a baked wheel.
+    The wheel SHA-256 cannot be baked into itself; ``SHA256SUMS`` beside the
+    wheel in the release remains the external anchor for it.
+    """
+
+    commit = _git_commit(repo_root)
+    if commit != "unknown":
+        return commit, "git"
+    anchor = _build_anchor(anchor_path)
+    if anchor is not None:
+        baked = str(anchor["source_commit"]).strip()
+        if baked:
+            return baked, "baked"
+    return "unknown", "unknown"
+
+
 def _repo_root() -> Path:
     checkout = paths.checkout_root()
     if checkout is not None:
@@ -276,8 +317,10 @@ def build_bundle(
     ]
     hashes = [(name, _sha256(out / name)) for name in manifest_names]
 
-    commit = _git_commit(repo_root or _repo_root())
-    manifest = _manifest_markdown(task_id, task_document, copied, usage, commit, hashes)
+    commit, commit_source = _commit_anchor(repo_root or _repo_root())
+    manifest = _manifest_markdown(
+        task_id, task_document, copied, usage, commit, hashes, commit_source
+    )
     (out / "MANIFEST.md").write_text(manifest, encoding="utf-8", newline="\n")
 
     # SHA256SUMS covers the payload + task + usage + manifest (not itself, not verify.sh).
@@ -295,6 +338,7 @@ def build_bundle(
         "status": record.get("status"),
         "out": str(out),
         "commit": commit,
+        "commit_source": commit_source,
         "files": sorted(
             ["MANIFEST.md", "SHA256SUMS", "task.json", "usage.json", "verify.sh"]
             + [c["file"] for c in copied]
@@ -313,6 +357,7 @@ def _manifest_markdown(
     usage: dict[str, Any],
     commit: str,
     hashes: list[tuple[str, str]],
+    commit_source: str = "unknown",
 ) -> str:
     provider_mode = usage.get("provider_mode") or "unknown"
     lines = [
@@ -334,6 +379,7 @@ def _manifest_markdown(
             "## Facts",
             "",
             f"- commit: `{commit}`",
+            f"- commit_source: `{commit_source}`",
             f"- task: `{task_id}`",
             f"- status: `{record.get('status')}`",
             f"- module: `{record.get('module')}`",
@@ -413,6 +459,7 @@ def _manifest_markdown(
         ]
     )
     return "\n".join(lines)
+
 
 __all__ = [
     "CODE_ARTIFACT_CHANGED",

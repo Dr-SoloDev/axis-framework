@@ -13,6 +13,9 @@ independent app-shell certification are still pending. Current facts:
 
 from __future__ import annotations
 
-APP_VERSION = "0.1.1"
+# Single version source for the RC (2027 freeze): pyproject.toml declares
+# ``dynamic = ["version"]`` with ``attr = "solocorp_app.APP_VERSION"``, so the
+# wheel metadata and the running app can never drift apart.
+APP_VERSION = "0.2.0-rc.1"
 
 __all__ = ["APP_VERSION"]

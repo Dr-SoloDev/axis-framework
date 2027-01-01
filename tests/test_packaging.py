@@ -36,7 +36,15 @@ def test_pyproject_exists_and_parses() -> None:
 
 
 def test_version_matches_the_app_version() -> None:
-    assert _pyproject()["project"]["version"] == APP_VERSION
+    """Single version source (RC freeze): pyproject must not carry its own
+    static version; setuptools reads ``solocorp_app.APP_VERSION`` so the wheel
+    metadata and the running app cannot drift (B2)."""
+    project = _pyproject()["project"]
+    assert "version" not in project
+    assert project["dynamic"] == ["version"]
+    dynamic = _pyproject()["tool"]["setuptools"]["dynamic"]
+    assert dynamic["version"]["attr"] == "solocorp_app.APP_VERSION"
+    assert APP_VERSION == "0.2.0-rc.1"
 
 
 def test_console_script_points_at_the_module_entry() -> None:

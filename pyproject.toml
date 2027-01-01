@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "solocorp"
-version = "0.1.1"
+dynamic = ["version"]
 description = "SoloCorp OS local-first app: one CEO surface over department MCP modules"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,6 +29,9 @@ dependencies = [
 [project.scripts]
 solocorp = "solocorp_app.__main__:main"
 
+[tool.setuptools.dynamic]
+version = { attr = "solocorp_app.APP_VERSION" }
+
 [tool.setuptools]
 # Repo-root helper modules that shipped code imports. Both are single files,
 # not packages: the lock helper is used by the registry, the secrets helper by
@@ -40,7 +43,7 @@ include = ["axis_mcp*", "solocorp_app*", "solocorp_skills*"]
 exclude = ["axis_mcp.central_bus*", "axis_mcp.tools*", "tests*"]
 
 [tool.setuptools.package-data]
-solocorp_app = ["templates/*.html", "static/*", "prompts/*.md"]
+solocorp_app = ["templates/*.html", "static/*", "prompts/*.md", "_build_anchor.json"]
 axis_mcp = [
   "departments/content_skills/media-production/*.md",
   "assets/docs/brand/*.md",

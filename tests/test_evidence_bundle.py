@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from solocorp_app import evidence as evidence_module
 from solocorp_app.cli import draft_command, evidence_command
 from solocorp_app.evidence import (
     CODE_ARTIFACT_CHANGED,
@@ -100,6 +101,46 @@ def test_bundle_has_every_required_file_and_verifies(
     )
     assert verify.returncode == 0, verify.stdout + verify.stderr
     assert "OK" in verify.stdout
+
+
+def test_baked_anchor_used_when_no_git(tmp_path: Path, monkeypatch, capsys) -> None:
+    """F10/P0-4: a wheel install has no .git — the baked anchor must show."""
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    fake_commit = "a" * 40
+    monkeypatch.setattr(
+        evidence_module,
+        "_build_anchor",
+        lambda anchor_path=None: {
+            "source_commit": fake_commit,
+            "dirty": False,
+            "built_at": "2027-01-01T00:00:00+00:00",
+            "placeholder": False,
+        },
+    )
+    out = tmp_path / "bundle-baked"
+    # repo_root is a plain tmp dir, not a git checkout.
+    summary = build_bundle(task_id, out, repo_root=tmp_path / "nogit")
+    assert summary["commit"] == fake_commit
+    assert summary["commit_source"] == "baked"
+    manifest = (out / "MANIFEST.md").read_text(encoding="utf-8")
+    assert f"commit: `{fake_commit}`" in manifest
+    assert "commit_source: `baked`" in manifest
+    # Tamper behaviour is unchanged: exit 1 after a one-byte change.
+    artifact = next((out / "artifact").iterdir())
+    with artifact.open("ab") as handle:
+        handle.write(b"!")
+    verify = subprocess.run(
+        ["bash", str(out / "verify.sh")], capture_output=True, text=True
+    )
+    assert verify.returncode == 1
+
+
+def test_commit_anchor_falls_back_to_unknown(tmp_path: Path) -> None:
+    commit, source = evidence_module._commit_anchor(
+        tmp_path, anchor_path=tmp_path / "missing-anchor.json"
+    )
+    assert (commit, source) == ("unknown", "unknown")
 
 
 def test_verify_fails_after_one_byte_changes(

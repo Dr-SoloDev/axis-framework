@@ -64,6 +64,73 @@ def test_default_module_set_is_ceo_bus_and_cto_only() -> None:
     } == set(defaults) - enabled
 
 
+def test_tracked_registry_matches_default_modules() -> None:
+    """P0-3 guard (way A): the tracked seed must equal ``DEFAULT_MODULES``.
+
+    Drift here is the bug: on other refs the tracked JSON enabled modules the
+    code default disables (or vice versa), so a fresh install behaved unlike
+    the dev machine. This test fails (exit != 0) on any drift beyond the
+    runtime ``updated_at`` stamps and the ``_meta`` block.
+    """
+
+    repo_root = Path(__file__).resolve().parents[1]
+    tracked = json.loads(
+        (repo_root / "config" / "module-registry.json").read_text(encoding="utf-8")
+    )
+
+    def normalised(document: dict) -> dict:
+        return {
+            module_id: {
+                key: value for key, value in entry.items() if key != "updated_at"
+            }
+            for module_id, entry in document.items()
+            if module_id != "_meta"
+        }
+
+    assert normalised(tracked) == normalised(module_registry.DEFAULT_MODULES)
+    enabled = {
+        module_id
+        for module_id, entry in tracked.items()
+        if module_id != "_meta" and entry["status"] == "enabled"
+    }
+    assert enabled == set(module_registry.CORE_MODULE_IDS)
+
+
+def test_departments_bridge_stays_disabled_with_consistent_expiry() -> None:
+    """P0-8: no expiry extension in the RC round.
+
+    The read-only departments bridge stays disabled by default and the
+    2027-01-31 expiry must agree across all three recorded points
+    (departments.json, DEFAULT_MODULES description, department_mcp
+    instructions). Extending/removing it needs a CEO decision before
+    2027-01-31 — this test pins the current, unextended state.
+    """
+
+    repo_root = Path(__file__).resolve().parents[1]
+    departments = json.loads(
+        (repo_root / "config" / "departments.json").read_text(encoding="utf-8")
+    )
+    bridge = next(b for b in departments["bridges"] if b["id"] == "departments")
+    assert bridge["expires"] == "2027-01-31"
+
+    assert module_registry.DEFAULT_MODULES["departments"]["status"] == "disabled"
+    assert (
+        bridge["expires"]
+        in (module_registry.DEFAULT_MODULES["departments"]["description"])
+    )
+
+    tracked = json.loads(
+        (repo_root / "config" / "module-registry.json").read_text(encoding="utf-8")
+    )
+    assert tracked["departments"]["status"] == "disabled"
+    assert bridge["expires"] in tracked["departments"]["description"]
+
+    instructions = (
+        repo_root / "axis_mcp" / "departments" / "department_mcp.py"
+    ).read_text(encoding="utf-8")
+    assert bridge["expires"] in instructions
+
+
 def test_core_module_ids_are_the_single_source_of_truth() -> None:
     """The locked trio is declared once and every consumer reads it."""
 

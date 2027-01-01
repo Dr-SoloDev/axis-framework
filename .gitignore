@@ -49,9 +49,12 @@ config/.module-registry.json.lock
 # config write (see docs/runbooks/registry-schema-rollback.md). Never source.
 *.bak*
 
-# SoloCorp App provider credential. config/provider.json is tracked — it holds
-# only the provider choice and the credential *slot name*, never the secret.
+# SoloCorp App provider choice + credential are per-install, never source:
+# a clean install must start unconfigured. config/provider.example.json is the
+# tracked template (no secret); the real file holds only the choice and the
+# credential *slot name*, never the secret, but it is still operator state.
 # Anything written by an atomic save uses ".<name>.<random>.tmp" beside it.
+config/provider.json
 config/provider.credentials.json
 **/provider.credentials.json
 
