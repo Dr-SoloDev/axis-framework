@@ -1,6 +1,6 @@
 # AXIS 2.4 — Agent Quickstart (Powered by SoloCorp OS Architecture)
 
-SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**. The current repo contains docs-as-code (`profiles/*/SOUL.md`, `rules/`, `sop/`), the Central Bus service, the legacy Core MCP, independent department MCP adapters, and the local-first app shell in `solocorp_app`. The approved product target is a local-first SoloCorp App with one CEO experience, a module registry, and a task queue. The app shell/home UI/registry/provider/app-level tracked task path are implemented; the real Content MCP path is verified with **one real vendor** (2026-12-04); independent app-shell certification and the external-user test (E1) are still pending. Product direction and MVP scope live in [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md); current facts live in [`docs/STATUS.md`](docs/STATUS.md). Authoritative roster: `profiles/INDEX.md`. Auto-loaded behavior context: `opencode.jsonc` → `instructions` (`CLAUDE.md` + `rules/INDEX.md`).
+SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**. This repo *is* SoloCorp OS (GitHub `Dr-SoloDev/axis-framework`) — do not create product files for other projects (GINVA, client work) here; project isolation is `sop/SOP-08-project-isolation.md` + `decisions/ADR-048-project-isolation.md`. The current repo contains docs-as-code (`profiles/*/SOUL.md`, `rules/`, `sop/`), the Central Bus service, the legacy Core MCP, independent department MCP adapters, and the local-first app shell in `solocorp_app`. The approved product target is a local-first SoloCorp App with one CEO experience, a module registry, and a task queue. The app shell/home UI/registry/provider/app-level tracked task path are implemented; the real Content MCP path is verified with **one real vendor** (2026-12-04); independent app-shell certification and the external-user test (E1) are still pending. Product direction and MVP scope live in [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md); current facts live in [`docs/STATUS.md`](docs/STATUS.md). Authoritative roster: `profiles/INDEX.md`. Auto-loaded behavior context: `opencode.jsonc` → `instructions` (`CLAUDE.md` + `rules/INDEX.md`).
 
 ## Start here
 
@@ -13,10 +13,12 @@ SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**.
 **เป้าหมาย:** คนที่ไม่ใช่ Owner ติดตั้งเอง ใส่ key เอง (เปิด Content Creator 1 คลิกก่อนงานแรก) สั่งงาน 1 งาน ได้ไฟล์จริง โดยเราไม่แตะเครื่องเขา
 
 ```bash
-pipx install ./solocorp-0.1.1-py3-none-any.whl     # หรือจาก Releases
+pipx install .                                      # จาก source (หรือ wheel จาก Releases)
 solocorp                                            # → http://127.0.0.1:8766
 solocorp draft --title "…" --topic "…" --audience "…"   # ไฟล์จริง + sha256
 ```
+
+- ไม่มี wheel (`solocorp-*.whl`) เก็บใน repo — เป็น release artifact ติดตั้งจาก source หรือ Releases เท่านั้น (entrypoint: `solocorp_app.__main__:main`; draft parser อยู่ที่ `solocorp_app/cli.py`)
 
 - `solocorp draft` is a real subcommand (base `--help` only shows the app server). It fails if `content-creator` is disabled in `config/module-registry.json` or provider is unconfigured.
 - Provider config: `config/provider.json` (tracked choice: provider/model/base_url/api_key_ref) + `config/provider.credentials.json` (gitignored secret). Presets include OpenRouter/MAXPLUS; `base_url` is the API root — app appends `/chat/completions` (do not include `/chat/completions` or `/responses`).
@@ -60,7 +62,7 @@ Owner — L5: vision / org / core product ONLY
 
 ## Session protocol
 
-- Start: `/bootstrap` (or `python scripts/session-bootstrap.py`) — injects health, brain, queue, git state.
+- Start: `/bootstrap` (runs `python scripts/session-bootstrap.py` via the `ceo-turbo` agent) — prints health, git state, last brain session, queue depth. The script itself works in any session; the `/bootstrap` command needs a working model for that agent.
 - End: `/summary` (or `python scripts/session-summary.py --save`) — appends to `brain/session-log.md` (append-only; never rewrite history).
 - Memory files are git-tracked: `brain/ceo-identity.md` (who), `brain/ceo-memory.json` (what), `brain/session-log.md` (history), `brain/learnt.md` (lessons).
 
@@ -76,7 +78,7 @@ Owner — L5: vision / org / core product ONLY
 source .venv/bin/activate && export PYTHONPATH=.
 ```
 
-CI uses **Python 3.12**. Run repo MCP servers with the project `.venv` and their documented module command. `SOLOCORP_API_KEY` applies to scoped Core MCP / API operations that require it; do not make it a dependency of standalone department MCPs.
+CI uses **Python 3.12** (the project `.venv` here is 3.12.3). Run repo MCP servers with the project `.venv` and their documented module command. `SOLOCORP_API_KEY` applies to scoped Core MCP / API operations that require it; do not make it a dependency of standalone department MCPs.
 
 ## Repo & CI (what an agent gets wrong)
 
@@ -85,6 +87,14 @@ CI uses **Python 3.12**. Run repo MCP servers with the project `.venv` and their
 - Campaign artifacts are deliberately gitignored, not source: `campaign-*-manifest_*.json`, `*-publish-gate-*.md`, `*-approval-*.json`, `central_bus/content/local_media/`, `concat_renders/`. To commit an evidence file (precedent: approval records linked from README), `git add -f` with a reason.
 - The repo can be dirty from earlier sessions/automation (`brain/*` auto-commits churn) — always `git status` + `git diff` before edits or commits; never clean or overwrite unrelated files.
 - `.coverage.json` and `.coverage` are gitignored; every pytest run rewrites them.
+- CI also runs a strict config lint (`python3 scripts/validate-opencode-config.py`) over `opencode.jsonc` skills/agents/permissions, and an app smoke on ubuntu/windows/macos (`scripts/rung1_smoke.py`). Broken config fails CI, not just runtime.
+
+## Agent & model config (learned the hard way)
+
+- Repo-local config is **`opencode.jsonc`** (not `opencode.json`): `default_agent: axis-ceo`, `instructions`, MCP servers, permissions, and `commands` that run a named agent (e.g. `/bootstrap` → `ceo-turbo`, `/workspace` → `orchestrator-wut`).
+- Agent model assignments live in `.opencode/agents/*.md` frontmatter (`model:`), plus the global `~/.config/opencode/opencode.json` (`agents.{general,explore,build,plan,title}`). Editing the wrong layer silently does nothing.
+- **Verify a model exists before assigning it:** `opencode models | grep <provider>/<model>`. A model that is not in the catalog makes every child session die with `Model access is disabled for …` (this is exactly what happened with `opencode/deepseek-v4.1-flash-free`, removed 2026-12-26 and tracked in `DEAD_MODELS` in `workers/llm_provider.py`). Subagents also accept a per-call `model` override.
+- Subagent capabilities differ: `explore` and `plan` are read-only and have **no shell** (denied in `opencode.jsonc`) — they cannot run `git`, `pytest`, or `python`. Use `build`/`general` for shell work, or run it in the parent session. A subagent reporting "blocked, no shell tool" is correct behavior, not a failure.
 
 ## Services (only when bus-dependent work needs them)
 
@@ -114,16 +124,17 @@ python workers/auto_qa_gate.py --threshold=9 --project-id=auto-qa-pipeline --tes
 - Coverage baseline is **9** (intentionally low, CI-ready) — do not "fix" by raising it without an ADR.
 - Evidence artifacts go to `bus/evidence/` (see SOP-06).
 
-## Deploy / codegen
+## Deploy / config changes
+
+Full flow lives in the `/deploy` command template in `opencode.jsonc` (validate profiles → QA gate → commit).
 
 ```bash
-python3 scripts/build-profiles.py                    # build profiles (step 1 of /deploy)
-python3 scripts/export-codex-agents.py               # export agents
-python3 scripts/export-codex-agents.py --validate-only  # verify before commit
-python3 scripts/validate-soul-profiles.py            # validate SOUL.md edits
+python3 scripts/validate-soul-profiles.py     # validate SOUL.md edits
+python3 scripts/validate-opencode-config.py   # strict lint of opencode.jsonc (also in CI)
+python3 scripts/deploy-qa-gate.py             # same gate as CI; --skip --reason "…" only when explicitly told
 ```
 
-Full flow lives in the `/deploy` command template in `opencode.jsonc`.
+- `scripts/build-profiles.py` and `scripts/export-codex-agents.py` no longer exist (multi-client export is archived under `archive/multi-client/`) — do not look for them.
 
 ## Safety (hard stops)
 
@@ -146,7 +157,7 @@ From `rules/06-certification.md` (incident: work reported complete with zero cod
 | Path | What |
 |:-----|:-----|
 | `rules/` | Behavior rules — read before acting |
-| `sop/` | Standard Operating Procedures (SOP-01–07) |
+| `sop/` | Standard Operating Procedures (SOP-01–08) |
 | `profiles/` | Department identities (`SOUL.md`); roster in `profiles/INDEX.md` |
 | `central_bus/` | FastAPI daemon (30+ modules): queue, routing, mirror |
 | `docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md` | Current product direction and MVP source of truth |
@@ -155,6 +166,7 @@ From `rules/06-certification.md` (incident: work reported complete with zero cod
 | `docs/design/` | Approved AXIS Home design spec, mockup, screenshots |
 | `axis_mcp/` | Core MCP and independent department MCP adapters |
 | `workers/agents/` | Agent workers (`BaseAgent.think()` in `base_agent.py`) |
+| `.opencode/agents/` | Agent definitions + model assignments (`model:` frontmatter) |
 | `decisions/` | ADRs — check before changing architecture |
 | `bus/` | Queue, dispatch records, evidence, proposals |
 | `docs/API-KEY-PROTECTION.md` | Secret-handling full guide |

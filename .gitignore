@@ -64,6 +64,9 @@ config/.provider.credentials.json.*.tmp
 # Generated voiceovers are local runtime artifacts
 central_bus/content/voiceover-*
 
+# LLM usage log is local runtime accounting (same family as bus/system/), never source
+central_bus/content/llm-usage.jsonl
+
 # Render output is a build artifact, regenerable by
 # render_campaign_media_local / render_campaign_with_concat.
 # Files stay on disk for review; they are not source and never go into git.
