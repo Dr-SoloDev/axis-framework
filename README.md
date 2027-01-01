@@ -60,7 +60,8 @@ Known NOT-done (do not overclaim): Rung 1 outsider E1 not passed; independent ap
 | Current verified facts (SSOT) | [docs/STATUS.md](docs/STATUS.md) |
 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Agent quickstart / rules | [AGENTS.md](AGENTS.md) · [rules/INDEX.md](rules/INDEX.md) |
-| Security / community | [SECURITY.md](SECURITY.md) · [COMMUNITY.md](COMMUNITY.md) |
+| Contributing / community | [CONTRIBUTING.md](CONTRIBUTING.md) · [COMMUNITY.md](COMMUNITY.md) |
+| Security | [SECURITY.md](SECURITY.md) |
 
 ## Advanced: OpenCode development workflow
 > The install above does **not** require OpenCode. This section is for the repo agent/command workflow.
