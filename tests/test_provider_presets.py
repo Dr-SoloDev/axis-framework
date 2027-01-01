@@ -57,8 +57,13 @@ def test_presets_are_valid_api_roots() -> None:
 
 
 def test_maxplus_preset_matches_the_verified_endpoint() -> None:
+    """B3: the only proven MAXPLUS pool is chinese-ai/v1 (real-vendor E2E
+    2026-12-04, bus/evidence/2026-12-04/real-vendor-e2e/EVIDENCE.md).
+    The free-credits-pools URL in a local operator config is unproven and
+    must not silently become the preset."""
     maxplus = next(p for p in PROVIDER_PRESETS if p["id"] == "maxplus")
     assert maxplus["base_url"] == "https://api.maxplus-ai.cc/chinese-ai/v1"
+    assert "free-credits-pools" not in maxplus["base_url"]
 
 
 def test_settings_page_renders_every_preset(client) -> None:

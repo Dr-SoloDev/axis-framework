@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "provider": "maxplus",
+  "model": "deepseek-v4-flash",
+  "api_key_ref": "SOLOCORP_PROVIDER_API_KEY",
+  "base_url": "https://api.maxplus-ai.cc/chinese-ai/v1",
+  "updated_at": null
+}

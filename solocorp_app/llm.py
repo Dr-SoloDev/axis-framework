@@ -54,11 +54,12 @@ AXIS_CORE_SYSTEM_PROMPT_PATH = (
 )
 
 #: Canonical app prompt source. Keep instructions in exactly one place.
-AXIS_CORE_SYSTEM_PROMPT = AXIS_CORE_SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
+AXIS_CORE_SYSTEM_PROMPT = AXIS_CORE_SYSTEM_PROMPT_PATH.read_text(
+    encoding="utf-8"
+).strip()
 
 # Backwards compatibility for callers importing the original constant name.
 AXIS_CEO_SYSTEM_PROMPT = AXIS_CORE_SYSTEM_PROMPT
-
 
 
 def _prompt_value(value: str | None) -> str:
@@ -104,6 +105,14 @@ def preview_endpoint(provider: str, base_url: str | None) -> str:
             "(no built-in endpoint is assumed)"
         )
     parsed = urllib.parse.urlsplit(base)
+    if parsed.path.rstrip("/").lower().endswith("/responses"):
+        # F11 fail-fast at call/preview time too (a hand-edited config can
+        # bypass save validation): never silently append /chat/completions.
+        raise ProviderTransportError(
+            "base_url ลงท้ายด้วย /responses ใช้กับแอปนี้ไม่ได้ — "
+            "แอปนี้รองรับเฉพาะ gateway แบบ /chat/completions เท่านั้น (F11); "
+            "โปรดเปลี่ยน base_url เป็นรากของ API เช่น https://host/v1"
+        )
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
         raise ProviderTransportError("base_url must be an http(s) URL with a host")
     if parsed.scheme == "http" and not is_loopback_host(parsed.hostname):

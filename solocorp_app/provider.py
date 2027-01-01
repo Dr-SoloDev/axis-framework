@@ -4,7 +4,8 @@ Contract (design note §4 D5, PRD §9):
 
 * ``config/provider.json`` holds the **choice** — provider, model, optional
   base URL and the *name* of the credential slot (``api_key_ref``). It carries
-  no secret, so it is safe to track in git.
+  no secret, but it is per-install operator state and git-ignored; the tracked
+  template is ``config/provider.example.json``.
 * ``config/provider.credentials.json`` holds the **credential**. It is
   git-ignored and written with mode ``0600``. An environment variable with the
   same name as ``api_key_ref`` wins over the file, so an operator can inject a
@@ -69,7 +70,11 @@ LOOPBACK_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1"})
 
 #: F07: one-click base URLs for the providers we can name. Values are API
 #: roots (the app appends /chat/completions); "Custom" stays empty. MAXPLUS is
-#: the endpoint verified in the 2026-12-04 real-vendor E2E.
+#: the endpoint verified in the 2026-12-04 real-vendor E2E
+#: (``bus/evidence/2026-12-04/real-vendor-e2e/EVIDENCE.md``: base_url
+#: ``https://api.maxplus-ai.cc/chinese-ai/v1``, model deepseek-v4-flash).
+#: The ``free-credits-pools/v1`` pool seen in a local operator config was
+#: never proven by that E2E, so it is deliberately NOT the preset (B3/F12).
 PROVIDER_PRESETS: tuple[dict[str, str], ...] = (
     {
         "id": "openai",
@@ -128,7 +133,9 @@ def normalize_base_url(raw: str | None) -> str | None:
 
     parsed = urlsplit(value)
     if not parsed.hostname:
-        raise ProviderError("base_url must include a host, e.g. https://api.example.com/v1")
+        raise ProviderError(
+            "base_url must include a host, e.g. https://api.example.com/v1"
+        )
     if parsed.scheme == "http" and not is_loopback_host(parsed.hostname):
         raise ProviderError(
             "http:// is only allowed for loopback — use https:// for a remote provider"
@@ -136,6 +143,16 @@ def normalize_base_url(raw: str | None) -> str | None:
 
     normalised = value.rstrip("/")
     path = urlsplit(normalised).path.rstrip("/").lower()
+    if path.endswith("/responses"):
+        # F11 (D-CEO-1, fail-fast): this app calls /chat/completions only.
+        # A Responses-only gateway cannot be used; say so plainly instead of
+        # silently appending /chat/completions to a /responses URL.
+        raise ProviderError(
+            "base_url ลงท้ายด้วย /responses ใช้กับแอปนี้ไม่ได้ — "
+            "แอปนี้รองรับเฉพาะ gateway แบบ /chat/completions เท่านั้น (F11) "
+            "โปรดใช้รากของ API เช่น https://host/v1 แทน "
+            "(gateway ที่มีเฉพาะ /responses จะใช้ไม่ได้ในรุ่นนี้)"
+        )
     if path.endswith(ENDPOINT_SUFFIXES):
         raise ProviderError(
             "base_url ควรเป็นรากของ API เช่น https://host/v1 — "

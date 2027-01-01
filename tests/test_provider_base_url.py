@@ -63,6 +63,28 @@ def test_endpoint_shaped_base_urls_are_rejected(store, bad_url: str) -> None:
     assert not store.config_path.exists(), "invalid input must not be persisted"
 
 
+def test_responses_base_url_fails_fast_with_f11_message(store) -> None:
+    """F11/D-CEO-1: /responses-only gateways are unsupported — fail fast with
+    a message naming the limitation, never a silent /chat/completions append."""
+    with pytest.raises(ProviderError) as excinfo:
+        store.save(
+            provider="openai",
+            model="gpt-4o-mini",
+            base_url="https://api.example.com/v1/responses",
+        )
+    message = str(excinfo.value)
+    assert "/responses" in message
+    assert "/chat/completions" in message
+    assert "F11" in message
+    assert not store.config_path.exists()
+
+    with pytest.raises(ProviderTransportError) as preview_info:
+        preview_endpoint("openai", "https://api.example.com/v1/responses")
+    preview_message = str(preview_info.value)
+    assert "/responses" in preview_message
+    assert "/chat/completions" in preview_message
+
+
 def test_trailing_slash_is_stripped(store) -> None:
     settings = store.save(
         provider="openai",
