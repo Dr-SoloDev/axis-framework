@@ -2560,26 +2560,38 @@ def cmd_evaluate(args) -> int:
         return 2
     _resolve_system_alert(root, "monitor.config_invalid", now, "config valid")
     baselines = cfg.get("baselines") if isinstance(cfg.get("baselines"), dict) else {}
-    if not baselines:
+    waiver = cfg.get("baseline_waiver") if isinstance(cfg.get("baseline_waiver"), dict) else {}
+    waived = waiver.get("status") == "active" and waiver.get("approved_by") == "ceo"
+    if not baselines and not waived:
         _emit_system_alert(
             root,
             cfg,
             "monitor.no_baseline",
-            "config.baselines is missing or empty",
+            "config.baselines is missing/empty",
             now,
         )
         print(
             json.dumps(
                 {
                     "ok": False,
-                    "error": "config.baselines missing/empty (no baseline)",
+                    "error": "config.baselines missing/empty (no baseline, no CEO waiver)",
                     "exit_code": 2,
                 },
                 ensure_ascii=False,
             )
         )
         return 2
-    _resolve_system_alert(root, "monitor.no_baseline", now, "baselines present")
+    if waived and not baselines:
+        # CEO waiver §10.5 Option B: report-only, do not block 5.2
+        _emit_system_alert(
+            root,
+            cfg,
+            "monitor.no_baseline",
+            "baselines empty but CEO waiver active (§10.5 Option B) — report-only",
+            now,
+        )
+    else:
+        _resolve_system_alert(root, "monitor.no_baseline", now, "baselines present")
 
     mon = _monitor_dir(root)
     mon.mkdir(parents=True, exist_ok=True)

@@ -26,7 +26,7 @@
 | Cost estimate before running (E7) | **Implemented** | `solocorp_app/cost.py`, `config/model-prices.json`; unknown model = `unknown`, no HTTP call |
 | Evidence bundle + verify (E6) | **Implemented** | `solocorp evidence --task <id>` → MANIFEST/task/artifact/SHA256SUMS/usage/`verify.sh`; tamper 7 ways → exit 1 |
 | SDLC transition automation (Phase 4) | **Implemented — ORDER COMPLETE** | gates G2–G6 `enabled:true` (`config/sdlc-loop.json`; G0/G1/G7/G8 manual/human) · dogfood N=1..N=5 closed · `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` · PRs #233–#247 |
-| Production monitoring 5.1 | **Implemented (report-only; evaluator not scheduled)** | `scripts/ops-monitor.py` (collect / evaluate / blind-check / ack / resolve), `loop_runner/loops/ops_monitor.py` (daily ≥06:00), `config/ops-monitor.json` v1-draft, alert event model + delivery, retention `bus/monitor/`, `scripts/validate-incident-intent.py`, `docs/runbooks/PRODUCTION-MONITORING.md` · PR #250 `680ae31` |
+| Production monitoring 5.1+5.2 | **Implemented — 5.2 opened under CEO waiver §10.5 (2027-01-01)** | `scripts/ops-monitor.py` (collect / evaluate / blind-check / ack / resolve), `loop_runner/loops/ops_monitor.py` (daily ≥06:00), `config/ops-monitor.json` v1-draft, alert event model + delivery, retention `bus/monitor/`, `scripts/validate-incident-intent.py`, `docs/runbooks/PRODUCTION-MONITORING.md` · PR #250 `680ae31` |
 | Baseline report generator (5.2 prep) | **Implemented — artifact run pending window** | `scripts/baseline-report.py` + `tests/test_baseline_report.py` (31 tests) · CTO review PASS (C1–C4 closed) · fail-closed smoke only — artifact run after 2026-12-28 · PR #254 `8429526` |
 | Rung 1 external-user test (E1) | **Not passed** | no outside user yet; kit in `docs/rung1/OUTSIDER-KIT.md` |
 | Independent app-shell certification | **D3 + D4 passed (checker-signed 2027-01-01)** | registry `app-shell` D1–D4 ✅ in `profiles/CERTIFICATION-REGISTRY.md` · D3 `docs/certification/D3-app-shell-2027-01-01.md` (24 cases: 23 PASS / 0 FAIL / 1 SKIP-NA case 24 vendor no credit) · D4 `docs/runbooks/APP-SHELL.md` rev1 + independent replay PASS (`bus/evidence/2027-01-01/d4-app-shell/verifier-report.md`); Linux full, Windows/macOS smoke via CI |
@@ -113,9 +113,12 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 - **Phase 5 production loop NOT open** — exit criteria E1–E4 pending + Owner+CEO approval
   (plan v0.2 §11); monitor stays report-only. (Phase 5 exit criterion `E1` = 7-day baseline
   artifact — **not** the Rung 1 external-user test `E1`.)
-- **Alert evaluation not running** — no `*/5 evaluate` cron (installed only in 5.2 after
-  baseline accepted + thresholds frozen); `config/ops-monitor.json` is `v1-draft`,
-  `baselines: {}`.
+- **Alert evaluation RUNNING (5.2, report-only under waiver)** — `*/5 evaluate` cron
+  installed 2027-01-01 after CEO waiver §10.5 Option B. `config/ops-monitor.json`
+  promoted `v1-draft` → `v1` (frozen thresholds per §4.2/§4.3); `baselines: {}`
+  retained with `baseline_waiver` (active, approved_by ceo). Evaluator exits 0
+  (report-only) — `monitor.no_baseline` alert emitted informational, not blocking.
+  I-11 still unavailable; K1/K2/K3 recorded.
 - **Baseline window v2 CLOSED (invalid)** — 2026-12-24 → 2026-12-31 ended 2027-01-01
   with `repo_head_sha_mismatch_pin` (46 commits after pin `0789fa6`). CEO chose
   **Option B — CEO Waiver §10.5** (accept drift, open Phase 5.2 with conditions)
