@@ -487,6 +487,50 @@ def test_start_clears_observations_left_by_a_previous_process(tmp_path: Path):
     runtime.close()
 
 
+def test_start_reconciles_a_task_left_running_by_a_previous_process(tmp_path: Path):
+    """A restart must not leave a phantom ``running`` task forever.
+
+    A task is updated by the process serving it; after a restart nothing is
+    executing, so a ``running`` record is stale by definition. The schema has
+    no ``interrupted`` status, so the record becomes ``failed`` with
+    ``error.code == "INTERRUPTED"`` and keeps its original timing for audit.
+    ``pending`` work is not touched: it may still be picked up later.
+    """
+
+    tracker = TaskTracker(tmp_path / "tasks")
+    running = tracker.create("content", "content-creator", "brief")
+    tracker.update_status(running["task_id"], "running")
+    pending = tracker.create("content", "content-creator", "queued")
+    registry = ModuleRegistry(
+        registry_path=tmp_path / "config" / "module-registry.json",
+        state_path=tmp_path / "state" / "module-registry.state.json",
+    )
+    runtime = AppRuntime(
+        registry=registry,
+        host=ModuleHost(
+            registry, client_factory=lambda *a, **k: FakeClient(), cwd=tmp_path
+        ),
+        provider=ProviderStore(
+            config_path=tmp_path / "config" / "provider.json",
+            credentials_path=tmp_path / "config" / "provider.credentials.json",
+            env={},
+        ),
+        tracker=tracker,
+        health_interval=0,
+    )
+    runtime.start()
+
+    stored = tracker.get(running["task_id"])
+    assert stored["status"] == "failed"
+    assert stored["error"]["code"] == "INTERRUPTED"
+    assert stored["started_at"] is not None
+    assert tracker.get(pending["task_id"])["status"] == "pending"
+    # Idempotent: starting again changes nothing and does not invent new errors.
+    runtime.start()
+    assert tracker.get(running["task_id"])["status"] == "failed"
+    runtime.close()
+
+
 # ------------------------------------------- clear-credential regressions (QA)
 #
 # BUG-1: corrupt provider.json + POST clear → 500 (unhandled ProviderError).

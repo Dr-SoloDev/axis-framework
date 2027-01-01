@@ -558,7 +558,13 @@ def route_department(
         return None
 
     module = _module_view(modules, module_id)
-    if module is None or not module.get("enabled"):
+    if module is None:
+        # A keyword or classifier may name a department this install does not
+        # carry (the default registry has no "sales", yet "pipeline" matches
+        # it). Never route to a module that cannot be opened: report no
+        # department so the caller falls through to its content/default path.
+        return None
+    if not module.get("enabled"):
         return DepartmentDecision(
             module_id=module_id,
             reason=f"department {module_id} is disabled",
