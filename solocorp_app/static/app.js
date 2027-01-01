@@ -642,6 +642,10 @@
     document.body.style.cursor = "col-resize";
 
     var move = function (e) {
+      // A pointerup released outside the window never reaches us, and the
+      // handler would then keep resizing on plain mouse moves (the sidebar
+      // follows the cursor and the footer buttons run away from it).
+      if (e.buttons === 0) { stop(); return; }
       var dx = e.clientX - startX;
       if (kind === "sidebar") {
         var w = clamp(startW + dx, 220, 420);
