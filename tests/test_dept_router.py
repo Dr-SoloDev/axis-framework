@@ -546,7 +546,7 @@ def test_failed_dept_task_card_has_no_artifact_row(tmp_path: Path, monkeypatch) 
         thread = client.get(response.headers["location"]).text
         card = thread.split('class="chat-task-card"', 1)[1].split("</div>", 1)[0]
         assert "แผนก: CFO" in card
-        assert "status--failed" in card
+        assert "badge-danger" in card
         assert "sha256" not in card
 
 

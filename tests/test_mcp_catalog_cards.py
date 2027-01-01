@@ -76,10 +76,13 @@ def test_toggle_is_a_real_form_to_the_existing_endpoint(client) -> None:
     assert runtime.registry.module_config("content-creator")["status"] == "enabled"
 
 
-def test_mobile_keeps_the_legacy_grid() -> None:
+def test_mobile_uses_the_v2_cards_not_the_legacy_grid() -> None:
+    """2026-12-26 (un-park v1 §4): mobile switched from the legacy grid to the
+    same expandable v2 cards as desktop."""
+
     css = (STATIC / "mobile.css").read_text(encoding="utf-8")
-    assert ".modules-pc { display: none; }" in css
-    assert ".modules-legacy { display: grid; }" in css
+    assert ".modules-pc { display: block; }" in css
+    assert ".modules-legacy { display: none; }" in css
 
     base = (STATIC / "app.css").read_text(encoding="utf-8")
     assert ".modules-legacy { display: none; }" in base

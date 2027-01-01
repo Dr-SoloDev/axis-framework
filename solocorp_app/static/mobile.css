@@ -285,14 +285,14 @@
 
   /* ---- B5: visualViewport-driven shell height + keyboard-safe composer ----- */
   .app {
-    height: var(--solocorp-vv-height, 100dvh);
+    height: var(--solocorp-vv-height);
   }
   html.kb-open .composer,
   html.kb-open #homeComposer {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: var(--solocorp-kb-inset, 0px);
+    bottom: var(--solocorp-kb-inset);
     z-index: 55;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     margin: 0 auto;
@@ -300,7 +300,7 @@
   }
   html.kb-open .page,
   html.kb-open .chat-home {
-    padding-bottom: calc(var(--solocorp-kb-inset, 0px) + 56px + env(safe-area-inset-bottom, 0px) + 16px);
+    padding-bottom: calc(var(--solocorp-kb-inset) + 56px + env(safe-area-inset-bottom, 0px) + 16px);
   }
 
   /* ---- content never sits under the bar ---------------------------------- */

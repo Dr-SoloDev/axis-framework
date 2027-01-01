@@ -62,7 +62,7 @@
 | UI test fixtures (`tests/ui/fixtures/data/`) | **3** task records (completed/cancelled/failed) + provider/config freeze |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
 | MCP servers (`opencode.jsonc` → `mcp.servers`) | **14** (12 enabled, `stealth-browser` + `outreach` disabled) |
-| Registry modules (`config/module-registry.json`) | **14** entries (9 department + 3 platform/bridge + 1 shared service `outreach` + `_meta`; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`); the other 11 start disabled and are enabled from the MCP hub |
+| Registry modules (`config/module-registry.json`) | **13** modules + `_meta` (9 department + 3 platform/bridge + 1 shared service `outreach`; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`); the other 10 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **2** — Sales · Support |
 | Profile classification | **23/23** in `config/departments.json` (operational / function / planned / support) |

@@ -45,7 +45,7 @@
     "updated_at": "2026-12-07T20:57:44.032512+00:00"
   },
   "content-creator": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -66,7 +66,7 @@
     "description": "Content Creator Department"
   },
   "departments": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -108,7 +108,7 @@
     "updated_at": "2026-12-07T20:57:58.462712+00:00"
   },
   "product": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -149,7 +149,7 @@
     "description": "Legal department MCP: identity, matters, review requests — every output requires human review"
   },
   "coo": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
@@ -190,7 +190,7 @@
     "description": "CFO read-only finance: budget/spend advice/runway/subscriptions/LLM cost/monthly report from finance/, never moves money or stores credentials."
   },
   "cmo": {
-    "status": "enabled",
+    "status": "disabled",
     "transport": "stdio",
     "command": [
       "self",
