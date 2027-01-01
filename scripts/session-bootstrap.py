@@ -23,6 +23,11 @@ DISPATCH_DIR = BASE / "bus/dispatch"
 QUEUE_DIR = BASE / "bus/queue"
 CANONICAL_VENV = Path("/data/projects/Lab-solocorp-os2.4/.venv")
 CANONICAL_PY = CANONICAL_VENV / "bin/python3"
+# Project boundary — ADR-048 / SOP-08 §2: file at data root = source of truth,
+# SOLOCORP_PROJECT_ID env = override; mismatch = fail-closed.
+PROJECT_ID_FILE = BASE / ".solocorp-project-id"
+PROJECT_ID_ENV = "SOLOCORP_PROJECT_ID"
+PROJECT_ID_DEFAULT = "solocorp"
 
 # Collected non-fatal problems, surfaced in the output instead of crashing.
 WARNINGS: list[str] = []
@@ -479,12 +484,86 @@ def preflight_location_path() -> dict:
     }
 
 
+def preflight_project_boundary() -> dict:
+    """Project boundary check — ADR-048 / SOP-08 §2 (Layer 1: bootstrap preflight).
+
+    Source of truth = ``<repo root>/.solocorp-project-id``; the
+    ``SOLOCORP_PROJECT_ID`` env var overrides it. A mismatch is fail-closed
+    (D-3 hybrid). A missing file is advisory only (default ``solocorp``) so
+    worktrees on branches that predate the file still bootstrap.
+    """
+    file_value = ""
+    if PROJECT_ID_FILE.exists():
+        try:
+            file_value = PROJECT_ID_FILE.read_text(encoding="utf-8").strip()
+        except OSError as exc:
+            return {
+                "ok": False,
+                "status": "unreadable",
+                "project_id": "",
+                "file": str(PROJECT_ID_FILE),
+                "env": os.environ.get(PROJECT_ID_ENV, ""),
+                "detail": f"อ่าน {PROJECT_ID_FILE} ไม่ได้: {exc}",
+                "fix": f"ตรวจสิทธิ์ไฟล์ {PROJECT_ID_FILE}",
+            }
+    env_value = os.environ.get(PROJECT_ID_ENV, "").strip()
+    if file_value and env_value and file_value != env_value:
+        return {
+            "ok": False,
+            "status": "mismatch",
+            "project_id": file_value,
+            "file": str(PROJECT_ID_FILE),
+            "env": env_value,
+            "detail": (
+                f"{PROJECT_ID_ENV}={env_value} ไม่ตรงกับ {PROJECT_ID_FILE} "
+                f"= {file_value} — fail-closed (ADR-048 D-3)"
+            ),
+            "fix": (
+                f"export {PROJECT_ID_ENV}={file_value} "
+                f"(หรือแก้ {PROJECT_ID_FILE} ให้ตรง) ก่อนทำงานต่อ"
+            ),
+        }
+    if not file_value:
+        return {
+            "ok": True,
+            "status": "missing",
+            "project_id": env_value or PROJECT_ID_DEFAULT,
+            "file": str(PROJECT_ID_FILE),
+            "env": env_value,
+            "detail": (
+                f"ไม่พบ {PROJECT_ID_FILE} — ใช้ค่า default "
+                f"'{PROJECT_ID_DEFAULT}' (SOP-08 §2)"
+            ),
+            "fix": f"สร้าง {PROJECT_ID_FILE} (cwd = repo root) แล้วใส่ project id",
+        }
+    return {
+        "ok": True,
+        "status": "ok",
+        "project_id": file_value,
+        "file": str(PROJECT_ID_FILE),
+        "env": env_value,
+        "detail": (
+            f"project '{file_value}'"
+            + (f" (env {PROJECT_ID_ENV} ตรงกัน)" if env_value else "")
+            + " — repo boundary OK"
+        ),
+        "fix": "",
+    }
+
+
 def preflight_all() -> dict:
     v = preflight_venv()
     c = preflight_mcp_config()
     loc = preflight_location_path()
-    ok = v["ok"] and c["ok"]
-    return {"ok": ok, "venv": v, "mcp_config": c, "location": loc}
+    pb = preflight_project_boundary()
+    ok = v["ok"] and c["ok"] and pb["ok"]
+    return {
+        "ok": ok,
+        "venv": v,
+        "mcp_config": c,
+        "location": loc,
+        "project_boundary": pb,
+    }
 
 
 def bootstrap() -> dict:
@@ -560,20 +639,29 @@ def format_markdown(data: dict) -> str:
     if pf is not None:
         if pf["ok"]:
             lines.append(f"  ✅ MCP pre-flight: venv OK + config absolute OK")
+            pb = pf.get("project_boundary") or {}
+            if pb:
+                icon = "🏷️ " if pb.get("status") == "ok" else "⚠️  "
+                lines.append(f"  {icon}project boundary: {pb.get('detail', '')}")
         else:
             lines.append(f"  🔴 MCP PRE-FLIGHT FAIL")
-            for key in ("venv", "mcp_config"):
+            for key in ("venv", "mcp_config", "project_boundary"):
                 part = pf.get(key, {})
                 if not part.get("ok"):
                     lines.append(f"    🔴 {key}: {part.get('detail', '')}")
                     if part.get("fix"):
                         lines.append(f"       ↳ fix: {part.get('fix')}")
-            lines.append(f"  📖 docs/runbooks/WORKTREE-MCP-CONTRACT.md §4")
+            lines.append(f"  📖 docs/runbooks/WORKTREE-MCP-CONTRACT.md §4 · SOP-08")
         loc = pf.get("location") or {}
         if loc.get("status") == "alias_path":
             lines.append(f"  ⚠️  location: {loc.get('detail', '')}")
             if loc.get("fix"):
                 lines.append(f"       ↳ {loc.get('fix')}")
+        pb = pf.get("project_boundary") or {}
+        if pf["ok"] and pb.get("status") == "missing":
+            lines.append(f"  ⚠️  project boundary: {pb.get('detail', '')}")
+            if pb.get("fix"):
+                lines.append(f"       ↳ {pb.get('fix')}")
     lines += ["", f"## 📦 Git: {data['git']['branch']} — {data['git']['last_commit']}"]
     if data["git"]["dirty"]:
         lines.append("  ⚠️ dirty — มี uncommitted changes")
