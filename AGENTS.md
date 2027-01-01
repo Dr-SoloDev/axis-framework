@@ -95,6 +95,7 @@ CI uses **Python 3.12** (the project `.venv` here is 3.12.3). Run repo MCP serve
 - Agent model assignments live in `.opencode/agents/*.md` frontmatter (`model:`), plus the global `~/.config/opencode/opencode.json` (`agents.{general,explore,build,plan,title}`). Editing the wrong layer silently does nothing.
 - **Verify a model exists before assigning it:** `opencode models | grep <provider>/<model>`. A model that is not in the catalog makes every child session die with `Model access is disabled for …` (this is exactly what happened with `opencode/deepseek-v4.1-flash-free`, removed 2026-12-26 and tracked in `DEAD_MODELS` in `workers/llm_provider.py`). Subagents also accept a per-call `model` override.
 - Subagent capabilities differ: `explore` and `plan` are read-only and have **no shell** (denied in `opencode.jsonc`) — they cannot run `git`, `pytest`, or `python`. Use `build`/`general` for shell work, or run it in the parent session. A subagent reporting "blocked, no shell tool" is correct behavior, not a failure.
+- Project identity (ADR-048 / SOP-08 §2): repo root `.solocorp-project-id` = `solocorp` (source of truth); `SOLOCORP_PROJECT_ID` env must match it. `scripts/session-bootstrap.py::preflight_project_boundary()` fails closed on mismatch (missing file = advisory, default `solocorp`).
 
 ## Services (only when bus-dependent work needs them)
 
