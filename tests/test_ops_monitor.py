@@ -112,6 +112,10 @@ def _make_runtime(tmp_path: Path, *, baselines=None, services=None, config_edit=
         },
     )
     cfg = json.loads(REPO_CONFIG.read_text(encoding="utf-8"))
+    # Hermetic: config/ops-monitor.json may carry a time-bound CEO waiver
+    # (baseline_waiver §10.5 Option B). Tests here assert the un-waived
+    # semantics, so a waiver committed later must not flip their outcome.
+    cfg.pop("baseline_waiver", None)
     cfg["probes"]["busd"]["enabled"] = False
     cfg["probes"]["app"]["enabled"] = False
     if services is not None:
