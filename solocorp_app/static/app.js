@@ -350,12 +350,18 @@
   // "expanded" is open, and the legacy rail value "collapsed" is read as
   // closed and migrated to "hidden" on load.
   var SIDEBAR_KEY = "axis-sidebar";
-  var mobileSidebar = document.getElementById("mobileSidebar");
+  // Two toggles share one behaviour: #mobileSidebar in the desktop topbar
+  // (hidden ≤720px with the topbar) and #mobileNavToggle in the mobile
+  // header (hidden >720px with that header).
+  var sidebarToggles = [
+    document.getElementById("mobileSidebar"),
+    document.getElementById("mobileNavToggle"),
+  ].filter(Boolean);
 
   function syncSidebarToggleAria(open) {
-    if (mobileSidebar) {
-      mobileSidebar.setAttribute("aria-expanded", String(open));
-    }
+    sidebarToggles.forEach(function (toggle) {
+      toggle.setAttribute("aria-expanded", String(open));
+    });
   }
 
   function setSidebarHidden(hidden) {
@@ -388,15 +394,17 @@
     );
   }
 
-  mobileSidebar?.addEventListener("click", function () {
-    if (isMobile()) {
-      var open = app.classList.toggle("sb-open");
-      // sb-hidden only takes effect at >=721px (home.css), so keeping the
-      // desktop preference class on cannot hide the mobile drawer.
-      syncSidebarToggleAria(open);
-    } else {
-      setSidebarHidden(!app.classList.contains("sb-hidden"));
-    }
+  sidebarToggles.forEach(function (toggle) {
+    toggle.addEventListener("click", function () {
+      if (isMobile()) {
+        var open = app.classList.toggle("sb-open");
+        // sb-hidden only takes effect at >=721px (home.css), so keeping the
+        // desktop preference class on cannot hide the mobile drawer.
+        syncSidebarToggleAria(open);
+      } else {
+        setSidebarHidden(!app.classList.contains("sb-hidden"));
+      }
+    });
   });
 
   var backdrop = document.getElementById("sbBackdrop");

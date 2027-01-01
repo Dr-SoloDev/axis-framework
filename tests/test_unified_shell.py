@@ -259,12 +259,13 @@ def test_hide_is_persisted_migrates_legacy_and_hides_fully_on_desktop() -> None:
     # the old 72px rail state is gone end to end
     assert "sb-collapsed" not in js
     assert "setSidebarCollapsed" not in js
-    # no dangling reference to the removed in-sidebar button, and the
-    # topbar toggle (#mobileSidebar) is the single handler: desktop
-    # hide/show, mobile drawer
+    # no dangling reference to the removed in-sidebar button; the topbar
+    # toggle (#mobileSidebar) and the mobile header toggle
+    # (#mobileNavToggle) share one handler: desktop hide/show, mobile drawer
     assert "collapseBtn" not in js
+    assert 'document.getElementById("mobileNavToggle")' in js
     assert re.search(
-        r'mobileSidebar\?\.\s*addEventListener\("click".*?'
+        r"sidebarToggles\.forEach\(function \(toggle\).*?"
         r'setSidebarHidden\(!app\.classList\.contains\("sb-hidden"\)\)',
         js,
         re.S,
@@ -273,7 +274,7 @@ def test_hide_is_persisted_migrates_legacy_and_hides_fully_on_desktop() -> None:
     assert "sbBackdrop" in js
     # aria-expanded is synced on load, on toggle and on drawer close —
     # never left as null until the first click
-    assert 'mobileSidebar.setAttribute("aria-expanded", String(open))' in js
+    assert 'toggle.setAttribute("aria-expanded", String(open))' in js
     assert "syncSidebarToggleAria" in js
     # persistence round-trips the new values under the unchanged key
     assert 'localStorage.setItem(SIDEBAR_KEY, hidden ? "hidden" : "expanded")' in js

@@ -1,5 +1,16 @@
 {% if mobile_status %}
 <header class="mobile-header">
+  <button
+    class="icon-btn mh-nav"
+    id="mobileNavToggle"
+    type="button"
+    title="{{ strings.sidebar_toggle }}"
+    aria-label="{{ strings.sidebar_toggle }}"
+    aria-controls="appSidebar"
+    aria-expanded="false"
+  >
+    <svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg>
+  </button>
   <div class="mh-brand">
     <span class="mh-mark" aria-hidden="true">A</span>
     <span class="mh-text">
