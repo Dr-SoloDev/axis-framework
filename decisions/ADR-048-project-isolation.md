@@ -1,7 +1,7 @@
 # ADR-048: Project Isolation & Workspace Separation — 1 repo = 1 project
 
 **วันที่:** 2026-12-28
-**สถานะ:** **Proposed** — pending CEO/Owner approval (D1 review completed; D2 build/move ยังไม่เริ่ม)
+**สถานะ:** **Accepted** (2027-01-01) — D1 review เสร็จ และ D2 build/move ดำเนินการแล้ว: ไฟล์ GINVA ย้ายออกจาก SoloCorp OS repo ครบ (ginva-v2 commits `b86a943`, `ec4e680`, `e9fca75`) · `scripts/check-project-isolation.py` + CI step + `tests/test_project_isolation.py` (11 passed) · ยืนยันด้วยการรันจริงใน repo (PASS) · CI จะยืนยันซ้ำใน PR ถัดไป (workflow trigger เฉพาะ main/PR)
 **Maker:** CEO เทอโบ (synthesis จาก PROJECT-ISOLATION-D1 review) · **Checker:** Owner (L5) — ผู้อนุมัติ architecture
 **เกี่ยวกับ:** ADR-002 (Two-Tier Control vs Data) · ADR-030 (open-core boundary ของ Content) · ADR-041 (1 MCP = 1 แผนก) · ADR-043 (Open-Core + Portable by design) · `docs/plans/PROJECT-ISOLATION-D1.md` · `docs/plans/POOL-AUDIT-D1.md` · `docs/plans/SOLOCORP-FILE-BRIDGE-D1.md`
 

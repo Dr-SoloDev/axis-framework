@@ -117,8 +117,8 @@ git status --short | grep -iE "ginva|client-" || echo "OK: no cross-project path
 # 3. ตรวจ tracked files ที่มีชื่อ project อื่น
 git ls-files | grep -iE "ginva|client-" || echo "OK: no tracked cross-project files"
 
-# 4. รัน local self-check (ถ้ามี)
-python scripts/check-project-isolation.py 2>/dev/null || echo "(script not yet implemented — D2)"
+# 4. รัน local self-check
+python scripts/check-project-isolation.py
 ```
 
 **ผ่านเมื่อ:**
