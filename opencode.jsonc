@@ -592,6 +592,24 @@
           "execution": 120000
         },
         "description": "AXIS Sales NEW (Phase 2 pilot) — isolated workspace /tmp/opencode/sales-new-ws; pilot side-by-side smoke passed"
+      },
+      "mobile-runner": {
+        "type": "local",
+        "command": ["/home/drsolodev/.opencode/mobile-runner/dist/mobile-runner-0.2.0/linux-x64/mobile-runner", "mcp"],
+        "environment": {
+          "JAVA_HOME": "/home/drsolodev/.opencode/mobile-runner/jdk",
+          "ANDROID_HOME": "/home/drsolodev/.opencode/mobile-runner/android-sdk",
+          "ANDROID_SDK_ROOT": "/home/drsolodev/.opencode/mobile-runner/android-sdk",
+          "ANDROID_AVD_HOME": "/home/drsolodev/.opencode/mobile-runner/avd",
+          "PATH": "/home/drsolodev/.opencode/mobile-runner/jdk/bin:/home/drsolodev/.opencode/mobile-runner/android-sdk/platform-tools:/home/drsolodev/.opencode/mobile-runner/android-sdk/emulator:/usr/local/bin:/usr/bin:/bin"
+        },
+        "disabled": false,
+        "timeout": {
+          "startup": 60000,
+          "catalog": 60000,
+          "execution": 600000
+        },
+        "description": "Mobile Runner MCP (QA) — Android emulator control: attach_android, snapshot, screenshot, tap/text, stop. Permanent install under ~/.opencode/mobile-runner (binary 0.2.0 + JDK 17 + Android SDK + AVD MobileRunner). Boot the AVD with -gpu guest -no-window, then attach; runbook docs/runbooks/MOBILE-RUNNER-QA.md"
       }
     }
   },
@@ -693,6 +711,7 @@
     "rules/04-safety.md",
     "rules/05-env.md",
     "rules/06-certification.md",
+    "rules/07-privacy.md",
     "docs/ARCHITECTURE.md"
   ],
 

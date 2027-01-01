@@ -22,8 +22,8 @@
 
 | ระดับ | อะไร |
 |:------|:-----|
-| ✅ Allow | read, edit, glob, grep, bash (python, npm, git, gh, curl, ls) |
-| ⚠️ Ask | docker, docker-compose, rm, chmod |
+| ✅ Allow | read, edit, glob, grep, bash (python, git, gh, ls) |
+| ⚠️ Ask | docker, docker-compose, rm, chmod, npm, curl |
 | ❌ Deny | rm -rf, sudo, chown |
 
 ## 4. External Directory Access
