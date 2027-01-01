@@ -319,6 +319,12 @@ def test_format_markdown_shows_project_boundary(monkeypatch, sb, tmp_path):
     f.write_text("solocorp\n", encoding="utf-8")
     monkeypatch.setattr(sb, "PROJECT_ID_FILE", f)
     monkeypatch.delenv(sb.PROJECT_ID_ENV, raising=False)
+    # Hermetic: CI runners have no .venv, so the other preflights would fail
+    # and format_markdown would print the underscore form instead.
+    ok_part = {"ok": True, "status": "ok", "detail": "", "fix": ""}
+    monkeypatch.setattr(sb, "preflight_venv", lambda: dict(ok_part))
+    monkeypatch.setattr(sb, "preflight_mcp_config", lambda: dict(ok_part))
+    monkeypatch.setattr(sb, "preflight_location_path", lambda: dict(ok_part))
     _log(monkeypatch, sb, "## 2026-11-02 19:19 — one\n", tmp_path)
     monkeypatch.setattr(sb, "DISPATCH_DIR", tmp_path / "nope")
     monkeypatch.setattr(sb, "QUEUE_DIR", tmp_path / "nope")
