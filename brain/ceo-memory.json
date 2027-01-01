@@ -1158,5 +1158,8 @@
       "rental-pilot-tmp/ in /tmp awaits Owner decision",
       "bootstrap queue count false positive (high=3 vs empty jsonl) — fix counting"
     ]
-  }
+  },
+  "owner_directives": [
+    "2027-01-02: ถ้า Owner ข้ามลำดับ phase ใน docs/plans/DEVELOPMENT-SEQUENCE-v1.md ให้ CEO สะกิดเตือนก่อนเสมอ และ Owner ต้องยืนยันชัดเจน (เช่น 'ให้ข้าม') จึงเริ่มงานข้าม phase ได้ · บันทึกการข้ามใน §6 ของเอกสาร"
+  ]
 }
