@@ -1310,6 +1310,7 @@ def test_blind_check_resolves_when_fresh(tmp_path):
     _write_heartbeat(
         root / "bus/monitor/collector-heartbeat.json", _iso(t0 + timedelta(minutes=12))
     )
+    # first fresh run: 1/2 consecutive fresh checks → still open (fail-closed)
     p2 = _run(
         [
             "blind-check",
@@ -1322,6 +1323,78 @@ def test_blind_check_resolves_when_fresh(tmp_path):
         ]
     )
     assert p2.returncode == 0, p2.stdout + p2.stderr
+    assert _out(p2)["action"].startswith("pending-resolve:")
+    assert not _events_named(root, "resolved", "monitor.blind")
+    # second fresh run: 2/2 → resolved, note records the open duration
+    for svc in ("busd", "app"):
+        _write_sample(
+            root, _iso(t0 + timedelta(minutes=17)), svc, probe_ok=True, metrics={}
+        )
+    _write_heartbeat(
+        root / "bus/monitor/collector-heartbeat.json", _iso(t0 + timedelta(minutes=17))
+    )
+    p3 = _run(
+        [
+            "blind-check",
+            "--runtime-root",
+            str(root),
+            "--config",
+            str(cfg_path),
+            "--now",
+            _iso(t0 + timedelta(minutes=18)),
+        ]
+    )
+    assert p3.returncode == 0, p3.stdout + p3.stderr
+    assert _out(p3)["action"].startswith("resolved:")
+    resolved = _events_named(root, "resolved", "monitor.blind")
+    assert resolved
+    assert "2 consecutive fresh checks" in resolved[-1]["note"]
+    assert "since 2026-12-20T12:11:00Z" in resolved[-1]["note"]
+
+
+def test_blind_check_resolve_intervals_configurable(tmp_path):
+    """blind_resolve_intervals=1 → resolve on the first fresh run (knob is wired)"""
+    t0 = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+    root, cfg_path, _ = _make_runtime(
+        tmp_path,
+        services=["busd", "app"],
+        config_edit=lambda c: c["collection"].update({"blind_resolve_intervals": 1}),
+    )
+    for svc in ("busd", "app"):
+        _write_sample(root, _iso(t0), svc, probe_ok=True, metrics={})
+    _write_heartbeat(root / "bus/monitor/collector-heartbeat.json", _iso(t0))
+    p1 = _run(
+        [
+            "blind-check",
+            "--runtime-root",
+            str(root),
+            "--config",
+            str(cfg_path),
+            "--now",
+            _iso(t0 + timedelta(minutes=11)),
+        ]
+    )
+    assert p1.returncode == 1
+    for svc in ("busd", "app"):
+        _write_sample(
+            root, _iso(t0 + timedelta(minutes=12)), svc, probe_ok=True, metrics={}
+        )
+    _write_heartbeat(
+        root / "bus/monitor/collector-heartbeat.json", _iso(t0 + timedelta(minutes=12))
+    )
+    p2 = _run(
+        [
+            "blind-check",
+            "--runtime-root",
+            str(root),
+            "--config",
+            str(cfg_path),
+            "--now",
+            _iso(t0 + timedelta(minutes=13)),
+        ]
+    )
+    assert p2.returncode == 0, p2.stdout + p2.stderr
+    assert _out(p2)["action"].startswith("resolved:")
     assert _events_named(root, "resolved", "monitor.blind")
 
 
@@ -1333,7 +1406,9 @@ def _queue_line_count(root: Path) -> int:
     qdir = root / "bus/inbox/queues"
     if qdir.is_dir():
         for p in qdir.glob("*.jsonl"):
-            total += len([ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()])
+            total += len(
+                [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            )
     return total
 
 
@@ -1357,7 +1432,9 @@ def test_c1_no_baseline_system_alert_is_deduped_no_storm(tmp_path):
     assert len(_events_named(root, "renotified", "monitor.no_baseline")) == 0
     assert _queue_line_count(root) == q1
     # replay: still exactly one active alert, same alert id
-    assert [e["alert_id"] for e in _events_named(root, "opened", "monitor.no_baseline")] == [opened[0]["alert_id"]]
+    assert [
+        e["alert_id"] for e in _events_named(root, "opened", "monitor.no_baseline")
+    ] == [opened[0]["alert_id"]]
 
     # after renotify window (>30m) → renotify only (same alert id), still no new opened
     p3 = _eval(root, cfg_path, NOW + timedelta(minutes=31))
@@ -1390,7 +1467,9 @@ def test_c2_alert_id_allocation_atomic_across_threads(tmp_path):
     import importlib.util
     from concurrent.futures import ThreadPoolExecutor
 
-    root, cfg_path, cfg = _make_runtime(tmp_path, services=["busd"], baselines={"queue.pending": 10})
+    root, cfg_path, cfg = _make_runtime(
+        tmp_path, services=["busd"], baselines={"queue.pending": 10}
+    )
     spec = importlib.util.spec_from_file_location("ops_monitor_mod_c2", OPS)
     mod = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
@@ -1405,8 +1484,14 @@ def test_c2_alert_id_allocation_atomic_across_threads(tmp_path):
             metric=f"test.concurrent.{i}",
             level="needs_fix",
             sop05="MED",
-            snapshot={"value": i, "baseline": 0, "deviation_pct": None,
-                      "band": "D1-1", "sustain_count": 1, "window_start": _iso(NOW)},
+            snapshot={
+                "value": i,
+                "baseline": 0,
+                "deviation_pct": None,
+                "band": "D1-1",
+                "sustain_count": 1,
+                "window_start": _iso(NOW),
+            },
             note="thread test",
             recipients=[],
             subject="s",
@@ -1425,19 +1510,53 @@ def test_c2_alert_id_allocation_atomic_across_threads(tmp_path):
 
 
 def test_c2_alert_id_unique_across_concurrent_evaluate_and_blind_check(tmp_path):
-    root, cfg_path, _ = _make_runtime(tmp_path, services=["busd"], baselines={"queue.pending": 10})
+    root, cfg_path, _ = _make_runtime(
+        tmp_path, services=["busd"], baselines={"queue.pending": 10}
+    )
     now = NOW
-    _write_sample(root, _iso(now - timedelta(minutes=15)), "busd", probe_ok=True, metrics={"queue_dead": 1})
-    _write_heartbeat(root / "bus/monitor/blindcheck-heartbeat.json", _iso(now - timedelta(minutes=1)))
+    _write_sample(
+        root,
+        _iso(now - timedelta(minutes=15)),
+        "busd",
+        probe_ok=True,
+        metrics={"queue_dead": 1},
+    )
+    _write_heartbeat(
+        root / "bus/monitor/blindcheck-heartbeat.json", _iso(now - timedelta(minutes=1))
+    )
     env = {**os.environ, "SOLOCORP_RUNTIME_ROOT": str(root)}
     base = [sys.executable, str(OPS)]
     ev = subprocess.Popen(
-        [*base, "evaluate", "--runtime-root", str(root), "--config", str(cfg_path), "--now", _iso(now)],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+        [
+            *base,
+            "evaluate",
+            "--runtime-root",
+            str(root),
+            "--config",
+            str(cfg_path),
+            "--now",
+            _iso(now),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
     )
     bc = subprocess.Popen(
-        [*base, "blind-check", "--runtime-root", str(root), "--config", str(cfg_path), "--now", _iso(now)],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+        [
+            *base,
+            "blind-check",
+            "--runtime-root",
+            str(root),
+            "--config",
+            str(cfg_path),
+            "--now",
+            _iso(now),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
     )
     out_e, err_e = ev.communicate(timeout=90)
     out_b, err_b = bc.communicate(timeout=90)

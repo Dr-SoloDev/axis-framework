@@ -3138,6 +3138,9 @@ def cmd_blind_check(args) -> int:
     )
     error_runs = int(collection.get("blind_error_runs", 3))
     renotify_s = float(collection.get("renotify_minutes", 30)) * 60
+    # จำนวนรอบที่ต้อง fresh ต่อเนื่องก่อน auto-resolve monitor.blind
+    # (กัน alert เปิดแล้วปิดในรอบเดียวจนอ่านเป็น "ปกติ" — rules/06 §7 fail-closed)
+    resolve_intervals = max(1, int(collection.get("blind_resolve_intervals", 2)))
     services = list(cfg.get("services") or DEFAULT_SERVICES)
     posture = cfg.get("posture") if isinstance(cfg.get("posture"), dict) else {}
     if posture.get("app") == "on_demand" and "app" in services:
@@ -3186,6 +3189,15 @@ def cmd_blind_check(args) -> int:
                 reasons.append(f"collector_errors:{errs}")
         blind = bool(reasons)
         ts_now = _iso(now)
+        # จำนวนรอบ fresh ต่อเนื่อง (อ่าน heartbeat รอบก่อนก่อนจะเขียนทับ)
+        prev_hb, _ = _read_json_optional(hb_blind_path)
+        prev_consecutive_ok = 0
+        if isinstance(prev_hb, dict):
+            try:
+                prev_consecutive_ok = int(prev_hb.get("consecutive_ok") or 0)
+            except (TypeError, ValueError):
+                prev_consecutive_ok = 0
+        consecutive_ok = 0 if blind else prev_consecutive_ok + 1
         events = _read_events(root)
         alerts = _fold_alerts(events)
         active = _active_alerts(alerts)
@@ -3273,30 +3285,47 @@ def cmd_blind_check(args) -> int:
                         delivery_failed = True
         else:
             if act is not None:
-                _append_alert_event(
-                    root,
-                    {
-                        "schema_version": 1,
-                        "ts": ts_now,
-                        "event": "resolved",
-                        "alert_id": act["alert_id"],
-                        "service": "monitor",
-                        "metric": "monitor.blind",
-                        "level": "critical",
-                        "sop05": "CRIT",
-                        "actor_role": "evaluator",
-                        "snapshot": {
-                            "value": 0,
-                            "baseline": None,
-                            "deviation_pct": None,
-                            "band": "in-band",
-                            "sustain_count": 0,
-                            "window_start": ts_now,
+                if consecutive_ok < resolve_intervals:
+                    action = (
+                        f"pending-resolve:{act['alert_id']} "
+                        f"({consecutive_ok}/{resolve_intervals} fresh checks)"
+                    )
+                else:
+                    opened_ts = act.get("opened_ts")
+                    opened_dt = _parse_ts(opened_ts)
+                    open_s = (
+                        max(0, int((now - opened_dt).total_seconds()))
+                        if opened_dt is not None
+                        else 0
+                    )
+                    _append_alert_event(
+                        root,
+                        {
+                            "schema_version": 1,
+                            "ts": ts_now,
+                            "event": "resolved",
+                            "alert_id": act["alert_id"],
+                            "service": "monitor",
+                            "metric": "monitor.blind",
+                            "level": "critical",
+                            "sop05": "CRIT",
+                            "actor_role": "evaluator",
+                            "snapshot": {
+                                "value": 0,
+                                "baseline": None,
+                                "deviation_pct": None,
+                                "band": "in-band",
+                                "sustain_count": 0,
+                                "window_start": ts_now,
+                            },
+                            "note": (
+                                f"auto-resolved: samples fresh again after "
+                                f"{consecutive_ok} consecutive fresh checks "
+                                f"(alert open {open_s}s since {opened_ts})"
+                            ),
                         },
-                        "note": "auto-resolved: samples fresh again",
-                    },
-                )
-                action = f"resolved:{act['alert_id']}"
+                    )
+                    action = f"resolved:{act['alert_id']}"
             exit_code = 0
         hb_obj = {
             "ts": ts_now,
@@ -3304,6 +3333,7 @@ def cmd_blind_check(args) -> int:
             "last_result": "blind" if blind else "ok",
             "reasons": reasons,
             "stale_minutes": stale_min,
+            "consecutive_ok": consecutive_ok,
         }
         try:
             _atomic_write_json(hb_blind_path, hb_obj)

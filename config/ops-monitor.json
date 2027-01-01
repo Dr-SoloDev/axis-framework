@@ -23,6 +23,7 @@
     "renotify_minutes": 30,
     "blind_stale_intervals": 2,
     "blind_error_runs": 3,
+    "blind_resolve_intervals": 2,
     "blindcheck_stale_minutes": 15,
     "app_expected_samples_per_day": 288,
     "service_expected_samples_per_day": 288,
