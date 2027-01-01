@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "version": "v1-draft",
-  "status": "draft-defaults — thresholds set per PHASE5-PLAN v0.2 §4.2/§4.3; calibrate from 7-day baseline in 5.2 before freeze",
+  "version": "v1",
+  "status": "frozen v1 — thresholds set per PHASE5-PLAN v0.2 §4.2/§4.3; baseline unavailable (CEO waiver §10.5 Option B, 2027-01-01); baselines: {} per waiver — evaluator will exit 2 (monitor.no_baseline) until a clean baseline is produced",
   "runtime_root": "/data/projects/Lab-solocorp-os2.4",
   "posture": {
     "app": "service",
@@ -23,6 +23,7 @@
     "renotify_minutes": 30,
     "blind_stale_intervals": 2,
     "blind_error_runs": 3,
+    "blind_resolve_intervals": 2,
     "blindcheck_stale_minutes": 15,
     "app_expected_samples_per_day": 288,
     "service_expected_samples_per_day": 288,
@@ -107,15 +108,38 @@
     }
   },
   "baselines": {},
-  "baselines_note": "Populated from 7-day baseline in 5.2 before evaluator freeze; metric id -> B (number). Evaluator exits 2 + monitor.no_baseline until populated.",
+  "baselines_note": "Waived by CEO §10.5 Option B (2027-01-01): baseline window v2 invalid (repo_head_sha_mismatch_pin). Baselines {} accepted under waiver. Evaluator reports monitor.no_baseline but is permitted to run for report-only collection. Evidence: bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md",
   "recipients": {
     "minor": [],
-    "needs_fix": ["architect", "ceo"],
-    "major": ["architect", "ceo", "coo"],
-    "crisis": ["__human__", "ceo", "architect"],
-    "critical": ["__human__", "ceo", "architect"],
-    "security_extra": ["cybersec"],
-    "allowed_targets": ["architect", "ceo", "coo", "cybersec", "__human__"],
+    "needs_fix": [
+      "architect",
+      "ceo"
+    ],
+    "major": [
+      "architect",
+      "ceo",
+      "coo"
+    ],
+    "crisis": [
+      "__human__",
+      "ceo",
+      "architect"
+    ],
+    "critical": [
+      "__human__",
+      "ceo",
+      "architect"
+    ],
+    "security_extra": [
+      "cybersec"
+    ],
+    "allowed_targets": [
+      "architect",
+      "ceo",
+      "coo",
+      "cybersec",
+      "__human__"
+    ],
     "sender": "ceo"
   },
   "ack_sla_seconds": {
@@ -127,10 +151,27 @@
   },
   "escalation": {
     "no_ack_targets": {
-      "needs_fix": ["architect", "ceo", "coo"],
-      "major": ["architect", "ceo", "coo", "__human__"],
-      "crisis": ["__human__", "ceo", "architect"],
-      "critical": ["__human__", "ceo", "architect"]
+      "needs_fix": [
+        "architect",
+        "ceo",
+        "coo"
+      ],
+      "major": [
+        "architect",
+        "ceo",
+        "coo",
+        "__human__"
+      ],
+      "crisis": [
+        "__human__",
+        "ceo",
+        "architect"
+      ],
+      "critical": [
+        "__human__",
+        "ceo",
+        "architect"
+      ]
     }
   },
   "oncall": {
@@ -142,9 +183,22 @@
     "note": "SRE/DevOps function under CTO (Q11); no sre/devops inbox queue exists — delivery targets only real queues"
   },
   "change_control": {
-    "approvers_required": ["architect", "ceo"],
-    "notify": ["coo"],
+    "approvers_required": [
+      "architect",
+      "ceo"
+    ],
+    "notify": [
+      "coo"
+    ],
     "log": "bus/evidence/sdlc-loop/phase5/threshold-changes.jsonl",
     "rule": "After freeze: every config change needs PR + CI green + CTO(architect) + CEO approval; no agent/automation edit; fail-closed"
+  },
+  "baseline_waiver": {
+    "status": "active",
+    "approved_by": "ceo",
+    "reason": "repo_head_sha_mismatch_pin (window v2 invalid) — CEO waiver §10.5 Option B",
+    "evidence": "bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md",
+    "waivers_file": "bus/evidence/2027-01-01/phase5-waiver/waivers.json",
+    "accepted_at": "2027-01-01"
   }
 }

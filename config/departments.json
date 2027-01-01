@@ -138,7 +138,7 @@
       "profiles": [
         "01-ceo"
       ],
-      "note": "CEO = ชั้นตัดสินใจ (L4) ไม่ใช่แผนกที่ผลิตงาน"
+      "note": "CEO = ชั้นตัดสินใจ (L4) ไม่ใช่แผนกที่ผลิตงาน (ceo = compact production prompt, profiles/ceo/SOUL-COMPACT.md)"
     },
     {
       "layer": "platform",

@@ -11,7 +11,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from . import gate, store
+from . import evidence, gate, store
 from .store import OutreachError
 
 PHASE = "MVP-0"
@@ -127,7 +127,10 @@ def outreach_module_info() -> dict[str, Any]:
         "network": False,
         "llm": False,
         "approval_write": "request_only",
+        "send_cli": True,
+        "anchor": "required_for_send",
         "human_approval": "human-only local CLI (TTY required)",
+        "human_send": "human-only local CLI behind gates G1-G7 (no MCP send tool)",
         "data_root": str(store.outreach_dir()),
         "gate_version": gate.GATE_VERSION,
         "fit_weights_version": FIT_WEIGHTS_VERSION,
@@ -1098,6 +1101,7 @@ def outreach_add_suppression(
                 "value_sha256": store.sha256_text(entry["value"])[:16],
             },
         )
-        return _ok({"suppression": entry})
+        bundle_dir = evidence.write_suppression_evidence(entry, now_dt=store.now())
+        return _ok({"suppression": entry, "evidence_dir": str(bundle_dir)})
     except OutreachError as exc:
         return _exc_result(exc)

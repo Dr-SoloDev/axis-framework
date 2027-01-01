@@ -1,0 +1,2506 @@
+{
+  "check_fixture": {
+    "absent_immediately_before_call": true,
+    "path": "/tmp/solocorp-ffmpeg-d2-38rl6y7m/input.mp4",
+    "private_temp_directory": "/tmp/solocorp-ffmpeg-d2-38rl6y7m",
+    "still_absent_after_call": true
+  },
+  "evidence_output_path": "/data/projects/Lab-solocorp-os2.4/bus/evidence/2026-10-26/ffmpeg-skill-mcp-builder-d2-authored.json",
+  "installed_package": {
+    "name": "ffmpeg-skill",
+    "version": "2.17.1"
+  },
+  "mcp_replies": [
+    {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "capabilities": {
+          "prompts": {},
+          "tools": {}
+        },
+        "instructions": "Structured arguments: keys are the input_schema property names (argparse dests), positionals are passed by name, output -> -o. Or argv: the raw CLI list (non-canonical; all other keys are then ignored). Media paths must be absolute.",
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "ffmpeg-skill",
+          "version": "2.17.1"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "result": {
+        "tools": [
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "audio"
+            },
+            "description": "Audio post: denoise, voice clean-up, typed dynamics (compressor, limiter,",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "stereo",
+                          "mono"
+                        ]
+                      }
+                    }
+                  ],
+                  "required": [
+                    "input"
+                  ]
+                }
+              ],
+              "properties": {
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "audio_stream": {
+                  "description": "which audio stream of the input to process, 0-based in file order (probe lists them under audio_streams)",
+                  "type": "integer"
+                },
+                "bitrate": {
+                  "default": "192k",
+                  "type": "string"
+                },
+                "comp_attack": {
+                  "description": "ms 0.01..2000 (default 20)",
+                  "type": "number"
+                },
+                "comp_knee": {
+                  "description": "knee dB 1..8 (default 2.83)",
+                  "type": "number"
+                },
+                "comp_makeup": {
+                  "description": "make-up gain dB 0..36 (default 0)",
+                  "type": "number"
+                },
+                "comp_ratio": {
+                  "description": "ratio 1..20 (default 2)",
+                  "type": "number"
+                },
+                "comp_release": {
+                  "description": "ms 0.01..9000 (default 250)",
+                  "type": "number"
+                },
+                "comp_threshold": {
+                  "description": "dBFS above which gain is reduced, -60..0 (ffmpeg default -12.4)",
+                  "type": "number"
+                },
+                "compress": {
+                  "description": "compressor (acompressor); order: gate -> compressor -> limiter",
+                  "type": "boolean"
+                },
+                "denoise": {
+                  "description": "FFT noise reduction (afftdn, adaptive)",
+                  "type": "boolean"
+                },
+                "denoise_strength": {
+                  "default": 25.0,
+                  "description": "noise floor in dB to remove, 10..60 (default 25)",
+                  "type": "number"
+                },
+                "downmix": {
+                  "description": "downmix 5.1/7.1 to stereo using standard weights",
+                  "type": "boolean"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "duck": {
+                  "description": "auto-duck the music when the main track has speech (sidechain compressor)",
+                  "type": "boolean"
+                },
+                "duck_amount": {
+                  "default": 12.0,
+                  "description": "how many dB to duck (default 12)",
+                  "type": "number"
+                },
+                "duck_attack": {
+                  "default": 20.0,
+                  "description": "ms the bed takes to duck once speech starts (default 20)",
+                  "type": "number"
+                },
+                "duck_release": {
+                  "default": 400.0,
+                  "description": "ms the bed takes to come back up after speech (default 400)",
+                  "type": "number"
+                },
+                "duck_threshold": {
+                  "default": -26.0206,
+                  "description": "sidechain threshold in dBFS: the main track is heard as speech above this (default -26.02, the 0.05 linear used since 1.4)",
+                  "type": "number"
+                },
+                "effects": {
+                  "description": "a third track (sound effects/atmos) mixed in at --effects-volume; never ducked",
+                  "type": "string"
+                },
+                "effects_volume": {
+                  "default": -14.0,
+                  "description": "effects level in dB relative to full scale (default -14)",
+                  "type": "number"
+                },
+                "fade_in": {
+                  "description": "seconds",
+                  "type": "number"
+                },
+                "fade_out": {
+                  "description": "seconds; fades the whole final mix (voice included)",
+                  "type": "number"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "gain": {
+                  "description": "gain in dB applied to the main track",
+                  "type": "number"
+                },
+                "gate": {
+                  "description": "noise gate (agate)",
+                  "type": "boolean"
+                },
+                "gate_attack": {
+                  "description": "ms 0.01..9000 (default 20)",
+                  "type": "number"
+                },
+                "gate_knee": {
+                  "description": "knee dB 1..8 (default 2.83)",
+                  "type": "number"
+                },
+                "gate_range": {
+                  "description": "attenuation when closed, dB -90..0 (default -6.1)",
+                  "type": "number"
+                },
+                "gate_ratio": {
+                  "description": "ratio 1..9000 (default 2)",
+                  "type": "number"
+                },
+                "gate_release": {
+                  "description": "ms 0.01..9000 (default 250)",
+                  "type": "number"
+                },
+                "gate_threshold": {
+                  "description": "dBFS below which the gate closes, -60..0 (default -18.1)",
+                  "type": "number"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "limit": {
+                  "description": "look-ahead limiter (alimiter), level left as is",
+                  "type": "boolean"
+                },
+                "limit_attack": {
+                  "description": "ms 0.1..80 (default 5)",
+                  "type": "number"
+                },
+                "limit_ceiling": {
+                  "description": "ceiling dBFS -24..0 (default 0)",
+                  "type": "number"
+                },
+                "limit_release": {
+                  "description": "ms 1..8000 (default 50)",
+                  "type": "number"
+                },
+                "mono": {
+                  "description": "force 1-channel output",
+                  "type": "boolean"
+                },
+                "music": {
+                  "description": "music file to mix underneath",
+                  "type": "string"
+                },
+                "music_fade_out": {
+                  "description": "seconds; fades only the music bed at the end, voice untouched",
+                  "type": "number"
+                },
+                "music_loop": {
+                  "description": "loop the music if shorter than the video",
+                  "type": "boolean"
+                },
+                "music_volume": {
+                  "default": -14.0,
+                  "description": "music level in dB relative to full scale (default -14)",
+                  "type": "number"
+                },
+                "on_silent": {
+                  "default": "warn",
+                  "description": "a --music/--replace/--effects file (or, under --duck, the voice) whose peak is at or below --silence-threshold: warn (default: mix it, report it under `silent`) or fail (refuse before ffmpeg runs)",
+                  "enum": [
+                    "warn",
+                    "fail"
+                  ],
+                  "type": "string"
+                },
+                "output": {
+                  "description": "output file (default: <name>_audio.<ext>)",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "replace": {
+                  "description": "replace the audio with this file (trimmed/padded to the video)",
+                  "type": "string"
+                },
+                "silence_threshold": {
+                  "default": -50.0,
+                  "description": "peak level in dBFS at or below which a track counts as silent (default -50)",
+                  "type": "number"
+                },
+                "stereo": {
+                  "description": "force 2-channel output (mono is duplicated to both sides)",
+                  "type": "boolean"
+                },
+                "stereo_widen": {
+                  "description": "widen the stereo image, 0..1 (0 = untouched, 1 = maximum); needs a real stereo source: a mono input is refused (duplicating it leaves both channels identical, so there is nothing to widen) and more than two channels are refused unless --downmix folds them to stereo first",
+                  "type": "number"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "voice": {
+                  "description": "speech preset (default medium when the flag is given bare): light = highpass 80 Hz + gentle compression; medium = highpass, de-esser, denoise, gentle compression; strong = medium plus a harder de-esser, a second compressor and a soft limiter at -1 dBFS. MCP/JSON callers may still send the 1.12 boolean true, which is the bare flag and so means medium",
+                  "enum": [
+                    "light",
+                    "medium",
+                    "strong"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "name": "audio"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "caption"
+            },
+            "description": "Burn SRT/ASS subtitles into a video, or mux one in as a soft (toggleable)",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "hw",
+                          "no_hw"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "properties": {
+                "animate": {
+                  "description": "per-cue entrance animation (default none, or brand caption.animate)",
+                  "enum": [
+                    "none",
+                    "fade",
+                    "pop",
+                    "slide"
+                  ],
+                  "type": "string"
+                },
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "ass": {
+                  "description": "ASS file to burn (styles inside the file are used)",
+                  "type": "string"
+                },
+                "audio_stream": {
+                  "description": "which audio stream of the input to keep, 0-based in file order (probe.py lists them under audio_streams) -- matters on a multi-track input (dubbed languages, M&E stems); default 0, the first track, same as leaving it unset always did",
+                  "type": "integer"
+                },
+                "auto_seconds": {
+                  "default": 3.0,
+                  "description": "duration for cues without timing (default 3)",
+                  "type": "number"
+                },
+                "bold": {
+                  "type": "boolean"
+                },
+                "box": {
+                  "description": "draw an opaque box behind text instead of an outline",
+                  "type": "boolean"
+                },
+                "brand": {
+                  "description": "brand.json: font, colours, caption size/position/animation defaults",
+                  "type": "string"
+                },
+                "codec": {
+                  "description": "video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores",
+                  "enum": [
+                    "h264",
+                    "hevc",
+                    "av1",
+                    "prores"
+                  ],
+                  "type": "string"
+                },
+                "color": {
+                  "description": "text colour RRGGBB (default FFFFFF or brand text colour)",
+                  "type": "string"
+                },
+                "default_track": {
+                  "description": "--mode mux: mark this language's track `default` so a player selects it by itself (default: none, so no player burns in a language the viewer did not ask for)",
+                  "type": "string"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "emoji": {
+                  "default": "auto",
+                  "description": "how emoji in the cues are drawn: 'auto' picks the best this machine can do (doctor --json .fonts.emoji), 'color' insists on a colour-capable libass, 'png' composites the --emoji-assets PNGs, 'mono' draws whatever glyph the text font has, 'none' strips them",
+                  "enum": [
+                    "auto",
+                    "color",
+                    "png",
+                    "mono",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                "emoji_assets": {
+                  "description": "directory of emoji PNGs named by code point (1f389.png, 1f1ef-1f1f5.png) -- Twemoji's assets/72x72 or Noto Emoji's png/128. Nothing is ever downloaded; also read from brand.json styles.caption.emoji_assets and FFMPEG_SKILL_EMOJI_ASSETS",
+                  "type": "string"
+                },
+                "emoji_max": {
+                  "default": 60,
+                  "description": "most emoji overlays one run may build (default 60)",
+                  "type": "integer"
+                },
+                "emoji_scale": {
+                  "default": 1.0,
+                  "description": "emoji box as a multiple of the line's font size (default 1.0)",
+                  "type": "number"
+                },
+                "engine": {
+                  "description": "speech engine for --transcribe (default: $FFMPEG_SKILL_ASR_ENGINE, else auto = Parakeet for English speech when installed, else whisper.cpp / faster-whisper / openai-whisper)",
+                  "enum": [
+                    "auto",
+                    "parakeet-mlx",
+                    "parakeet.cpp",
+                    "whisper.cpp",
+                    "faster-whisper",
+                    "openai-whisper"
+                  ],
+                  "type": "string"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "fit_size": {
+                  "default": "auto",
+                  "description": "shrink the caption size until the cue fits --max-lines, BEFORE splitting it: 'auto' (default) only when no --size was given, 'on' always, 'off' keeps --size and splits the cue instead",
+                  "enum": [
+                    "auto",
+                    "on",
+                    "off"
+                  ],
+                  "type": "string"
+                },
+                "fit_size_scope": {
+                  "default": "file",
+                  "description": "one fitted size for the whole file (default) or one per cue (a size that changes cue to cue reads as a mistake, so it is opt-in)",
+                  "enum": [
+                    "file",
+                    "cue"
+                  ],
+                  "type": "string"
+                },
+                "font": {
+                  "description": "font family, e.g. 'Noto Sans CJK JP' for Japanese (default DejaVu Sans or brand font)",
+                  "type": "string"
+                },
+                "fonts_dir": {
+                  "description": "directory with extra .ttf/.otf files",
+                  "type": "string"
+                },
+                "fps": {
+                  "description": "frame rate for interpreting hh:mm:ss:ff SMPTE timecode cues in --text (non-drop-frame); defaults to the input video's own fps when --input is given, required otherwise",
+                  "type": "number"
+                },
+                "gap": {
+                  "description": "gap after auto-timed cues in seconds",
+                  "type": "number"
+                },
+                "highlight_color": {
+                  "description": "karaoke fill/active-word colour RRGGBB (default FFD200 or brand primary)",
+                  "type": "string"
+                },
+                "hw": {
+                  "description": "encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1) video to burn captions into (omit with --write-srt to only generate)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "karaoke": {
+                  "description": "word-by-word highlight (fills from --color to --highlight-color across each cue)",
+                  "type": "boolean"
+                },
+                "karaoke_scale": {
+                  "default": 112.0,
+                  "description": "--karaoke-style word: the active word's size as a percentage of the caption size (default 112)",
+                  "type": "number"
+                },
+                "karaoke_style": {
+                  "default": "sweep",
+                  "description": "'sweep' (default): today's \\kf colour fill, one Dialogue event per cue -- unchanged. 'word': one Dialogue event per word, the active word scaled by --karaoke-scale and emboldened, past words in --color, upcoming words in --upcoming-color -- \\k/\\kf can only interpolate colour, so this is the only way to also scale/embolden the active word",
+                  "enum": [
+                    "sweep",
+                    "word"
+                  ],
+                  "type": "string"
+                },
+                "karaoke_timing": {
+                  "default": "energy",
+                  "description": "how words are timed inside a cue: 'energy' follows the speech loudness in the audio (default), 'even' splits time equally",
+                  "enum": [
+                    "even",
+                    "energy"
+                  ],
+                  "type": "string"
+                },
+                "language": {
+                  "description": "language code (e.g. en, ja, zh, ko): the language for --transcribe (default auto), the tag on the subtitle stream with --mode mux, and the hint that says whether Han-only text is Chinese, Japanese or Korean when a font is picked by script",
+                  "type": "string"
+                },
+                "margin": {
+                  "description": "vertical margin from the edge in ASS units (default 30, or the --platform safe zone)",
+                  "type": "integer"
+                },
+                "max_lines": {
+                  "default": 2,
+                  "description": "most lines one cue may occupy; a longer cue is split into consecutive cues (default 2)",
+                  "type": "integer"
+                },
+                "min_duration": {
+                  "default": 1.0,
+                  "description": "shortest time a cue stays on screen in seconds, never past the next cue (default 1.0)",
+                  "type": "number"
+                },
+                "min_size": {
+                  "description": "smallest size --fit-size may use, in ASS points (default 13 = 4.5%% of the frame height, the legibility floor)",
+                  "type": "integer"
+                },
+                "mode": {
+                  "default": "burn",
+                  "description": "'burn' renders subtitles into the picture (default); 'mux' copies video/audio untouched and adds the SRT as a soft, toggleable subtitle stream",
+                  "enum": [
+                    "burn",
+                    "mux"
+                  ],
+                  "type": "string"
+                },
+                "model": {
+                  "description": "speech model for --transcribe: a whisper model name/path (default: $FFMPEG_SKILL_ASR_MODEL, else base), or a Parakeet model (an mlx-community/parakeet-* repo or a .gguf) for the Parakeet engines",
+                  "type": "string"
+                },
+                "no_hw": {
+                  "description": "encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1",
+                  "type": "boolean"
+                },
+                "offset": {
+                  "default": "0",
+                  "description": "shift every cue by TIME (seconds, mm:ss, hh:mm:ss.ms or hh:mm:ss:ff; a leading - shifts earlier); works for --text, --srt and --ass",
+                  "type": "string"
+                },
+                "outline": {
+                  "description": "outline width (default 2)",
+                  "type": "number"
+                },
+                "outline_color": {
+                  "description": "outline colour RRGGBB",
+                  "type": "string"
+                },
+                "output": {
+                  "description": "output video (default: <name>_captioned.<ext>)",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "platform": {
+                  "description": "keep the captions out of this destination's UI: the margin becomes the platform's safe zone (TikTok's description bar, the Reels/Shorts chrome). An explicit --margin/--position wins",
+                  "enum": [
+                    "broadcast",
+                    "custom",
+                    "facebook",
+                    "fb",
+                    "ig",
+                    "instagram",
+                    "linkedin",
+                    "podcast",
+                    "reels",
+                    "shorts",
+                    "tiktok",
+                    "twitter",
+                    "x",
+                    "youtube",
+                    "youtube-shorts",
+                    "yt",
+                    "yt-shorts"
+                  ],
+                  "type": "string"
+                },
+                "position": {
+                  "description": "on-screen placement (default bottom)",
+                  "enum": [
+                    "bottom",
+                    "bottom-left",
+                    "bottom-right",
+                    "center",
+                    "top",
+                    "top-left",
+                    "top-right"
+                  ],
+                  "type": "string"
+                },
+                "preset": {
+                  "default": "medium",
+                  "enum": [
+                    "ultrafast",
+                    "superfast",
+                    "veryfast",
+                    "faster",
+                    "fast",
+                    "medium",
+                    "slow",
+                    "slower",
+                    "veryslow",
+                    "placebo"
+                  ],
+                  "type": "string"
+                },
+                "quality": {
+                  "default": 18,
+                  "description": "encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores",
+                  "type": "integer"
+                },
+                "shadow": {
+                  "description": "shadow depth (default 0)",
+                  "type": "number"
+                },
+                "size": {
+                  "description": "font size in ASS points (relative to a 288p script height, scales automatically)",
+                  "type": "integer"
+                },
+                "srt": {
+                  "description": "SRT file to burn, or (with --mode mux) to add as a soft subtitle track. Repeat it once per language to build a multi-track deliverable, each with an optional `:lang` suffix: `--srt en.srt:en --srt ja.srt:ja`. A single --srt with no suffix takes --language, as it always did. NOTE: .mp4/.mov hold several mov_text tracks but many players show only the first, and the format needs ISO-639-2 codes (`eng`, not `en`) -- this tool converts them; .mkv is the honest multi-track container and stores the code you give verbatim",
+                  "type": "string"
+                },
+                "text": {
+                  "description": "plain text cue file to convert into SRT (see format above)",
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "track_title": {
+                  "description": "--mode mux: the name a player lists a track under, repeated in the same order as --srt (default: the language's display name from a frozen table, else the code itself -- the table is data, never a guessed or translated name)",
+                  "type": "string"
+                },
+                "transcribe": {
+                  "description": "generate the SRT from the audio with a local speech-to-text engine if one is installed (parakeet-mlx / parakeet.cpp / whisper-cli / whisper / faster-whisper); never required",
+                  "type": "boolean"
+                },
+                "upcoming_color": {
+                  "description": "--karaoke-style word: colour RRGGBB for words not yet spoken (default B4B4B4)",
+                  "type": "string"
+                },
+                "wrap": {
+                  "default": "phrase",
+                  "description": "how a cue too wide for the safe area is broken into lines: 'phrase' (default, 1.16) never breaks inside a word or on the wrong side of a hyphen, never leaves a lone digit, kana or punctuation on a line, prefers Japanese sentence ends and particles over a mid-word break, and never ends a line on an article or preposition; 'measured' is 1.15's width-only wrap, kept so an older split can be reproduced. Neither ever changes the number of lines, rewrites the text or shortens a cue",
+                  "enum": [
+                    "phrase",
+                    "measured"
+                  ],
+                  "type": "string"
+                },
+                "write_ass": {
+                  "description": "where to save the generated ASS (default: next to the output)",
+                  "type": "string"
+                },
+                "write_srt": {
+                  "description": "where to save the generated SRT (default: <text>.srt)",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "name": "caption"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": true,
+              "title": "check"
+            },
+            "description": "Pre-delivery compliance check: does this file meet the platform's spec?",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "required": [
+                    "input"
+                  ]
+                }
+              ],
+              "properties": {
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "aspect": {
+                  "description": "override allowed aspect (e.g. 9:16 or 16:9,1:1)",
+                  "type": "string"
+                },
+                "content": {
+                  "description": "also check the content (one decode pass, plus an audio-only one): black, frozen, silence and dropouts rows",
+                  "type": "boolean"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "lufs": {
+                  "description": "override loudness target",
+                  "type": "number"
+                },
+                "max_duration": {
+                  "description": "override max duration in seconds",
+                  "type": "number"
+                },
+                "max_mb": {
+                  "description": "override max file size in MB",
+                  "type": "number"
+                },
+                "no_loudness": {
+                  "description": "skip the loudness measurement (faster)",
+                  "type": "boolean"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "platform": {
+                  "description": "delivery spec to check against (default: youtube, with judgement rows reported as WARN because no platform was named)",
+                  "enum": [
+                    "broadcast",
+                    "custom",
+                    "facebook",
+                    "fb",
+                    "ig",
+                    "instagram",
+                    "linkedin",
+                    "podcast",
+                    "reels",
+                    "shorts",
+                    "tiktok",
+                    "twitter",
+                    "x",
+                    "youtube",
+                    "youtube-shorts",
+                    "yt",
+                    "yt-shorts"
+                  ],
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "tp": {
+                  "description": "override true-peak ceiling",
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "name": "check"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "cut"
+            },
+            "description": "Cut a clip or several segments out of a video and (optionally) join them.",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "hw",
+                          "no_hw"
+                        ]
+                      }
+                    }
+                  ],
+                  "required": [
+                    "input"
+                  ]
+                }
+              ],
+              "properties": {
+                "accurate": {
+                  "description": "always re-encode for frame-accurate (video) / sample-accurate (audio) cuts (default: lossless -c copy, re-encoding only when the keyframe snap exceeds --tolerance)",
+                  "type": "boolean"
+                },
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "codec": {
+                  "description": "video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores",
+                  "enum": [
+                    "h264",
+                    "hevc",
+                    "av1",
+                    "prores"
+                  ],
+                  "type": "string"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "duration": {
+                  "description": "duration instead of --end",
+                  "type": "string"
+                },
+                "edit_list": {
+                  "description": "a single-segment .mp4/.mov stream copy keeps the MP4 edit list that hides the keyframe's pre-roll, so the picture starts at --start (default: -avoid_negative_ts make_zero, the picture starts at the keyframe); a player that ignores edit lists shows the pre-roll",
+                  "type": "boolean"
+                },
+                "end": {
+                  "description": "end time",
+                  "type": "string"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "hw": {
+                  "description": "encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "keep_hevc": {
+                  "description": "a re-encode of an SDR HEVC source stays HEVC (x265 8-bit BT.709; VideoToolbox under --hw) instead of x264 (default: x264 for SDR, x265 Main10 for HDR); --codec overrides it",
+                  "type": "boolean"
+                },
+                "min_confidence": {
+                  "default": 0.5,
+                  "description": "refuse to snap below this measured beat confidence (default 0.5)",
+                  "type": "number"
+                },
+                "no_hw": {
+                  "description": "encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1",
+                  "type": "boolean"
+                },
+                "output": {
+                  "description": "output file (default: <name>_cut.<ext>)",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "preset": {
+                  "default": "medium",
+                  "description": "x264 preset when re-encoding",
+                  "enum": [
+                    "ultrafast",
+                    "superfast",
+                    "veryfast",
+                    "faster",
+                    "fast",
+                    "medium",
+                    "slow",
+                    "slower",
+                    "veryslow",
+                    "placebo"
+                  ],
+                  "type": "string"
+                },
+                "quality": {
+                  "default": 18,
+                  "description": "encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores",
+                  "type": "integer"
+                },
+                "segments": {
+                  "description": "comma separated START-END list, e.g. '0:05-0:12,1:00-1:20' (joined in order)",
+                  "type": "string"
+                },
+                "snap": {
+                  "default": "none",
+                  "description": "move each in/out point to the nearest measured beat (default none)",
+                  "enum": [
+                    "none",
+                    "beats"
+                  ],
+                  "type": "string"
+                },
+                "snap_source": {
+                  "description": "take the beat grid from this scenes.py --beats --json document (or from this media file) instead of measuring the input again",
+                  "type": "string"
+                },
+                "snap_tolerance": {
+                  "default": 0.12,
+                  "description": "most seconds a point may move with --snap beats (default 0.12, about a quarter of a beat at 120 BPM)",
+                  "type": "number"
+                },
+                "start": {
+                  "default": "0",
+                  "description": "start time (seconds, mm:ss or hh:mm:ss.ms). default 0",
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "tolerance": {
+                  "default": 0.5,
+                  "description": "max seconds a lossless cut may deviate before re-encoding kicks in (default 0.5, -1 = never for a keyframe snap; a --segments join is still re-cut for open GOPs, a later B-frame .mp4/.mov segment starting between keyframes, or a failed join check)",
+                  "type": "number"
+                },
+                "vfr_guard": {
+                  "default": "average",
+                  "description": "what keeps a variable-frame-rate source from a stream copy (default average: a nominal rate that differs from the average re-encodes, as --accurate, and the sampled frame timing is reported; sampled: re-encode only when sampled packet timestamps are variable or too few to judge; off: measure and keep the copy, with a note)",
+                  "enum": [
+                    "average",
+                    "sampled",
+                    "off"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "name": "cut"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "export"
+            },
+            "description": "Export with delivery presets. Scales/pads to the preset's frame (keeping",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "hw",
+                          "no_hw"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "properties": {
+                "allow_long": {
+                  "description": "do not trim to the platform's max duration",
+                  "type": "boolean"
+                },
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "crf": {
+                  "description": "override CRF",
+                  "type": "integer"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "fit": {
+                  "default": "pad",
+                  "description": "how to reach the preset frame when aspect differs (default pad)",
+                  "enum": [
+                    "pad",
+                    "crop"
+                  ],
+                  "type": "string"
+                },
+                "hw": {
+                  "description": "encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply. The only way to put a delivery preset on the GPU: $FFMPEG_SKILL_HW does not apply here",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "list": {
+                  "description": "list presets and exit",
+                  "type": "boolean"
+                },
+                "no_hw": {
+                  "description": "encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1",
+                  "type": "boolean"
+                },
+                "no_scale": {
+                  "description": "keep source resolution even for platform presets",
+                  "type": "boolean"
+                },
+                "normalize": {
+                  "description": "youtube/youtube4k/reels/x: when the written file misses the platform's loudness spec, run loudness.py on it (audio re-encoded, video copied) so one export delivers",
+                  "type": "boolean"
+                },
+                "output": {
+                  "description": "output file (default: <name>_<preset>.<ext>)",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "pad_blur": {
+                  "default": 20,
+                  "description": "blur radius in pixels for --pad-fill blur (default 20)",
+                  "type": "integer"
+                },
+                "pad_color": {
+                  "default": "black",
+                  "type": "string"
+                },
+                "pad_fill": {
+                  "default": "color",
+                  "description": "what fills the letterbox/pillarbox bars under --fit pad: a solid --pad-color (default) or a blurred, scaled-up copy of the frame",
+                  "enum": [
+                    "color",
+                    "blur"
+                  ],
+                  "type": "string"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "preset": {
+                  "description": "delivery preset (aliases: youtube-shorts, yt-shorts, yt, instagram, ig, twitter, fb)",
+                  "enum": [
+                    "copy",
+                    "facebook",
+                    "fb",
+                    "gif",
+                    "h265",
+                    "ig",
+                    "instagram",
+                    "linkedin",
+                    "prores",
+                    "reels",
+                    "shorts",
+                    "tiktok",
+                    "twitter",
+                    "x",
+                    "youtube",
+                    "youtube-av1",
+                    "youtube-hdr",
+                    "youtube-shorts",
+                    "youtube4k",
+                    "yt",
+                    "yt-shorts"
+                  ],
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "name": "export"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "fit"
+            },
+            "description": "Fit a video to a target duration and/or aspect ratio.",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "hw",
+                          "no_hw"
+                        ]
+                      }
+                    }
+                  ],
+                  "required": [
+                    "input"
+                  ]
+                }
+              ],
+              "properties": {
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "aspect": {
+                  "description": "target aspect ratio, e.g. 16:9, 9:16, 1:1, 4:5",
+                  "type": "string"
+                },
+                "audio_stream": {
+                  "description": "which audio stream of the input to keep, 0-based in file order (probe.py lists them under audio_streams) -- matters on a multi-track input (dubbed languages, M&E stems); default 0, the first track, same as leaving it unset always did",
+                  "type": "integer"
+                },
+                "codec": {
+                  "description": "video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores",
+                  "enum": [
+                    "h264",
+                    "hevc",
+                    "av1",
+                    "prores"
+                  ],
+                  "type": "string"
+                },
+                "crop_x": {
+                  "default": 0.5,
+                  "description": "with --fit crop, horizontal anchor 0=left, 0.5=centre (default), 1=right",
+                  "type": "number"
+                },
+                "crop_y": {
+                  "default": 0.5,
+                  "description": "with --fit crop, vertical anchor 0=top, 0.5=centre (default), 1=bottom",
+                  "type": "number"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "duration": {
+                  "description": "target duration (seconds or mm:ss)",
+                  "type": "string"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "fit": {
+                  "default": "pad",
+                  "description": "how to reach the aspect: pad (letterbox), crop, or blur -- the whole picture centred on a blurred, darkened copy of itself filling the rest (the phone-editor vertical, 1.14). The darkening is applied to SDR sources only: on an HDR source the background is blurred but left at its own levels, since an eq on PQ/HLG code values is not a -15%% perceptual dim",
+                  "enum": [
+                    "pad",
+                    "crop",
+                    "blur"
+                  ],
+                  "type": "string"
+                },
+                "flip": {
+                  "description": "mirror the picture horizontally (h) or vertically (v)",
+                  "enum": [
+                    "h",
+                    "v"
+                  ],
+                  "type": "string"
+                },
+                "fps": {
+                  "description": "force a constant output frame rate (recommended for VFR sources)",
+                  "type": "number"
+                },
+                "from_center": {
+                  "description": "with --method trim, keep the middle instead of the start",
+                  "type": "boolean"
+                },
+                "height": {
+                  "description": "output height in px (default: keep source height or the height implied by the aspect); with --width also given, both are used directly",
+                  "type": "integer"
+                },
+                "hw": {
+                  "description": "encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "max_speed": {
+                  "default": 4.0,
+                  "description": "refuse speed factors above this (default 4x)",
+                  "type": "number"
+                },
+                "method": {
+                  "default": "speed",
+                  "description": "how to reach the duration (default speed)",
+                  "enum": [
+                    "speed",
+                    "trim"
+                  ],
+                  "type": "string"
+                },
+                "no_hw": {
+                  "description": "encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1",
+                  "type": "boolean"
+                },
+                "output": {
+                  "description": "output file (default: <name>_fit.<ext>)",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "pad_blur": {
+                  "default": 20,
+                  "description": "blur radius in pixels for --pad-fill blur (default 20)",
+                  "type": "integer"
+                },
+                "pad_color": {
+                  "default": "black",
+                  "description": "pad colour, e.g. black, white, 0x101010 (default black)",
+                  "type": "string"
+                },
+                "pad_fill": {
+                  "default": "color",
+                  "description": "what fills the letterbox/pillarbox bars under --fit pad: a solid --pad-color (default) or a blurred, scaled-up copy of the frame",
+                  "enum": [
+                    "color",
+                    "blur"
+                  ],
+                  "type": "string"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "preset": {
+                  "default": "medium",
+                  "enum": [
+                    "ultrafast",
+                    "superfast",
+                    "veryfast",
+                    "faster",
+                    "fast",
+                    "medium",
+                    "slow",
+                    "slower",
+                    "veryslow",
+                    "placebo"
+                  ],
+                  "type": "string"
+                },
+                "quality": {
+                  "default": 18,
+                  "description": "encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores",
+                  "type": "integer"
+                },
+                "rotate": {
+                  "description": "rotate the picture clockwise by this many degrees",
+                  "enum": [
+                    90,
+                    180,
+                    270
+                  ],
+                  "type": "integer"
+                },
+                "smooth": {
+                  "default": "none",
+                  "description": "slow-motion quality: blend (frame blending) or interpolate (motion-compensated, slow but fluid). default none = duplicate frames",
+                  "enum": [
+                    "none",
+                    "blend",
+                    "interpolate"
+                  ],
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "width": {
+                  "description": "output width in px (default: keep source width or the width implied by the aspect); with --height also given, both are used directly",
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "name": "fit"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "graphics"
+            },
+            "description": "Motion-graphics templates rendered with drawbox/drawtext expressions —",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "hw",
+                          "no_hw"
+                        ]
+                      }
+                    }
+                  ],
+                  "required": [
+                    "input",
+                    "template"
+                  ]
+                }
+              ],
+              "properties": {
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "audio_stream": {
+                  "description": "which audio stream of the input to keep, 0-based in file order (probe.py lists them under audio_streams) -- matters on a multi-track input (dubbed languages, M&E stems); default 0, the first track, same as leaving it unset always did",
+                  "type": "integer"
+                },
+                "bottom": {
+                  "description": "meme: lower line",
+                  "type": "string"
+                },
+                "brand": {
+                  "description": "brand.json for colours, font, safe margin",
+                  "type": "string"
+                },
+                "codec": {
+                  "description": "video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores",
+                  "enum": [
+                    "h264",
+                    "hevc",
+                    "av1",
+                    "prores"
+                  ],
+                  "type": "string"
+                },
+                "count_from": {
+                  "default": 5,
+                  "description": "countdown start number (default 5)",
+                  "type": "integer"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "duration": {
+                  "default": 3.0,
+                  "description": "hook: seconds the opening card stays up (default 3)",
+                  "type": "number"
+                },
+                "emoji": {
+                  "default": "auto",
+                  "description": "how emoji in the template text are drawn (see caption.py --emoji)",
+                  "enum": [
+                    "auto",
+                    "color",
+                    "png",
+                    "mono",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                "emoji_assets": {
+                  "description": "directory of emoji PNGs named by code point (1f389.png); nothing is ever downloaded",
+                  "type": "string"
+                },
+                "emoji_max": {
+                  "default": 60,
+                  "description": "most emoji overlays one run may build (default 60)",
+                  "type": "integer"
+                },
+                "emoji_scale": {
+                  "default": 1.0,
+                  "description": "emoji box as a multiple of the line's font size (default 1.0)",
+                  "type": "number"
+                },
+                "end": {
+                  "description": "hide after (default end of clip)",
+                  "type": "string"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "font": {
+                  "type": "string"
+                },
+                "font_file": {
+                  "type": "string"
+                },
+                "hw": {
+                  "description": "encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "lang": {
+                  "description": "language code of the text (e.g. ja, zh, ko): the hint that says whether Han-only text is Chinese, Japanese or Korean when a font is picked by script",
+                  "type": "string"
+                },
+                "margin": {
+                  "description": "distance from the frame edge in px (default: brand safe_margin, or the --platform safe zone)",
+                  "type": "integer"
+                },
+                "name": {
+                  "description": "lower-third: name line",
+                  "type": "string"
+                },
+                "no_hw": {
+                  "description": "encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1",
+                  "type": "boolean"
+                },
+                "output": {
+                  "description": "output file (default: <name>_gfx.<ext>)",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "platform": {
+                  "description": "keep the graphic out of this destination's UI: margins become the platform's safe zone (TikTok's description bar and like column, the Reels/Shorts chrome). An explicit --margin wins",
+                  "enum": [
+                    "broadcast",
+                    "custom",
+                    "facebook",
+                    "fb",
+                    "ig",
+                    "instagram",
+                    "linkedin",
+                    "podcast",
+                    "reels",
+                    "shorts",
+                    "tiktok",
+                    "twitter",
+                    "x",
+                    "youtube",
+                    "youtube-shorts",
+                    "yt",
+                    "yt-shorts"
+                  ],
+                  "type": "string"
+                },
+                "position": {
+                  "description": "corner for chapter/bug/sticker (default bottom-left / top-right / top-right)",
+                  "enum": [
+                    "top-left",
+                    "top-right",
+                    "bottom-left",
+                    "bottom-right"
+                  ],
+                  "type": "string"
+                },
+                "preset": {
+                  "default": "medium",
+                  "enum": [
+                    "ultrafast",
+                    "superfast",
+                    "veryfast",
+                    "faster",
+                    "fast",
+                    "medium",
+                    "slow",
+                    "slower",
+                    "veryslow",
+                    "placebo"
+                  ],
+                  "type": "string"
+                },
+                "primary": {
+                  "description": "override brand primary colour RRGGBB",
+                  "type": "string"
+                },
+                "quality": {
+                  "default": 18,
+                  "description": "encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores",
+                  "type": "integer"
+                },
+                "scale": {
+                  "default": 1.0,
+                  "description": "size multiplier (default 1)",
+                  "type": "number"
+                },
+                "start": {
+                  "description": "show from (default 0)",
+                  "type": "string"
+                },
+                "subtitle": {
+                  "description": "title: smaller second line",
+                  "type": "string"
+                },
+                "template": {
+                  "enum": [
+                    "lower-third",
+                    "title",
+                    "chapter",
+                    "progress",
+                    "countdown",
+                    "bug",
+                    "sticker",
+                    "hook",
+                    "meme"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "description": "sticker: the chip's text",
+                  "type": "string"
+                },
+                "text_color": {
+                  "description": "override text colour RRGGBB",
+                  "type": "string"
+                },
+                "text_render": {
+                  "default": "auto",
+                  "description": "which renderer draws the template's text: 'auto' (default) uses libass for scripts drawtext cannot shape (Devanagari, Bengali, Tamil, Thai, Lao ...) and for emoji overlays, and for multi-line text on FFmpeg 8.0, 8.0.1 and 8.1.0 (their drawtext draws a box at each line break), and drawtext for everything else -- Latin/CJK/Arabic frames are pixel-identical to 1.14 (the drawtext command itself changed: the label is passed as textfile=, not text=); 'ass' always uses libass; 'drawtext' forces the old renderer and is refused for a script it cannot shape",
+                  "enum": [
+                    "auto",
+                    "ass",
+                    "drawtext"
+                  ],
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "title": {
+                  "description": "title / chapter / bug / hook text, or lower-third second line",
+                  "type": "string"
+                },
+                "top": {
+                  "description": "meme: upper line",
+                  "type": "string"
+                },
+                "wrap": {
+                  "default": "phrase",
+                  "description": "how a label too wide for the frame is broken into lines: 'phrase' (default, 1.16) never breaks inside a word or a hyphen's wrong side, never leaves a lone digit, kana or punctuation on its own line, prefers Japanese sentence ends and particles, and never ends a line on an article or preposition; 'measured' is 1.15's width-only wrap. A label that already fits one line is untouched either way",
+                  "enum": [
+                    "phrase",
+                    "measured"
+                  ],
+                  "type": "string"
+                },
+                "write_ass": {
+                  "description": "where to save the generated ASS when the libass route is used (default: <output stem>_gfx.ass)",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "name": "graphics"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "look"
+            },
+            "description": "Give the agent eyes: pull frames or a contact sheet out of a video as PNG so",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "required": [
+                    "input"
+                  ]
+                }
+              ],
+              "properties": {
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "at": {
+                  "description": "time of a frame to extract (repeatable)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "compare": {
+                  "description": "second video: place its frame next to the first (needs --at)",
+                  "type": "string"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "ink": {
+                  "description": "measure non-background pixels in each written PNG (bbox, ink_fraction, row_bands per tile for a contact sheet) instead of just eyeballing it -- a pixel-only signal, not a legibility judgement",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "no_timecode": {
+                  "type": "boolean"
+                },
+                "output": {
+                  "description": "output PNG (contact sheet / compare) or basename for --at frames",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "safe": {
+                  "description": "shade the zones this platform's UI covers (its description bar, like column, status bar) so you can see whether anything readable is under them",
+                  "enum": [
+                    "broadcast",
+                    "custom",
+                    "facebook",
+                    "fb",
+                    "ig",
+                    "instagram",
+                    "linkedin",
+                    "podcast",
+                    "reels",
+                    "shorts",
+                    "tiktok",
+                    "twitter",
+                    "x",
+                    "youtube",
+                    "youtube-shorts",
+                    "yt",
+                    "yt-shorts"
+                  ],
+                  "type": "string"
+                },
+                "tiles": {
+                  "default": "4x3",
+                  "description": "contact sheet grid COLSxROWS (default 4x3)",
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "width": {
+                  "default": 1280,
+                  "description": "total width of the sheet / compare image (default 1280)",
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "name": "look"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "loudness"
+            },
+            "description": "Two-pass EBU R128 loudness normalisation (ffmpeg loudnorm).",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "required": [
+                    "input"
+                  ]
+                }
+              ],
+              "properties": {
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "audio_bitrate": {
+                  "description": "AAC bitrate when the container is video (default 192k; raised to 256k/320k only when the encoder overshoots the true-peak ceiling and you did not pin it)",
+                  "type": "string"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "lra": {
+                  "default": 11.0,
+                  "description": "loudness range target in LU (default 11)",
+                  "type": "number"
+                },
+                "lufs": {
+                  "default": -14.0,
+                  "description": "integrated loudness target in LUFS (default -14)",
+                  "type": "number"
+                },
+                "measure_only": {
+                  "description": "print the measured stats as JSON and exit",
+                  "type": "boolean"
+                },
+                "output": {
+                  "description": "output file (default: <name>_loudnorm.<ext>)",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "sample_rate": {
+                  "description": "output sample rate (default: 48000; loudnorm upsamples internally to 192k)",
+                  "type": "integer"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "tp": {
+                  "default": -1.0,
+                  "description": "true peak ceiling in dBTP (default -1)",
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "name": "loudness"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": true,
+              "title": "probe"
+            },
+            "description": "Inspect a media file and print a compact JSON summary.",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "required": [
+                    "inputs"
+                  ]
+                }
+              ],
+              "properties": {
+                "analyze": {
+                  "description": "also sample picture levels (first 20 s) and flag Log-looking footage",
+                  "type": "boolean"
+                },
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "compact": {
+                  "description": "one human-readable line per file instead of JSON",
+                  "type": "boolean"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "field": {
+                  "description": "print only this top-level field (e.g. duration) or dotted path (video.fps)",
+                  "type": "string"
+                },
+                "inputs": {
+                  "description": "(positional 1) media file(s) to inspect",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "name": "probe"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "render"
+            },
+            "description": "Declarative edits: describe the whole edit in one project.json and render it",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "hw",
+                          "no_hw"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "properties": {
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "audit_log": {
+                  "description": "append the audit records of this run (a refused plan, a lock taken over, ...) to FILE as JSON lines; default for a refused plan: <plan>.audit.jsonl next to it. A record that cannot be written is a warning, never a failure",
+                  "type": "string"
+                },
+                "brand": {
+                  "description": "brand.json the template's captions, graphics and overlays use",
+                  "type": "string"
+                },
+                "cache": {
+                  "description": "reuse the artifacts of identical stages from a previous run. Opt-in: there is no default directory. The ffmpeg version and the skill version are part of every key, so a cache never crosses either.",
+                  "type": "string"
+                },
+                "chapters": {
+                  "description": "chapter file (podcast template)",
+                  "type": "string"
+                },
+                "cues": {
+                  "description": "cue file for the template's captions (caption.py --text format)",
+                  "type": "string"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "export_timeline": {
+                  "description": "write the project's cut as an editor timeline instead of rendering it: .fcpxml (Final Cut, Resolve), .edl (CMX 3600: Premiere, Resolve, Avid) or .otio (OpenTimelineIO); clips, speed, transitions, the music bed and chapter markers carry over, everything else is listed as not exported",
+                  "type": "string"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "fit": {
+                  "description": "override how the template reaches its aspect",
+                  "enum": [
+                    "crop",
+                    "pad",
+                    "blur"
+                  ],
+                  "type": "string"
+                },
+                "from_stage": {
+                  "description": "start at this stage, taking every earlier one from --cache; refuses if one of them is not there",
+                  "enum": [
+                    "clips",
+                    "audiogram",
+                    "join",
+                    "silence",
+                    "fit",
+                    "captions",
+                    "graphics",
+                    "overlays",
+                    "audio",
+                    "loudness",
+                    "export",
+                    "chapters"
+                  ],
+                  "type": "string"
+                },
+                "hw": {
+                  "description": "run every stage's encode on Apple VideoToolbox, the final delivery export included (Apple Silicon; falls back to the CPU, reported, where it cannot apply). Without it, $FFMPEG_SKILL_HW=1 still puts the intermediate stages on the GPU and leaves the delivery export on the CPU",
+                  "type": "boolean"
+                },
+                "image": {
+                  "description": "still image behind the visualisation (audiogram template); a local file, nothing is fetched",
+                  "type": "string"
+                },
+                "init": {
+                  "description": "write a starter project file and exit",
+                  "type": "string"
+                },
+                "intermediate_preset": {
+                  "default": "superfast",
+                  "description": "x264/x265 preset of the stages before an encoding export (default superfast: the export re-encodes them, and its own preset sets the delivered quality); medium = the stages' own default. Not used without an export stage, with --stop-after before it, with --fast, or for a copy export",
+                  "enum": [
+                    "ultrafast",
+                    "superfast",
+                    "veryfast",
+                    "faster",
+                    "fast",
+                    "medium",
+                    "slow",
+                    "slower",
+                    "veryslow",
+                    "placebo"
+                  ],
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "keep": {
+                  "description": "keep intermediates (default: kept only when --work is given)",
+                  "type": "boolean"
+                },
+                "list_templates": {
+                  "description": "print the templates with their frames, limits and safe zones, and exit",
+                  "type": "boolean"
+                },
+                "logo": {
+                  "description": "logo image the template overlays",
+                  "type": "string"
+                },
+                "no_hw": {
+                  "description": "every stage on the CPU encoders, whatever $FFMPEG_SKILL_HW says",
+                  "type": "boolean"
+                },
+                "output": {
+                  "description": "output file (default: next to the input, <input>_<template>.mp4, or .m4a for an audio-only destination); for a list of templates or 'all' its directory is where the pack is written",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "project": {
+                  "description": "(positional 1) project.json, or a plan.json written by <tool> --plan",
+                  "type": "string"
+                },
+                "srt": {
+                  "description": "SRT file for the template's captions instead of --cues",
+                  "type": "string"
+                },
+                "stop_after": {
+                  "description": "stop after this stage (for iterating)",
+                  "enum": [
+                    "clips",
+                    "join",
+                    "silence",
+                    "fit",
+                    "captions",
+                    "graphics",
+                    "overlays",
+                    "audio",
+                    "loudness",
+                    "export"
+                  ],
+                  "type": "string"
+                },
+                "template": {
+                  "description": "render INPUT with a shipped template: audiogram, facebook, linkedin, podcast, reels, shorts, tiktok, x, youtube, youtube-shorts, a comma-separated list, or 'all' (the social pack)",
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "title": {
+                  "description": "title text for the template's opening card / lower third",
+                  "type": "string"
+                },
+                "work": {
+                  "description": "work directory for intermediates (default: <output>_work)",
+                  "type": "string"
+                },
+                "write_project": {
+                  "description": "write the filled project.json for editing and stop (no render)",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "name": "render"
+          },
+          {
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false,
+              "readOnlyHint": false,
+              "title": "silence"
+            },
+            "description": "Remove silences / dead air (jump-cut editing) or just list them.",
+            "inputSchema": {
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "argv"
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "hw",
+                          "no_hw"
+                        ]
+                      }
+                    }
+                  ],
+                  "required": [
+                    "input"
+                  ]
+                }
+              ],
+              "properties": {
+                "argv": {
+                  "description": "raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "codec": {
+                  "description": "video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores",
+                  "enum": [
+                    "h264",
+                    "hevc",
+                    "av1",
+                    "prores"
+                  ],
+                  "type": "string"
+                },
+                "dry_run": {
+                  "description": "print the ffmpeg commands that would run, run nothing",
+                  "type": "boolean"
+                },
+                "edl": {
+                  "description": "write the kept ranges to this file, one START-END per line",
+                  "type": "string"
+                },
+                "engine": {
+                  "description": "speech engine for --transcribe (default: $FFMPEG_SKILL_ASR_ENGINE, else auto = Parakeet for English speech when installed, else whisper)",
+                  "enum": [
+                    "auto",
+                    "parakeet-mlx",
+                    "parakeet.cpp",
+                    "whisper.cpp",
+                    "faster-whisper",
+                    "openai-whisper"
+                  ],
+                  "type": "string"
+                },
+                "fast": {
+                  "description": "preview quality: x264 preset veryfast (overrides --preset) for quick iterations",
+                  "type": "boolean"
+                },
+                "filler": {
+                  "description": "also remove filler words. Needs measured word timings: pass --words or --transcribe. There is no heuristic fallback -- a word is cut only where a speech engine timed it.",
+                  "type": "boolean"
+                },
+                "filler_extra": {
+                  "description": "add words to the list. 'like', 'tipo' and 'cioè' live here rather than in the defaults: they are discourse markers, not disfluencies, and cutting them cuts real sentences.",
+                  "type": "string"
+                },
+                "filler_keep": {
+                  "description": "remove words from the built-in list (e.g. --filler-keep なんか)",
+                  "type": "string"
+                },
+                "filler_lang": {
+                  "default": "auto",
+                  "description": "which built-in list to use (default auto: the transcript's language field)",
+                  "enum": [
+                    "auto",
+                    "de",
+                    "en",
+                    "es",
+                    "fr",
+                    "it",
+                    "ja",
+                    "pt"
+                  ],
+                  "type": "string"
+                },
+                "filler_list": {
+                  "description": "report what --filler would remove and write nothing",
+                  "type": "boolean"
+                },
+                "filler_pad": {
+                  "default": 0.02,
+                  "description": "seconds trimmed either side of a filler word (default 0.02)",
+                  "type": "number"
+                },
+                "filler_words": {
+                  "description": "one word per line; replaces the built-in list for this run",
+                  "type": "string"
+                },
+                "hw": {
+                  "description": "encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply",
+                  "type": "boolean"
+                },
+                "input": {
+                  "description": "(positional 1)",
+                  "type": "string"
+                },
+                "json_brief": {
+                  "description": "like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)",
+                  "type": "boolean"
+                },
+                "list": {
+                  "description": "only print silences and the kept ranges",
+                  "type": "boolean"
+                },
+                "margin": {
+                  "default": 0.15,
+                  "description": "seconds of silence to keep on each side of speech (default 0.15)",
+                  "type": "number"
+                },
+                "max_cuts": {
+                  "default": 400,
+                  "description": "refuse above this many removal ranges: the filter graph grows with them (default 400)",
+                  "type": "integer"
+                },
+                "min_keep": {
+                  "default": 0.2,
+                  "description": "drop kept pieces shorter than this (default 0.2)",
+                  "type": "number"
+                },
+                "min_silence": {
+                  "default": 0.6,
+                  "description": "only remove gaps at least this long in seconds (default 0.6)",
+                  "type": "number"
+                },
+                "model": {
+                  "description": "speech model for --transcribe, as caption.py's: a whisper model name/path (default: $FFMPEG_SKILL_ASR_MODEL, else base), or a Parakeet model for the Parakeet engines",
+                  "type": "string"
+                },
+                "no_hw": {
+                  "description": "encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1",
+                  "type": "boolean"
+                },
+                "output": {
+                  "description": "output file (default: <name>_tight.<ext>)",
+                  "type": "string"
+                },
+                "overwrite": {
+                  "description": "allow replacing an existing output (refused without it)",
+                  "type": "boolean"
+                },
+                "plan": {
+                  "description": "write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run",
+                  "type": "string"
+                },
+                "preset": {
+                  "default": "medium",
+                  "enum": [
+                    "ultrafast",
+                    "superfast",
+                    "veryfast",
+                    "faster",
+                    "fast",
+                    "medium",
+                    "slow",
+                    "slower",
+                    "veryslow",
+                    "placebo"
+                  ],
+                  "type": "string"
+                },
+                "quality": {
+                  "default": 18,
+                  "description": "encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores",
+                  "type": "integer"
+                },
+                "speech_aware": {
+                  "description": "keep breaths shorter than --min-silence when they sit inside a sentence (measured by re-running silence detection at a much shorter floor), and only cut at sentence-boundary pauses (--min-silence or longer). Composes with --filler through the same keep_ranges() removal list.",
+                  "type": "boolean"
+                },
+                "threshold": {
+                  "default": -35.0,
+                  "description": "silence level in dBFS (default -35; use -40..-45 for quiet rooms)",
+                  "type": "number"
+                },
+                "timeout": {
+                  "description": "kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)",
+                  "type": "number"
+                },
+                "transcribe": {
+                  "description": "produce the word timings with a local speech engine, Parakeet or whisper (never required; the same bridge caption.py uses)",
+                  "type": "boolean"
+                },
+                "words": {
+                  "description": "a whisper JSON with word-level timings, for --filler",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "name": "silence"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "check failed (exit 1)\nerror: input not found: /tmp/solocorp-ffmpeg-d2-38rl6y7m/input.mp4",
+            "type": "text"
+          }
+        ],
+        "isError": true,
+        "structuredContent": {
+          "commands": [],
+          "error": {
+            "code": "INPUT_INVALID",
+            "kind": "input",
+            "message": "input not found: /tmp/solocorp-ffmpeg-d2-38rl6y7m/input.mp4",
+            "retryable": false
+          },
+          "exit_code": 1,
+          "status": "failed"
+        }
+      }
+    }
+  ],
+  "mcp_requests": [
+    {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "method": "initialize",
+      "params": {
+        "capabilities": {},
+        "clientInfo": {
+          "name": "solocorp-ffmpeg-d2",
+          "version": "1.0.0"
+        },
+        "protocolVersion": "2024-11-05"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized"
+    },
+    {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "method": "tools/list",
+      "params": {}
+    },
+    {
+      "id": 3,
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "arguments": {
+          "input": "/tmp/solocorp-ffmpeg-d2-38rl6y7m/input.mp4",
+          "no_loudness": true
+        },
+        "name": "check"
+      }
+    }
+  ],
+  "raw_stderr": "",
+  "raw_stdout": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"protocolVersion\": \"2024-11-05\", \"capabilities\": {\"tools\": {}, \"prompts\": {}}, \"serverInfo\": {\"name\": \"ffmpeg-skill\", \"version\": \"2.17.1\"}, \"instructions\": \"Structured arguments: keys are the input_schema property names (argparse dests), positionals are passed by name, output -> -o. Or argv: the raw CLI list (non-canonical; all other keys are then ignored). Media paths must be absolute.\"}}\n{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"tools\": [{\"name\": \"audio\", \"description\": \"Audio post: denoise, voice clean-up, typed dynamics (compressor, limiter,\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"audio_stream\": {\"type\": \"integer\", \"description\": \"which audio stream of the input to process, 0-based in file order (probe lists them under audio_streams)\"}, \"bitrate\": {\"type\": \"string\", \"default\": \"192k\"}, \"comp_attack\": {\"type\": \"number\", \"description\": \"ms 0.01..2000 (default 20)\"}, \"comp_knee\": {\"type\": \"number\", \"description\": \"knee dB 1..8 (default 2.83)\"}, \"comp_makeup\": {\"type\": \"number\", \"description\": \"make-up gain dB 0..36 (default 0)\"}, \"comp_ratio\": {\"type\": \"number\", \"description\": \"ratio 1..20 (default 2)\"}, \"comp_release\": {\"type\": \"number\", \"description\": \"ms 0.01..9000 (default 250)\"}, \"comp_threshold\": {\"type\": \"number\", \"description\": \"dBFS above which gain is reduced, -60..0 (ffmpeg default -12.4)\"}, \"compress\": {\"type\": \"boolean\", \"description\": \"compressor (acompressor); order: gate -> compressor -> limiter\"}, \"denoise\": {\"type\": \"boolean\", \"description\": \"FFT noise reduction (afftdn, adaptive)\"}, \"denoise_strength\": {\"type\": \"number\", \"description\": \"noise floor in dB to remove, 10..60 (default 25)\", \"default\": 25.0}, \"downmix\": {\"type\": \"boolean\", \"description\": \"downmix 5.1/7.1 to stereo using standard weights\"}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"duck\": {\"type\": \"boolean\", \"description\": \"auto-duck the music when the main track has speech (sidechain compressor)\"}, \"duck_amount\": {\"type\": \"number\", \"description\": \"how many dB to duck (default 12)\", \"default\": 12.0}, \"duck_attack\": {\"type\": \"number\", \"description\": \"ms the bed takes to duck once speech starts (default 20)\", \"default\": 20.0}, \"duck_release\": {\"type\": \"number\", \"description\": \"ms the bed takes to come back up after speech (default 400)\", \"default\": 400.0}, \"duck_threshold\": {\"type\": \"number\", \"description\": \"sidechain threshold in dBFS: the main track is heard as speech above this (default -26.02, the 0.05 linear used since 1.4)\", \"default\": -26.0206}, \"effects\": {\"type\": \"string\", \"description\": \"a third track (sound effects/atmos) mixed in at --effects-volume; never ducked\"}, \"effects_volume\": {\"type\": \"number\", \"description\": \"effects level in dB relative to full scale (default -14)\", \"default\": -14.0}, \"fade_in\": {\"type\": \"number\", \"description\": \"seconds\"}, \"fade_out\": {\"type\": \"number\", \"description\": \"seconds; fades the whole final mix (voice included)\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"gain\": {\"type\": \"number\", \"description\": \"gain in dB applied to the main track\"}, \"gate\": {\"type\": \"boolean\", \"description\": \"noise gate (agate)\"}, \"gate_attack\": {\"type\": \"number\", \"description\": \"ms 0.01..9000 (default 20)\"}, \"gate_knee\": {\"type\": \"number\", \"description\": \"knee dB 1..8 (default 2.83)\"}, \"gate_range\": {\"type\": \"number\", \"description\": \"attenuation when closed, dB -90..0 (default -6.1)\"}, \"gate_ratio\": {\"type\": \"number\", \"description\": \"ratio 1..9000 (default 2)\"}, \"gate_release\": {\"type\": \"number\", \"description\": \"ms 0.01..9000 (default 250)\"}, \"gate_threshold\": {\"type\": \"number\", \"description\": \"dBFS below which the gate closes, -60..0 (default -18.1)\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"limit\": {\"type\": \"boolean\", \"description\": \"look-ahead limiter (alimiter), level left as is\"}, \"limit_attack\": {\"type\": \"number\", \"description\": \"ms 0.1..80 (default 5)\"}, \"limit_ceiling\": {\"type\": \"number\", \"description\": \"ceiling dBFS -24..0 (default 0)\"}, \"limit_release\": {\"type\": \"number\", \"description\": \"ms 1..8000 (default 50)\"}, \"mono\": {\"type\": \"boolean\", \"description\": \"force 1-channel output\"}, \"music\": {\"type\": \"string\", \"description\": \"music file to mix underneath\"}, \"music_fade_out\": {\"type\": \"number\", \"description\": \"seconds; fades only the music bed at the end, voice untouched\"}, \"music_loop\": {\"type\": \"boolean\", \"description\": \"loop the music if shorter than the video\"}, \"music_volume\": {\"type\": \"number\", \"description\": \"music level in dB relative to full scale (default -14)\", \"default\": -14.0}, \"on_silent\": {\"type\": \"string\", \"description\": \"a --music/--replace/--effects file (or, under --duck, the voice) whose peak is at or below --silence-threshold: warn (default: mix it, report it under `silent`) or fail (refuse before ffmpeg runs)\", \"enum\": [\"warn\", \"fail\"], \"default\": \"warn\"}, \"output\": {\"type\": \"string\", \"description\": \"output file (default: <name>_audio.<ext>)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"replace\": {\"type\": \"string\", \"description\": \"replace the audio with this file (trimmed/padded to the video)\"}, \"silence_threshold\": {\"type\": \"number\", \"description\": \"peak level in dBFS at or below which a track counts as silent (default -50)\", \"default\": -50.0}, \"stereo\": {\"type\": \"boolean\", \"description\": \"force 2-channel output (mono is duplicated to both sides)\"}, \"stereo_widen\": {\"type\": \"number\", \"description\": \"widen the stereo image, 0..1 (0 = untouched, 1 = maximum); needs a real stereo source: a mono input is refused (duplicating it leaves both channels identical, so there is nothing to widen) and more than two channels are refused unless --downmix folds them to stereo first\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"voice\": {\"type\": \"string\", \"description\": \"speech preset (default medium when the flag is given bare): light = highpass 80 Hz + gentle compression; medium = highpass, de-esser, denoise, gentle compression; strong = medium plus a harder de-esser, a second compressor and a soft limiter at -1 dBFS. MCP/JSON callers may still send the 1.12 boolean true, which is the bare flag and so means medium\", \"enum\": [\"light\", \"medium\", \"strong\"]}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"input\"], \"allOf\": [{\"not\": {\"required\": [\"stereo\", \"mono\"]}}]}]}, \"annotations\": {\"title\": \"audio\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"caption\", \"description\": \"Burn SRT/ASS subtitles into a video, or mux one in as a soft (toggleable)\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"animate\": {\"type\": \"string\", \"description\": \"per-cue entrance animation (default none, or brand caption.animate)\", \"enum\": [\"none\", \"fade\", \"pop\", \"slide\"]}, \"ass\": {\"type\": \"string\", \"description\": \"ASS file to burn (styles inside the file are used)\"}, \"audio_stream\": {\"type\": \"integer\", \"description\": \"which audio stream of the input to keep, 0-based in file order (probe.py lists them under audio_streams) -- matters on a multi-track input (dubbed languages, M&E stems); default 0, the first track, same as leaving it unset always did\"}, \"auto_seconds\": {\"type\": \"number\", \"description\": \"duration for cues without timing (default 3)\", \"default\": 3.0}, \"bold\": {\"type\": \"boolean\"}, \"box\": {\"type\": \"boolean\", \"description\": \"draw an opaque box behind text instead of an outline\"}, \"brand\": {\"type\": \"string\", \"description\": \"brand.json: font, colours, caption size/position/animation defaults\"}, \"codec\": {\"type\": \"string\", \"description\": \"video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores\", \"enum\": [\"h264\", \"hevc\", \"av1\", \"prores\"]}, \"color\": {\"type\": \"string\", \"description\": \"text colour RRGGBB (default FFFFFF or brand text colour)\"}, \"default_track\": {\"type\": \"string\", \"description\": \"--mode mux: mark this language's track `default` so a player selects it by itself (default: none, so no player burns in a language the viewer did not ask for)\"}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"emoji\": {\"type\": \"string\", \"description\": \"how emoji in the cues are drawn: 'auto' picks the best this machine can do (doctor --json .fonts.emoji), 'color' insists on a colour-capable libass, 'png' composites the --emoji-assets PNGs, 'mono' draws whatever glyph the text font has, 'none' strips them\", \"enum\": [\"auto\", \"color\", \"png\", \"mono\", \"none\"], \"default\": \"auto\"}, \"emoji_assets\": {\"type\": \"string\", \"description\": \"directory of emoji PNGs named by code point (1f389.png, 1f1ef-1f1f5.png) -- Twemoji's assets/72x72 or Noto Emoji's png/128. Nothing is ever downloaded; also read from brand.json styles.caption.emoji_assets and FFMPEG_SKILL_EMOJI_ASSETS\"}, \"emoji_max\": {\"type\": \"integer\", \"description\": \"most emoji overlays one run may build (default 60)\", \"default\": 60}, \"emoji_scale\": {\"type\": \"number\", \"description\": \"emoji box as a multiple of the line's font size (default 1.0)\", \"default\": 1.0}, \"engine\": {\"type\": \"string\", \"description\": \"speech engine for --transcribe (default: $FFMPEG_SKILL_ASR_ENGINE, else auto = Parakeet for English speech when installed, else whisper.cpp / faster-whisper / openai-whisper)\", \"enum\": [\"auto\", \"parakeet-mlx\", \"parakeet.cpp\", \"whisper.cpp\", \"faster-whisper\", \"openai-whisper\"]}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"fit_size\": {\"type\": \"string\", \"description\": \"shrink the caption size until the cue fits --max-lines, BEFORE splitting it: 'auto' (default) only when no --size was given, 'on' always, 'off' keeps --size and splits the cue instead\", \"enum\": [\"auto\", \"on\", \"off\"], \"default\": \"auto\"}, \"fit_size_scope\": {\"type\": \"string\", \"description\": \"one fitted size for the whole file (default) or one per cue (a size that changes cue to cue reads as a mistake, so it is opt-in)\", \"enum\": [\"file\", \"cue\"], \"default\": \"file\"}, \"font\": {\"type\": \"string\", \"description\": \"font family, e.g. 'Noto Sans CJK JP' for Japanese (default DejaVu Sans or brand font)\"}, \"fonts_dir\": {\"type\": \"string\", \"description\": \"directory with extra .ttf/.otf files\"}, \"fps\": {\"type\": \"number\", \"description\": \"frame rate for interpreting hh:mm:ss:ff SMPTE timecode cues in --text (non-drop-frame); defaults to the input video's own fps when --input is given, required otherwise\"}, \"gap\": {\"type\": \"number\", \"description\": \"gap after auto-timed cues in seconds\"}, \"highlight_color\": {\"type\": \"string\", \"description\": \"karaoke fill/active-word colour RRGGBB (default FFD200 or brand primary)\"}, \"hw\": {\"type\": \"boolean\", \"description\": \"encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1) video to burn captions into (omit with --write-srt to only generate)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"karaoke\": {\"type\": \"boolean\", \"description\": \"word-by-word highlight (fills from --color to --highlight-color across each cue)\"}, \"karaoke_scale\": {\"type\": \"number\", \"description\": \"--karaoke-style word: the active word's size as a percentage of the caption size (default 112)\", \"default\": 112.0}, \"karaoke_style\": {\"type\": \"string\", \"description\": \"'sweep' (default): today's \\\\kf colour fill, one Dialogue event per cue -- unchanged. 'word': one Dialogue event per word, the active word scaled by --karaoke-scale and emboldened, past words in --color, upcoming words in --upcoming-color -- \\\\k/\\\\kf can only interpolate colour, so this is the only way to also scale/embolden the active word\", \"enum\": [\"sweep\", \"word\"], \"default\": \"sweep\"}, \"karaoke_timing\": {\"type\": \"string\", \"description\": \"how words are timed inside a cue: 'energy' follows the speech loudness in the audio (default), 'even' splits time equally\", \"enum\": [\"even\", \"energy\"], \"default\": \"energy\"}, \"language\": {\"type\": \"string\", \"description\": \"language code (e.g. en, ja, zh, ko): the language for --transcribe (default auto), the tag on the subtitle stream with --mode mux, and the hint that says whether Han-only text is Chinese, Japanese or Korean when a font is picked by script\"}, \"margin\": {\"type\": \"integer\", \"description\": \"vertical margin from the edge in ASS units (default 30, or the --platform safe zone)\"}, \"max_lines\": {\"type\": \"integer\", \"description\": \"most lines one cue may occupy; a longer cue is split into consecutive cues (default 2)\", \"default\": 2}, \"min_duration\": {\"type\": \"number\", \"description\": \"shortest time a cue stays on screen in seconds, never past the next cue (default 1.0)\", \"default\": 1.0}, \"min_size\": {\"type\": \"integer\", \"description\": \"smallest size --fit-size may use, in ASS points (default 13 = 4.5%% of the frame height, the legibility floor)\"}, \"mode\": {\"type\": \"string\", \"description\": \"'burn' renders subtitles into the picture (default); 'mux' copies video/audio untouched and adds the SRT as a soft, toggleable subtitle stream\", \"enum\": [\"burn\", \"mux\"], \"default\": \"burn\"}, \"model\": {\"type\": \"string\", \"description\": \"speech model for --transcribe: a whisper model name/path (default: $FFMPEG_SKILL_ASR_MODEL, else base), or a Parakeet model (an mlx-community/parakeet-* repo or a .gguf) for the Parakeet engines\"}, \"no_hw\": {\"type\": \"boolean\", \"description\": \"encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1\"}, \"offset\": {\"type\": \"string\", \"description\": \"shift every cue by TIME (seconds, mm:ss, hh:mm:ss.ms or hh:mm:ss:ff; a leading - shifts earlier); works for --text, --srt and --ass\", \"default\": \"0\"}, \"outline\": {\"type\": \"number\", \"description\": \"outline width (default 2)\"}, \"outline_color\": {\"type\": \"string\", \"description\": \"outline colour RRGGBB\"}, \"output\": {\"type\": \"string\", \"description\": \"output video (default: <name>_captioned.<ext>)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"platform\": {\"type\": \"string\", \"description\": \"keep the captions out of this destination's UI: the margin becomes the platform's safe zone (TikTok's description bar, the Reels/Shorts chrome). An explicit --margin/--position wins\", \"enum\": [\"broadcast\", \"custom\", \"facebook\", \"fb\", \"ig\", \"instagram\", \"linkedin\", \"podcast\", \"reels\", \"shorts\", \"tiktok\", \"twitter\", \"x\", \"youtube\", \"youtube-shorts\", \"yt\", \"yt-shorts\"]}, \"position\": {\"type\": \"string\", \"description\": \"on-screen placement (default bottom)\", \"enum\": [\"bottom\", \"bottom-left\", \"bottom-right\", \"center\", \"top\", \"top-left\", \"top-right\"]}, \"preset\": {\"type\": \"string\", \"enum\": [\"ultrafast\", \"superfast\", \"veryfast\", \"faster\", \"fast\", \"medium\", \"slow\", \"slower\", \"veryslow\", \"placebo\"], \"default\": \"medium\"}, \"quality\": {\"type\": \"integer\", \"description\": \"encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores\", \"default\": 18}, \"shadow\": {\"type\": \"number\", \"description\": \"shadow depth (default 0)\"}, \"size\": {\"type\": \"integer\", \"description\": \"font size in ASS points (relative to a 288p script height, scales automatically)\"}, \"srt\": {\"type\": \"string\", \"description\": \"SRT file to burn, or (with --mode mux) to add as a soft subtitle track. Repeat it once per language to build a multi-track deliverable, each with an optional `:lang` suffix: `--srt en.srt:en --srt ja.srt:ja`. A single --srt with no suffix takes --language, as it always did. NOTE: .mp4/.mov hold several mov_text tracks but many players show only the first, and the format needs ISO-639-2 codes (`eng`, not `en`) -- this tool converts them; .mkv is the honest multi-track container and stores the code you give verbatim\"}, \"text\": {\"type\": \"string\", \"description\": \"plain text cue file to convert into SRT (see format above)\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"track_title\": {\"type\": \"string\", \"description\": \"--mode mux: the name a player lists a track under, repeated in the same order as --srt (default: the language's display name from a frozen table, else the code itself -- the table is data, never a guessed or translated name)\"}, \"transcribe\": {\"type\": \"boolean\", \"description\": \"generate the SRT from the audio with a local speech-to-text engine if one is installed (parakeet-mlx / parakeet.cpp / whisper-cli / whisper / faster-whisper); never required\"}, \"upcoming_color\": {\"type\": \"string\", \"description\": \"--karaoke-style word: colour RRGGBB for words not yet spoken (default B4B4B4)\"}, \"wrap\": {\"type\": \"string\", \"description\": \"how a cue too wide for the safe area is broken into lines: 'phrase' (default, 1.16) never breaks inside a word or on the wrong side of a hyphen, never leaves a lone digit, kana or punctuation on a line, prefers Japanese sentence ends and particles over a mid-word break, and never ends a line on an article or preposition; 'measured' is 1.15's width-only wrap, kept so an older split can be reproduced. Neither ever changes the number of lines, rewrites the text or shortens a cue\", \"enum\": [\"phrase\", \"measured\"], \"default\": \"phrase\"}, \"write_ass\": {\"type\": \"string\", \"description\": \"where to save the generated ASS (default: next to the output)\"}, \"write_srt\": {\"type\": \"string\", \"description\": \"where to save the generated SRT (default: <text>.srt)\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"allOf\": [{\"not\": {\"required\": [\"hw\", \"no_hw\"]}}]}]}, \"annotations\": {\"title\": \"caption\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"check\", \"description\": \"Pre-delivery compliance check: does this file meet the platform's spec?\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"aspect\": {\"type\": \"string\", \"description\": \"override allowed aspect (e.g. 9:16 or 16:9,1:1)\"}, \"content\": {\"type\": \"boolean\", \"description\": \"also check the content (one decode pass, plus an audio-only one): black, frozen, silence and dropouts rows\"}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"lufs\": {\"type\": \"number\", \"description\": \"override loudness target\"}, \"max_duration\": {\"type\": \"number\", \"description\": \"override max duration in seconds\"}, \"max_mb\": {\"type\": \"number\", \"description\": \"override max file size in MB\"}, \"no_loudness\": {\"type\": \"boolean\", \"description\": \"skip the loudness measurement (faster)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"platform\": {\"type\": \"string\", \"description\": \"delivery spec to check against (default: youtube, with judgement rows reported as WARN because no platform was named)\", \"enum\": [\"broadcast\", \"custom\", \"facebook\", \"fb\", \"ig\", \"instagram\", \"linkedin\", \"podcast\", \"reels\", \"shorts\", \"tiktok\", \"twitter\", \"x\", \"youtube\", \"youtube-shorts\", \"yt\", \"yt-shorts\"]}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"tp\": {\"type\": \"number\", \"description\": \"override true-peak ceiling\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"input\"]}]}, \"annotations\": {\"title\": \"check\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"cut\", \"description\": \"Cut a clip or several segments out of a video and (optionally) join them.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"accurate\": {\"type\": \"boolean\", \"description\": \"always re-encode for frame-accurate (video) / sample-accurate (audio) cuts (default: lossless -c copy, re-encoding only when the keyframe snap exceeds --tolerance)\"}, \"codec\": {\"type\": \"string\", \"description\": \"video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores\", \"enum\": [\"h264\", \"hevc\", \"av1\", \"prores\"]}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"duration\": {\"type\": \"string\", \"description\": \"duration instead of --end\"}, \"edit_list\": {\"type\": \"boolean\", \"description\": \"a single-segment .mp4/.mov stream copy keeps the MP4 edit list that hides the keyframe's pre-roll, so the picture starts at --start (default: -avoid_negative_ts make_zero, the picture starts at the keyframe); a player that ignores edit lists shows the pre-roll\"}, \"end\": {\"type\": \"string\", \"description\": \"end time\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"hw\": {\"type\": \"boolean\", \"description\": \"encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"keep_hevc\": {\"type\": \"boolean\", \"description\": \"a re-encode of an SDR HEVC source stays HEVC (x265 8-bit BT.709; VideoToolbox under --hw) instead of x264 (default: x264 for SDR, x265 Main10 for HDR); --codec overrides it\"}, \"min_confidence\": {\"type\": \"number\", \"description\": \"refuse to snap below this measured beat confidence (default 0.5)\", \"default\": 0.5}, \"no_hw\": {\"type\": \"boolean\", \"description\": \"encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1\"}, \"output\": {\"type\": \"string\", \"description\": \"output file (default: <name>_cut.<ext>)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"preset\": {\"type\": \"string\", \"description\": \"x264 preset when re-encoding\", \"enum\": [\"ultrafast\", \"superfast\", \"veryfast\", \"faster\", \"fast\", \"medium\", \"slow\", \"slower\", \"veryslow\", \"placebo\"], \"default\": \"medium\"}, \"quality\": {\"type\": \"integer\", \"description\": \"encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores\", \"default\": 18}, \"segments\": {\"type\": \"string\", \"description\": \"comma separated START-END list, e.g. '0:05-0:12,1:00-1:20' (joined in order)\"}, \"snap\": {\"type\": \"string\", \"description\": \"move each in/out point to the nearest measured beat (default none)\", \"enum\": [\"none\", \"beats\"], \"default\": \"none\"}, \"snap_source\": {\"type\": \"string\", \"description\": \"take the beat grid from this scenes.py --beats --json document (or from this media file) instead of measuring the input again\"}, \"snap_tolerance\": {\"type\": \"number\", \"description\": \"most seconds a point may move with --snap beats (default 0.12, about a quarter of a beat at 120 BPM)\", \"default\": 0.12}, \"start\": {\"type\": \"string\", \"description\": \"start time (seconds, mm:ss or hh:mm:ss.ms). default 0\", \"default\": \"0\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"tolerance\": {\"type\": \"number\", \"description\": \"max seconds a lossless cut may deviate before re-encoding kicks in (default 0.5, -1 = never for a keyframe snap; a --segments join is still re-cut for open GOPs, a later B-frame .mp4/.mov segment starting between keyframes, or a failed join check)\", \"default\": 0.5}, \"vfr_guard\": {\"type\": \"string\", \"description\": \"what keeps a variable-frame-rate source from a stream copy (default average: a nominal rate that differs from the average re-encodes, as --accurate, and the sampled frame timing is reported; sampled: re-encode only when sampled packet timestamps are variable or too few to judge; off: measure and keep the copy, with a note)\", \"enum\": [\"average\", \"sampled\", \"off\"], \"default\": \"average\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"input\"], \"allOf\": [{\"not\": {\"required\": [\"hw\", \"no_hw\"]}}]}]}, \"annotations\": {\"title\": \"cut\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"export\", \"description\": \"Export with delivery presets. Scales/pads to the preset's frame (keeping\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"allow_long\": {\"type\": \"boolean\", \"description\": \"do not trim to the platform's max duration\"}, \"crf\": {\"type\": \"integer\", \"description\": \"override CRF\"}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"fit\": {\"type\": \"string\", \"description\": \"how to reach the preset frame when aspect differs (default pad)\", \"enum\": [\"pad\", \"crop\"], \"default\": \"pad\"}, \"hw\": {\"type\": \"boolean\", \"description\": \"encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply. The only way to put a delivery preset on the GPU: $FFMPEG_SKILL_HW does not apply here\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"list\": {\"type\": \"boolean\", \"description\": \"list presets and exit\"}, \"no_hw\": {\"type\": \"boolean\", \"description\": \"encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1\"}, \"no_scale\": {\"type\": \"boolean\", \"description\": \"keep source resolution even for platform presets\"}, \"normalize\": {\"type\": \"boolean\", \"description\": \"youtube/youtube4k/reels/x: when the written file misses the platform's loudness spec, run loudness.py on it (audio re-encoded, video copied) so one export delivers\"}, \"output\": {\"type\": \"string\", \"description\": \"output file (default: <name>_<preset>.<ext>)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"pad_blur\": {\"type\": \"integer\", \"description\": \"blur radius in pixels for --pad-fill blur (default 20)\", \"default\": 20}, \"pad_color\": {\"type\": \"string\", \"default\": \"black\"}, \"pad_fill\": {\"type\": \"string\", \"description\": \"what fills the letterbox/pillarbox bars under --fit pad: a solid --pad-color (default) or a blurred, scaled-up copy of the frame\", \"enum\": [\"color\", \"blur\"], \"default\": \"color\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"preset\": {\"type\": \"string\", \"description\": \"delivery preset (aliases: youtube-shorts, yt-shorts, yt, instagram, ig, twitter, fb)\", \"enum\": [\"copy\", \"facebook\", \"fb\", \"gif\", \"h265\", \"ig\", \"instagram\", \"linkedin\", \"prores\", \"reels\", \"shorts\", \"tiktok\", \"twitter\", \"x\", \"youtube\", \"youtube-av1\", \"youtube-hdr\", \"youtube-shorts\", \"youtube4k\", \"yt\", \"yt-shorts\"]}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"allOf\": [{\"not\": {\"required\": [\"hw\", \"no_hw\"]}}]}]}, \"annotations\": {\"title\": \"export\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"fit\", \"description\": \"Fit a video to a target duration and/or aspect ratio.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"aspect\": {\"type\": \"string\", \"description\": \"target aspect ratio, e.g. 16:9, 9:16, 1:1, 4:5\"}, \"audio_stream\": {\"type\": \"integer\", \"description\": \"which audio stream of the input to keep, 0-based in file order (probe.py lists them under audio_streams) -- matters on a multi-track input (dubbed languages, M&E stems); default 0, the first track, same as leaving it unset always did\"}, \"codec\": {\"type\": \"string\", \"description\": \"video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores\", \"enum\": [\"h264\", \"hevc\", \"av1\", \"prores\"]}, \"crop_x\": {\"type\": \"number\", \"description\": \"with --fit crop, horizontal anchor 0=left, 0.5=centre (default), 1=right\", \"default\": 0.5}, \"crop_y\": {\"type\": \"number\", \"description\": \"with --fit crop, vertical anchor 0=top, 0.5=centre (default), 1=bottom\", \"default\": 0.5}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"duration\": {\"type\": \"string\", \"description\": \"target duration (seconds or mm:ss)\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"fit\": {\"type\": \"string\", \"description\": \"how to reach the aspect: pad (letterbox), crop, or blur -- the whole picture centred on a blurred, darkened copy of itself filling the rest (the phone-editor vertical, 1.14). The darkening is applied to SDR sources only: on an HDR source the background is blurred but left at its own levels, since an eq on PQ/HLG code values is not a -15%% perceptual dim\", \"enum\": [\"pad\", \"crop\", \"blur\"], \"default\": \"pad\"}, \"flip\": {\"type\": \"string\", \"description\": \"mirror the picture horizontally (h) or vertically (v)\", \"enum\": [\"h\", \"v\"]}, \"fps\": {\"type\": \"number\", \"description\": \"force a constant output frame rate (recommended for VFR sources)\"}, \"from_center\": {\"type\": \"boolean\", \"description\": \"with --method trim, keep the middle instead of the start\"}, \"height\": {\"type\": \"integer\", \"description\": \"output height in px (default: keep source height or the height implied by the aspect); with --width also given, both are used directly\"}, \"hw\": {\"type\": \"boolean\", \"description\": \"encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"max_speed\": {\"type\": \"number\", \"description\": \"refuse speed factors above this (default 4x)\", \"default\": 4.0}, \"method\": {\"type\": \"string\", \"description\": \"how to reach the duration (default speed)\", \"enum\": [\"speed\", \"trim\"], \"default\": \"speed\"}, \"no_hw\": {\"type\": \"boolean\", \"description\": \"encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1\"}, \"output\": {\"type\": \"string\", \"description\": \"output file (default: <name>_fit.<ext>)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"pad_blur\": {\"type\": \"integer\", \"description\": \"blur radius in pixels for --pad-fill blur (default 20)\", \"default\": 20}, \"pad_color\": {\"type\": \"string\", \"description\": \"pad colour, e.g. black, white, 0x101010 (default black)\", \"default\": \"black\"}, \"pad_fill\": {\"type\": \"string\", \"description\": \"what fills the letterbox/pillarbox bars under --fit pad: a solid --pad-color (default) or a blurred, scaled-up copy of the frame\", \"enum\": [\"color\", \"blur\"], \"default\": \"color\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"preset\": {\"type\": \"string\", \"enum\": [\"ultrafast\", \"superfast\", \"veryfast\", \"faster\", \"fast\", \"medium\", \"slow\", \"slower\", \"veryslow\", \"placebo\"], \"default\": \"medium\"}, \"quality\": {\"type\": \"integer\", \"description\": \"encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores\", \"default\": 18}, \"rotate\": {\"type\": \"integer\", \"description\": \"rotate the picture clockwise by this many degrees\", \"enum\": [90, 180, 270]}, \"smooth\": {\"type\": \"string\", \"description\": \"slow-motion quality: blend (frame blending) or interpolate (motion-compensated, slow but fluid). default none = duplicate frames\", \"enum\": [\"none\", \"blend\", \"interpolate\"], \"default\": \"none\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"width\": {\"type\": \"integer\", \"description\": \"output width in px (default: keep source width or the width implied by the aspect); with --height also given, both are used directly\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"input\"], \"allOf\": [{\"not\": {\"required\": [\"hw\", \"no_hw\"]}}]}]}, \"annotations\": {\"title\": \"fit\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"graphics\", \"description\": \"Motion-graphics templates rendered with drawbox/drawtext expressions \\u2014\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"audio_stream\": {\"type\": \"integer\", \"description\": \"which audio stream of the input to keep, 0-based in file order (probe.py lists them under audio_streams) -- matters on a multi-track input (dubbed languages, M&E stems); default 0, the first track, same as leaving it unset always did\"}, \"bottom\": {\"type\": \"string\", \"description\": \"meme: lower line\"}, \"brand\": {\"type\": \"string\", \"description\": \"brand.json for colours, font, safe margin\"}, \"codec\": {\"type\": \"string\", \"description\": \"video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores\", \"enum\": [\"h264\", \"hevc\", \"av1\", \"prores\"]}, \"count_from\": {\"type\": \"integer\", \"description\": \"countdown start number (default 5)\", \"default\": 5}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"duration\": {\"type\": \"number\", \"description\": \"hook: seconds the opening card stays up (default 3)\", \"default\": 3.0}, \"emoji\": {\"type\": \"string\", \"description\": \"how emoji in the template text are drawn (see caption.py --emoji)\", \"enum\": [\"auto\", \"color\", \"png\", \"mono\", \"none\"], \"default\": \"auto\"}, \"emoji_assets\": {\"type\": \"string\", \"description\": \"directory of emoji PNGs named by code point (1f389.png); nothing is ever downloaded\"}, \"emoji_max\": {\"type\": \"integer\", \"description\": \"most emoji overlays one run may build (default 60)\", \"default\": 60}, \"emoji_scale\": {\"type\": \"number\", \"description\": \"emoji box as a multiple of the line's font size (default 1.0)\", \"default\": 1.0}, \"end\": {\"type\": \"string\", \"description\": \"hide after (default end of clip)\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"font\": {\"type\": \"string\"}, \"font_file\": {\"type\": \"string\"}, \"hw\": {\"type\": \"boolean\", \"description\": \"encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"lang\": {\"type\": \"string\", \"description\": \"language code of the text (e.g. ja, zh, ko): the hint that says whether Han-only text is Chinese, Japanese or Korean when a font is picked by script\"}, \"margin\": {\"type\": \"integer\", \"description\": \"distance from the frame edge in px (default: brand safe_margin, or the --platform safe zone)\"}, \"name\": {\"type\": \"string\", \"description\": \"lower-third: name line\"}, \"no_hw\": {\"type\": \"boolean\", \"description\": \"encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1\"}, \"output\": {\"type\": \"string\", \"description\": \"output file (default: <name>_gfx.<ext>)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"platform\": {\"type\": \"string\", \"description\": \"keep the graphic out of this destination's UI: margins become the platform's safe zone (TikTok's description bar and like column, the Reels/Shorts chrome). An explicit --margin wins\", \"enum\": [\"broadcast\", \"custom\", \"facebook\", \"fb\", \"ig\", \"instagram\", \"linkedin\", \"podcast\", \"reels\", \"shorts\", \"tiktok\", \"twitter\", \"x\", \"youtube\", \"youtube-shorts\", \"yt\", \"yt-shorts\"]}, \"position\": {\"type\": \"string\", \"description\": \"corner for chapter/bug/sticker (default bottom-left / top-right / top-right)\", \"enum\": [\"top-left\", \"top-right\", \"bottom-left\", \"bottom-right\"]}, \"preset\": {\"type\": \"string\", \"enum\": [\"ultrafast\", \"superfast\", \"veryfast\", \"faster\", \"fast\", \"medium\", \"slow\", \"slower\", \"veryslow\", \"placebo\"], \"default\": \"medium\"}, \"primary\": {\"type\": \"string\", \"description\": \"override brand primary colour RRGGBB\"}, \"quality\": {\"type\": \"integer\", \"description\": \"encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores\", \"default\": 18}, \"scale\": {\"type\": \"number\", \"description\": \"size multiplier (default 1)\", \"default\": 1.0}, \"start\": {\"type\": \"string\", \"description\": \"show from (default 0)\"}, \"subtitle\": {\"type\": \"string\", \"description\": \"title: smaller second line\"}, \"template\": {\"type\": \"string\", \"enum\": [\"lower-third\", \"title\", \"chapter\", \"progress\", \"countdown\", \"bug\", \"sticker\", \"hook\", \"meme\"]}, \"text\": {\"type\": \"string\", \"description\": \"sticker: the chip's text\"}, \"text_color\": {\"type\": \"string\", \"description\": \"override text colour RRGGBB\"}, \"text_render\": {\"type\": \"string\", \"description\": \"which renderer draws the template's text: 'auto' (default) uses libass for scripts drawtext cannot shape (Devanagari, Bengali, Tamil, Thai, Lao ...) and for emoji overlays, and for multi-line text on FFmpeg 8.0, 8.0.1 and 8.1.0 (their drawtext draws a box at each line break), and drawtext for everything else -- Latin/CJK/Arabic frames are pixel-identical to 1.14 (the drawtext command itself changed: the label is passed as textfile=, not text=); 'ass' always uses libass; 'drawtext' forces the old renderer and is refused for a script it cannot shape\", \"enum\": [\"auto\", \"ass\", \"drawtext\"], \"default\": \"auto\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"title\": {\"type\": \"string\", \"description\": \"title / chapter / bug / hook text, or lower-third second line\"}, \"top\": {\"type\": \"string\", \"description\": \"meme: upper line\"}, \"wrap\": {\"type\": \"string\", \"description\": \"how a label too wide for the frame is broken into lines: 'phrase' (default, 1.16) never breaks inside a word or a hyphen's wrong side, never leaves a lone digit, kana or punctuation on its own line, prefers Japanese sentence ends and particles, and never ends a line on an article or preposition; 'measured' is 1.15's width-only wrap. A label that already fits one line is untouched either way\", \"enum\": [\"phrase\", \"measured\"], \"default\": \"phrase\"}, \"write_ass\": {\"type\": \"string\", \"description\": \"where to save the generated ASS when the libass route is used (default: <output stem>_gfx.ass)\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"input\", \"template\"], \"allOf\": [{\"not\": {\"required\": [\"hw\", \"no_hw\"]}}]}]}, \"annotations\": {\"title\": \"graphics\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"look\", \"description\": \"Give the agent eyes: pull frames or a contact sheet out of a video as PNG so\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"at\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"time of a frame to extract (repeatable)\"}, \"compare\": {\"type\": \"string\", \"description\": \"second video: place its frame next to the first (needs --at)\"}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"ink\": {\"type\": \"boolean\", \"description\": \"measure non-background pixels in each written PNG (bbox, ink_fraction, row_bands per tile for a contact sheet) instead of just eyeballing it -- a pixel-only signal, not a legibility judgement\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"no_timecode\": {\"type\": \"boolean\"}, \"output\": {\"type\": \"string\", \"description\": \"output PNG (contact sheet / compare) or basename for --at frames\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"safe\": {\"type\": \"string\", \"description\": \"shade the zones this platform's UI covers (its description bar, like column, status bar) so you can see whether anything readable is under them\", \"enum\": [\"broadcast\", \"custom\", \"facebook\", \"fb\", \"ig\", \"instagram\", \"linkedin\", \"podcast\", \"reels\", \"shorts\", \"tiktok\", \"twitter\", \"x\", \"youtube\", \"youtube-shorts\", \"yt\", \"yt-shorts\"]}, \"tiles\": {\"type\": \"string\", \"description\": \"contact sheet grid COLSxROWS (default 4x3)\", \"default\": \"4x3\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"width\": {\"type\": \"integer\", \"description\": \"total width of the sheet / compare image (default 1280)\", \"default\": 1280}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"input\"]}]}, \"annotations\": {\"title\": \"look\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"loudness\", \"description\": \"Two-pass EBU R128 loudness normalisation (ffmpeg loudnorm).\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"audio_bitrate\": {\"type\": \"string\", \"description\": \"AAC bitrate when the container is video (default 192k; raised to 256k/320k only when the encoder overshoots the true-peak ceiling and you did not pin it)\"}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"lra\": {\"type\": \"number\", \"description\": \"loudness range target in LU (default 11)\", \"default\": 11.0}, \"lufs\": {\"type\": \"number\", \"description\": \"integrated loudness target in LUFS (default -14)\", \"default\": -14.0}, \"measure_only\": {\"type\": \"boolean\", \"description\": \"print the measured stats as JSON and exit\"}, \"output\": {\"type\": \"string\", \"description\": \"output file (default: <name>_loudnorm.<ext>)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"sample_rate\": {\"type\": \"integer\", \"description\": \"output sample rate (default: 48000; loudnorm upsamples internally to 192k)\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"tp\": {\"type\": \"number\", \"description\": \"true peak ceiling in dBTP (default -1)\", \"default\": -1.0}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"input\"]}]}, \"annotations\": {\"title\": \"loudness\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"probe\", \"description\": \"Inspect a media file and print a compact JSON summary.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"analyze\": {\"type\": \"boolean\", \"description\": \"also sample picture levels (first 20 s) and flag Log-looking footage\"}, \"compact\": {\"type\": \"boolean\", \"description\": \"one human-readable line per file instead of JSON\"}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"field\": {\"type\": \"string\", \"description\": \"print only this top-level field (e.g. duration) or dotted path (video.fps)\"}, \"inputs\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"(positional 1) media file(s) to inspect\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"inputs\"]}]}, \"annotations\": {\"title\": \"probe\", \"readOnlyHint\": true, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"render\", \"description\": \"Declarative edits: describe the whole edit in one project.json and render it\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"audit_log\": {\"type\": \"string\", \"description\": \"append the audit records of this run (a refused plan, a lock taken over, ...) to FILE as JSON lines; default for a refused plan: <plan>.audit.jsonl next to it. A record that cannot be written is a warning, never a failure\"}, \"brand\": {\"type\": \"string\", \"description\": \"brand.json the template's captions, graphics and overlays use\"}, \"cache\": {\"type\": \"string\", \"description\": \"reuse the artifacts of identical stages from a previous run. Opt-in: there is no default directory. The ffmpeg version and the skill version are part of every key, so a cache never crosses either.\"}, \"chapters\": {\"type\": \"string\", \"description\": \"chapter file (podcast template)\"}, \"cues\": {\"type\": \"string\", \"description\": \"cue file for the template's captions (caption.py --text format)\"}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"export_timeline\": {\"type\": \"string\", \"description\": \"write the project's cut as an editor timeline instead of rendering it: .fcpxml (Final Cut, Resolve), .edl (CMX 3600: Premiere, Resolve, Avid) or .otio (OpenTimelineIO); clips, speed, transitions, the music bed and chapter markers carry over, everything else is listed as not exported\"}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"fit\": {\"type\": \"string\", \"description\": \"override how the template reaches its aspect\", \"enum\": [\"crop\", \"pad\", \"blur\"]}, \"from_stage\": {\"type\": \"string\", \"description\": \"start at this stage, taking every earlier one from --cache; refuses if one of them is not there\", \"enum\": [\"clips\", \"audiogram\", \"join\", \"silence\", \"fit\", \"captions\", \"graphics\", \"overlays\", \"audio\", \"loudness\", \"export\", \"chapters\"]}, \"hw\": {\"type\": \"boolean\", \"description\": \"run every stage's encode on Apple VideoToolbox, the final delivery export included (Apple Silicon; falls back to the CPU, reported, where it cannot apply). Without it, $FFMPEG_SKILL_HW=1 still puts the intermediate stages on the GPU and leaves the delivery export on the CPU\"}, \"image\": {\"type\": \"string\", \"description\": \"still image behind the visualisation (audiogram template); a local file, nothing is fetched\"}, \"init\": {\"type\": \"string\", \"description\": \"write a starter project file and exit\"}, \"intermediate_preset\": {\"type\": \"string\", \"description\": \"x264/x265 preset of the stages before an encoding export (default superfast: the export re-encodes them, and its own preset sets the delivered quality); medium = the stages' own default. Not used without an export stage, with --stop-after before it, with --fast, or for a copy export\", \"enum\": [\"ultrafast\", \"superfast\", \"veryfast\", \"faster\", \"fast\", \"medium\", \"slow\", \"slower\", \"veryslow\", \"placebo\"], \"default\": \"superfast\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"keep\": {\"type\": \"boolean\", \"description\": \"keep intermediates (default: kept only when --work is given)\"}, \"list_templates\": {\"type\": \"boolean\", \"description\": \"print the templates with their frames, limits and safe zones, and exit\"}, \"logo\": {\"type\": \"string\", \"description\": \"logo image the template overlays\"}, \"no_hw\": {\"type\": \"boolean\", \"description\": \"every stage on the CPU encoders, whatever $FFMPEG_SKILL_HW says\"}, \"output\": {\"type\": \"string\", \"description\": \"output file (default: next to the input, <input>_<template>.mp4, or .m4a for an audio-only destination); for a list of templates or 'all' its directory is where the pack is written\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"project\": {\"type\": \"string\", \"description\": \"(positional 1) project.json, or a plan.json written by <tool> --plan\"}, \"srt\": {\"type\": \"string\", \"description\": \"SRT file for the template's captions instead of --cues\"}, \"stop_after\": {\"type\": \"string\", \"description\": \"stop after this stage (for iterating)\", \"enum\": [\"clips\", \"join\", \"silence\", \"fit\", \"captions\", \"graphics\", \"overlays\", \"audio\", \"loudness\", \"export\"]}, \"template\": {\"type\": \"string\", \"description\": \"render INPUT with a shipped template: audiogram, facebook, linkedin, podcast, reels, shorts, tiktok, x, youtube, youtube-shorts, a comma-separated list, or 'all' (the social pack)\"}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"title\": {\"type\": \"string\", \"description\": \"title text for the template's opening card / lower third\"}, \"work\": {\"type\": \"string\", \"description\": \"work directory for intermediates (default: <output>_work)\"}, \"write_project\": {\"type\": \"string\", \"description\": \"write the filled project.json for editing and stop (no render)\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"allOf\": [{\"not\": {\"required\": [\"hw\", \"no_hw\"]}}]}]}, \"annotations\": {\"title\": \"render\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}, {\"name\": \"silence\", \"description\": \"Remove silences / dead air (jump-cut editing) or just list them.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"codec\": {\"type\": \"string\", \"description\": \"video encoder for the re-encode: h264 (x264, the default for SDR), hevc (x265, the default for HDR), av1 (SVT-AV1 or libaom), prores (422 HQ, needs a .mov/.mkv output); HDR sources keep their colour on hevc/av1/prores\", \"enum\": [\"h264\", \"hevc\", \"av1\", \"prores\"]}, \"dry_run\": {\"type\": \"boolean\", \"description\": \"print the ffmpeg commands that would run, run nothing\"}, \"edl\": {\"type\": \"string\", \"description\": \"write the kept ranges to this file, one START-END per line\"}, \"engine\": {\"type\": \"string\", \"description\": \"speech engine for --transcribe (default: $FFMPEG_SKILL_ASR_ENGINE, else auto = Parakeet for English speech when installed, else whisper)\", \"enum\": [\"auto\", \"parakeet-mlx\", \"parakeet.cpp\", \"whisper.cpp\", \"faster-whisper\", \"openai-whisper\"]}, \"fast\": {\"type\": \"boolean\", \"description\": \"preview quality: x264 preset veryfast (overrides --preset) for quick iterations\"}, \"filler\": {\"type\": \"boolean\", \"description\": \"also remove filler words. Needs measured word timings: pass --words or --transcribe. There is no heuristic fallback -- a word is cut only where a speech engine timed it.\"}, \"filler_extra\": {\"type\": \"string\", \"description\": \"add words to the list. 'like', 'tipo' and 'cio\\u00e8' live here rather than in the defaults: they are discourse markers, not disfluencies, and cutting them cuts real sentences.\"}, \"filler_keep\": {\"type\": \"string\", \"description\": \"remove words from the built-in list (e.g. --filler-keep \\u306a\\u3093\\u304b)\"}, \"filler_lang\": {\"type\": \"string\", \"description\": \"which built-in list to use (default auto: the transcript's language field)\", \"enum\": [\"auto\", \"de\", \"en\", \"es\", \"fr\", \"it\", \"ja\", \"pt\"], \"default\": \"auto\"}, \"filler_list\": {\"type\": \"boolean\", \"description\": \"report what --filler would remove and write nothing\"}, \"filler_pad\": {\"type\": \"number\", \"description\": \"seconds trimmed either side of a filler word (default 0.02)\", \"default\": 0.02}, \"filler_words\": {\"type\": \"string\", \"description\": \"one word per line; replaces the built-in list for this run\"}, \"hw\": {\"type\": \"boolean\", \"description\": \"encode on the GPU with Apple VideoToolbox (h264/hevc/prores; Apple Silicon only): several times faster, larger files at the same quality; falls back to the CPU encoder, reported, where it cannot apply\"}, \"input\": {\"type\": \"string\", \"description\": \"(positional 1)\"}, \"json_brief\": {\"type\": \"boolean\", \"description\": \"like --json but trimmed: status, output, dry_run, verified, a compact summary of the output probe, this tool's own keys, and the command count instead of the command lines (failures print the full failure document, unchanged)\"}, \"list\": {\"type\": \"boolean\", \"description\": \"only print silences and the kept ranges\"}, \"margin\": {\"type\": \"number\", \"description\": \"seconds of silence to keep on each side of speech (default 0.15)\", \"default\": 0.15}, \"max_cuts\": {\"type\": \"integer\", \"description\": \"refuse above this many removal ranges: the filter graph grows with them (default 400)\", \"default\": 400}, \"min_keep\": {\"type\": \"number\", \"description\": \"drop kept pieces shorter than this (default 0.2)\", \"default\": 0.2}, \"min_silence\": {\"type\": \"number\", \"description\": \"only remove gaps at least this long in seconds (default 0.6)\", \"default\": 0.6}, \"model\": {\"type\": \"string\", \"description\": \"speech model for --transcribe, as caption.py's: a whisper model name/path (default: $FFMPEG_SKILL_ASR_MODEL, else base), or a Parakeet model for the Parakeet engines\"}, \"no_hw\": {\"type\": \"boolean\", \"description\": \"encode on the CPU (x264/x265/SVT-AV1/prores_ks) even when $FFMPEG_SKILL_HW=1\"}, \"output\": {\"type\": \"string\", \"description\": \"output file (default: <name>_tight.<ext>)\"}, \"overwrite\": {\"type\": \"boolean\", \"description\": \"allow replacing an existing output (refused without it)\"}, \"plan\": {\"type\": \"string\", \"description\": \"write the dry run as a plan (inputs fingerprinted, commands, expected output, verify steps) that render.py FILE executes later; implies --dry-run\"}, \"preset\": {\"type\": \"string\", \"enum\": [\"ultrafast\", \"superfast\", \"veryfast\", \"faster\", \"fast\", \"medium\", \"slow\", \"slower\", \"veryslow\", \"placebo\"], \"default\": \"medium\"}, \"quality\": {\"type\": \"integer\", \"description\": \"encoder quality on the CRF scale (default 18; lower = better; 18 visually lossless for x264/x265, up to 63 for av1); ignored by prores\", \"default\": 18}, \"speech_aware\": {\"type\": \"boolean\", \"description\": \"keep breaths shorter than --min-silence when they sit inside a sentence (measured by re-running silence detection at a much shorter floor), and only cut at sentence-boundary pauses (--min-silence or longer). Composes with --filler through the same keep_ranges() removal list.\"}, \"threshold\": {\"type\": \"number\", \"description\": \"silence level in dBFS (default -35; use -40..-45 for quiet rooms)\", \"default\": -35.0}, \"timeout\": {\"type\": \"number\", \"description\": \"kill an ffmpeg run past this many seconds, kind=timeout (default 1800; 0 = no limit)\"}, \"transcribe\": {\"type\": \"boolean\", \"description\": \"produce the word timings with a local speech engine, Parakeet or whisper (never required; the same bridge caption.py uses)\"}, \"words\": {\"type\": \"string\", \"description\": \"a whisper JSON with word-level timings, for --filler\"}, \"argv\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"raw CLI arguments (non-canonical compatibility path; when present every other key is ignored)\"}}, \"additionalProperties\": false, \"anyOf\": [{\"required\": [\"argv\"]}, {\"required\": [\"input\"], \"allOf\": [{\"not\": {\"required\": [\"hw\", \"no_hw\"]}}]}]}, \"annotations\": {\"title\": \"silence\", \"readOnlyHint\": false, \"destructiveHint\": false, \"idempotentHint\": true, \"openWorldHint\": false}}]}}\n{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"check failed (exit 1)\\nerror: input not found: /tmp/solocorp-ffmpeg-d2-38rl6y7m/input.mp4\"}], \"structuredContent\": {\"status\": \"failed\", \"exit_code\": 1, \"error\": {\"kind\": \"input\", \"message\": \"input not found: /tmp/solocorp-ffmpeg-d2-38rl6y7m/input.mp4\", \"code\": \"INPUT_INVALID\", \"retryable\": false}, \"commands\": []}}}\n",
+  "record_type": "d2_read_only_mcp_runner",
+  "runner_command": "source .venv/bin/activate && export PYTHONPATH=. && python solocorp_mcp/tools/ffmpeg_skill_d2_runner.py --evidence bus/evidence/2026-10-26/ffmpeg-skill-mcp-builder-d2-authored.json",
+  "runner_exit_code": 0,
+  "server_command": [
+    "/home/drsolodev/projects/Lab-solocorp-os2.4/.venv/bin/python",
+    "/home/drsolodev/.claude/skills/ffmpeg-skill/mcp/server.py"
+  ],
+  "server_exit_code": 0,
+  "validation": {
+    "advertised_tool_count": 12,
+    "check_tool_checks": {
+      "check_schema_read_only_required_string_input": true,
+      "error_code_input_invalid": true,
+      "error_kind_input": true,
+      "exact_missing_input_message": true,
+      "fixture_absent_before_call": true,
+      "fixture_still_absent_after_call": true,
+      "structured_status_failed": true,
+      "tool_exit_code_one": true,
+      "tool_returned_is_error": true
+    },
+    "checks": {
+      "check_call_server_exit_zero": true,
+      "check_schema_read_only_required_string_input": true,
+      "error_code_input_invalid": true,
+      "error_kind_input": true,
+      "exact_missing_input_message": true,
+      "fixture_absent_before_call": true,
+      "fixture_still_absent_after_call": true,
+      "initialize_success": true,
+      "protocol_version_matches": true,
+      "required_schemas_valid": true,
+      "required_tools_present": true,
+      "server_name_matches": true,
+      "server_version_matches_package": true,
+      "structured_status_failed": true,
+      "tool_exit_code_one": true,
+      "tool_returned_is_error": true,
+      "tools_list_success": true
+    },
+    "required_tool_schema_checks": {
+      "caption": true,
+      "check": true,
+      "cut": true,
+      "fit": true,
+      "look": true,
+      "loudness": true,
+      "probe": true,
+      "render": true,
+      "silence": true
+    }
+  }
+}

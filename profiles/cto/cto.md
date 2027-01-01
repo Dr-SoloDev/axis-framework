@@ -72,6 +72,9 @@
 
 - Server: `axis_mcp.departments.cto_mcp` → `mcp.servers.cto` ใน `opencode.json`
 - Tools: `cto_department_info` / `cto_list_projects` / `cto_route`
+- **Workflow server `cto-mcp`** → `mcp.servers.cto-mcp` (package `cto-mcp/` · D1 `docs/plans/CTO-MCP-STANDALONE-v0.1.md` · config `cto-mcp.config.json` · runbook `cto-mcp/RUNBOOK.md` · ledger `.cto-mcp/`)
+  - 9 tools: `handoff_validate` · `handoff_confirm` · `handoff_get` · `evidence_record` · `artifact_register` · `test_run` (allowlisted pytest + sha256 evidence) · `gate_check` (fail-closed; PASS only when evidence rules pass, no override) · `cto_playbook` · `cto_health`
+  - Use for CTO workflow: handoff contract → acknowledgement → real test evidence → gate verdict (pilot `CMD-008` 2026-12-23)
 - Skills shim: `skills/@axis/cto/deploy` → forward `skills/@axis/engineering/deploy`, `skills/@axis/cto/smoke-test` → forward `skills/@axis/qa/smoke-test`
 
 ---

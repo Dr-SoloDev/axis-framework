@@ -51,7 +51,7 @@ DARK = {
     "--line-soft": "#1e1e22",
     "--text": "#fcfcfc",
     "--muted": "#9e9e9e",
-    "--faint": "#767676",
+    "--faint": "#8c8c8c",
     "--hover": "#1e1e21",
     "--accent": "#a78bfa",
     "--accent-2": "#7c6cf0",

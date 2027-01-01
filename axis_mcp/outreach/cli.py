@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import paths
-from . import gate, store
+from . import anchor, gate, store
 from .store import OutreachError
 
 DECISION_ACTIONS = ("approve", "reject", "revoke")
@@ -70,7 +70,10 @@ def _os_user() -> str:
 
 
 def _evidence_bundle(
-    record: dict[str, Any], request: dict[str, Any], gate_snapshot: dict[str, Any]
+    record: dict[str, Any],
+    request: dict[str, Any],
+    gate_snapshot: dict[str, Any],
+    prepared_anchor: dict[str, Any] | None = None,
 ) -> Path:
     decided_at = str(record.get("decided_at") or "")
     day = (
@@ -143,6 +146,14 @@ def _evidence_bundle(
         "exit_codes": {record["decision"]: 0},
         "sends": False,
     }
+    if prepared_anchor is not None:
+        manifest["anchor"] = {
+            "alg": prepared_anchor["anchor"]["alg"],
+            "key_id": prepared_anchor["anchor"]["key_id"],
+            "chain_seq": prepared_anchor["anchor"]["chain_seq"],
+            "anchor_sha256": prepared_anchor["anchor_sha256"],
+            "mac": prepared_anchor["anchor"]["mac"],
+        }
     files = {
         "MANIFEST.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         "gate.json": json.dumps(gate_snapshot, ensure_ascii=False, indent=2) + "\n",
@@ -265,12 +276,19 @@ def decide(
         "previous_decision_sha256": previous_hash,
     }
     record["record_sha256"] = store.approval_record_hash(record)
+    decision_bytes = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode(
+        "utf-8"
+    )
+    try:
+        prepared_anchor = anchor.prepare_anchor(record, decision_bytes)
+    except OutreachError as exc:
+        return _error(exc.code, exc.message), 1
     directory = store.approvals_dir()
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{approval_id}.{decision}.{seq}.json"
     try:
-        with path.open("x", encoding="utf-8") as handle:
-            handle.write(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+        with path.open("xb") as handle:
+            handle.write(decision_bytes)
     except FileExistsError:
         return _error(
             "already_exists", f"decision record already exists: {path.name}"
@@ -284,15 +302,20 @@ def decide(
             "decision": decision,
             "decision_seq": seq,
             "record_sha256": record["record_sha256"],
+            "anchor_sha256": prepared_anchor["anchor_sha256"],
         },
         draft_sha256=str(request_hash or ""),
         actor=approved_by,
     )
-    evidence_dir = _evidence_bundle(record, request, gate_snapshot)
+    anchor.append_anchor_line(prepared_anchor)
+    anchor.write_head(prepared_anchor)
+    evidence_dir = _evidence_bundle(record, request, gate_snapshot, prepared_anchor)
     return _ok(
         {
             "approval": record,
             "record_path": str(path),
+            "anchor_sha256": prepared_anchor["anchor_sha256"],
+            "anchor_key_id": prepared_anchor["key_id"],
             "evidence_dir": str(evidence_dir),
             "human_decided": True,
             "sends": False,
@@ -355,6 +378,8 @@ def _build_parser() -> argparse.ArgumentParser:
     status_cmd.add_argument("approval_id")
     verify_cmd = sub.add_parser("verify")
     verify_cmd.add_argument("evidence_dir")
+    anchor_cmd = sub.add_parser("verify-anchor")
+    anchor_cmd.add_argument("approval_id", nargs="?", default=None)
     return parser
 
 
@@ -414,6 +439,24 @@ def main(
         payload, code = verify_evidence(args.evidence_dir)
         _print(payload)
         return code
+    if args.command == "verify-anchor":
+        if args.approval_id:
+            result = anchor.verify_approval_anchor(args.approval_id)
+        else:
+            result = anchor.verify_anchors(
+                require_all_decisions=True,
+                required_anchor=None,
+            )
+        _print(
+            _ok(result)
+            if result["valid"]
+            else _error(
+                result["reasons"][0] if result["reasons"] else "anchor_invalid",
+                "anchor verification failed",
+                result,
+            )
+        )
+        return 0 if result["valid"] else 1
     if args.command == "status":
         try:
             entry = store.get_approval(args.approval_id)

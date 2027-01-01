@@ -2,7 +2,7 @@
   "schema_version": 1,
   "currency": "USD",
   "unit": "per_million_tokens",
-  "updated_at": "2026-12-02T00:00:00Z",
+  "updated_at": "2026-12-26T00:00:00Z",
   "output_tokens_default": 800,
   "notes": [
     "Prices are per 1,000,000 tokens, list price, before any provider discount.",
@@ -40,6 +40,30 @@
       "output_per_mtok": 0.0,
       "source": "subscription free tier (no per-token charge on this plan)",
       "note": "Free tier: estimate is $0. Confirm your plan at the provider."
+    },
+    "openrouter/google/gemini-2.5-flash-lite": {
+      "input_per_mtok": 0.1,
+      "output_per_mtok": 0.4,
+      "source": "https://openrouter.ai/google/gemini-2.5-flash-lite (2026-12-26, verify before relying)",
+      "note": "Cheap/reliable default for text drafts. Prices can change."
+    },
+    "openrouter/deepseek/deepseek-chat-v3-0324": {
+      "input_per_mtok": 0.25,
+      "output_per_mtok": 1.0,
+      "source": "https://openrouter.ai/deepseek/deepseek-chat-v3-0324 (2026-12-26, verify before relying)",
+      "note": "Budget fallback for quality text drafts."
+    },
+    "openrouter/google/gemma-4-31b-it:free": {
+      "input_per_mtok": 0.0,
+      "output_per_mtok": 0.0,
+      "source": "https://openrouter.ai/google/gemma-4-31b-it:free (2026-12-26)",
+      "note": "Free tier; rate-limited/availability may vary. $0 estimate only when plan is truly free."
+    },
+    "maxplus/deepseek-v4.1-flash-1214": {
+      "input_per_mtok": 0.0,
+      "output_per_mtok": 0.0,
+      "source": "MaxPlus free credits pool (2026-12-26, user-provided free credits)",
+      "note": "Free credits pool; $0 estimate only while credits apply."
     }
   }
 }

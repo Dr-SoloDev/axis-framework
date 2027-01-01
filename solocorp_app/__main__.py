@@ -56,14 +56,32 @@ def resolve_binding(
         default=env.get("SOLOCORP_APP_PORT", str(DEFAULT_PORT)),
         help=f"port to bind (default {DEFAULT_PORT})",
     )
+    parser.add_argument(
+        "--bind",
+        default=env.get("SOLOCORP_APP_BIND", "loopback"),
+        help="binding mode: loopback (default) or lan",
+    )
+    parser.add_argument(
+        "--tls",
+        action="store_true",
+        default=False,
+        help="enable HTTPS with self-signed certificate",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
-    host = str(args.host).strip()
-    if host not in ALLOWED_HOSTS:
-        raise ValueError(
-            f"refusing to bind {host!r}: the app is loopback-only "
-            f"(allowed: {', '.join(sorted(ALLOWED_HOSTS))})"
-        )
+    bind = str(args.bind).strip().lower()
+    if bind not in {"loopback", "lan"}:
+        raise ValueError(f"invalid bind mode {bind!r}: expected 'loopback' or 'lan'")
+
+    if bind == "lan":
+        host = "0.0.0.0"
+    else:
+        host = str(args.host).strip()
+        if host not in ALLOWED_HOSTS:
+            raise ValueError(
+                f"refusing to bind {host!r}: the app is loopback-only "
+                f"(allowed: {', '.join(sorted(ALLOWED_HOSTS))})"
+            )
 
     raw_port = str(args.port).strip()
     try:
@@ -74,6 +92,25 @@ def resolve_binding(
         raise ValueError(f"port must be between 1 and 65535, got {port}")
 
     return host, port
+
+
+
+def tls_enabled(env=None, argv=None) -> bool:
+    """Determine whether TLS should be enabled from env/argv."""
+
+    if env is None:
+        env = os.environ
+    if argv is None:
+        argv = []
+    if env.get("SOLOCORP_APP_TLS", "").strip().lower() in {"1", "true", "yes", "on"}:
+        return True
+    try:
+        parser = argparse.ArgumentParser(add_help=False)
+        parser.add_argument("--tls", action="store_true", default=False)
+        parsed, _ = parser.parse_known_args(list(argv))
+        return bool(parsed.tls)
+    except SystemExit:
+        return False
 
 
 def _find_pid_holding_port(port: int) -> str | None:
@@ -148,7 +185,7 @@ def bind_socket(host: str, port: int) -> socket.socket:
     return sock
 
 
-def run(host: str, port: int, sock: socket.socket | None = None) -> int:
+def run(host: str, port: int, sock: socket.socket | None = None, tls: bool = False) -> int:
     """Run uvicorn on the already-bound socket."""
 
     import uvicorn
@@ -157,15 +194,30 @@ def run(host: str, port: int, sock: socket.socket | None = None) -> int:
 
     listener = sock or bind_socket(host, port)
     app = create_app()
+
+    ssl_keyfile = None
+    ssl_certfile = None
+    scheme = "http"
+    if tls:
+        from .cert import get_cert_manager
+
+        mgr = get_cert_manager()
+        cert_p, key_p = mgr.ensure_cert()
+        ssl_keyfile = str(key_p)
+        ssl_certfile = str(cert_p)
+        scheme = "https"
+
     config = uvicorn.Config(
         app,
         host=host,
         port=port,
         log_level=os.environ.get("SOLOCORP_APP_LOG_LEVEL", "info"),
         lifespan="on",
+        ssl_keyfile=ssl_keyfile,
+        ssl_certfile=ssl_certfile,
     )
     server = uvicorn.Server(config)
-    print(f"SoloCorp App on http://{host}:{port}  (loopback only)", flush=True)
+    print(f"SoloCorp App on {scheme}://{host}:{port}", flush=True)
     try:
         server.run(sockets=[listener])
     except KeyboardInterrupt:  # pragma: no cover - interactive interrupt
@@ -231,7 +283,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_BAD_CONFIG
 
     _ensure_local_admin_key()
-    return run(host, port, sock)
+    tls = tls_enabled(env=os.environ, argv=args)
+    return run(host, port, sock, tls=tls)
 
 
 if __name__ == "__main__":  # pragma: no cover - module entry point

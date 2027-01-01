@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cto-workflow-mcp"
+version = "0.1.0"
+description = "Standalone CTO workflow MCP server: handoff contract, evidence, gates (fail-closed)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["mcp>=2.3.0"]
+
+[project.scripts]
+cto-workflow-mcp = "cto_mcp.server:main"
+cto-mcp = "cto_mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["cto_mcp*"]
+
+[tool.setuptools.package-data]
+cto_mcp = ["prompts/*.md", "prompts/*/*.md"]

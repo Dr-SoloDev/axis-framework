@@ -2082,3 +2082,910 @@ State tracking files: 0
 - Owner decisions post-window: OQ-P4-3 branch protection · reviewer identity · 5.2 caps (F-6)
 
 **หลักฐาน:** `bus/evidence/sdlc-loop/phase5/` (prep drafts shas ใน NEXT) · `bus/evidence/2026-12-20/phase5/` · PR #254/#255/#258 · release `v0.1.1-rung1`
+
+## Session Auto-Summary — 2026-12-20 16:29 UTC
+
+### Git
+```
+5605c98 feat(outreach): Phase 2 — keyed approval anchor, send/receive, reply triage (MVP-1)
+9cea83c test(mcp): update configured totals for outreach (13 modules, 10 in-repo MCP servers)
+248cfa0 chore(ci): re-run PR checks with intent id/spec in PR body (INT-20261220-03 v0.1)
+db52b81 feat(outreach): AXIS Outreach MVP-0 — own MIT outreach engine (shared module)
+a1a9d19 docs(marketing): update Founding Testers honesty suffix after Phase 0 clean-clone 3/3
+c5b24ab feat(rung1): Phase 0 outside setup +
+```
+Uncommitted: 0 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- WAIT baseline 7 UTC days 2026-12-21→2026-12-28T00:00Z — do not touch runtime/evaluator/config; runtime pinned 412f4ab
+- After 2026-12-28T00:00Z: daily aggregates valid → phase5-b0-checklist.json (N4) → baseline-report.py → CTO checker → CEO accept = E1 → 5.2 thresholds v1 + change control + evaluator gaps before `*/5 evaluate` → E2 → 5.3 incident→intent (E3) → E4 Owner+CEO open production loop
+- Before/with artifact: copy prep drafts from worktree gitignored bus/evidence/sdlc-loop/phase5/ to runtime evidence
+- Owner decisions post-window: OQ-P4-3 branch protection tightening + reviewer identity expansion (coordinated config PR); F-6 caps (I-12)
+- Follow-ups: I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · known K1/K2/K3 · ALERT-20261220-01 active by design
+
+---
+
+## Session Auto-Summary — 2026-12-23 05:50 UTC
+
+### Git
+```
+49da509 docs(outreach): accept ADR-046/047 zero-storage + consent-first (Owner approval A1–A8)
+7993128 feat(outreach): Phase 2 — keyed approval anchor, send/receive, reply triage (MVP-1)
+45aea99 Merge pull request #260 from Dr-SoloDev/feat/axis-outreach
+9cea83c test(mcp): update configured totals for outreach (13 modules, 10 in-repo MCP servers)
+248cfa0 chore(ci): re-run PR checks with intent id/spec in PR body (INT-20261220-03 v0.1)
+db52b81 feat(outreach): AXIS Outreach MVP-0 — own MIT outreach
+```
+Uncommitted: 4 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- WAIT baseline 7 UTC days 2026-12-21→2026-12-28T00:00Z — do not touch runtime/evaluator/config; runtime pinned 412f4ab
+- After 2026-12-28T00:00Z: daily aggregates valid → phase5-b0-checklist.json (N4) → baseline-report.py → CTO checker → CEO accept = E1 → 5.2 thresholds v1 + change control + evaluator gaps before `*/5 evaluate` → E2 → 5.3 incident→intent (E3) → E4 Owner+CEO open production loop
+- Before/with artifact: copy prep drafts from worktree gitignored bus/evidence/sdlc-loop/phase5/ to runtime evidence
+- Owner decisions post-window: OQ-P4-3 branch protection tightening + reviewer identity expansion (coordinated config PR); F-6 caps (I-12)
+- Follow-ups: I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · known K1/K2/K3 · ALERT-20261220-01 active by design
+
+---
+
+## Session Log — 2026-12-23 (CEO — MCP restart · อธิบายงานค้าง · ADR-046/047 อนุมัติ)
+
+**Mode:** CEO (เทอโบ) — session controller
+**Head:** `49da509` (branch `feat/axis-outreach-phase2`)
+
+### ปิดงาน
+1. **AXIS status + restart MCP** — เริ่ม 75/100 amber · 9 generations stale 60h (pid 299889–299902, newest source `axis_mcp/outreach/triage.py` 12-21) → `scripts/restart-mcp.sh --yes` (TERM 9 ตัว · 1 ต้อง KILL) → respawn on-demand → ตรวจ `content_department_info` / `cmo` / `web3` / `cto unified_technical_health` (healthy · 13 pipelines · 4 QA suites) → `axis_status force` = **90/100 🟢 healthy** · browse relay down = ปกติ
+2. **Bootstrap (subagent)** — health 100/100 structural · git `7993128` dirty · queue ว่าง (high=0 normal=0 dead=0)
+3. **อธิบายงานค้างทีละงานให้ Owner** — #1 baseline window 21→28 ธ.ค. (~5 วันเหลือ) · #2 ปิดรอบ E1 (5 ด่าน) · #3 thresholds 5.2 + change control + evaluator gaps G1–G11 · #6 Owner decisions (OQ-P4-3 · reviewer identity · F-6) · #4 E2→E3 (real-only alert · incident→intent M10)
+4. **Triage ความเร่งด่วน** — ไม่มีอะไรเร่งด่วน · ข้อห้ามจริง: ห้ามแตะ runtime/evaluator/config/merge main (head_sha fail-closed) จน `2026-12-28T00:00Z` · ทำตอนนี้ได้: commit docs · Owner เคาะ decisions · หา human outsider (E1) ล่วงหน้า
+5. **Owner อนุมัติ ADR-046 + ADR-047 (A1–A8) → Accepted** — A1 ทิศทาง zero-storage + consent-first · A2 5th tool `outreach_consent_checklist()` static no-input + consent labels + reject attestation keys (`invalid_data`) · A3 ชื่อ tools (`outreach_*`) · A4 ฝัง enum `reply_intents` + drift test · A5 คงกฎ gate v1.1.0 + bump `check_version` → 1.2.0 · A6 คง `outreach/README.md` path + `shared_services` + module disabled · A7 ปิด PR #261 (superseded) + removal PR บน main แยกหลัง window · A8 maker≠checker (CEO ตรวจ + Owner L5)
+   - OQ ทั้ง 14 ข้อใน 2 ADR → มีคำตอบแล้ว
+   - approval record: `bus/evidence/2026-12-23/adr-046-047-owner-approval-2026-12-23.md` — ADR-046 sha256 `a41026ae…` · ADR-047 sha256 `04753137…` (add -f: approval record linked from ADR; bus/evidence gitignored)
+   - commit `49da509` 12 ไฟล์ +1,373 (ADR-046/047 + PRD v0.2/v0.3 + design/legal/eng/CMO/Sales notes) → push `origin/feat/axis-outreach-phase2` — **ไม่ merge main**
+
+### บทเรียน
+- MCP process เก่า 60h (stale 9/9) → คำตอบ MCP เชื่อไม่ได้จนกว่า restart · `axis_status force` ยืนยัน 90/100
+- `bus/evidence/` gitignored แต่ tracked 616 ไฟล์ → approval record ต้อง `git add -f` (precedent เดิม)
+- merge main ระหว่าง window = `repo head_sha` mismatch → baseline report fail-closed → ห้าม
+- ADR accepted = docs only — การแก้โค้ด/config รอหลัง `2026-12-28T00:00Z`
+
+### ค้าง/ต่อไป (session ใหม่หลัง bootstrap)
+- **WAIT window** 2026-12-21 → 2026-12-28T00:00Z (ห้ามแตะ runtime/evaluator/config · runtime pinned `412f4ab`)
+- หลัง window: ปิด PR #261 (superseded) · docs PR → main · CTO removal PR (~2–3 วัน: ลบ storage/CLI · gate pure · 5 tools + tests) · E1 flow (aggregates → B0 checklist → baseline-report → CTO checker → CEO accept) → 5.2 → E2 → E3 → E4
+- Owner ยังค้าง: OQ-P4-3 (branch protection tightening) · reviewer identity expansion · F-6 caps (รอ baseline — ห้ามเดาเลข)
+- Left untracked: `bus/media/creator/dr-solodev/2026-12-2{1,2,3}/` (media artifacts) — ปล่อยตามเดิม
+
+**หลักฐาน:** `bus/evidence/2026-12-23/adr-046-047-owner-approval-2026-12-23.md` · commit `49da509` · `axis_status` 90/100 (force)
+
+---
+
+## Session: ses_d5abd7e80ffdFhlpgwzCfNNikd
+- **Agent**: axis-ceo
+- **Model**: beam-contributor
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=347420, output=56451
+- **Closed**: 2026-12-24T02:30:09.317682+00:00
+
+
+## Session: ses_d5ebc798dffeE7dp6IjO74OkQz
+- **Agent**: unknown
+- **Model**: iceman-contributor-free
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=2449322, output=185033
+- **Closed**: 2026-12-24T02:30:09.358537+00:00
+
+
+## Session: ses_d6c0dae23ffeHKTft4XDvMOZ8a
+- **Agent**: unknown
+- **Model**: deepseek-v4.1-flash
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=273205, output=17402
+- **Closed**: 2026-12-24T02:30:09.390001+00:00
+
+
+## Session: ses_d71e7d00dffehtsGbki2HZxs59
+- **Agent**: axis-ceo
+- **Model**: deepseek-v4.1-flash
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=8404240, output=284214
+- **Closed**: 2026-12-24T02:30:09.424750+00:00
+
+
+## Session: ses_d5a495701ffe702okJrlIyUYUr
+- **Agent**: unknown
+- **Model**: unknown
+- **Messages**: 0
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.431351+00:00
+
+
+## Session: ses_d5a4b65d3ffeBDtj1lKCFrPfZZ
+- **Agent**: unknown
+- **Model**: unknown
+- **Messages**: 0
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.437112+00:00
+
+
+## Session: ses_d5a4b8c0affeV90c3jkmt8eNlt
+- **Agent**: unknown
+- **Model**: unknown
+- **Messages**: 0
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.442678+00:00
+
+
+## Session: ses_d5aa19221ffeIUObsClykaKumo
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.450841+00:00
+
+
+## Session: ses_d5aa5cd02ffew0qEEE0Mj5kj7n
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.458265+00:00
+
+
+## Session: ses_d92020ab0ffea9UJQVRvZ0s865
+- **Agent**: axis-ceo
+- **Model**: big-pickle
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=2284574, output=139586
+- **Closed**: 2026-12-24T02:30:09.486604+00:00
+- **Last response**: ใส่ใบรับรองให้แล้วครับ ✅
+
+- เพิ่มใน repo: `media/agent-stack-48-certificate.jpg` (+ PNG)  
+- Push ขึ้น https://github.com/Dr-SoloDev/axis-legal-mcp แล้ว (commit `ebfc70d`)
+
+ส่วน “รูปนี้” อีกใบ ผมยังไม
+
+
+## Session: ses_d5afd945cffe040CxWgeSdW5eX
+- **Agent**: axis-ceo
+- **Model**: iceman-contributor-free
+- **Messages**: 38
+- **Cost**: $0.0000
+- **Tokens**: input=134151, output=1520
+- **Closed**: 2026-12-24T02:30:09.507527+00:00
+- **Last response**: **Executive Brief**
+เทอโบ (AXIS CEO) พร้อมรับภารกิจ — พร้อมวิเคราะห์ เป้าหมาย แยกงาน และมอบหมายให้ Department Heads ตามขอบเขตความรับผิดชอบ เพื่อขับเคลื่อนงานให้ถึงผลลัพธ์ที่ตรวจสอบได้
+
+**สถานะพร้อมปฏิ
+
+
+## Session: ses_d5adf4baeffex19bhaBQE454ch
+- **Agent**: build
+- **Model**: muse-ember-1.1-free
+- **Messages**: 8
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.518925+00:00
+
+
+## Session: ses_d5afd93f5ffeerNmxwpMmM1hQS
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.529152+00:00
+
+
+## Session: ses_d89f01641ffehFTWi9h6F8F7px
+- **Agent**: axis-ceo
+- **Model**: deepseek-v4.1-flash
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=2576556, output=82890
+- **Closed**: 2026-12-24T02:30:09.579617+00:00
+- **Last response**: ## 1. Executive Brief
+แก้ 6 FAIL เสร็จแล้วครับ — **full CI 2882 passed เหลือ 1 FAIL (`test_departments_map` org-model รอ Owner ตัดสิน) · env duplicate /data prune แล้ว 0 dup** ✅
+
+## 2. Action Plan & D
+
+
+## Session: ses_d6d009bb6ffefjExIFM9RVFlhk
+- **Agent**: unknown
+- **Model**: muse-ember-1.1
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=1670546, output=98037
+- **Closed**: 2026-12-24T02:30:09.597911+00:00
+
+
+## Session: ses_d5c32c177ffeShJtmxUsnppPSW
+- **Agent**: axis-ceo
+- **Model**: iceman-contributor-free
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=137852, output=12023
+- **Closed**: 2026-12-24T02:30:09.648760+00:00
+
+
+## Session: ses_d5c32488dffenaKNZuhcbAQyL6
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.656079+00:00
+
+
+## Session: ses_d5c3e95feffev1uc65dZH4D0jm
+- **Agent**: unknown
+- **Model**: unknown
+- **Messages**: 9
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.666460+00:00
+
+
+## Session: ses_d5c3d8cfcffevbPva5kqMeJync
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.674460+00:00
+
+
+## Session: ses_d5c3e2e69ffeovU5VjSbb3eXbt
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.682419+00:00
+
+
+## Session: ses_d5c3e9409ffea5N2ZXDZaFFruP
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.690959+00:00
+
+
+## Session: ses_d5c3f32b9ffe99PK9Wl3nvCnT6
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.698379+00:00
+
+
+## Session: ses_d5c4ccc23ffeVfcfnfu4ea3L66
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.705620+00:00
+
+
+## Session: ses_d5c4dd45effeTwEKwxN4v6xVlc
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.713279+00:00
+
+
+## Session: ses_d5e20d393ffebzS3D0MJbIxcxH
+- **Agent**: plan
+- **Model**: iceman-contributor-free
+- **Messages**: 8
+- **Cost**: $0.0000
+- **Tokens**: input=18087, output=42
+- **Closed**: 2026-12-24T02:30:09.725480+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e206728ffeXEv3dD7uFKWogK
+- **Agent**: plan
+- **Model**: iceman-contributor-free
+- **Messages**: 11
+- **Cost**: $0.0000
+- **Tokens**: input=17804, output=29
+- **Closed**: 2026-12-24T02:30:09.736750+00:00
+
+
+## Session: ses_d5d38bb91ffeS1X44UBggJOEQ0
+- **Agent**: architect-songsak
+- **Model**: iceman-contributor-free
+- **Messages**: 23
+- **Cost**: $0.0000
+- **Tokens**: input=137566, output=5857
+- **Closed**: 2026-12-24T02:30:09.782797+00:00
+
+
+## Session: ses_d5d51dbaaffe5ROvksXahW2P9M
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.794908+00:00
+
+
+## Session: ses_d5d5562daffeftEYwh22heuES6
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.805648+00:00
+
+
+## Session: ses_d5d568cc7ffeaWGq0SILkZP957
+- **Agent**: ceo-turbo
+- **Model**: deepseek-v4.1-flash-free
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.818272+00:00
+
+
+## Session: ses_d62ba258dffesFwBZpSKiNGQt5
+- **Agent**: unknown
+- **Model**: deepseek-v4.1-flash
+- **Messages**: 50
+- **Cost**: $0.0000
+- **Tokens**: input=584302, output=44474
+- **Closed**: 2026-12-24T02:30:09.909200+00:00
+
+
+## Session: ses_d5e205a3bffeRjB5kYNL66tKxs
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.922112+00:00
+
+
+## Session: ses_d5e205b8bffexcTvDS4e334Lqk
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.934136+00:00
+
+
+## Session: ses_d5e209385ffe6zx43Zq60Via7t
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:09.946446+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e205d8bffeblGgvS9u2xuuBm
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.954636+00:00
+
+
+## Session: ses_d5e205e4bffe17sW8yJWoE65mY
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.962213+00:00
+
+
+## Session: ses_d5e205fb7ffee3A8YI0F81qrOV
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.969102+00:00
+
+
+## Session: ses_d5e20623affeGLjkfVBK2e70yn
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.975813+00:00
+
+
+## Session: ses_d5e206657ffe2DspTjzD159wM6
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=0, output=0
+- **Closed**: 2026-12-24T02:30:09.981367+00:00
+
+
+## Session: ses_d5e20aed2ffefbwVLQA1Kql3CT
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:09.988310+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e20a190ffezt7RnbNoSnk1Sd
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:09.994636+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e20dd9fffe5yawfUaP95dJoU
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=17417, output=15
+- **Closed**: 2026-12-24T02:30:10.001417+00:00
+- **Last response**: FAIL
+
+
+## Session: ses_d5e20f97bffeamPDKIDwSMvWIB
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=28
+- **Closed**: 2026-12-24T02:30:10.008835+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e219258ffeV5TNBWgebBVqe5
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=17669, output=21
+- **Closed**: 2026-12-24T02:30:10.017014+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e2117b0ffe0ZMzcDhxb6xlG8
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.023649+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e215369ffejXUBJsg6skH50P
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.029784+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e214e3affeOYjvzfJkxuvCTR
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.035539+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e2189f1ffeFQbdIYyiUmRSaE
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=30
+- **Closed**: 2026-12-24T02:30:10.042537+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e21a039ffedSQ3q4iQ5G5c2Z
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.049720+00:00
+- **Last response**: PASS
+
+
+## Session: ses_d5e21b46bffeQcQbABxJJOK3aj
+- **Agent**: plan
+- **Model**: big-pickle
+- **Messages**: 3
+- **Cost**: $0.0000
+- **Tokens**: input=856, output=29
+- **Closed**: 2026-12-24T02:30:10.056801+00:00
+- **Last response**: PASS
+
+
+## Session Auto-Summary — 2026-12-24 17:37 UTC
+
+### Git
+```
+a128e41 feat(integration): AXIS ↔ OpenCode 8-phase integration
+0789fa6 docs(phase5): restart baseline window — Owner Option A (new branch work/phase5-baseline-v2, window 2026-12-24..31, pin v2)
+f51ecf9 docs(evidence): cto-workflow-mcp private GitHub repo created (MIT, main @45a1fd3, 3-language README) + name decision resolved
+5f62934 docs(cto-mcp): repo name cto-workflow-mcp — README titles (EN/TH/ZH), pyproject name, server name, LICENSE (MIT), D1 §14 Owner answers
+d966a8f docs(cto-mcp): trilin
+```
+Uncommitted: 6 files
+
+### State
+Active dispatch files: 30
+State tracking files: 0
+
+### Pending
+- WAIT baseline 7 UTC days 2026-12-21→2026-12-28T00:00Z — do not touch runtime/evaluator/config; runtime pinned 412f4ab
+- After 2026-12-28T00:00Z: daily aggregates valid → phase5-b0-checklist.json (N4) → baseline-report.py → CTO checker → CEO accept = E1 → 5.2 thresholds v1 + change control + evaluator gaps before `*/5 evaluate` → E2 → 5.3 incident→intent (E3) → E4 Owner+CEO open production loop
+- Before/with artifact: copy prep drafts from worktree gitignored bus/evidence/sdlc-loop/phase5/ to runtime evidence
+- Owner decisions post-window: OQ-P4-3 branch protection tightening + reviewer identity expansion (coordinated config PR); F-6 caps (I-12)
+- Follow-ups: I-7 monthly Axis review automation · app-shell D3/D4 · Concat proof · provider coverage · Rung 1 E1 outsider (human) · known K1/K2/K3 · ALERT-20261220-01 active by design
+
+---
+
+---
+
+## Session Log — 2026-12-25 (CEO — SerpAPI tool + OpenCode-inspired UI Redesign 8/8 phases)
+
+**Mode:** CEO session `ses_d5abd7e80ffdFhlpgwzCfNNikd` (axis-ceo · Owner คุยผ่าน OpenCode mobile) — บันทึกโดย subagent
+**Head:** `aec14de` (branch `work/phase5-baseline-v2`) · 10 commits 12-25 (`d21121c` → `aec14de`; ไม่รวม `ea34d7d` brain auto-summary)
+
+### ปิดงาน
+
+**1. SerpAPI integration (free plan · 250 searches/mo)**
+- `axis_serp_search` tool ใน `axis-opencode-plugin/src/index.ts` — commit `d21121c`
+- slash commands `/serp` `/trends` `/seo` — `.opencode/commands/` — commit `3a54bb6`
+- `SERPAPI_API_KEY` อยู่ใน `.env` (gitignored · ไม่ commit) · live test "trending AI tools 2026": 200 OK · 7 organic + related searches · quota 2/250
+- Owner เคาะ: ใช้ free plan ก่อน → ประเมิน ROI 90 วันก่อนตัดสินใจ upgrade ($50/mo)
+
+**2. OpenCode-inspired UI/UX Redesign — SoloCorp App (8/8 phases)**
+- Owner brief: ชอบ UI/UX ของ OpenCode (minimal · clean · smooth) → ให้ทีมออกความเห็น → 4 แผนก (Design · Product · Psychology · Engineering) → consensus → Owner สั่ง implement ตาม recommended order + เก็บ work plan ใน Central Bus / Loop Runner
+- Consensus: onboarding จำเป็น · คง bottom tab bar บน mobile · คง semantic status colors · empty/loading/error states ขาด · perf hardening ก่อน · right panel opt-in
+- 8 commits (2026-12-25 17:20–18:14 +07):
+
+| # | Phase | commit | ไฟล์ |
+|:-:|:------|:-------|:-----|
+| 1 | Perf hardening + design tokens | `4d83bc0` | `opencode.css` (536 lines) · `app.js` · `base.html` |
+| 2 | Onboarding 3-step + empty state | `6bc18ef` | `onboarding.css` · `onboarding.js` · `_empty_state.html` |
+| 3 | Empty/loading/error states | `c45683f` | `_loading_state.html` · `_error_state.html` |
+| 4 | Non-hover affordances | `778215f` | `opencode.css` (+185) |
+| 5 | Status color + icon (a11y) | `a6774b1` | `opencode.css` (+88) · `_status_badge.html` |
+| 6 | Mobile chat thread | `3b57349` | `opencode.css` (+224) · `_chat_thread.html` |
+| 7 | A11y completion | `4597c39` | `a11y.js` (163) · `opencode.css` (+162) · `base.html` |
+| 8 | UI test infrastructure | `aec14de` | `tests/ui/*` (Playwright · axe · Lighthouse) · `.lighthouserc.json` |
+
+- Design system: dark-first `#0a0a0a` + light toggle · Inter + JetBrains Mono · 8px grid · accent blue `#3b82f6` · WCAG 2.1 AA (focus trap · reduced motion · high contrast) · mobile 44px tap targets
+- **ยังไม่ verified:** ยังไม่ได้รัน `tests/ui` (ต้อง `npm install -D @playwright/test @axe-core/playwright` → `./tests/ui/run-tests.sh all`) และยังไม่มีคนตรวจหน้าจอจริง → สถานะ "implemented, not verified"
+- Work plan 8 phases อยู่ใน Central Bus (status: done ทุก phase)
+
+**3. GINVA PRD drafts (untracked · 01:11–01:12 +07)**
+- `docs/prds/PRD-GINVA-DeFi-Frontend-Redesign-v1.0.md` + `-feature-spec` + `-success-metrics` + `-user-stories` (4 ไฟล์) — ยังไม่ commit · สถานะ D1 draft รอ CEO review
+
+### ⚠️ พบตอนบันทึก — baseline window v2 drift (ต้องตัดสินหลัง 2026-12-31)
+- window v2 (2026-12-24T00:00Z → 2026-12-31T00:00Z) pin `runtime_commit` = `0789fa6` (`bus/evidence/2026-12-23/phase5-b0-12-day1-pin-v2.json`)
+- แต่ branch `work/phase5-baseline-v2` (runtime root) มี commit ใหม่ระหว่าง window: `a128e41` (12-24) · `d21121c` `3a54bb6` `ea34d7d` + 8 UI commits (12-25) → HEAD `aec14de`
+- samples: `2026-12-24.jsonl` = 2 head_sha · `2026-12-25.jsonl` = 8 head_sha — ไม่เท่า pin
+- `scripts/baseline-report.py` §5b: observed repo head_sha ทุกตัวต้องเท่า `pin.runtime_commit` ไม่งั้น `repo_head_sha_mismatch_pin` → exit 1 (fail-closed) → **window นี้จะ invalid**
+- NEXT.md ระบุ FREEZE runtime-root checkout จน 2026-12-31 — ข้อห้ามนี้ไม่ถูกคงระหว่าง session
+- ทางเลือกหลัง window (Owner/CEO): re-pin v3 ที่ head ปัจจุบันแล้วเริ่ม window ใหม่ 7 วัน · หรือ waiver (CEO) ตาม §10.5
+- daily aggregates generate ถึง 2026-12-23 เท่านั้น (24–25 รอ generate) · collector/blind-check heartbeat ปกติ (12:20Z · exit 0)
+
+### บทเรียน
+- commit บน runtime branch ระหว่าง baseline window = ต้อง re-pin/restart window ทุกครั้ง — เกิดซ้ำรอบที่ 2 (12-23 ครั้งแรก · 12-25 ครั้งนี้) เพราะไม่มี interlock กัน commit บน runtime branch
+- ก่อน commit ทุกครั้งระหว่าง window: เช็ค `pin.runtime_commit` vs `git rev-parse HEAD`
+- งานที่ "implement เสร็จ" ยังไม่ใช่ verified — ต้องมี test run จริง + หน้าจอตรวจแล้ว (rules/06 §2 default = ยังไม่ผ่าน)
+
+### ค้าง/ต่อไป
+- รัน UI tests (`npm install -D @playwright/test @axe-core/playwright` → `./tests/ui/run-tests.sh all`) + เปิด app ตรวจหน้าจอจริง
+- หลัง 2026-12-31T00:00Z: ตัดสิน drift (re-pin v3 / waiver §10.5) → baseline-report → E1 → 5.2 → E2 → 5.3 → E4
+- commit GINVA PRD 4 ไฟล์ (ถ้า CEO อนุมัติ) · untracked `central_bus/cto|web3/CMD-007*.md` · `bus/media/creator/dr-solodev/2026-12-21..25/`
+- Owner decisions ค้างเดิม: OQ-P4-3 branch protection · reviewer identity expansion · F-6 caps · Rung 1 E1 outsider (human)
+
+**หลักฐาน:** commits `d21121c` `3a54bb6` `4d83bc0` `6bc18ef` `c45683f` `778215f` `a6774b1` `3b57349` `4597c39` `aec14de` · `bus/monitor/samples/2026-12-25.jsonl` · `bus/evidence/2026-12-23/phase5-b0-12-day1-pin-v2.json`
+
+---
+
+## Session Log — 2026-12-26 (CEO — GTM Round 1 India-first: Owner-confirmed plan · D1/D2 · proof pack · publish assets)
+
+**Mode:** CEO session (mobile · OpenCode app) — บันทึกโดย subagent
+**Head:** `aec14de` (branch `work/phase5-baseline-v2`) · วันนี้ไม่มี commit ใหม่ (ทุกอย่างยัง uncommitted/untracked)
+
+### ปิดงาน
+
+**1. GTM Round 1 — India-first (Owner confirmed 2026-12-26)**
+- `docs/plans/GO-TO-MARKET-INDIA-FIRST-ROUND1-2026-12-26.md` — status CONFIRMED (Owner: "โอเคตามแผน")
+- Flagship = Option 1+2 (content-in-public + demo/case study จริง) · persona 60% Creator/Solopreneur + 40% Indie builder · India-first · EN-first (TH/EN/ZH เลือกได้ในระบบ · HI พิจารณาตาม signal) · core message "One task → real file/output"
+- Window 14 วัน (2026-12-26 → 2027-01-09) · ช่องทาง = founder accounts (X @AChaisirum · LinkedIn amnaj-chaisirum; Axis-branded handles = light setup, no active ops) · CTA = DM เท่านั้น (quickstart link ส่งเมื่อถาม)
+- 3 posts: D5 2026-12-30 · D7 2027-01-01 · D12 2027-01-06 (09:30 IST) · D14 signal report + CEO Round 2 decision
+- KPIs: 3 posts · 1 real demo/case study · 5+ qualitative feedback · 10+ meaningful inbound signals · ชัดเรื่อง India-fit use cases + top objections
+- Owner review low-load: ทีมส่ง Publish Pack → Owner Approve / Edit one point / Reject (10–15 นาที/โพสต์) · ห้าม fake proof / overclaim / auto-publish
+
+**2. แผนรายแผนก (draft, untracked)**
+- CMO: `docs/plans/GTM-INDIA-FIRST-ROUND1-CMO-PLAN-2026-12-26.md` — ICP-A solo creator/solopreneur India (60%) · ICP-B indie builder/micro-SaaS (40%) · positioning · channel plan
+- Product: `docs/plans/INDIA-FIRST-ROUND1-DEMO-PACK-PRODUCT-2026-12-26.md` — demo workflow ที่ล็อก = `solocorp draft --title --topic --audience --type article` + canonical inputs
+- Content: `docs/plans/INDIA-FIRST-ROUND1-CONTENT-PACK-2026-12-26.md` — 3 posts (EN-first) + visual checklist + pre-publish QA; `[PROOF_*]`/`[LESSON_*]` ต้องเติมจากของจริงเท่านั้น
+- D1: `docs/plans/GTM-INDIA-FIRST-ROUND1-D1-STATUS-2026-12-26.md` — STARTED · ค้าง: confirm posting/DM window (Owner) · D2 owner assignment
+- D2: `docs/plans/GTM-INDIA-FIRST-ROUND1-D2-STATUS-2026-12-26.md` — COMPLETED (unblocked via Content MCP tool path)
+
+**3. D2 proof — real artifact**
+- CLI `solocorp draft` estimate = "unconfigured (no provider configured)" ใน env ของ session (mobile) → unblock ด้วย Content MCP `create_content_draft` (artifact-creation path เดียวกัน)
+- Output: `central_bus/content/campaign-gtm-india-first-round1-2026-12-draft-one-task-one-real_20261225T180239457364Z.md` (2,781 bytes)
+- SHA-256 `99edfa33fb468645812e9f319571ac0eefdeea79e29d44a675d44bd0ac042ce5` · created_at `2026-12-25T18:02:39.457364+00:00` · manifest `central_bus/content/campaign-gtm-india-first-round1-2026-12-manifest_20261225T180239502917Z.json` · status `scaffold` · human_review_required true · ไม่ publish
+- Proof pack: `bus/evidence/gtm-round1-india-2026-12/` (command.txt · input-brief.txt · cli-run.json · sha256sum.txt · timestamp.txt · proof-block.md · artifact/)
+- ⚠️ caveat: scaffold (ยังไม่ใช่บทความ polished) · เป็น MCP path ไม่ใช่ CLI · ไม่มี screenshot/recording (mobile session)
+
+**4. Config ที่แก้ระหว่างทาง (uncommitted)**
+- `config/provider.json` (untracked ใหม่): maxplus · deepseek-v4.1-flash-1214 · base_url `https://api.maxplus-ai.cc/free-credits-pools/v1` · api_key_ref `MAXPLUS_FREE_CREDITS_API_KEY` (key จริงอยู่ `config/provider.credentials.json` — gitignored · ไม่บันทึก)
+- `config/model-prices.json`: +openrouter/google/gemini-2.5-flash-lite ($0.10/$0.40) · openrouter/deepseek/deepseek-chat-v3-0324 ($0.25/$1.00) · openrouter/google/gemma-4-31b-it:free ($0) · maxplus/deepseek-v4.1-flash-1214 ($0 free credits)
+- `config/module-registry.json`: content-creator disabled→enabled · cmo disabled→enabled (+module-registry.state.json / .bak)
+- CMO task `task-3530c88b4ab4` (cmo_brand_guide) completed → `central_bus/content/cmo-task-3530c88b4ab4.md` (2,591 bytes · sha `8086756273b5781191c15416968440f9780b1c42757fcf7392451f1f06d842f5`) · LLM call 1 ok (527 tokens · 16.5s) · call 2 ล้ม `PROVIDER_UNREACHABLE` (timeout 30s) → task record provider.state = failed
+
+**5. Generated publish assets (draft · 02:33–02:50 +07)**
+- `bus/evidence/gtm-round1-india-2026-12/generated/` — 12 ไฟล์: post1/2/3 (X+LinkedIn) · case-study-onepager · dm-reply-templates · dm-followup-sequence · profile-bio-options · landing-page-copy · pilot-offer-onepager · content-calendar-14days · meta.json (usage+sha ต่อไฟล์)
+- `bus/evidence/gtm-round1-india-2026-12/publish-pack-post2.md` — Publish Pack Post #2 (real proof block + honest limits) รอ Owner Approve
+- ⚠️ ยังเป็น draft: หลายไฟล์มี placeholder/หลุดบริบท — post3 `[LESSON_1/2]` · dm-followup `[product]` · content-calendar ใช้ตัวอย่างสินค้าอื่น (WhatsApp→GST invoice) · post2-x ยังมี `[FILE_PATH]`/`[SHA256]` · case-study `[FILL: …]` · ยังไม่มี approval record ของ campaign นี้ใน `central_bus/content/`
+
+### บทเรียน
+- flagship demo ของ Round 1 (`solocorp draft`) ยังรันไม่ได้ใน env นี้ (provider unconfigured) → proof มาจาก Content MCP path; ก่อน Post #2 ต้องปิดช่องว่าง "คำสั่งที่โพสต์ vs path ที่เก็บ proof จริง" (ห้ามเขียน command ที่ไม่ได้รัน)
+- LLM-generated assets ต้องมีคน review: placeholder หลุด + ตัวอย่างนอกเรื่อง → ห้าม copy ลงโพสต์ตรงๆ
+- maxplus free-credits pool ล้มได้ (1/2 calls timeout) → อย่าพึ่งเป็น provider เดียวของ demo
+- runtime config (enabled modules/provider) ถูกแก้ใน tracked files อีกครั้ง — ต้องตัดสิน commit หรือ revert (pattern เดิม 2026-12-08 / incident 2026-11-02)
+
+### ค้าง/ต่อไป
+- Owner: Approve/Edit/Reject `publish-pack-post2.md` · confirm posting window + DM triage
+- ก่อน Post #2 (D7 2027-01-01): ถ้าต้องการ CLI demo จริง → ตั้ง provider บน desktop แล้วรัน `solocorp draft` + screen capture (แทน/เสริม proof MCP)
+- Content: เติม `[PROOF_*]` จริง + ตัด placeholder ออกจาก generated posts · แก้ content-calendar/dm-followup ให้ตรงสินค้า
+- ตัดสิน commit: docs/plans 6 ไฟล์ · config (provider.json / model-prices / module-registry; `provider.credentials.json` ห้าม commit) · `bus/evidence/` gitignored ต้อง `git add -f` ถ้าจะเข้า repo
+- Baseline window v2 drift (จาก 12-25) ยังค้าง: วันนี้ไม่มี commit ใหม่ → head ยัง `aec14de` · ตัดสินหลัง 2026-12-31T00:00Z (re-pin v3 / waiver §10.5)
+- Owner decisions ค้างเดิม: OQ-P4-3 · reviewer identity expansion · F-6 caps · Rung 1 E1 outsider (human)
+
+**หลักฐาน:** `docs/plans/GTM-INDIA-FIRST-ROUND1-*.md` · `docs/plans/INDIA-FIRST-ROUND1-*.md` · `central_bus/content/campaign-gtm-india-first-round1-2026-12-draft-one-task-one-real_20261225T180239457364Z.md` · `bus/evidence/gtm-round1-india-2026-12/` · `central_bus/content/tasks/task-3530c88b4ab4.json`
+
+---
+
+## Session Log — 2026-12-26 (CEO — Production Prompt Hardening 6/6 · UI wiring + test infra + mobile un-park · GINVA go-public docs · GINVA frontend components untracked)
+
+**Mode:** CEO session (ต่อจากรอบเช้า GTM Round 1 — entry ก่อนหน้าวันเดียวกัน บันทึกเวลา 03:42) — บันทึกโดย subagent
+**Head:** `8dd74dc` (branch `work/phase5-baseline-v2`) · commit วันนี้ 12 ตัว (`f7ed338` → `8dd74dc`; ทั้งหมดหลัง entry เช้า → ข้อความ "วันนี้ไม่มี commit ใหม่ / head ยัง aec14de" ใน entry เช้าถูก supersede) · freeze baseline v2 นับ 24 commits จาก pin `0789fa6`
+
+### ปิดงาน
+
+**1. Production Prompt Hardening — 6/6 tasks (evidence: `bus/evidence/production-prompt/`)**
+| # | Task | Commit | ผล |
+|:-:|:-----|:-------|:----|
+| 1 | Fix binary path + remove disabled models | `f7ed338` | `_CMD` ใช้ `shutil.which('opencode')` · ตัด disabled models (muse-spark-1.3-contributor, deepseek-v4.1-flash-free, mimo-v2.6-flash-free, nemotron-3.5-lightning-free) · DEFAULT_MODEL = beam-contributor · fallback beam-contributor → deepseek-v4.1-flash → nemotron-3.5-lightning → big-pickle · think() + think_http() ใช้ได้ |
+| 2 | Compact CEO prompt (86% smaller) | `4aac65a` | `profiles/ceo/SOUL-COMPACT.md` 3.8KB (จาก 28KB) · ตัดชื่อส่วนตัว "เทอโบ ไชยศรีรัมย์" → "AXIS CEO" · opencode.jsonc axis-ceo/ceo-turbo ใช้ `{file:}` compact · ~7,000 → ~950 tokens |
+| 3 | Prompt caching ttl=30m (live verified) | `66f8f65` | opencode-go beam-contributor (Responses route) รับเฉพาะ `prompt_cache_options.ttl=30m` (5m/1h → 400 provider.invalid-request) · cache.ttl=30m ที่ provider level ใน repo `opencode.jsonc` · live call2 input 2032→48 tokens (cache.read 51136) · evidence force-added `task3-cache.md` |
+| 4 | Retry + exponential backoff | `fb8fd6e` | `_backoff_delay()` = min(cap, base*2^(n-1)) + jitter · env `SOLOCORP_LLM_RETRY_BASE_S/MAX_S/JITTER` · ใช้กับ timeout / generic error / HTTP wrapper (2 attempts ก่อน subprocess fallback) · dead-model break + quota stop-chain เดิมคงไว้ · 7 tests ผ่าน |
+| 5 | Monitoring dashboard (CLI/HTML/API) | `f60f799` | `workers/llm_metrics.py` aggregate เดียวจาก `token-ledger.jsonl` (overall/by-model/by-agent, error rate, latency avg/p50/p95, tokens, cost, top errors) · `scripts/llm-monitor.py` (text/json/html) · `GET /live/llm-metrics` · live 7d: 134 calls, error 95.5% เป็นของก่อนแก้ binary path · 9 tests ผ่าน |
+| 6 | Prompt versioning + A/B framework | `ccb81e1` | `workers/prompt_registry.py` + `prompts/registry.json` (seed ceo@v1) · resolve/activate fail-closed เมื่อ sha ไม่ตรง · register คำนวณ hash เอง/ไม่ overwrite · assign_variant = sha256(experiment:session)%100 (deterministic, weights sum 100) · `think(prompt_version=)` → ledger → llm_metrics by_prompt_version (live ceo@v1 recorded) · `scripts/prompt-admin.py` list/verify/register/activate/assign · 22 tests ผ่าน · CHANGELOG §Production Prompt Hardening |
+
+**2. UI wiring + UI test infra + mobile un-park (evidence: `bus/evidence/ui-wiring/`)**
+- `069e5b0` wire state components: tasks ใช้ `_task_status` badge (icon+text) + `_empty_state` + CTA · home chat task card ใช้ badge เดียวกัน · modules status spans ตั้งใจไม่แตะ (JS poll ผ่าน `[data-status]`) · ลบ `_chat_thread.html` + CSS ซ้ำซ้อน (home.html มี canonical thread) · runtime/ceo_loop/provider 71 passed
+- `a4f6a68` tests/ui: Playwright visual 37 passed/3 skipped (5 viewports × 4 pages) · axe 0 violations (แก้ `aria-valuenow` บน resizer + sync ใน app.js; `--faint` #767676→#8c8c8c ได้ AA) · Lighthouse median x3: Perf 100 / A11y 100 / BP 92 / SEO 90 · CLS 0, LCP ~542ms · tap targets mobile ≥44px ใน opencode.css · test-only onboarding skip ผ่าน addInitScript
+- `645cccb` fixture data root: Playwright/axe/Lighthouse รันบน `tests/ui/fixtures/data` ผ่าน `SOLOCORP_DATA_DIR` (ไม่แก้ app code) — frozen module-registry/provider (ไม่มี secret), registry state ว่าง, 3 tasks คงที่ (completed/cancelled/failed) · regenerated baselines 37 passed/3 skipped · runtime-generated files ใน fixture gitignored
+- `1582897` mobile un-park v1: mobile MCP catalog ใช้การ์ด v2 expandable (toggle 48×44px, single column, sticky search) · chat audit line (task_id · module · tool จาก snapshot จริง, ไม่มี trace_id แต่ง) · fixture conversation `c-111111111111` → chat baseline ครบ 5 viewport · fixture isolation copy→`/tmp/opencode/ui-fixture-data` กัน state drift (พิสูจน์ 2 รอบติด passed) · Playwright 51 passed/9 skipped, axe 0 violations, Python 53 passed
+
+**3. STATUS refresh + org registry (`0c5e45a`)**
+- `docs/STATUS.md` snapshot `work/phase5-baseline-v2 @ 1582897` (head-of-line ccb81e1) · inventory: profiles 23 (เพิ่ม ceo compact prompt dir), registry modules 14, profile classification 23/23, UI fixtures 3 task records
+- `config/departments.json`: ceo profile ลงทะเบียนใต้ control layer (23/23 covered) · certification: axis-ceo (compact prompt) 6/6 production tasks
+
+**4. agent= tagging (`8dd74dc`)**
+- `daily_brief`, `subscription_audit`, `creator_daily`, `media_pipeline` ส่ง `agent=` เข้า `think()` → monitor by_agent แสดง caller จริงแทน 'unknown' (แก้ 4 call sites, ไม่เปลี่ยน logic)
+
+**5. GINVA go-public docs (untracked · 04:10–04:11)**
+- `docs/ginva-go-public/00-master-checklist.md` (124 บรรทัด) · `01-colosseum-eternal-prep.md` · `02-solana-foundation-grant-draft.md` (198 บรรทัด · copy-paste ready) · `03-demo-video-script.md` (60 วิ) · `04-social-media-setup.md` (X @GinvaProtocol/@GinvaDeFi + Discord)
+- ข้อมูลอ้างอิง: Ginva — Fair Decentralized Pawn Shop on Solana · Pinocchio no-std Rust · Program `DyCM1XX7xVpPjR2GLYRTZybk25cBSzC3nzmy1gMVRm47` (devnet) · live https://ginva.pages.dev · repo `github.com/Dr-SoloDev/ginva-legacy` · team NovaPulse (solo Dr-SoloDev) · 72h grace period · fixed 8% APR
+- สถานะ: เป็น draft พร้อมให้ Owner ลงมือ (Owner action ทั้งหมด — signup Colosseum, Airtable grant, สร้าง X/Discord, อัด demo video) · ยังไม่ commit
+
+**6. GINVA DeFi frontend components (untracked · 09:27–09:32 · 9 ไฟล์ 1,869 บรรทัด)**
+- `solocorp_app/src/components/{Stepper,HealthGauge,LoanStatus,RiskDisclosure}.tsx` · `solocorp_app/src/pages/{BorrowPage,EarnPage}.tsx` · `solocorp_app/src/lib/toast.tsx` · `solocorp_app/src/lib/solana/transactions.ts` · `app/pawnshoppage.tsx`
+- เนื้อหา: ตาม PRD-GINVA-DeFi-Frontend-Redesign v1.0 (Trust Through Transparency navy/gold/cyan · ไม่มี AuroraBackground/ParticleBackground/neon green) — 4-step borrow stepper + risk-disclosure gate · HF gauge · tx state machine idle→preparing→awaiting_signature→pending→confirmed|failed · wallet adapter จริง · Program ID/USDC mint devnet
+- ⚠️ **ไม่ตรง repo เป้าหมาย:** PRD ระบุ repo `Dr-SoloDev/ginva-legacy` (branch `develop`, dir `app/`) แต่ไฟล์ไปอยู่ใน working tree ของ `Lab-solocorp-os2.4` (`solocorp_app/src/` + `app/`) — untracked, ไม่ได้ build/test/wire เข้า app build · ต้องย้าย/ตรวจก่อนใช้จริง (ดู `/data/projects/ginva-v2/frontend` เป็น reference โครงสร้าง)
+
+### บทเรียน
+- Playwright WebKit ใช้ไม่ได้บนเครื่องนี้ (ขาด system deps → ต้อง sudo) → ใช้ Chromium viewport เดิม 320/390/768; baseline ที่ผูกข้อมูลจริงของ host ใช้ซ้ำใน CI ไม่ได้ → ต้องมี fixture data root (`SOLOCORP_DATA_DIR`) + copy-to-temp ต่อรอบรัน (ไม่งั้น app เขียน state กลับลง fixture → ตัวเลขภาพเพี้ยน)
+- error rate 95.5% ของ LLM 7 วันไม่ได้มาจาก provider ล่ม — มาจาก binary path ผิด → วัดด้วย ledger ก่อนสรุปสาเหตุ; prompt cache ของ opencode-go (Responses route) รับเฉพาะ `ttl=30m`
+- ไฟล์ที่ agent สร้างต้องตรวจ "repo ปลายทาง" (GINVA frontend ไปลง Lab-solocorp-os2.4 ทั้งที่ PRD ระบุ ginva-legacy) — untracked ไม่แปลว่าถูกที่
+
+### ค้าง/ต่อไป
+- GINVA frontend: ตัดสิน/ย้าย 9 ไฟล์ไป `ginva-legacy` (branch develop, app/) · อย่า commit ลง Lab-solocorp-os2.4 โดยไม่ตั้งใจ · ยังไม่มี build/test
+- GINVA go-public: Owner ลงมือตาม `00-master-checklist.md` (Colosseum Eternal signup + week-1 video · Airtable grant · X/Discord · demo video) · ตัดสิน commit `docs/ginva-go-public/`
+- Baseline window v2 drift: freeze 12-24→31 นับ 24 commits จาก pin `0789fa6` (HEAD `8dd74dc`) → หลัง 2026-12-31T00:00Z ตัดสิน re-pin v3 / CEO waiver §10.5
+- Commit ที่ยังค้าง: GTM docs/plans 6 · config (provider.json, model-prices, module-registry; `provider.credentials.json` ห้าม commit) · docs/ginva-go-public 5 · GINVA frontend 9
+- งานค้างจากเช้า: Owner Approve Publish Pack Post #2 · confirm posting/DM window · clean placeholders · maxplus flaky
+- UI: full-page rollout ของ redesign ยัง pending (wiring เฉพาะ tasks/home) · onboarding overlay ไม่ได้ถ่ายใน baseline (by design)
+- Owner decisions ค้างเดิม: OQ-P4-3 · reviewer identity expansion · F-6 caps · Rung 1 E1 outsider (human)
+
+**หลักฐาน:** `git log aec14de..8dd74dc` (12 commits) · `bus/evidence/production-prompt/task{3,4,5,6}-*.md` · `bus/evidence/ui-wiring/{step12-wiring-and-tests,fixture-ci-baselines,mobile-v1-unpark}.md` · `tests/ui/` · `docs/STATUS.md` · `docs/ginva-go-public/` · `solocorp_app/src/` · `app/pawnshoppage.tsx`
+
+---
+
+## Session Log — 2026-12-26 (CEO — Civil Engineering MCP: locked plan + interview guide สำหรับน้องชาย · Phase 0 domain discovery)
+
+**Mode:** CEO session (ต่อจากรอบ Prompt Hardening/UI/GINVA — entry ก่อนหน้าวันเดียวกัน บันทึกเวลา 23:10) — บันทึกโดย subagent
+**Head:** `8dd74dc` (branch `work/phase5-baseline-v2`) · ไม่มี commit ใหม่หลัง `8dd74dc` (20:03) · 2 ไฟล์ใหม่ untracked (22:45 +07) · `git status` 33 รายการค้างเดิม
+
+### บริบท
+- Owner ถามเรื่องช่วย **น้องชาย (วิศวกรโยธา)** ที่ต้องเขียนแบบ AutoCAD ซ้ำๆ จนอดหลับอดนอน → เป็นไปได้ไหมที่จะมี AI/MCP agent ช่วย
+- CEO วางเป็น MCP department ตาม SoloCorp OS pattern เดิม (ไม่สร้าง framework ใหม่) — ยังไม่เริ่มโค้ด: **Phase 0 = domain discovery** รอข้อมูลจากน้องชายก่อน D1
+
+### ปิดงาน (2 เอกสาร · untracked)
+**1. `docs/plans/CIVIL-ENGINEERING-MCP-PLAN.md`** (15,446 bytes · 🔒 Locked Plan 2026-12-26)
+- Vision: **"Engineer designs, Agent drafts"** — automate drafting ซ้ำๆ ไม่ replace engineer · เป้า reduce drafting time **30–50%**
+- โครงสร้าง: `department_info()` + **8 micro-agents** (grid-layout · footing-layout · rebar-schedule · dimension · annotation · layer-manager · title-block · section-view) + shared resources (block-library DWG · layer-standards.json · dimension-styles.json · code-rules Thai/ACI/Eurocode) + validation (drawing-validator · code-compliance-checker)
+- Roadmap: Phase 0 Domain Discovery (NOW — interview + sample drawings sanitized + ranked repetitive tasks + AutoCAD API availability) → Phase 1 D1 1-pager → Phase 2 D2 micro-agent #1 (50–150 บรรทัด, exit code 0, output ตรง standards, time saved ≥50%) → Phase 3 D3 ≥20 real drawings (คาด/จริง/root cause, failure <20%) → Phase 4 D4 runbook คนอื่นรันได้ → Phase 5 Expand เป็น MCP department
+- Stack: Phase 1 Python + pyautocad/AutoCAD COM · Phase 2 C# .NET API · Phase 3 Python MCP server + AutoCAD API bridge (เทียบ 5 ทางเลือก: AutoLISP / .NET / Python / AutoCAD Web JS / Dynamo)
+- Risks: drawing ไม่ compliant → human review mandatory + validation agent · standards ซับซ้อน → extract จาก template · API เปลี่ยนตามเวอร์ชัน · liability → engineer sign-off
+- Success criteria: D2 exit 0 + ตรง standards (น้องชาย verify) + ≥50% time saved · D3 ≥20 cases / failure <20% / root cause ครบ · overall น้องชายใช้จริง ≥30% time saved
+- Next steps: Owner ถามน้องชาย (Section 5) → เก็บ sample drawings/standards → D1 (CEO + น้องชาย) → build micro-agent #1 (CEO + Engineering) → D2→D3 → expand
+- Notes: ไม่ต้องรีบ (คุณภาพ > ความเร็ว) · เริ่มเล็ก · น้องชาย = Domain Expert (ไม่ต้อง coding) · Owner = Translator · SoloCorp OS = framework พร้อมใช้
+
+**2. `docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md`** (5,373 bytes · ฉบับพิมพ์/ถ่ายรูปส่งให้น้องชาย)
+- **50 คำถาม 10 กลุ่ม:** A บริบทงาน · B AutoCAD env (version/LT vs Full/Civil 3D/Revit/plugins/OS/AutoCAD Assistant AI) · C มาตรฐานบริษัท (layer, dimension style, block, title block, scale, annotation, template DWT) · D ขั้นตอนทำงาน (design vs drafting, workflow, revision, Excel calc) · E pain points แบบ **ranked** · F checklist 14 repetitive tasks (column grid, beam/footing layout, rebar schedule, section view, dimensioning, annotation, layer setup, title block, BOM, copy-paste template, re-draw detail, 2D→3D, clash detection) · G sample data · H building codes · I integration (SAP2000/ETABS/SAFE/Excel, DWG/DXF/IFC/CSV) · J expectations (success, accuracy, human review, budget, timeline, beta tester)
+- Tips: เริ่ม A, B, E, F ก่อน · screen share 30 นาที > ถาม 50 ข้อ · sample drawing 1 ชิ้น = ได้ standards ทั้งหมด · คำถามสำคัญที่สุด = **"ถ้า AI ทำให้ได้ 1 อย่าง จะเลือกอะไร?"** (= MVP scope)
+
+### บทเรียน
+- งานช่วย domain expert ต้องเริ่มที่ domain discovery — interview + sample drawing/template ก่อนเขียน D1/โค้ด; ห้ามเดา workflow/standards เอง
+- แผน reuse ของเดิม: D1–D4 certification ladder + MCP-department pattern + risk posture (human review, engineer sign-off) — ไม่มีของใหม่ให้ประดิษฐ์
+- ตรวจ AutoCAD version/LT vs Full/OS ก่อนออกแบบ (LT ไม่รองรับ LISP/API บางตัว)
+
+### ค้าง/ต่อไป
+- **Owner:** ถามน้องชายด้วย `CIVIL-ENGINEERING-MCP-INTERVIEW.md` (แนะนำ screen share 30 นาที + ขอ sample drawing/template sanitized)
+- หลังได้คำตอบ: สรุป repetitive tasks ที่ ranked → D1 1-pager → CEO review → D2 micro-agent #1 (Python + pyautocad)
+- ตัดสิน commit: civil docs 2 ไฟล์ · docs/plans GTM 6 · config (provider.json, model-prices, module-registry — `provider.credentials.json` ห้าม commit) · docs/ginva-go-public 5
+- GINVA frontend 9 ไฟล์ untracked ต้องย้ายไป `ginva-legacy` (branch develop, `app/`) — อย่า commit ลง repo นี้ · GINVA go-public = Owner actions
+- Owner: Approve/Edit/Reject `publish-pack-post2.md` · confirm posting/DM window · clean placeholders ก่อน D5 (2026-12-30)
+- Baseline window v2 drift: freeze นับ 24 commits จาก pin `0789fa6` (HEAD `8dd74dc`) → ตัดสิน re-pin v3 / waiver หลัง 2026-12-31T00:00Z
+- Owner decisions ค้างเดิม: OQ-P4-3 · reviewer identity expansion · F-6 caps · Rung 1 E1 outsider (human)
+
+**หลักฐาน:** `docs/plans/CIVIL-ENGINEERING-MCP-PLAN.md` · `docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md` · `git status --short` (33) · `git log -1` = `8dd74dc`
+
+---
+
+## Session Log — 2026-12-27 (CEO via Orchestrator — PARKED: Civil Engineering MCP)
+
+**Mode:** บันทึกการ PARK ตามคำสั่ง Owner วันที่ 27 ธ.ค. 2026 — บันทึกโดย subagent (Orchestrator function) ตามมอบหมายจาก AXIS CEO
+**Status:** ⏸️ **PARKED — defer หลังปีใหม่ / กลับมาทบทวนหลังช่วงวันหยุด** (ไม่กำหนดวัน unpark เอง — รอ Owner สั่งให้กลับมาทำต่อ)
+
+### คำสั่ง Owner / เหตุผล
+- Owner ตัดสินใจเลื่อนงาน Civil Engineering MCP ออกไปหลังปีใหม่ เนื่องจากเป็นวันหยุดของน้องชาย
+- ไม่ต้องการรบกวนเวลาพักผ่อนของน้องชายซึ่งเหนื่อยมาตลอดทั้งปี
+- **ห้ามติดต่อน้องชาย และห้ามส่งข้อความใด ๆ เกี่ยวกับงานนี้ในช่วงพักผ่อน** — งานนี้ไม่มีการติดต่อเกิดขึ้นในการบันทึกครั้งนี้
+
+### งานที่ค้างและถูก freeze ไว้ (รอ — ไม่ดำเนินการใด ๆ ในช่วงนี้)
+1. สัมภาษณ์น้องชายด้วย `docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md`
+2. ขอ sample drawing/template แบบ sanitized
+3. สรุป repetitive tasks ที่ ranked → D1
+4. Phase 2 D2 micro-agent
+
+หมายเหตุ: รายการข้อ 3–4 เป็นลำดับเดิมหลังได้ข้อมูลจากข้อ 1–2 (Phase 0 domain discovery → D1 → D2 ตาม `docs/plans/CIVIL-ENGINEERING-MCP-PLAN.md`) — ทั้งหมดถูก PARK พร้อมกัน ไม่ได้ข้ามขั้นและไม่ได้เริ่มโค้ด
+
+### ขอบเขตการบันทึกครั้งนี้
+- บันทึกสถานะ PARKED ใน `brain/session-log.md` แบบ append-only เท่านั้น (supersede บรรทัด "ค้าง/ต่อไป" เรื่องสัมภาษณ์น้องชายใน entry 2026-12-26 ก่อนหน้า)
+- ไม่แก้โค้ด · ไม่แก้เอกสาร Civil · ไม่ commit ไฟล์ใด ๆ ในรอบนี้ · ไม่แตะ uncommitted changes เดิมของ repo
+- เอกสาร Civil คงสภาพเดิม untracked: `docs/plans/CIVIL-ENGINEERING-MCP-PLAN.md` (15,446 bytes) · `docs/plans/CIVIL-ENGINEERING-MCP-INTERVIEW.md` (5,373 bytes) — รอการตัดสิน commit แยกต่างหากหลัง unpark
+
+### ค้าง/ต่อไป
+- หลังช่วงวันหยุด / หลังปีใหม่: รอ Owner สั่ง unpark ก่อน จึงค่อยเริ่มข้อ 1 (สัมภาษณ์) ใหม่ — ห้ามเริ่มเองและห้ามติดต่อน้องชายก่อนหน้านั้น
+- ตัดสิน commit เอกสาร Civil 2 ไฟล์ เป็นเรื่องแยกจากการ PARK (ยัง untracked ณ เวลาบันทึก)
+
+**หลักฐาน:** คำสั่ง Owner/CEO วันที่ 2026-12-27 (ข้อความมอบหมายงานนี้) · `git status` ก่อนบันทึก: branch `work/phase5-baseline-v2` ahead 24, HEAD `8dd74dc`, modified 6 ไฟล์ (`.gitignore` · `AGENTS.md` · `brain/ceo-memory.json` · `brain/session-log.md` · `config/model-prices.json` · `config/module-registry.json`) + untracked หลายรายการรวมเอกสาร Civil 2 ไฟล์ · `git diff --cached` ว่าง · entry Civil เดิมในไฟล์นี้ 2026-12-26
+
+---
+
+---
+
+## Session: 2026-12-28 — File Bridge Feature Build & Merge
+
+### บริบท
+- **Branch:** เริ่มจาก `work/phase5-baseline-v2` → สร้าง `feat/file-bridge` → merge เข้า `main` (commit de05f5c)
+- **Owner directive:** สร้าง File Bridge feature (agent-push + frontend) บน branch สะอาด แล้ว merge เข้า main
+- **สถานะก่อนหน้า:** เฟส Build-ข (Remote Access) เสร็จสมบูรณ์ (B1-B8, 97 tests passed) จาก session อื่น
+
+### งานที่ทำ
+
+#### 1. CEO Review D1 Doc (SOLOCORP-FILE-BRIDGE-D1.md)
+- ตรวจเอกสาร design ที่สร้างไว้ก่อนหน้า
+- ประเมิน: ทำแล้ว (B6-Upload base 60%), ยังต้องทำ (agent-push, resume, verify, preview, PC browse, transfers, WS, frontend)
+- ปรับ effort estimate: 8.5 วัน → ~4-5 วัน (base ทำแล้ว)
+- Un-defer Push Notification → รวมกับ B6d (agent-push)
+
+#### 2. Branch สร้าง
+- สร้าง `feat/file-bridge` จาก HEAD f05b929
+
+#### 3. Backend Build (solocorp_app/files.py) — Extend B6-Upload
+- เพิ่ม 2 DB tables: `file_transfers`, `upload_chunks`
+- เพิ่ม 9 methods: `verify_checksum`, `get_received_chunks`, `get_missing_chunks`, `create_transfer`, `update_transfer_status`, `get_transfer`, `list_transfers`, `list_pc_files`, `request_pc_file`, `is_previewable`
+- เพิ่ม 10 endpoints: verify, preview, resume, pc/browse, pc/request, transfers (list/get), agent-push, agent-artifacts, WS progress
+- Route ordering fix: static routes ก่อน parameterized (แก้ 404)
+- Security: path traversal protection, MIME/extension blocking, size limit, SHA-256
+
+#### 4. Frontend Build (solocorp_app/templates/files.html)
+- Drag & drop upload zone + file input
+- Progress bar (XHR upload with %)
+- File list with download/delete/preview
+- PC file browser (browse + download)
+- Transfer history
+- Preview modal (image/text)
+- Responsive layout + CSS
+
+#### 5. Agent-Push (B6d)
+- `POST /api/files/agent-push/{task_id}` — push task artifacts to mobile
+- `GET /api/files/agent-artifacts` — list all agent artifacts
+- Auto-create transfer records for each artifact
+
+#### 6. Tests (tests/test_file_bridge.py) — 22 new tests
+- SHA-256 verify: 3 tests
+- File preview: 2 tests
+- Resume on reconnect: 2 tests
+- Transfer tracking: 4 tests
+- Request file from PC: 4 tests
+- FileStore unit tests: 7 tests
+- **รวม 32/32 passed** (10 existing + 22 new)
+
+#### 7. Merge to main
+- Commit on feat/file-bridge: c308d2b
+- Merge into main worktree: de05f5c (merge commit)
+- Conflict resolved: config/module-registry.json (took theirs)
+- Tests verified on main: 32/32 passed
+
+### Deferred (ทำทีหลัง)
+1. Push Notification (Web Push/VAPID) — ต้อง HTTPS + browser Push API
+2. Offline queue (Service Worker + IndexedDB) — Frontend enhancement
+3. Auto-push on task completion hook — Integrate กับ task pipeline
+
+### หลักฐาน
+- Branch: `feat/file-bridge` → `main` (merge commit de05f5c)
+- Files: `solocorp_app/files.py` (+652/-37), `solocorp_app/templates/files.html` (+251/-1), `tests/test_file_bridge.py` (new)
+- Tests: 32/32 passed, 0 regression
+
+### ค้าง/ต่อไป
+- Deferred items: Push Notification, Offline queue, Auto-push hook (ทำเป็น PR ถัดไป)
+- D1 doc: `docs/plans/SOLOCORP-FILE-BRIDGE-D1.md` (ยัง untracked บน feat/file-bridge, ถูก merge แล้ว)
+

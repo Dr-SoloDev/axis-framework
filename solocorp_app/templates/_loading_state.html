@@ -1,0 +1,36 @@
+{# Reusable loading state component (skeleton) #}
+{# Variables: loading_type (card/list/chat), loading_count #}
+{% set count = loading_count|default(3) %}
+{% if loading_type == "card" %}
+<div class="skeleton-group">
+  {% for i in range(count) %}
+  <div class="skeleton" style="height: 80px; margin-bottom: var(--oc-space-2, 8px);"></div>
+  {% endfor %}
+</div>
+{% elif loading_type == "list" %}
+<div class="skeleton-group">
+  {% for i in range(count) %}
+  <div style="display: flex; gap: var(--oc-space-3, 12px); margin-bottom: var(--oc-space-3, 12px);">
+    <div class="skeleton" style="width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;"></div>
+    <div style="flex: 1;">
+      <div class="skeleton" style="height: 14px; width: 60%; margin-bottom: var(--oc-space-2, 8px);"></div>
+      <div class="skeleton" style="height: 12px; width: 90%;"></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% elif loading_type == "chat" %}
+<div class="skeleton-group">
+  {% for i in range(count) %}
+  <div style="display: flex; gap: var(--oc-space-3, 12px); margin-bottom: var(--oc-space-4, 16px); {% if i % 2 == 1 %}flex-direction: row-reverse;{% endif %}">
+    <div class="skeleton" style="width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;"></div>
+    <div style="flex: 1; max-width: 70%;">
+      <div class="skeleton" style="height: 14px; width: 80%; margin-bottom: var(--oc-space-2, 8px);"></div>
+      <div class="skeleton" style="height: 14px; width: 60%;"></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="skeleton" style="height: 100px;"></div>
+{% endif %}

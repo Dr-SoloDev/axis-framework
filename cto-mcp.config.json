@@ -1,0 +1,33 @@
+{
+  "schema": "cto-mcp.config/1",
+  "root": ".",
+  "storage": ".cto-mcp",
+  "safety": {
+    "max_output_chars": 4000,
+    "timeout_seconds": 300
+  },
+  "test_run": {
+    "runner": ["python", "-m", "pytest"],
+    "suites": {
+      "docs-drift": {
+        "paths": ["tests/test_docs_drift.py"],
+        "timeout_seconds": 120
+      },
+      "axis-status": {
+        "paths": ["tests/test_axis_status.py"],
+        "timeout_seconds": 180
+      }
+    }
+  },
+  "gates": {
+    "default": {
+      "require_evidence": true,
+      "min_evidence": 1,
+      "forbid_failed": true,
+      "require_hash_match": true
+    }
+  },
+  "veto": {
+    "blocking_statuses": ["failed", "blocked"]
+  }
+}

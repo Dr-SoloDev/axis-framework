@@ -6,6 +6,12 @@
  * templates/_mobile_tabs.html); there is no script and no inline style.
  */
 
+/* B5: visualViewport-driven variables (fallback when JS unavailable). */
+:root {
+  --solocorp-vv-height: 100vh;
+  --solocorp-kb-inset: 0px;
+}
+
 .mobile-tabs {
   display: none;
 }
@@ -267,6 +273,7 @@
 
   #brief {
     resize: none;
+    min-height: 44px;
     max-height: calc(1.5em * 5);
     overflow-y: auto;
   }
@@ -276,13 +283,132 @@
     height: 44px;
   }
 
+  /* ---- B5: visualViewport-driven shell height + keyboard-safe composer ----- */
+  .app {
+    height: var(--solocorp-vv-height);
+  }
+  html.kb-open .composer,
+  html.kb-open #homeComposer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--solocorp-kb-inset);
+    z-index: 55;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    margin: 0 auto;
+    max-width: 720px;
+  }
+  html.kb-open .page,
+  html.kb-open .chat-home {
+    padding-bottom: calc(var(--solocorp-kb-inset) + 56px + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
   /* ---- content never sits under the bar ---------------------------------- */
   .page,
   .chat-home {
     padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 16px);
   }
-  .modules-pc { display: none; }
-  .modules-legacy { display: grid; }
+  /* Mobile MCP catalog: การ์ด v2 แบบ expandable (un-park v1 §4, 2026-12-26)
+     desktop ใช้ .modules-pc อยู่แล้ว — mobile สลับจาก legacy มาใช้ตัวเดียวกัน */
+  .modules-pc { display: block; }
+  .modules-legacy { display: none; }
+  .modules-pc-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    padding: 8px 0;
+  }
+  /* Toggle: กว้าง 48 ตามสเปค แต่สูง 44 เพื่อผ่านเกณฑ์ tap target §6 */
+  .toggle-switch { width: 48px; height: 44px; }
+  .toggle-switch .toggle-knob { width: 20px; height: 20px; }
+  .toggle-switch.is-on .toggle-knob { transform: translateX(22px); }
+  .module-chevron { min-width: 44px; min-height: 44px; }
+  .hub-tab { min-height: 44px; display: inline-flex; align-items: center; }
+  /* การ์ด MCP เรียงแถวเดียวบนมือถือ (desktop minmax 360px ล้นจอแคบ) */
+  .module-card-grid { grid-template-columns: 1fr; }
+
+  /* ---- B3 tap targets ≤720 (baseline bus/evidence/mobile-a/b3-baseline) --- */
+  /* hero dots: 44x44 hit area, visual pill 22x6 kept via ::after */
+  .catalog-hero-dot {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .catalog-hero-dot::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px;
+    height: 6px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+  }
+  .catalog-hero-dot.is-active::after {
+    background: var(--accent);
+  }
+  /* catalog card name link (was 21px / 43.4px tall, some <44 wide) */
+  .catalog-card-name {
+    padding: 8px 14px;
+  }
+  .catalog-card-name .catalog-card-top {
+    margin-bottom: 2px;
+  }
+  .catalog-card-name h2 {
+    margin-bottom: 2px;
+  }
+  .catalog-card-name h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* small inline links flagged in baseline — structural selectors only,
+     no blanket `a` rule. Back links: settings/provider + catalog-detail. */
+  .page-head p.muted.small > a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* automations lede "Task History" */
+  .page-head .lede a[href="/tasks"] {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* live "Task History" note link */
+  .card p.muted.small a[href="/tasks"] {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* catalog-detail inline "Modules" link in the how-to list */
+  .card ol li a[href="/modules"] {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* chat thread task-id link in turn meta ("111111") */
+  .thread .turn-meta a[href^="/tasks"] {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
 
   .chat-home.chat-thread {
     padding: 12px 16px calc(56px + env(safe-area-inset-bottom, 0px) + 16px);
@@ -299,6 +425,22 @@
   #mobileSidebar,
   .app.sb-open .sb-backdrop {
     display: none !important;
+  }
+}
+
+/* ---- B3 composer at ≤360: #brief was squeezed to 49px at 320 ----------
+ * Row 1 = attach + textarea (textarea takes the leftover width),
+ * row 2 = composer-bar pushed right. No element exceeds the pill width. */
+@media (max-width: 360px) {
+  .composer-pill {
+    flex-wrap: wrap;
+  }
+  #brief {
+    flex: 1 1 calc(100% - 50px);
+    min-width: 0;
+  }
+  .composer-bar {
+    margin-left: auto;
   }
 }
 

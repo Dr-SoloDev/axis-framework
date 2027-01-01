@@ -21,6 +21,7 @@ import asyncio
 import json
 import logging
 import os
+import random
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -28,6 +29,13 @@ from pathlib import Path
 from typing import Optional
 
 from workers import token_ledger
+
+try:
+    from workers.opencode_http_client import think_http as _think_http
+
+    _HTTP_AVAILABLE = True
+except ImportError:
+    _HTTP_AVAILABLE = False
 
 log = logging.getLogger(__name__)
 
@@ -49,17 +57,21 @@ log = logging.getLogger(__name__)
 #    muse-spark-1.3-contributor-free, space-bunny-free
 # ⚠️ โมเดลที่มีอยู่แต่ใช้ไม่ได้จาก repo root:
 #    beam-free (gateway ปฏิเสธ agents_md), glm-5.3-flash-free (unknown_parameter)
-DEFAULT_MODEL = "opencode-go/muse-spark-1.3-contributor"
+DEFAULT_MODEL = "opencode-go/beam-contributor"
 # 2026-11-12: เปลี่ยน default เป็น Muse Spark 1.3 Contributor (Opencode Go subscription)
 # 200K → 1M context, subscription ไม่ติด free-limit — ยืนยันแล้วว่าใช้ได้จริงจาก repo root (ทดสอบ 2026-11-12)
 # ดูวิธีทดสอบ: python scripts/check-model-health.py --verify <model>
 MODEL_FALLBACKS = [
-    "opencode-go/muse-spark-1.3-contributor",  # ตัวหลัก · subscription · 1M context
-    "opencode/deepseek-v4.1-flash-free",  # fallback 1 · 15.1s · steadier สุด
-    "opencode/nemotron-3.5-lightning-free",  # fallback 2 · 13.2s · ไทย 1087
-    "opencode/big-pickle",  # fallback 3 · 19.8s · ไทย 871
-    "opencode/mimo-v2.6-flash-free",  # fallback 4 · 82.9s + ชอบเรียก tool · ท้ายสุด
+    "opencode-go/beam-contributor",  # ตัวหลัก · subscription · 1M context (verified 2026-12-25)
+    "opencode-go/deepseek-v4.1-flash",  # fallback 1 · 4.6s · steadier
+    "opencode-go/subq-savant-1.4",  # fallback 2 · Owner-picked (agents use it) · verified 2027-01-01
+    "opencode-go/deepseek-v4-pro",  # fallback 3 · verified 2027-01-01
 ]
+# Removed (2026-12-26): muse-spark-1.3-contributor (disabled), deepseek-v4.1-flash-free (quota exhausted),
+# mimo-v2.6-flash-free (quota exhausted), nemotron-3.5-lightning-free (not in catalog)
+# Removed (2027-01-01): opencode-go/nemotron-3.5-lightning, opencode-go/big-pickle — ไม่มีใน
+# `opencode models` และ check-model-health --verify-all คืน "model unavailable" → ย้ายเข้า DEAD_MODELS;
+# แทนด้วย opencode-go/subq-savant-1.4 + opencode-go/deepseek-v4-pro (--verify = ✅ ใช้ได้)
 # 2026-11-13 (W1b): ตัด opencode/nemotron-3-ultra-free ออก — ยืนยันหายจาก
 # `opencode models` แล้ว (grep=0) เหลือ chain 5 ตัวที่ verify ว่ามีจริงทั้งหมด
 # Dead models — ถ้ามี caller ส่งชื่อเก่ามา ให้ map เข้า fallback chain ทันที
@@ -73,6 +85,14 @@ DEAD_MODELS = {
     # หาย upstream 2026-10-25 (Model unavailable) — เดิมอยู่ใน chain
     "opencode/minimax-m3.1-flash-free",
     "opencode/longcat-2.5-preview-free",
+    # Disabled 2026-12-26 (verified: model unavailable in org)
+    "opencode-go/muse-spark-1.3-contributor",
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/mimo-v2.6-flash-free",
+    "opencode/nemotron-3.5-lightning-free",
+    # ไม่มีใน catalog + gateway ปฏิเสธ (model unavailable) 2027-01-01 — เดิมอยู่ใน chain
+    "opencode-go/nemotron-3.5-lightning",
+    "opencode-go/big-pickle",
     # ยืนยันหาย 2026-11-13 (W1b: grep=0 ใน `opencode models`) — เดิม fallback 3
     "opencode/nemotron-3-ultra-free",
     # มีอยู่แต่ gateway free-tier ปฏิเสธ agents_md / unknown_parameter
@@ -229,7 +249,13 @@ def audit_models(use_cache: bool = True) -> dict:
     }
 
 
-_CMD = os.environ.get("OPENCODE_BIN", os.path.expanduser("~/.opencode/bin/opencode"))
+import shutil as _shutil
+
+_CMD = (
+    os.environ.get("OPENCODE_BIN")
+    or _shutil.which("opencode")
+    or os.path.expanduser("~/.opencode/bin/opencode")
+)
 # agent สำหรับงาน LLM แบบ one-shot: ต้อง read-only/ไม่มี tool ที่ต้องขออนุญาต
 # default agent ของโปรเจกต์ (ceo-turbo) มี shell/write → subprocess ที่ไม่มี TTY
 # จะค้างที่ "permission requested: shell" แล้วล้มทั้ง chain
@@ -237,6 +263,40 @@ _AGENT = os.environ.get("OPENCODE_AGENT", "plan")
 _MAX_CONCURRENT = 3
 _LLM_TIMEOUT = 60
 _MAX_RETRIES = 3
+
+
+def _retry_env_float(name: str, default: float) -> float:
+    """อ่านค่า float จาก env แบบปลอดภัย (ผิดรูปแบบ/ว่าง → default)"""
+    try:
+        return float(os.environ.get(name, "") or default)
+    except (TypeError, ValueError):
+        return default
+
+
+def _backoff_delay(attempt: int, *, jitter: float | None = None) -> float:
+    """Exponential backoff ก่อน retry — ใช้ร่วมทุก branch (timeout + generic)
+
+    attempt = ลำดับครั้งที่เพิ่งล้ม (1-indexed).
+    delay = min(cap, base * 2**(attempt-1)) + U(0, jitter_frac * delay)
+
+    Env (อ่านตอนเรียกใช้ ปรับได้โดยไม่ restart logic):
+      SOLOCORP_LLM_RETRY_BASE_S  default 1.0
+      SOLOCORP_LLM_RETRY_MAX_S   default 30.0
+      SOLOCORP_LLM_RETRY_JITTER  default 0.25 (เศษส่วน)
+    """
+    base = max(0.0, _retry_env_float("SOLOCORP_LLM_RETRY_BASE_S", 1.0))
+    cap = max(base, _retry_env_float("SOLOCORP_LLM_RETRY_MAX_S", 30.0))
+    frac = (
+        _retry_env_float("SOLOCORP_LLM_RETRY_JITTER", 0.25)
+        if jitter is None
+        else jitter
+    )
+    delay = min(cap, base * (2 ** max(0, attempt - 1)))
+    if frac > 0:
+        delay += random.uniform(0.0, frac * delay)
+    return delay
+
+
 _CWD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # จะได้ reuse context ทุกครั้ง (ไม่ต้อง search path ใหม่)
@@ -299,6 +359,7 @@ async def think(
     temperature: float = 0.7,
     timeout: Optional[int] = None,
     agent: str = "",
+    prompt_version: str = "",
 ) -> str:
     """ให้ LLM คิดและตอบกลับ — ใช้ได้จากทุก Agent
 
@@ -399,6 +460,7 @@ async def think(
                     ok=True,
                     prompt_chars=len(full_prompt),
                     result_chars=len(result),
+                    prompt_version=prompt_version,
                 )
 
                 if not result:
@@ -422,11 +484,18 @@ async def think(
                     ok=False,
                     error=f"timeout ({timeout or _LLM_TIMEOUT}s)",
                     prompt_chars=len(full_prompt),
+                    prompt_version=prompt_version,
                 )
                 log.warning(
                     f"LLM timeout {model_name} attempt {attempt}/{_MAX_RETRIES}"
                 )
                 last_error = f"{model_name}: timeout ({timeout or _LLM_TIMEOUT}s)"
+                if attempt < _MAX_RETRIES:
+                    delay = _backoff_delay(attempt)
+                    log.info(
+                        f"LLM retry in {delay:.1f}s ({model_name} attempt {attempt + 1}/{_MAX_RETRIES})"
+                    )
+                    await asyncio.sleep(delay)
                 continue
 
             except Exception as e:
@@ -441,6 +510,7 @@ async def think(
                     ok=False,
                     error=str(e),
                     prompt_chars=len(full_prompt),
+                    prompt_version=prompt_version,
                 )
                 log.warning(
                     f"LLM error {model_name} attempt {attempt}/{_MAX_RETRIES}: {e}"
@@ -466,7 +536,11 @@ async def think(
                     stop_chain = True
                     break
                 if attempt < _MAX_RETRIES:
-                    await asyncio.sleep(attempt)
+                    delay = _backoff_delay(attempt)
+                    log.info(
+                        f"LLM retry in {delay:.1f}s ({model_name} attempt {attempt + 1}/{_MAX_RETRIES})"
+                    )
+                    await asyncio.sleep(delay)
                 continue
         if stop_chain:
             break
@@ -486,6 +560,7 @@ def _record_call(
     error: str = "",
     prompt_chars: int = 0,
     result_chars: int = 0,
+    prompt_version: str = "",
 ) -> None:
     """เขียน 1 บรรทัดลง ledger — ห้าม raise (accounting ต้องไม่ฆ่า LLM call)"""
     try:
@@ -497,6 +572,7 @@ def _record_call(
             "duration_ms": duration_ms,
             "prompt_chars": prompt_chars,
             "result_chars": result_chars,
+            "prompt_version": prompt_version or "",
             "error": (error or "")[:300],
         }
         for key in (
@@ -605,3 +681,45 @@ def count_tokens(text: str) -> int:
     thai_chars = len(re.findall(r"[\u0E00-\u0E7F]", text))
     eng_words = len(re.findall(r"[a-zA-Z]+", text))
     return thai_chars + eng_words + len(text.split())
+
+
+# ── HTTP API Wrapper (Phase 1: Decouple from subprocess) ─────────────────────
+
+
+async def think_http(
+    prompt: str,
+    system_prompt: str = "",
+    model: str = None,
+    max_tokens: int = 500,
+    agent: str = "",
+    directory: str = "/data/projects/Lab-solocorp-os2.4",
+    prompt_version: str = "",
+) -> str:
+    """ใช้ OpenCode HTTP API แทน subprocess (เร็วกว่า, streaming, token usage built-in).
+
+    Fallback ไป subprocess ถ้า HTTP API ไม่พร้อม.
+    """
+    full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+
+    if _HTTP_AVAILABLE:
+        for http_attempt in range(1, 3):
+            try:
+                result = await _think_http(full_prompt, directory=directory)
+                if result and not result.startswith("⚠️"):
+                    return result[:max_tokens]
+                log.warning(f"HTTP API empty/unavailable (attempt {http_attempt}/2)")
+            except Exception as e:
+                log.warning(f"HTTP API failed ({e}) attempt {http_attempt}/2")
+            if http_attempt < 2:
+                await asyncio.sleep(_backoff_delay(http_attempt))
+        log.warning("HTTP API failed after 2 attempts, falling back to subprocess")
+
+    # Fallback to subprocess
+    return await think(
+        prompt=prompt,
+        system_prompt=system_prompt,
+        model=model or DEFAULT_MODEL,
+        max_tokens=max_tokens,
+        agent=agent,
+        prompt_version=prompt_version,
+    )

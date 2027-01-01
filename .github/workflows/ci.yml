@@ -43,6 +43,11 @@ jobs:
       - name: Validate opencode config (strict)
         run: python3 scripts/validate-opencode-config.py
 
+      # Project isolation guard (SOP-08 / ADR-048) — stdlib only.
+      # Fail-closed: tracked/untracked paths ของ project อื่น = แดง
+      - name: Project isolation check
+        run: python3 scripts/check-project-isolation.py
+
   # ────────────────────────────────────────────────────────────────────────
   # App smoke — the packaged product on a clean machine, per OS (Rung 1).
   #

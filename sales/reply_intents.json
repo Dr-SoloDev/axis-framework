@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "owner": "Sales",
+    "note": "Single shared reply-intent enum for outreach triage and sales reply triage. Outreach reads this file read-only; updates are Sales-owned. sales-new must load this same file before Phase 2 enablement (no second list)."
+  },
+  "version": "1.0",
+  "intents": [
+    "unsubscribe",
+    "objection",
+    "pricing_question",
+    "interested",
+    "info_request",
+    "not_now",
+    "wrong_person",
+    "out_of_office",
+    "other",
+    "empty"
+  ]
+}

@@ -32,3 +32,22 @@
 ## 5. เส้นชัยของบทนี้
 
 ผ่านเมื่อ **คนใหม่เปิดตารางในบทนี้แล้วชี้ถูกว่า "งานนี้เรียก MCP ตัวไหน + ตกแผนกไหน" ครบ 3 งานตัวอย่างโดยไม่ต้องถามเพิ่ม** — วัดโดยให้ checker ชี้ 3 งาน (เช่น เช็กงบ, ตรวจสัญญา, เขียน brief) แล้วคนใหม่ตอบถูกทั้ง MCP และแผนกโดยเปิดแค่บทนี้กับ `TOOLS.md`
+
+---
+
+## 6. OpenCode Integration (8 Phases — 2026-12-24)
+
+AXIS now integrates with OpenCode via HTTP API, plugins, and governance:
+
+| Feature | Tool/Service | แผนก |
+|:--------|:-------------|:-----|
+| HTTP API calls | `workers/opencode_http_client.py` | CTO |
+| Real-time events | `workers/opencode_event_bridge.py` | CTO |
+| AXIS Plugin (5 tools) | `axis-opencode-plugin/` | CTO |
+| Embed Service | `opencode-embed-service/` | CTO |
+| Model Service (38 providers) | `opencode-model-service/` | CTO |
+| Remote MCP + OAuth | `axis_remote_mcp.py` | CTO |
+| Governance (permissions, cert) | `axis_governance.py` | Legal/CTO |
+| Unified Memory | `axis_unified_memory.py` | CTO |
+
+Evidence: `bus/evidence/phase{0-8}-*/`

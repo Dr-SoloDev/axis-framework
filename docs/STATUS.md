@@ -1,8 +1,8 @@
 # SoloCorp OS — Current State (2026-12-20)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** `origin/main` at `8429526` (Merge PR #254 feat/phase5-baseline-report, 2026-12-20T07:25:24Z); verified 2026-12-20.
-**Previous snapshot:** `4f003fd` (Merge PR #220 docs/ex10-wording-fix, 2026-12-15T07:26:28+07:00).
+**Snapshot:** working tree `work/phase5-baseline-v2` at `1582897` (feat(mobile): un-park v1); head-of-line commit on this branch `ccb81e1` (feat(prompts): prompt registry); verified 2026-12-26 (refreshed by UI wiring + mobile un-park + production-prompt hardening).
+**Previous snapshot:** `8429526` (Merge PR #254 feat/phase5-baseline-report, 2026-12-20T07:25:24Z).
 **Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron, Phase 5 monitor / baseline pin).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
@@ -18,33 +18,54 @@
 | Tracked CEO task path | **Implemented at app level** | `solocorp_app/runtime.py::run_ceo_turn`; `tests/test_solocorp_app_ceo_loop.py` (fake MCP client) |
 | Home UI Phase 1–3 | **Implemented** | `docs/design/AXIS-HOME-DESIGN-v0.md`, `solocorp_app/templates/home.html` |
 | PC UI shell (2026-12-05) | **Implemented** | light theme default + dark toggle · sidebar on all 7 routes (280↔72) · flat feature nav · MCP card `connected/enabled` · history 3 groups · breadcrumb — `docs/checkpoints/2026-12-05-pc-ui.md` |
-| Mobile shell (M1/M2) | **Implemented, parked** | bottom tab bar ≤720 + home header/summary · `docs/design/AXIS-HOME-DESIGN-v1.md` (parked) |
+| Mobile shell (M1/M2) | **Implemented — un-parked 2026-12-26** | bottom tab bar ≤720 + home header/summary · MCP catalog ใช้การ์ด v2 expandable บนมือถือ (toggle 48px + tap targets ≥44px, search sticky) · chat มี baseline จาก fixture conversation + task audit line · Playwright 51 passed/9 skipped บน fixture data root (copy-to-temp ต่อรอบรัน กัน state drift) — `docs/design/AXIS-HOME-DESIGN-v1.md`, evidence `bus/evidence/ui-wiring/` |
+| UI redesign — OpenCode-inspired (2026-12-25/26) | **Implemented (components + tests); wiring partial** | `solocorp_app/static/opencode.css` design tokens · onboarding · empty/loading/error partials wired into tasks/home (status badges, empty state) · a11y.js (focus trap, Escape, Cmd+K) · Playwright visual 37 passed/3 skipped + axe 0 violations + Lighthouse (perf 100 / a11y 100, 3 pages) — `tests/ui/`, evidence `bus/evidence/ui-redesign/` · baselines use deterministic fixture data root (`tests/ui/fixtures/`, `SOLOCORP_DATA_DIR`) so CI/other machines reproduce · mobile chat thread component removed as duplicate of canonical home thread; full-page rollout pending |
 | Read-only status terminal / local page launcher / live refresh | **Implemented** | `/api/home/summary`, `/api/home/terminal`; `home.js` |
 | Real Content module end-to-end run | **Verified (app path + CLI, 1 real vendor)** | real Content MCP tool (`create_content_draft`) + real provider `maxplus.ai / deepseek-v4-flash`; UI task `task-aa841b18c04a` → artifact + sha256 + 174 tokens · evidence `bus/evidence/2026-12-04/real-vendor-e2e/EVIDENCE.md` |
 | Installable package (Rung 1) | **Implemented** | `pyproject.toml` + `solocorp` console script; clean-venv `pip install .` verified; `QUICKSTART.md` |
 | Cost estimate before running (E7) | **Implemented** | `solocorp_app/cost.py`, `config/model-prices.json`; unknown model = `unknown`, no HTTP call |
 | Evidence bundle + verify (E6) | **Implemented** | `solocorp evidence --task <id>` → MANIFEST/task/artifact/SHA256SUMS/usage/`verify.sh`; tamper 7 ways → exit 1 |
 | SDLC transition automation (Phase 4) | **Implemented — ORDER COMPLETE** | gates G2–G6 `enabled:true` (`config/sdlc-loop.json`; G0/G1/G7/G8 manual/human) · dogfood N=1..N=5 closed · `bus/evidence/sdlc-loop/phase4/PHASE4-REGISTER.md` · PRs #233–#247 |
-| Production monitoring 5.1 | **Implemented (report-only; evaluator not scheduled)** | `scripts/ops-monitor.py` (collect / evaluate / blind-check / ack / resolve), `loop_runner/loops/ops_monitor.py` (daily ≥06:00), `config/ops-monitor.json` v1-draft, alert event model + delivery, retention `bus/monitor/`, `scripts/validate-incident-intent.py`, `docs/runbooks/PRODUCTION-MONITORING.md` · PR #250 `680ae31` |
+| Production monitoring 5.1+5.2 | **Implemented — 5.2 opened under CEO waiver §10.5 (2027-01-01)** | `scripts/ops-monitor.py` (collect / evaluate / blind-check / ack / resolve), `loop_runner/loops/ops_monitor.py` (daily ≥06:00), `config/ops-monitor.json` v1-draft, alert event model + delivery, retention `bus/monitor/`, `scripts/validate-incident-intent.py`, `docs/runbooks/PRODUCTION-MONITORING.md` · PR #250 `680ae31` |
 | Baseline report generator (5.2 prep) | **Implemented — artifact run pending window** | `scripts/baseline-report.py` + `tests/test_baseline_report.py` (31 tests) · CTO review PASS (C1–C4 closed) · fail-closed smoke only — artifact run after 2026-12-28 · PR #254 `8429526` |
 | Rung 1 external-user test (E1) | **Not passed** | no outside user yet; kit in `docs/rung1/OUTSIDER-KIT.md` |
-| Independent app-shell certification | **Not passed** | department certifications are tracked separately in `profiles/CERTIFICATION-REGISTRY.md` |
+| Independent app-shell certification | **D3 + D4 passed (checker-signed 2027-01-01)** | registry `app-shell` D1–D4 ✅ in `profiles/CERTIFICATION-REGISTRY.md` · D3 `docs/certification/D3-app-shell-2027-01-01.md` (24 cases: 23 PASS / 0 FAIL / 1 SKIP-NA case 24 vendor no credit) · D4 `docs/runbooks/APP-SHELL.md` rev1 + independent replay PASS (`bus/evidence/2027-01-01/d4-app-shell/verifier-report.md`); Linux full, Windows/macOS smoke via CI |
 
 > “Tracked task path implemented at app level” means: brief → route → task record → module tool call → terminal status. It does **not** mean the Content Creator module has been certified end-to-end on this host.
+
+## 1b. OpenCode Integration (8 Phases — 2026-12-24)
+
+| Area | Status | Evidence |
+|:--|:--|:--|
+| Config cleanup (mcp.codegraph, agent/agents) | **Done** | `~/.config/opencode/opencode.json` |
+| HTTP API client (replaces subprocess) | **Done** | `workers/opencode_http_client.py` |
+| Event bridge (SSE → Central Bus) | **Done** | `workers/opencode_event_bridge.py` |
+| SoloCorp App live events (SSE) | **Done** | `solocorp_app/live_events.py` |
+| AXIS OpenCode Plugin (tools, hooks, agents) | **Done** | `axis-opencode-plugin/src/` |
+| OpenCode Embed Service (@opencode/sdk) | **Done** | `opencode-embed-service/src/index.ts` |
+| OpenCode Model Service (@opencode/ai) | **Done** | `opencode-model-service/src/index.ts` |
+| Remote MCP Server (Streamable HTTP + OAuth) | **Done** | `axis_remote_mcp.py` |
+| Governance (permissions, policies, cert gate) | **Done** | `axis_governance.py` |
+| Unified Memory (brain ↔ session) | **Done** | `axis_unified_memory.py` |
+| Python clients (embed, model) | **Done** | `solocorp_app/opencode_embed_client.py`, `opencode_model_client.py` |
+
+> **8 phases complete.** All evidence in `bus/evidence/phase{0-8}-*/`.
+
 
 ## 2. Inventory (tracked tree + `opencode.jsonc`)
 
 | Item | Count |
 |:--|:--:|
-| Profile directories | **22** (incl. `02-coo`, `cto`, `20-caio`) |
+| Profile directories | **23** (incl. `02-coo`, `cto`, `20-caio`, `ceo` (compact production prompt)) |
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **34** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **95** |
+| UI test fixtures (`tests/ui/fixtures/data/`) | **3** task records (completed/cancelled/failed) + provider/config freeze |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
-| MCP servers (`opencode.jsonc` → `mcp.servers`) | **13** (11 enabled, `stealth-browser` + `outreach` disabled) |
-| Registry modules (`config/module-registry.json`) | **13** entries (9 department + 3 platform/bridge + 1 shared service `outreach`, not a department; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`, re-verified 2026-12-20); the other 10 start disabled and are enabled from the MCP hub |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **14** (12 enabled, `stealth-browser` + `outreach` disabled) |
+| Registry modules (`config/module-registry.json`) | **13** modules + `_meta` (9 department + 3 platform/bridge + 1 shared service `outreach`; `engineering`/`qa` retired — ADR-041) · **Default enabled: 3** (`solocorp` · `central-bus` · `cto`); the other 10 start disabled and are enabled from the MCP hub |
 | **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · CMO · Web3 · CAIO |
 | Planned departments (profile only, no MCP) | **2** — Sales · Support |
-| Profile classification | **22/22** in `config/departments.json` (operational / function / planned / support) |
+| Profile classification | **23/23** in `config/departments.json` (operational / function / planned / support) |
 | Pipeline commands (`opencode.jsonc` → `commands`) | **13** |
 
 **Org model source of truth:** [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md).
@@ -78,6 +99,7 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
 - `caio` MCP — D1–D4 (2026-12-06: 46/46 D3, 30/30 D2, D4 runbook replay by
   `Reality Checker` (independent); never touches the app provider config, never
   guesses a price/limit, guarded reversible worker override only).
+- `axis-ceo` (compact prompt) — Production Prompt Hardening 6/6 tasks (binary path, compact prompt 86% smaller, cache ttl=30m, retry backoff, monitoring, versioning/A-B). Evidence: `bus/evidence/production-prompt/`
 - `axis-on-opencode` (docs track) — D1 8/8 (`docs/axis-on-opencode/00-INDEX…07-faq`, no-code) +
   D2 (`scripts/verify-axis-on-opencode-d2.py` 6/6) + D3 19/20 VALID
   (`docs/certification/D3-axis-on-opencode-2026-12-15.md`; 1 honest FAIL — hash chain not
@@ -91,11 +113,17 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 - **Phase 5 production loop NOT open** — exit criteria E1–E4 pending + Owner+CEO approval
   (plan v0.2 §11); monitor stays report-only. (Phase 5 exit criterion `E1` = 7-day baseline
   artifact — **not** the Rung 1 external-user test `E1`.)
-- **Alert evaluation not running** — no `*/5 evaluate` cron (installed only in 5.2 after
-  baseline accepted + thresholds frozen); `config/ops-monitor.json` is `v1-draft`,
-  `baselines: {}`.
-- **7-day baseline window in progress** — 2026-12-21T00:00Z → 2026-12-28T00:00Z; no baseline
-  artifact yet; no runtime/config change during window (§10.2).
+- **Alert evaluation RUNNING (5.2, report-only under waiver)** — `*/5 evaluate` cron
+  installed 2027-01-01 after CEO waiver §10.5 Option B. `config/ops-monitor.json`
+  promoted `v1-draft` → `v1` (frozen thresholds per §4.2/§4.3); `baselines: {}`
+  retained with `baseline_waiver` (active, approved_by ceo). Evaluator exits 0
+  (report-only) — `monitor.no_baseline` alert emitted informational, not blocking.
+  I-11 still unavailable; K1/K2/K3 recorded.
+- **Baseline window v2 CLOSED (invalid)** — 2026-12-24 → 2026-12-31 ended 2027-01-01
+  with `repo_head_sha_mismatch_pin` (46 commits after pin `0789fa6`). CEO chose
+  **Option B — CEO Waiver §10.5** (accept drift, open Phase 5.2 with conditions)
+  over re-pin v3. Waiver recorded: `bus/evidence/2027-01-01/phase5-waiver/`.
+  Fresh baseline window can start when repo stabilizes (7+ days no commits).
 - **`sec.auth_failures` / `health.error_rate` unavailable** — I-11 findings (no structured
   source; "ตรวจไม่ได้" ≠ pass; recorded unavailable in the baseline artifact, needs CEO
   waiver/fix before 5.2).
@@ -129,7 +157,7 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 | MCP pooling (`"pool": true`) | **NO-GO** for the 10 local `axis_mcp` servers (10/10 location-bound; pool key includes resolved cwd) — PR #212 | `docs/plans/POOL-AUDIT-D1.md` · `scripts/pool-audit-evidence.py` |
 | Phase 5 monitor (2026-12-20) | crontab `*/5 collect` + `*/5 blind-check` **only** (evaluator NOT installed — 5.2) · `SOLOCORP_RUNTIME_ROOT` pinned `/data/projects/Lab-solocorp-os2.4` · logs `bus/monitor/logs/` · daily aggregator loop `ops_monitor` (loop_runner `*/30`, date-gate ≥06:00) → `bus/monitor/daily/<date>.json` | crontab · `scripts/ops-monitor.py` · `loop_runner/loops/ops_monitor.py` |
 | systemd user services (2026-12-20) | `solocorp-bus.service` + `solocorp-app.service` **enabled/active** · app `:8766/healthz` ok (F-7a app as service with supervision) | `systemctl --user status solocorp-bus solocorp-app` |
-| Baseline pin (Day 1) | runtime `bus/evidence/2026-12-20/phase5/b0-12-day1-pin.json` sha `240993f3…` · window `2026-12-21T00:00:00Z` → `2026-12-28T00:00:00Z` (7 UTC days) · runtime/runner commit `412f4ab` · config shas `e6f916c9…` (sdlc-loop) / `b1148026…` (ops-monitor) / `089fddd4…` (manifest) · `origin/main` `8429526` is source-only until after window (§10.2) | pin file · `PHASE5-B0-GATE-CEO-DECISION-2026-12-20.md` |
+| Baseline pin (Day 1) | runtime `bus/evidence/2026-12-20/phase5/b0-12-day1-pin.json` sha `240993f3…` · **window v2 CLOSED invalid** (2026-12-24 → 2026-12-31, `repo_head_sha_mismatch_pin`) · CEO waiver §10.5 Option B accepted 2027-01-01 · Phase 5.2 may proceed with incomplete baseline · fresh window when repo stabilizes | `bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md` |
 | Day-1 known conditions (B0-9, accepted) | K1 watchdog LLM-health FAIL · K2 duplicate host `axis_mcp` sets (3×9) · K3 stale expired quota lock (inert) · `ALERT-20261220-01` (`monitor.no_baseline`) active by design until baselines accepted · blind live negative **861 s** (14m21s ≤ 15m) resolved | `PHASE5-B0-9-KNOWN-FAIL-DISPOSITIONS-2026-12-20.md` (`ded88264…`) · `bus/evidence/2026-12-20/phase5/` |
 
 ## 6. Verify

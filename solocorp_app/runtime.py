@@ -1050,6 +1050,7 @@ class AppRuntime:
 
         self._ensure_core_modules_enabled()
         self._reset_stale_observations()
+        self._reconcile_interrupted_tasks()
 
         if self.health_interval <= 0 or self._poll_thread is not None:
             return
@@ -1097,6 +1098,53 @@ class AppRuntime:
                 continue
             cleared += 1
         return cleared
+
+    def _reconcile_interrupted_tasks(self) -> int:
+        """Fail tasks left ``running`` by a previous process (restart policy).
+
+        A task is updated by the process serving it. After a restart nothing
+        is executing any more, so a ``running`` record is stale by definition
+        — leaving it would show a phantom in-progress task forever (a failure
+        displayed as work in progress, same principle as stale observations
+        above). ``running`` is the only status reconciled: ``pending`` tasks
+        may still be picked up later and terminal statuses are history.
+
+        No new status is invented (the task schema has no ``interrupted``):
+        the record becomes ``failed`` with ``error.code == "INTERRUPTED"`` and
+        the original timing stays in the record for audit. Fail-soft per task:
+        an unreadable or unwritable record must never stop the app.
+        """
+
+        if self.tracker is None:
+            return 0
+        reconciled = 0
+        try:
+            tasks = self.tracker.list_tasks()
+        except Exception:  # noqa: BLE001 - startup must never fail here
+            return 0
+        for task in tasks:
+            if not isinstance(task, dict):
+                continue
+            if str(task.get("status") or "") != "running":
+                continue
+            task_id = str(task.get("task_id") or "")
+            try:
+                self.tracker.update_status(
+                    task_id,
+                    "failed",
+                    error={
+                        "code": "INTERRUPTED",
+                        "message": (
+                            "task was still running when the app restarted; "
+                            "marked failed at startup"
+                        ),
+                        "hint": "รัน brief ใหม่อีกครั้ง",
+                    },
+                )
+            except Exception:  # noqa: BLE001 - one bad record must not stop startup
+                continue
+            reconciled += 1
+        return reconciled
 
     def _poll_loop(self) -> None:
         while not self._stop_event.wait(self.health_interval):

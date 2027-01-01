@@ -156,6 +156,29 @@ def test_detect_department_keywords() -> None:
     assert detect_department("เขียนโพสต์เปิดตัวบริการ") is None
 
 
+def test_router_never_selects_a_department_absent_from_registry() -> None:
+    """Interlock (D3 case 24): "pipeline" matches sales, but the default
+    registry has no sales module. The router must decline instead of routing
+    to a module that cannot be opened (which crashed draft with
+    DEPARTMENT_UNAVAILABLE). A registered-but-disabled department keeps its
+    existing DEPARTMENT_DISABLED path (auto-enable depends on it).
+    """
+
+    brief = "Pipeline review\n\nsales pipeline and QA reviewer"
+    assert detect_department(brief) == "sales"  # the deceptive keyword match
+    host = FakeHost({})
+
+    decision = route_department(
+        brief, [{"id": "content-creator", "enabled": True}], host
+    )
+    assert decision is None
+
+    disabled = route_department(brief, [{"id": "sales", "enabled": False}], host)
+    assert disabled is not None
+    assert disabled.error is not None
+    assert disabled.error["code"] == "DEPARTMENT_DISABLED"
+
+
 def test_route_cfo_connected_calls_zero_arg_tool_and_writes_artifact(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -523,7 +546,7 @@ def test_failed_dept_task_card_has_no_artifact_row(tmp_path: Path, monkeypatch) 
         thread = client.get(response.headers["location"]).text
         card = thread.split('class="chat-task-card"', 1)[1].split("</div>", 1)[0]
         assert "แผนก: CFO" in card
-        assert "status--failed" in card
+        assert "badge-danger" in card
         assert "sha256" not in card
 
 

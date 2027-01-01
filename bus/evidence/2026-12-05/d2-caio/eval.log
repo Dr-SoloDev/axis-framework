@@ -1,0 +1,32 @@
+[ok  ] tools_advertised: ['caio_apply_route', 'caio_audit_token_usage', 'caio_department_info', 'caio_model_quota', 'caio_provider_health', 'caio_publish_health', 'caio_revert_route', 'caio_route_optimal_model', 'caio_route_status']
+[ok  ] department_info_identity: {'head': 'คิว (Q)', 'phase': '2B — Apply (workers only)'}
+[ok  ] route_known_kind: {'primary': 'prov/alpha', 'applied': False}
+[ok  ] route_infers_from_brief: coding
+[ok  ] route_unknown_kind_refused: unknown
+[ok  ] quota_dedupes_cross_source: {'today': {'cost_complete': True, 'requests': 2, 'tokens': 165, 'total_cost_usd': 0.75, 'unknown_cost_entries': 0}, 'dupes': 1}
+[ok  ] quota_limits_from_env: {'requests': 400}
+[ok  ] quota_lock_detected: {'locked': True, 'model': 'prov/alpha', 'path': '/tmp/opencode/caio-d2-70wcta40/bus/system/llm_quota.json', 'reason': '429 rate limited', 'remaining_s': 599, 'until': '2026-12-05T21:16:35+00:00'}
+[ok  ] quota_overlap_risk_is_null: {'deduped': False, 'duplicates_removed': 0, 'overlap_risk': True, 'reason': 'cannot prove non-overlap: at least one entry lacks session_id/timestamp — sources reported separately'}
+[ok  ] audit_combined_numbers: {'combined': {'by_agent': [{'agent': 'coo-kit', 'cost_usd': 0.5, 'requests': 1, 'tokens': 150}, {'agent': 'cto', 'cost_usd': 0.25, 'requests': 1, 'tokens': 15}], 'by_model': [{'cost_usd': 0.5, 'model': 'm1', 'requests': 1, 'tokens': 150}, {'cost_usd': 0.25, 'model': 'm2', 'requests': 1, 'tokens': 15}], 'cost_complete': True, 'entries': 2, 'requests': 2, 'tokens': 165, 'total_cost_usd': 0.75, 'unknown_cost_entries': 0}, 'reason': 'deduped by session_id + timestamp + model + tokens'}
+[ok  ] audit_by_source_separate: {'app-usage': 1, 'token-ledger': 2}
+[ok  ] audit_missing_data_reported: missing_data
+[ok  ] provider_configured_no_network: configured
+[ok  ] provider_unconfigured_reported: unconfigured
+[ok  ] provider_mismatch_refused: not_configured
+[ok  ] apply_requires_lock: LOCK_REQUIRED
+[ok  ] apply_force_requires_reason: FORCE_REASON_REQUIRED
+[ok  ] apply_unknown_kind_refused: UNKNOWN_TASK_KIND
+[ok  ] apply_invalid_ttl_refused: INVALID_TTL
+[ok  ] apply_switches_to_fallback: {'model': 'prov/beta', 'error': None}
+[ok  ] status_active_ttl_and_mode: {'active': True, 'mode': '0o600'}
+[ok  ] apply_refuses_active_override: OVERRIDE_ACTIVE
+[ok  ] apply_thrash_guard: THRASH_GUARD
+[ok  ] revert_without_override_refused: NO_OVERRIDE
+[ok  ] provider_config_untouched: 3b35f3d04fa3
+[ok  ] publish_dry_run_payload: {'key': 'ai.health.snapshot', 'fields': ['generated_at', 'overlap_risk', 'override', 'provider', 'quota', 'ttl_minutes']}
+[ok  ] publish_invalid_ttl_refused: INVALID_TTL
+[ok  ] publish_dead_bus_is_error: bus_unavailable
+[ok  ] switch_log_audited: {'entries': 13, 'actions': ['apply', 'refuse', 'revert']}
+[ok  ] override_cleaned_up: model-override.json absent
+
+result: PASS

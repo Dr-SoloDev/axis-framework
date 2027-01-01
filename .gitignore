@@ -64,6 +64,9 @@ config/.provider.credentials.json.*.tmp
 # Generated voiceovers are local runtime artifacts
 central_bus/content/voiceover-*
 
+# LLM usage log is local runtime accounting (same family as bus/system/), never source
+central_bus/content/llm-usage.jsonl
+
 # Render output is a build artifact, regenerable by
 # render_campaign_media_local / render_campaign_with_concat.
 # Files stay on disk for review; they are not source and never go into git.
@@ -158,6 +161,13 @@ state.db
 # Test artifacts
 test-results/
 .last-run.json
+tests/ui/node_modules/
+tests/ui/playwright-report/
+.lighthouseci/
+# Fixture data root: runtime files the app generates during UI tests
+tests/ui/fixtures/data/secret/
+tests/ui/fixtures/data/central_bus/conversations/*.json
+!tests/ui/fixtures/data/central_bus/conversations/c-*.json
 
 # Logs
 logs/
@@ -239,3 +249,7 @@ web3/reviews.jsonl
 # AXIS Outreach runtime data (PII, draft/approval trail) — contract only is tracked
 outreach/*
 !outreach/README.md
+
+# CTO-MCP workflow runtime (ledger + evidence) — cto-mcp.config.json storage
+.cto-mcp/
+bus/certs/

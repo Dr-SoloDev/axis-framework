@@ -1,0 +1,46 @@
+{
+  "waivers": [
+    {
+      "date": "2026-12-24",
+      "reason": "repo_head_sha_mismatch_pin: 46 commits after pin 0789fa6. CEO waiver §10.5 — accept drift, open Phase 5.2 with incomplete baseline. Evidence: bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md",
+      "approved_by": "ceo",
+      "evidence": "bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md"
+    },
+    {
+      "date": "2026-12-25",
+      "reason": "repo_head_sha_mismatch_pin: same drift. CEO waiver §10.5.",
+      "approved_by": "ceo",
+      "evidence": "bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md"
+    },
+    {
+      "date": "2026-12-26",
+      "reason": "repo_head_sha_mismatch_pin: same drift. CEO waiver §10.5.",
+      "approved_by": "ceo",
+      "evidence": "bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md"
+    },
+    {
+      "date": "2026-12-27",
+      "reason": "repo_head_sha_mismatch_pin: same drift. CEO waiver §10.5.",
+      "approved_by": "ceo",
+      "evidence": "bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md"
+    },
+    {
+      "date": "2026-12-28",
+      "reason": "repo_head_sha_mismatch_pin: same drift. CEO waiver §10.5.",
+      "approved_by": "ceo",
+      "evidence": "bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md"
+    },
+    {
+      "date": "2026-12-29",
+      "reason": "repo_head_sha_mismatch_pin: same drift. CEO waiver §10.5.",
+      "approved_by": "ceo",
+      "evidence": "bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md"
+    },
+    {
+      "date": "2026-12-30",
+      "reason": "repo_head_sha_mismatch_pin: same drift. CEO waiver §10.5.",
+      "approved_by": "ceo",
+      "evidence": "bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md"
+    }
+  ]
+}

@@ -246,3 +246,89 @@ def test_json_output_shape(monkeypatch, sb, tmp_path):
     ):
         assert key in data
     assert data["brain"]["session_count"] == 1
+
+
+# ══════════════════════════════════════════════════════════════════════
+# Project boundary preflight — ADR-048 / SOP-08 §2 (Layer 1)
+# ══════════════════════════════════════════════════════════════════════
+
+
+def test_project_boundary_reads_file(monkeypatch, sb, tmp_path):
+    f = tmp_path / ".solocorp-project-id"
+    f.write_text("solocorp\n", encoding="utf-8")
+    monkeypatch.setattr(sb, "PROJECT_ID_FILE", f)
+    monkeypatch.delenv(sb.PROJECT_ID_ENV, raising=False)
+    r = sb.preflight_project_boundary()
+    assert r["ok"] is True
+    assert r["status"] == "ok"
+    assert r["project_id"] == "solocorp"
+
+
+def test_project_boundary_env_matches_file(monkeypatch, sb, tmp_path):
+    f = tmp_path / ".solocorp-project-id"
+    f.write_text("solocorp\n", encoding="utf-8")
+    monkeypatch.setattr(sb, "PROJECT_ID_FILE", f)
+    monkeypatch.setenv(sb.PROJECT_ID_ENV, "solocorp")
+    r = sb.preflight_project_boundary()
+    assert r["ok"] is True
+    assert r["status"] == "ok"
+    assert r["env"] == "solocorp"
+
+
+def test_project_boundary_mismatch_fails_closed(monkeypatch, sb, tmp_path):
+    """ADR-048 D-3: env ไม่ตรงกับ file → fail-closed"""
+    f = tmp_path / ".solocorp-project-id"
+    f.write_text("solocorp\n", encoding="utf-8")
+    monkeypatch.setattr(sb, "PROJECT_ID_FILE", f)
+    monkeypatch.setenv(sb.PROJECT_ID_ENV, "ginva")
+    r = sb.preflight_project_boundary()
+    assert r["ok"] is False
+    assert r["status"] == "mismatch"
+    assert "ginva" in r["detail"] and "solocorp" in r["detail"]
+    assert r["fix"]
+
+
+def test_project_boundary_missing_file_is_advisory(monkeypatch, sb, tmp_path):
+    """ไฟล์ไม่มี = advisory (default solocorp) ไม่ block worktree เก่า"""
+    monkeypatch.setattr(sb, "PROJECT_ID_FILE", tmp_path / "nope")
+    monkeypatch.delenv(sb.PROJECT_ID_ENV, raising=False)
+    r = sb.preflight_project_boundary()
+    assert r["ok"] is True
+    assert r["status"] == "missing"
+    assert r["project_id"] == "solocorp"
+
+
+def test_preflight_all_includes_project_boundary_and_fails_closed(
+    monkeypatch, sb, tmp_path
+):
+    f = tmp_path / ".solocorp-project-id"
+    f.write_text("solocorp\n", encoding="utf-8")
+    monkeypatch.setattr(sb, "PROJECT_ID_FILE", f)
+    monkeypatch.setenv(sb.PROJECT_ID_ENV, "ginva")
+    ok_part = {"ok": True, "status": "ok", "detail": "", "fix": ""}
+    monkeypatch.setattr(sb, "preflight_venv", lambda: dict(ok_part))
+    monkeypatch.setattr(sb, "preflight_mcp_config", lambda: dict(ok_part))
+    monkeypatch.setattr(sb, "preflight_location_path", lambda: dict(ok_part))
+    r = sb.preflight_all()
+    assert r["ok"] is False
+    assert r["project_boundary"]["status"] == "mismatch"
+
+
+def test_format_markdown_shows_project_boundary(monkeypatch, sb, tmp_path):
+    f = tmp_path / ".solocorp-project-id"
+    f.write_text("solocorp\n", encoding="utf-8")
+    monkeypatch.setattr(sb, "PROJECT_ID_FILE", f)
+    monkeypatch.delenv(sb.PROJECT_ID_ENV, raising=False)
+    # Hermetic: CI runners have no .venv, so the other preflights would fail
+    # and format_markdown would print the underscore form instead.
+    ok_part = {"ok": True, "status": "ok", "detail": "", "fix": ""}
+    monkeypatch.setattr(sb, "preflight_venv", lambda: dict(ok_part))
+    monkeypatch.setattr(sb, "preflight_mcp_config", lambda: dict(ok_part))
+    monkeypatch.setattr(sb, "preflight_location_path", lambda: dict(ok_part))
+    _log(monkeypatch, sb, "## 2026-11-02 19:19 — one\n", tmp_path)
+    monkeypatch.setattr(sb, "DISPATCH_DIR", tmp_path / "nope")
+    monkeypatch.setattr(sb, "QUEUE_DIR", tmp_path / "nope")
+    data = sb.bootstrap()
+    md = sb.format_markdown(data)
+    assert "project boundary" in md
+    assert "solocorp" in md

@@ -1,0 +1,7 @@
+{
+  "provider": "maxplus",
+  "model": "deepseek-v4.1-flash-1214",
+  "api_key_ref": "MAXPLUS_FREE_CREDITS_API_KEY",
+  "base_url": "https://api.maxplus-ai.cc/free-credits-pools/v1",
+  "updated_at": "2026-12-26T00:00:00Z"
+}

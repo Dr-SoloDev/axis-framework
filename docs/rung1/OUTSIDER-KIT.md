@@ -4,7 +4,9 @@
 > **สิ่งที่เราขอ:** ลอง 1 งาน แล้วเล่าว่าติดตรงไหน — ไม่ต้องสวย ไม่ต้องเก่ง ไม่ต้องแก้เอง
 > **เวลาที่ต้องใช้:** ~15 นาที
 > **มี 2 ทางให้เลือก** (สรุปอยู่ข้อถัดไป) · ถ้าคุณมี **AI ผู้ช่วยส่วนตัว** ส่ง [`AGENT-BRIEF.md`](AGENT-BRIEF.md) ให้มันอ่านได้เลย
-> **เวอร์ชันที่ตรวจ:** คำแนะนำในเอกสารนี้ตรวจกับ wheel `solocorp-0.1.1-py3-none-any.whl` (tag `v0.1.1-rung1` · sha256 `ed213f9fecd42fc1e06ee8f1f2a3a9152ad671793ac7bc5041775a639b30a106`) — wheel เวอร์ชันอื่นหน้าตา/พฤติกรรมอาจต่างจากเอกสาร
+> **เวอร์ชันที่ตรวจ:** คำแนะนำในเอกสารนี้ตรวจกับ wheel `solocorp-0.2.0rc1-py3-none-any.whl` (pre-release tag `v0.2.0-rc.1` · commit `c9a9e123…` · sha256 `8a30b9652e7f0d30af3807af899ef0f8006003c8c563b57e5f2f459d48172d70`) — wheel เวอร์ชันอื่นหน้าตา/พฤติกรรมอาจต่างจากเอกสาร
+>
+> **ดาวน์โหลด:** GitHub pre-release `v0.2.0-rc.1` ที่ https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.2.0-rc.1 — QA โหลด asset จาก Release จริงและตรวจแล้ว (§5.1 PASS: `sha256sum -c SHA256SUMS` exit 0 และ sha ตรงบรรทัดด้านบน) · คำสั่งดาวน์โหลด/ตรวจไฟล์อยู่ในข้อ 3 และคำสั่งติดตั้งอยู่ในข้อ 4
 
 ---
 
@@ -47,11 +49,11 @@ opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัส
 
 ### ทาง App (SoloCorp App) — ตึกของเราที่ยังไม่เสร็จ (pre-alpha)
 
-App คือแอปในเครื่องจาก wheel `solocorp-0.1.1` — เอกสารนี้พาทำทีละขั้นที่ **ข้อ 3–9** และเป็น **path เดียวที่ E1 วัด** — เกณฑ์ M1–M6 อยู่ที่ [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) §5 (ตารางข้อ 12 ด้านล่างเป็นสรุป E1–E7 แบบเดิม) — E1 ปิดได้เมื่อมนุษย์ชั้น A ผ่าน M1–M6 บน App path เท่านั้น
+App คือแอปในเครื่องจาก wheel `solocorp-0.2.0rc1` (pre-release tag `v0.2.0-rc.1`) — เอกสารนี้พาทำทีละขั้นที่ **ข้อ 3–9** และเป็น **path เดียวที่ E1 วัด** — เกณฑ์ M1–M6 อยู่ที่ [`E1-OUTSIDER-CRITERIA.md`](E1-OUTSIDER-CRITERIA.md) §5 (ตารางข้อ 12 ด้านล่างเป็นสรุป E1–E7 แบบเดิม) — E1 ปิดได้เมื่อมนุษย์ชั้น A ผ่าน M1–M6 บน App path เท่านั้น
 
 - **สถานะ: pre-alpha · ยังอยู่ระหว่างพัฒนา** — อย่าคาดหวังความครบเหมือนโปรแกรมที่ขายแล้ว
 - **ได้อะไร:** ติดตั้งเอง → เปิด Content Creator 1 คลิก → `solocorp draft` ได้ไฟล์ `.md` จริง + sha256 (ไม่ต้องใช้ key) → ใส่ key เอง → `solocorp evidence` + `verify.sh`
-- **ข้อจำกัดที่รู้อยู่:** ดู **ข้อ 10** — เช่น provider ที่ทดสอบจริงมีรายเดียว (`maxplus.ai`), `commit: unknown` ในหลักฐาน, gateway เฉพาะ `/responses` ใช้ไม่ได้, ถอนตอนแอปรันอยู่แล้ว port ค้าง (มี guard บอก PID แล้ว)
+- **ข้อจำกัดที่รู้อยู่:** ดู **ข้อ 10** — เช่น provider ที่ทดสอบจริงมีรายเดียว (`maxplus.ai`), หลักฐานใน RC ผูก commit ด้วย baked anchor (F10 · ดูตารางข้อ 10) แต่ evidence ยัง unsigned, gateway เฉพาะ `/responses` ใช้ไม่ได้, ถอนตอนแอปรันอยู่แล้ว port ค้าง (มี guard บอก PID แล้ว)
 
 ### ถ้าคุณมี AI ผู้ช่วยส่วนตัว (ChatGPT / Claude / Gemini / อื่น ๆ)
 
@@ -81,11 +83,13 @@ App คือแอปในเครื่องจาก wheel `solocorp-0.1.1
 | Python | **3.10 ขึ้นไป** (`python3 --version`) |
 | pipx | แนะนำ — หรือใช้ `venv` (ทาง B) |
 | อินเทอร์เน็ต | **ต้องมีตอนติดตั้ง** (pip ดึง dependencies จาก PyPI) |
-| ไฟล์ติดตั้ง | `solocorp-0.1.1-py3-none-any.whl` + `SHA256SUMS` |
+| ไฟล์ติดตั้ง | `solocorp-0.2.0rc1-py3-none-any.whl` + `SHA256SUMS` จาก GitHub pre-release `v0.2.0-rc.1` (https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.2.0-rc.1) |
 | API key ของโมเดล | เฉพาะขั้นที่ 7 (OpenAI-compatible) |
 | AI ผู้ช่วยส่วนตัว (ไม่บังคับ) | ใช้ช่วยอ่าน/แก้ error ได้ — ส่ง [`AGENT-BRIEF.md`](AGENT-BRIEF.md) ให้มัน |
 
 ไม่ต้องมี: Docker · GPU · บัญชี GitHub · key จากเรา
+
+> **ค่าใช้จ่าย key:** ผู้ใช้จ่ายค่าใช้ API key/provider ของท่านเองกับผู้ให้บริการของท่านโดยตรง — SoloCorp **ไม่มี billing และไม่เรียกเก็บเงินใน Rung 1** (ข้อความ “ไม่มีค่าใช้จ่ายจากเรา” ในเอกสารนี้หมายถึงฝั่ง SoloCorp เท่านั้น ไม่ใช่ค่า key ของท่าน)
 
 > ทาง OpenCode มีสิ่งที่ต้องมีต่างออกไป (OpenCode + model/key ของคุณเอง + Git) — ดู «เริ่มตรงไหนก่อน» ด้านบน
 
@@ -93,12 +97,21 @@ App คือแอปในเครื่องจาก wheel `solocorp-0.1.1
 
 ## 3. ตรวจไฟล์ก่อนติดตั้ง
 
+**ทาง A — ดาวน์โหลดด้วย `gh` (รันในโฟลเดอร์ว่างได้ ไม่ต้องอยู่ใน git repo):**
+
 ```bash
-sha256sum solocorp-0.1.1-py3-none-any.whl
-# ต้องตรงกับ SHA256SUMS ที่แนบมา
+gh release download v0.2.0-rc.1 --repo Dr-SoloDev/axis-framework
+sha256sum solocorp-0.2.0rc1-py3-none-any.whl
+# ต้องได้: 8a30b9652e7f0d30af3807af899ef0f8006003c8c563b57e5f2f459d48172d70
+sha256sum -c SHA256SUMS
+# ต้องขึ้น: solocorp-0.2.0rc1-py3-none-any.whl: OK
 ```
 
 > ถ้าไม่ตรง **หยุดทันที** — ไฟล์อาจถูกแก้ระหว่างทาง
+
+**ทาง B — ดาวน์โหลดผ่านเบราว์เซอร์ (ไม่ต้องใช้ `gh`):** เปิดหน้า pre-release https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.2.0-rc.1 แล้วดาวน์โหลดไฟล์จากลิงก์ตรงต่อไปนี้ แล้วตรวจด้วย `sha256sum -c SHA256SUMS` แบบเดียวกับทาง A:
+- wheel: https://github.com/Dr-SoloDev/axis-framework/releases/download/v0.2.0-rc.1/solocorp-0.2.0rc1-py3-none-any.whl
+- `SHA256SUMS`: https://github.com/Dr-SoloDev/axis-framework/releases/download/v0.2.0-rc.1/SHA256SUMS
 
 ---
 
@@ -111,7 +124,7 @@ sha256sum solocorp-0.1.1-py3-none-any.whl
 ### ทาง A — pipx (แนะนำ)
 
 ```bash
-pipx install ./solocorp-0.1.1-py3-none-any.whl
+pipx install ./solocorp-0.2.0rc1-py3-none-any.whl
 solocorp --help          # ต้องเห็น usage
 ```
 
@@ -119,7 +132,7 @@ solocorp --help          # ต้องเห็น usage
 
 ```bash
 python3 -m venv ~/.venvs/solocorp
-~/.venvs/solocorp/bin/pip install ./solocorp-0.1.1-py3-none-any.whl
+~/.venvs/solocorp/bin/pip install ./solocorp-0.2.0rc1-py3-none-any.whl
 ~/.venvs/solocorp/bin/solocorp --help
 ```
 
@@ -136,7 +149,7 @@ solocorp
 - `/` หน้าแรก
 - `/modules` ต้องเห็นโมดูลหลัก 3 ตัว (`solocorp`, `central-bus`, `cto`) สถานะ **enabled** พร้อมป้าย **ล็อก** · โมดูลอื่นขึ้น `disabled`
   — จำนวนรวมอาจต่างกันตามเวอร์ชันที่คุณติดตั้ง ไม่ต้องตรงกับเอกสาร
-- `/settings` (ขั้นที่ 7 ค่อยใส่ key)
+- `/settings/provider` (ขั้นที่ 7 ค่อยใส่ key)
 
 > พอร์ตไม่ว่าง → exit 2 พร้อมข้อความ · ถ้าสั่ง bind host อื่น → exit 3 (โดยดีไซน์)
 
@@ -201,7 +214,7 @@ solocorp draft \
 
 ## 7. ใส่ key ของคุณ + ลอง AI 1 turn
 
-1. เปิด `http://127.0.0.1:8766/settings`
+1. เปิด `http://127.0.0.1:8766/settings/provider`
 2. ใส่ provider / model / **API key ของคุณ** → Save
 3. กลับไปหน้าแชต พิมพ์บรีฟสั้น ๆ เช่น *"เขียนโพสต์เปิดตัวบริการของเรา"*
 4. ต้องได้คำตอบ + task ที่มีไฟล์
@@ -228,7 +241,7 @@ bash ./my-evidence/verify.sh
 - แก้ไฟล์ใน bundle 1 byte → `verify.sh` ต้อง exit **1**
 - bundle มี: `MANIFEST.md` · `task.json` · `artifact/` · `SHA256SUMS` · `usage.json` · `verify.sh`
 
-> Windows: ต้องมี **Git Bash / Git for Windows** สำหรับ `verify.sh` — ถ้าไม่มี bash ให้ติดตั้ง Git for Windows (ดู `QUICKSTART.md` §9) · คำสั่ง `solocorp evidence` เองไม่ต้องใช้ bash
+> Windows: ต้องมี **Git Bash / Git for Windows** สำหรับ `verify.sh` — ถ้าไม่มี bash ให้ติดตั้ง Git for Windows จากเว็บไซต์ทางการของ Git (git-scm.com) แล้วเปิด Git Bash ที่มากับตัวติดตั้งมารันคำสั่ง · คำสั่ง `solocorp evidence` เองไม่ต้องใช้ bash
 
 ---
 
@@ -246,7 +259,7 @@ pipx uninstall solocorp
 ## 10. AXIS ทำได้วันนี้ / ยังทำไม่ได้
 
 > **สถานะ App: pre-alpha — ยังอยู่ระหว่างพัฒนา ("ตึกของเรายังไม่เสร็จ")**
-> ตารางด้านล่างคือสิ่งที่ทดสอบแล้ว (บนเครื่องทีมเรา + CI) และข้อจำกัดที่รู้อยู่ ณ 2026-12-15
+> ตารางด้านล่างคือสิ่งที่ทดสอบแล้ว (บนเครื่องทีมเรา + CI) และข้อจำกัดที่รู้อยู่ ณ 2027-01-01 (RC `0.2.0-rc.1`)
 
 ### ✅ ทำได้
 
@@ -269,17 +282,19 @@ pipx uninstall solocorp
 | การชำระเงิน / ปลดล็อกแพ็ก | ยังไม่มี (Rung 3) |
 | รับประกันผลของโมเดล | ไม่มี — ไม่ใช่คำแนะนำทางกฎหมาย/แพทย์/การเงิน |
 
-### ⚠️ ข้อจำกัดที่รู้อยู่ของ App (จาก Owner Walkthrough 2026-12-04 — สถานะ ณ wheel `v0.1.1-rung1`)
+### ⚠️ ข้อจำกัดที่รู้อยู่ของ App (สถานะ ณ RC `0.2.0-rc.1` · 2027-01-01 — ประวัติ walkthrough เดิม 2026-12-04 สำหรับ F04/F08/F11/F12 และแถว F10 อัปเดตตามพฤติกรรม RC ที่ QA พิสูจน์แล้ว)
 
 | เรื่อง | สิ่งที่คุณอาจเจอ | สถานะ |
 |:--|:--|:--|
 | ถอนตอนแอปรันอยู่ (F04) | process ค้างถือ port `8766` → ติดตั้งใหม่แล้ว bind ไม่ได้ (exit 2) · ข้อความ error บอก PID ที่ถือ port + วิธีแก้ (`kill <pid>` หรือ `SOLOCORP_APP_PORT`) · วิธีปิดดูข้อ 9 | แก้แล้วใน wheel v0.1.1 (guard ในโค้ด) — ยังควรกด Ctrl+C ก่อนถอน |
-| หลักฐานไม่ผูก commit (F10) | evidence bundle ขึ้น `commit: unknown` (wheel ไม่มี git repo) | ยังไม่แก้ |
+| หลักฐานผูก commit (F10) | **RC `0.2.0-rc.1`:** wheel ที่ build จาก git worktree มี baked anchor ในตัว — evidence แสดง `commit_source=baked` และ `commit=c9a9e123…` โดยไม่ต้องมี `.git` บนเครื่องผู้ใช้ · กรณีไม่มีทั้ง `.git` และ baked anchor ระบบยังแสดงว่าไม่ทราบ commit (`unknown`) อย่างซื่อสัตย์ ไม่เดา commit ให้ และ evidence ยัง **unsigned** | แก้แล้วใน RC `0.2.0-rc.1` (QA พิสูจน์จาก handed-off wheel: `commit_source=baked`, commit ตรง anchor `c9a9e123…`) — **ห้ามเคลมว่า evidence เป็น signed/audited** |
 | gateway เฉพาะ `/responses` (F11) | provider ที่มีแต่ `/responses` ใช้ไม่ได้ (แอปเรียก `/chat/completions` เท่านั้น) | ยังไม่รองรับ |
 | ทดสอบ vendor เดียว (F12) | พิสูจน์กับ `maxplus.ai / deepseek-v4-flash` รายเดียว — provider อื่นยังไม่ทดสอบ | ยังไม่เพิ่ม vendor ที่ 2 |
 | ชื่อรุ่นพิมพ์อิสระ (F08) | ชื่อรุ่นไม่ตรงตารางราคา → ต้นทุนขึ้น `unknown` (พฤติกรรมถูก — ไม่เดาราคา) | ยังไม่แก้ |
+| Departments bridge หมดอายุ | bridge `departments` มีวันหมดอายุ **2027-01-31** — การขยายอายุ/ปลดออกยังรอ CEO เคาะ (W-4) และ AXIS จะประกาศการตัดสินดังกล่าวให้ทราบ**ก่อน**วันหมดอายุ ส่วนผลจะออกมาเป็นขยายอายุ ปลดออก หรือ disable หลังหมดอายุจะต้องรอประกาศนั้น | ยังไม่ตัดสิน — อย่าพึ่ง bridge นี้เป็นเงื่อนไขงานหลัก |
 
 > **แก้แล้วใน wheel v0.1.1 (2026-12-20):** F01–F03, F05 (merged 2026-12-04 หลัง tag เดิม) · F06 ชื่อไฟล์ไทย (`ครั้ง` เก็บอักษรไทยได้) · F07 provider preset (OpenAI / OpenRouter / MAXPLUS — provider อื่นยังพิมพ์ `base_url` เอง) · F04 orphan-port guard · F09 test residue
+> **F10 ใน RC `0.2.0-rc.1`:** เปลี่ยนจากพฤติกรรม wheel เก่า (ไม่มี git repo บนเครื่องผู้ใช้แล้วอ้าง commit ไม่ได้) เป็น baked anchor ตามแถว F10 ด้านบน — เฉพาะกรณีที่ขาดทั้ง `.git` และ baked anchor เท่านั้นที่จะยังแสดง `unknown` และ evidence ทุกกรณียัง unsigned ห้ามเคลม signed/audited
 > รายละเอียดเต็ม: [`FINDINGS-2026-12-04.md`](FINDINGS-2026-12-04.md)
 > ภาพรวม: App ผ่านการทดสอบกับ Owner 1 รอบ (12 checkpoints) + vendor จริง 1 ราย — ยังไม่มีคนนอกทดสอบ (E1 ยังไม่ปิด)
 
@@ -323,11 +338,11 @@ pipx uninstall solocorp
 
 1. **ไม่ขอ seed phrase / private key** — AXIS เป็นโปรแกรม ไม่ใช่กระเป๋าเงิน
 2. **ไม่รับเงิน** ใน Rung 1
-3. **ไม่เก็บข้อมูลของคุณ** — ไม่มีเซิร์ฟเวอร์ให้เก็บ
+3. **แอปไม่ส่งข้อมูลขึ้นเซิร์ฟเวอร์ของเราโดยอัตโนมัติ** — แต่ฟอร์ม/ไฟล์/**หลักฐานที่คุณเลือกส่งกลับให้ทีมโดยสมัครใจ** จะถูกทีมเก็บตามข้อความยินยอมในชุดทดสอบนี้ (ตามวัตถุประสงค์ รายการข้อมูล ระยะเก็บ และวิธีถอนความยินยอมที่ได้แจ้งและได้รับความยินยอมจากคุณ) · การรับสมัคร/คัดกรองผู้ทดสอบอาจทำผ่านแบบฟอร์ม Google Forms ซึ่งคำตอบถูกเก็บในบัญชี Google ของ AXIS โดย Google LLC เป็นผู้ให้บริการประมวลผลแทน และข้อมูลอาจถูกเก็บ/ประมวลผลนอกประเทศไทยตามเงื่อนไขของ Google · ระยะเก็บไม่เกิน 90 วัน · ถอนตัว/ลบได้ที่ axis.ai32@gmail.com หัวเรื่อง [PRIVACY] โดยทีมจะลบหรือทำให้ไม่สามารถระบุตัวตนได้ภายใน 30 วันนับจากได้รับคำขอ · เรา**ไม่ขอ** API key, รหัสผ่าน, seed phrase/private key ของคุณ และคุณต้องไม่ส่งสิ่งเหล่านี้มาในฟอร์ม แชท หรือภาพหน้าจอ (คงคำเตือนข้อ 1 ไว้เต็ม — ดูข้อ 1 ด้านบน)
 4. **ไม่บอกว่า "เสร็จ" ถ้าไม่มีไฟล์** — task จะ `failed` ไม่ใช่ `completed`
 5. **ไม่ใช้คำว่า audited / bank / insured**
 
 ---
 
-*CEO · 2026-12-04 · ปรับปรุง 2026-12-20: ทดสอบจาก wheel `solocorp-0.1.1` (sha256 `ed213f9f…`) บน venv สะอาด — App-path smoke: ติดตั้ง · `solocorp --help` · `/modules` (ล็อก 3 ตัวหลัก + disabled) · `solocorp draft` (ไม่ใช้ key) → ไฟล์ + sha256 · exit 1 + ข้อความ disabled · `solocorp evidence` + `verify.sh` exit 0 · tamper exit 1*
 *ปรับปรุง 2026-12-15 (Owner direction): เพิ่ม «เริ่มตรงไหนก่อน — 2 ทาง» · เอกสารคู่ `AGENT-BRIEF.md` · ข้อจำกัด App pre-alpha — ทาง OpenCode ยังไม่ได้ทดสอบบนเครื่องนอก*
+*ปรับปรุง 2027-01-01 (R4 · Product Head): sync ขั้นดาวน์โหลด/ติดตั้งเป็น pre-release `v0.2.0-rc.1` (wheel `solocorp-0.2.0rc1-py3-none-any.whl` · sha256 `8a30b965…48172d70` ตาม `SHA256SUMS` บน Release · QA §5.1 PASS บน asset จริง) — แก้เอกสารนอก wheel เท่านั้น sha ของ wheel ไม่เปลี่ยน · ข้อความรอเผยแพร่เดิมถูกลบเพราะไม่จริงแล้ว ข้อจำกัดที่เหลือ (unsigned, vendor เดียว, `/responses`, BYO key, departments expiry 2027-01-31, pre-alpha) คงไว้ตามตารางข้อ 10 · แก้รอบ QA Kit R4 Recheck (K-1..K-5) แล้ว รอ QA recheck รอบสุดท้าย · เติมช่องทาง Google Forms ใน §13 ตาม Legal §10 (C4)*

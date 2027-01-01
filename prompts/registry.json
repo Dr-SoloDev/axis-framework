@@ -1,0 +1,18 @@
+{
+  "$schema_note": "Prompt version registry — source of truth is sha256 per version. Activate = switch active here AND point opencode.jsonc system {file:} at the same path. Verify: python scripts/prompt-admin.py verify",
+  "prompts": {
+    "ceo": {
+      "active": "v1",
+      "versions": {
+        "v1": {
+          "path": "profiles/ceo/SOUL-COMPACT.md",
+          "sha256": "72718abe403951709991d9fe35a5ea2256365e3eba07d81cf6a89862d1fdb894",
+          "status": "stable",
+          "created_at": "2026-12-26",
+          "note": "Compact production prompt (Task #2). Original long SOUL.md remains at profiles/01-ceo/SOUL.md (not registered)."
+        }
+      }
+    }
+  },
+  "experiments": []
+}

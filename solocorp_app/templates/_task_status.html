@@ -1,0 +1,15 @@
+{# Map raw task status -> badge (success/info/warning/danger/neutral) #}
+{# Variable: raw_status (e.g. completed, pending, running, failed) #}
+{% set raw = (raw_status or "unknown")|string|lower %}
+{% if raw in ["completed", "succeeded", "success", "ok", "done"] %}
+  {% set badge_status = "success" %}
+{% elif raw in ["failed", "error", "cancelled", "canceled"] %}
+  {% set badge_status = "danger" %}
+{% elif raw in ["running", "in_progress", "in-progress", "processing"] %}
+  {% set badge_status = "info" %}
+{% elif raw in ["pending", "queued", "waiting"] %}
+  {% set badge_status = "warning" %}
+{% else %}
+  {% set badge_status = "neutral" %}
+{% endif %}
+{% with status=badge_status, status_text=raw_status|default(raw) %}{% include "_status_badge.html" %}{% endwith %}

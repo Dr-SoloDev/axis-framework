@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Auth Tokens{% endblock %}
+{% block content %}
+<div class="auth-tokens-page" data-testid="auth-tokens">
+  <h1>Auth Token Management</h1>
+  <p class="muted">Manage authentication tokens for SoloCorp remote access.</p>
+
+  <!-- Generate token -->
+  <section class="card">
+    <h2 class="card-title">Generate Token</h2>
+    <div class="form-row">
+      <label>Type:
+        <select id="tokenType" class="input">
+          <option value="pairing">Pairing</option>
+          <option value="session">Session</option>
+          <option value="device">Device</option>
+        </select>
+      </label>
+      <label>Device ID (optional):
+        <input type="text" id="deviceId" class="input" placeholder="device-xxx" />
+      </label>
+      <button class="btn btn--primary" id="generateBtn" data-testid="generate-btn">Generate</button>
+    </div>
+    <div id="generateResult" class="result-box" style="display:none;"></div>
+  </section>
+
+  <!-- Verify token -->
+  <section class="card">
+    <h2 class="card-title">Verify Token</h2>
+    <div class="form-row">
+      <input type="text" id="verifyToken" class="input" placeholder="Paste token to verify" style="flex:1;" />
+      <button class="btn btn--primary" id="verifyBtn" data-testid="verify-btn">Verify</button>
+    </div>
+    <div id="verifyResult" class="result-box" style="display:none;"></div>
+  </section>
+
+  <!-- Token list -->
+  <section class="card">
+    <h2 class="card-title">Active Tokens</h2>
+    <div class="form-row">
+      <label>Filter by Device:
+        <input type="text" id="filterDevice" class="input" placeholder="device-xxx or leave empty" />
+      </label>
+      <button class="btn btn--secondary" id="refreshBtn" data-testid="refresh-btn">Refresh</button>
+      <button class="btn btn--danger" id="revokeAllBtn" data-testid="revoke-all-btn">Revoke All for Device</button>
+    </div>
+    <div id="tokenList" data-testid="token-list">
+      <p class="loading">Loading tokens...</p>
+    </div>
+  </section>
+</div>
+
+<style>
+.auth-tokens-page { padding: 1rem; max-width: 1000px; margin: 0 auto; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.card-title { margin-top: 0; }
+.form-row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.input { padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; }
+.btn { padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; }
+.btn--primary { background: var(--accent); color: white; }
+.btn--secondary { background: var(--muted); color: white; }
+.btn--danger { background: var(--bad); color: white; }
+.result-box { padding: 1rem; border-radius: 4px; margin-top: 1rem; background: var(--bg-soft); border: 1px solid var(--line); }
+.token-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--line); }
+.token-item:hover { background: var(--hover); }
+.token-meta { font-size: 0.85rem; color: var(--muted); }
+.badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+.badge--active { background: var(--ok); color: white; }
+.badge--revoked { background: var(--bad); color: white; }
+.mono { font-family: monospace; }
+</style>
+
+<script>
+const API = '';
+
+// --- Generate ---
+document.getElementById('generateBtn').addEventListener('click', async () => {
+  const type = document.getElementById('tokenType').value;
+  const deviceId = document.getElementById('deviceId').value.trim();
+  const body = { type };
+  if (deviceId) body.device_id = deviceId;
+  const res = await fetch(API + '/api/auth/token/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  const box = document.getElementById('generateResult');
+  box.style.display = 'block';
+  if (res.ok) {
+    box.innerHTML = `<strong>Token generated!</strong><br>
+      <span class="mono">${data.token || data.token_id || JSON.stringify(data)}</span><br>
+      <span class="token-meta">Type: ${data.type || type} | Expires: ${data.expires_at || 'N/A'}</span>`;
+  } else {
+    box.innerHTML = `<span style="color:red;">Error: ${data.detail || JSON.stringify(data)}</span>`;
+  }
+  loadTokens();
+});
+
+// --- Verify ---
+document.getElementById('verifyBtn').addEventListener('click', async () => {
+  const token = document.getElementById('verifyToken').value.trim();
+  if (!token) { alert('Enter a token'); return; }
+  const res = await fetch(API + '/api/auth/token/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  });
+  const data = await res.json();
+  const box = document.getElementById('verifyResult');
+  box.style.display = 'block';
+  if (data.valid) {
+    box.innerHTML = `<span style="color:green;">✅ Valid</span> — Type: ${data.type}, Token ID: ${data.token_id}`;
+  } else {
+    box.innerHTML = `<span style="color:red;">❌ Invalid: ${data.reason || 'unknown'}</span>`;
+  }
+});
+
+// --- Load tokens ---
+async function loadTokens() {
+  const filterDevice = document.getElementById('filterDevice').value.trim();
+  let url = API + '/api/auth/tokens';
+  if (filterDevice) url += '?device_id=' + encodeURIComponent(filterDevice);
+  const res = await fetch(url);
+  const data = await res.json();
+  const container = document.getElementById('tokenList');
+  if (!data.tokens || data.tokens.length === 0) {
+    container.innerHTML = '<p>No tokens found.</p>';
+    return;
+  }
+  container.innerHTML = data.tokens.map(t => `
+    <div class="token-item">
+      <div>
+        <strong>${t.type}</strong> <span class="badge ${t.active ? 'badge--active' : 'badge--revoked'}">${t.active ? 'active' : 'revoked'}</span>
+        <div class="token-meta">ID: ${t.token_id} | Created: ${t.created_at} | Expires: ${t.expires_at}</div>
+        ${t.device_id ? `<div class="token-meta">Device: ${t.device_id}</div>` : ''}
+      </div>
+      <div>
+        ${t.active ? `<button class="btn btn--danger" onclick="revokeToken('${t.token_id}')">Revoke</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// --- Revoke single ---
+async function revokeToken(tokenId) {
+  if (!confirm('Revoke this token?')) return;
+  const res = await fetch(API + '/api/auth/token/revoke', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token_id: tokenId }),
+  });
+  if (res.ok) loadTokens();
+}
+
+// --- Revoke all for device ---
+document.getElementById('revokeAllBtn').addEventListener('click', async () => {
+  const deviceId = document.getElementById('filterDevice').value.trim();
+  if (!deviceId) { alert('Enter a device ID'); return; }
+  if (!confirm('Revoke ALL tokens for device ' + deviceId + '?')) return;
+  const res = await fetch(API + '/api/auth/token/revoke-all', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ device_id: deviceId }),
+  });
+  const data = await res.json();
+  alert('Revoked ' + (data.revoked_count || 0) + ' tokens');
+  loadTokens();
+});
+
+document.getElementById('refreshBtn').addEventListener('click', loadTokens);
+loadTokens();
+</script>
+{% endblock %}

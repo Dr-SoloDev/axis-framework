@@ -7,6 +7,7 @@ missing or invalid file is `missing_data` / `invalid_data`, never a guess.
 |:--|:--:|:--|
 | `pipeline.json` | ✅ git | deals: id, account, stage, amount, owner, next step, email_status, updated_at |
 | `signals.json` | ✅ git | the signal catalog the Owner/CMO confirms (+ observations) |
+| `reply_intents.json` | ✅ git | single shared reply-intent enum (Outreach triage + `sales_reply_triage`; read-only to Outreach) |
 | `suppressions.json` | ✅ git, optional | do-not-contact emails/domains the pre-send gate must block |
 | `targets.json` | ✅ git | monthly target (0 until the Owner sets it) |
 | `activities.jsonl` | ❌ gitignored | append-only activity log |
@@ -66,6 +67,28 @@ stay valid.
 `sales_pre_send_check` blocks when the deal's `email` (pipeline.json) matches an
 address, or its domain matches (or is a subdomain of) a listed domain.
 No file = nothing to match (the check says so, it does not pretend to have checked).
+
+## reply_intents.json (single enum home — OQ-6)
+
+Tracked, Sales-owned, read-only for Outreach triage. Content v1.0:
+
+```json
+{
+  "version": "1.0",
+  "intents": [
+    "unsubscribe", "objection", "pricing_question", "interested",
+    "info_request", "not_now", "wrong_person", "out_of_office",
+    "other", "empty"
+  ]
+}
+```
+
+Outreach loads this file at runtime and never keeps a fallback enum copy;
+missing/invalid file refuses triage (`missing_data` / `invalid_data`). Every
+classification written must exist in this list. **Enablement prerequisite:**
+`sales-new`'s `sales_reply_triage` must read this same file before Outreach
+Phase 2 send/receive is enabled (Owner/CTO follow-up) — never create a second
+reply-enum list.
 
 ## sales_pre_send_check
 

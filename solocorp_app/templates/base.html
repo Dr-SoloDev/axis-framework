@@ -2,14 +2,31 @@
 <html lang="{{ locale }}" data-theme="light">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="black" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="white" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="AXIS" />
     <script src="/static/theme.js"></script>
     <title>{% block title %}AXIS{% endblock %} — AXIS</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
-    <link rel="stylesheet" href="/static/app.css" />
-    <link rel="stylesheet" href="/static/home.css" />
-    <link rel="stylesheet" href="/static/mobile.css" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/static/manifest.webmanifest" />
+    <!-- Font preload -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" as="style" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <!-- Design system -->
+    <link rel="stylesheet" href="/static/opencode.css?v=1" />
+    <link rel="stylesheet" href="/static/app.css?v=1" />
+    <link rel="stylesheet" href="/static/home.css?v=1" />
+    <link rel="stylesheet" href="/static/mobile.css?v=1" />
+    <link rel="stylesheet" href="/static/onboarding.css?v=1" />
   </head>
   <body>
     {% include "_icons.html" %}
@@ -18,7 +35,7 @@
     <div class="app{% if not panel_open %} rp-closed{% endif %}" id="app">
       {% include "_sidebar.html" %}
 
-      <div class="resizer resizer-left" id="resizeSidebar" role="separator" aria-orientation="vertical" tabindex="0" title="{{ strings.resize_sidebar }}"></div>
+      <div class="resizer resizer-left" id="resizeSidebar" role="separator" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="420" aria-valuenow="280" tabindex="0" title="{{ strings.resize_sidebar }}"></div>
 
       <main class="main" id="mainContent">
         {% set mobile_header_panel = panel_enabled %}
@@ -53,7 +70,7 @@
       </main>
 
       {% if panel_enabled %}
-      <div class="resizer resizer-right" id="resizePanel" role="separator" aria-orientation="vertical" tabindex="0" title="{{ strings.resize_panel }}"></div>
+      <div class="resizer resizer-right" id="resizePanel" role="separator" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="640" aria-valuenow="380" tabindex="0" title="{{ strings.resize_panel }}"></div>
       <aside class="rightpanel" id="rightpanel" aria-label="{{ strings.panel_aria }}">
         {% block panel %}{% endblock %}
       </aside>
@@ -61,7 +78,12 @@
     </div>
 
     {% include "_mobile_tabs.html" %}
+    <script src="/static/sw-register.js" defer></script>
     <script src="/static/app.js" defer></script>
+    <script src="/static/onboarding.js" defer></script>
+    <script src="/static/a11y.js" defer></script>
+    <!-- B5: visualViewport handling for soft keyboard / composer overlap -->
+    <script src="/static/mobile-viewport.js" defer></script>
     {% block scripts %}{% endblock %}
   </body>
 </html>

@@ -1,0 +1,13 @@
+{# Reusable empty state component #}
+{# Usage: {% include "_empty_state.html" with context %} #}
+{# Variables: empty_icon, empty_title, empty_desc, empty_cta_text, empty_cta_href #}
+<div class="empty-state">
+  <div class="icon">{{ empty_icon|default("📭") }}</div>
+  <div class="title">{{ empty_title|default("ยังไม่มีข้อมูล") }}</div>
+  <div class="description">{{ empty_desc|default("เริ่มต้นด้วยการพิมพ์สิ่งที่อยากให้ AXIS ทำครับ") }}</div>
+  {% if empty_cta_text %}
+  <div class="cta">
+    <a href="{{ empty_cta_href|default('/') }}" class="btn btn-primary">{{ empty_cta_text }}</a>
+  </div>
+  {% endif %}
+</div>

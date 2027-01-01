@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}Files{% endblock %}
+{% block content %}
+<div class="files-page" data-testid="files">
+  <h1>File Bridge</h1>
+
+  <!-- Upload zone -->
+  <section class="upload-section">
+    <h2>Upload Files</h2>
+    <div class="dropzone" id="dropzone" data-testid="dropzone">
+      <p>Drag & drop files here or click to select</p>
+      <input type="file" id="fileInput" multiple />
+    </div>
+    <div class="progress-bar" id="progressBar" style="display:none;">
+      <div class="progress-fill" id="progressFill"></div>
+      <span id="progressText">0%</span>
+    </div>
+    <button id="uploadBtn" class="btn btn-primary" data-testid="upload-btn">Upload</button>
+  </section>
+
+  <!-- File list -->
+  <section class="file-list-section">
+    <h2>Uploaded Files</h2>
+    <div id="fileList" data-testid="file-list">
+      <p class="loading">Loading files...</p>
+    </div>
+  </section>
+
+  <!-- PC file browser -->
+  <section class="pc-browse-section">
+    <h2>Files on PC</h2>
+    <div id="pcFileList" data-testid="pc-file-list">
+      <p class="loading">Loading...</p>
+    </div>
+    <button id="refreshPcBtn" class="btn btn-secondary">Refresh</button>
+  </section>
+
+  <!-- Transfer history -->
+  <section class="transfer-section">
+    <h2>Transfer History</h2>
+    <div id="transferList" data-testid="transfer-list">
+      <p class="loading">Loading...</p>
+    </div>
+  </section>
+
+  <!-- Preview modal -->
+  <div id="previewModal" class="modal" style="display:none;" data-testid="preview-modal">
+    <div class="modal-content">
+      <span class="close" id="closePreview">&times;</span>
+      <h3 id="previewTitle"></h3>
+      <div id="previewContent"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.files-page { padding: 1rem; max-width: 1200px; margin: 0 auto; }
+.upload-section, .file-list-section, .pc-browse-section, .transfer-section { margin-bottom: 2rem; }
+.dropzone { border: 2px dashed var(--line); padding: 2rem; text-align: center; cursor: pointer; border-radius: 8px; }
+.dropzone.dragover { border-color: var(--accent); background: var(--bg-soft); }
+.progress-bar { width: 100%; height: 20px; background: var(--line); border-radius: 4px; margin: 1rem 0; position: relative; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.3s; }
+.progress-text { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 20px; }
+.file-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; border-bottom: 1px solid var(--line); }
+.file-item:hover { background: var(--hover); }
+.btn { padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-secondary { background: var(--muted); color: white; }
+.btn-danger { background: var(--bad); color: white; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; }
+.modal-content { background: white; padding: 2rem; border-radius: 8px; max-width: 80%; max-height: 80%; overflow: auto; }
+.close { float: right; cursor: pointer; font-size: 1.5rem; }
+</style>
+
+<script>
+// File Bridge Frontend
+const API_BASE = '';
+
+// --- Upload with progress ---
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const uploadBtn = document.getElementById('uploadBtn');
+const progressBar = document.getElementById('progressBar');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+});
+
+fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+let selectedFiles = [];
+function handleFiles(files) {
+  selectedFiles = Array.from(files);
+  dropzone.querySelector('p').textContent = `${selectedFiles.length} file(s) selected`;
+}
+
+uploadBtn.addEventListener('click', async () => {
+  if (selectedFiles.length === 0) { alert('No files selected'); return; }
+  progressBar.style.display = 'block';
+  for (let i = 0; i < selectedFiles.length; i++) {
+    const file = selectedFiles[i];
+    const formData = new FormData();
+    formData.append('file', file);
+    const xhr = new XMLHttpRequest();
+    xhr.upload.addEventListener('progress', (e) => {
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        progressFill.style.width = pct + '%';
+        progressText.textContent = pct + '% - ' + file.name;
+      }
+    });
+    xhr.open('POST', API_BASE + '/api/files/upload');
+    xhr.onload = () => {
+      if (xhr.status === 200) {
+        console.log('Uploaded:', file.name, JSON.parse(xhr.responseText));
+      } else {
+        console.error('Upload failed:', file.name, xhr.responseText);
+      }
+    };
+    xhr.send(formData);
+  }
+  setTimeout(() => { loadFileList(); selectedFiles = []; dropzone.querySelector('p').textContent = 'Drag & drop files here or click to select'; }, 2000);
+});
+
+// --- Load file list ---
+async function loadFileList() {
+  try {
+    const res = await fetch(API_BASE + '/api/files');
+    const data = await res.json();
+    const container = document.getElementById('fileList');
+    if (!data.files || data.files.length === 0) {
+      container.innerHTML = '<p>No files uploaded yet.</p>';
+      return;
+    }
+    container.innerHTML = data.files.map(f => `
+      <div class="file-item">
+        <span>${f.name} (${formatSize(f.size)})</span>
+        <div>
+          <button class="btn btn-secondary" onclick="previewFile('${f.file_id}', '${f.mime_type || ''}')">Preview</button>
+          <a href="/api/files/${f.file_id}" class="btn btn-primary" download>Download</a>
+          <button class="btn btn-danger" onclick="deleteFile('${f.file_id}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    console.error('Failed to load files:', e);
+  }
+}
+
+// --- PC file browser ---
+async function loadPcFiles(dir = '') {
+  try {
+    const url = API_BASE + '/api/files/pc/browse' + (dir ? '?dir=' + encodeURIComponent(dir) : '');
+    const res = await fetch(url);
+    const data = await res.json();
+    const container = document.getElementById('pcFileList');
+    if (!data.entries || data.entries.length === 0) {
+      container.innerHTML = '<p>No files found.</p>';
+      return;
+    }
+    container.innerHTML = data.entries.map(e => `
+      <div class="file-item">
+        <span>${e.is_file ? '📄' : '📁'} ${e.name} ${e.is_file ? '(' + formatSize(e.size) + ')' : ''}</span>
+        <div>
+          ${e.is_file ? `<a href="/api/files/pc/request?path=${encodeURIComponent(e.path)}" class="btn btn-primary" download>Download</a>` : `<button class="btn btn-secondary" onclick="loadPcFiles('${e.path}')">Open</button>`}
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    console.error('Failed to load PC files:', e);
+  }
+}
+
+// --- Transfer history ---
+async function loadTransfers() {
+  try {
+    const res = await fetch(API_BASE + '/api/files/transfers');
+    const data = await res.json();
+    const container = document.getElementById('transferList');
+    if (!data.transfers || data.transfers.length === 0) {
+      container.innerHTML = '<p>No transfers yet.</p>';
+      return;
+    }
+    container.innerHTML = data.transfers.map(t => `
+      <div class="file-item">
+        <span>${t.direction === 'upload' ? '⬆️' : '⬇️'} ${t.filename} - ${t.status}</span>
+        <span class="text-muted">${t.created_at}</span>
+      </div>
+    `).join('');
+  } catch (e) {
+    console.error('Failed to load transfers:', e);
+  }
+}
+
+// --- Preview ---
+async function previewFile(fileId, mimeType) {
+  const modal = document.getElementById('previewModal');
+  const title = document.getElementById('previewTitle');
+  const content = document.getElementById('previewContent');
+  title.textContent = 'Preview';
+  if (mimeType && mimeType.startsWith('image/')) {
+    content.innerHTML = `<img src="/api/files/${fileId}" style="max-width:100%;max-height:400px;" />`;
+  } else if (mimeType && mimeType.startsWith('text/')) {
+    const res = await fetch('/api/files/' + fileId);
+    const text = await res.text();
+    content.innerHTML = `<pre style="white-space:pre-wrap;max-height:400px;overflow:auto;">${escapeHtml(text.substring(0, 5000))}</pre>`;
+  } else {
+    content.innerHTML = '<p>Preview not available for this file type.</p>';
+  }
+  modal.style.display = 'flex';
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+document.getElementById('closePreview').addEventListener('click', () => {
+  document.getElementById('previewModal').style.display = 'none';
+});
+
+// --- Delete ---
+async function deleteFile(fileId) {
+  if (!confirm('Delete this file?')) return;
+  const res = await fetch('/api/files/' + fileId, { method: 'DELETE' });
+  if (res.ok) loadFileList();
+}
+
+// --- Helpers ---
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+// --- Init ---
+document.getElementById('refreshPcBtn').addEventListener('click', () => loadPcFiles());
+loadFileList();
+loadPcFiles();
+loadTransfers();
+</script>
+{% endblock %}

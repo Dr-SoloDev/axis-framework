@@ -1,0 +1,48 @@
+[PASS] A1 department info advertises all 9 tools and its phase: tools=9 head=คิว (Q) phase=2B — Apply (workers only)
+[PASS] A2 missing data sources are unavailable; shipped policy assets stay readable: unavailable=['app_usage', 'provider_config', 'quota', 'token_ledger'] available=['model_prices', 'model_routing']
+[PASS] R1 a known kind returns the policy route without applying it: primary=prov/alpha applied=False
+[PASS] R2 an unknown kind is refused, not guessed: status=unknown supported=['coding', 'reasoning']
+[PASS] R3 a mixed brief follows the documented keyword priority: task_kind=coding
+[PASS] R4 an empty request returns unknown with an empty kind: status=unknown kind=''
+[PASS] R5 a corrupt routing policy is invalid_data: error=invalid_data
+[PASS] R6 a null primary is invalid policy, not a guess: error=invalid_data
+[PASS] Q1 cross-source usage is deduped only when provable: today={'cost_complete': True, 'requests': 2, 'tokens': 165, 'total_cost_usd': 0.75, 'unknown_cost_entries': 0} dupes=1
+[PASS] Q2 unprovable overlap returns null, never a wrong sum: risk=True today=None
+[PASS] Q3 a single source is summed without fake dedupe: today={'cost_complete': True, 'requests': 2, 'tokens': 165, 'total_cost_usd': 0.75, 'unknown_cost_entries': 0} reason=single source in window: token-ledger
+[PASS] Q4 a bad JSONL line is counted, not fatal: status=ok bad=1
+[PASS] Q5 a model filter normalises the provider prefix: requests=1 tokens=150
+[PASS] Q6 an expired quota lock is not reported as locked: locked=False
+[PASS] Q7 unset limits are null, never invented: limits=None source=unset
+[PASS] Q8 no usage source at all is missing_data: error=missing_data
+[PASS] Q9 an entry without cost keeps the total honest: cost=0.75 complete=False
+[PASS] Q10 a negative cost is treated as unknown, not subtracted: cost=0.75 unknown=1
+[PASS] U1 days below one is clamped to one: days=1
+[PASS] U2 days above a year is clamped to 366: days=366
+[PASS] U3 audit reports per-source and deduped totals together: combined=2 dupes=1
+[PASS] P1 a missing provider config is unconfigured: status=unconfigured
+[PASS] P2 a corrupt provider config is invalid_data: error=invalid_data
+[PASS] P3 a credential can come from the 0600 file instead of env: status=configured source=file
+[PASS] P4 a probe without base_url is skipped, not called: probe=skipped network=False
+[PASS] P5 an explicit probe really calls the provider and reports it: network=True status=200 path=/models
+[PASS] P6 a probe HTTP error is surfaced with its status: ok=False http=401 network=True
+[PASS] P7 a probe connection failure is reported, not raised: ok=False error=URLError: <urlopen error [Errno 111] Con
+[PASS] O1 apply refuses without a 429/402 quota lock: no_lock=LOCK_REQUIRED forced=FORCE_REASON_REQUIRED
+[PASS] O2 apply refuses an unknown kind and an out-of-range TTL: kind=UNKNOWN_TASK_KIND ttl181=INVALID_TTL ttl0=INVALID_TTL ttl-5=INVALID_TTL
+[PASS] O3 apply refuses a model that is not in the routing policy: error=MODEL_NOT_IN_CONFIG
+[PASS] O3b a forced apply bypasses the lock and is audited as forced: applied=True forced=True log_forced=True
+[PASS] O4 apply switches to the fallback, never the locked model: model=prov/beta mode=0o600 ttl=299
+[PASS] O5 an active override cannot be replaced: error=OVERRIDE_ACTIVE
+[PASS] O6 revert restores the previous chain, then removes it: restored=prov/old active=False
+[PASS] O7 more than 3 applies in an hour is refused: error=THRASH_GUARD
+[PASS] O8 a corrupt override file is ignored; revert without one refuses: active=False revert=NO_OVERRIDE
+[PASS] O9 every switch decision is audited with the actor: entries=19 actions=['apply', 'refuse', 'revert']
+[PASS] B1 a dry run publishes nothing but shows the payload: key=ai.health.snapshot requests=0
+[PASS] B2 an out-of-range publish TTL is refused: low=INVALID_TTL high=INVALID_TTL
+[PASS] B3 a dead bus is an error, never a false success: status=error error=bus_unavailable
+[PASS] B4 a real bus receives the documented fact envelope: status=ok version=7 path=/v1/facts
+[PASS] B5 an HTTP refusal is surfaced with its status: status=error http=422
+[PASS] B6 the real busd accepts the fact and refuses a bad key: status=ok version=1 stored=ai.health.snapshot refused=401
+[PASS] X1 the provider config, credential, routing policy and opencode.jsonc were never modified: provider=3b35f3d0 routing=d2e957c9 credentials=a5fb3865 opencode_jsonc=cb9eb8ce
+[PASS] X2 no override or temp file is left behind: leftovers=[]
+
+result: PASS

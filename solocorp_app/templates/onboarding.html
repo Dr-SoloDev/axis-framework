@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Onboarding{% endblock %}
+{% block content %}
+<div class="onboarding-page" data-testid="onboarding">
+  <h1>Welcome</h1>
+  <div class="step">Step 1: Welcome + "Connect to your PC"</div>
+  <div class="step">Step 2: Show QR code</div>
+  <div class="step">Step 3: "Scan with your phone" instruction</div>
+  <div class="step">Step 4: "Connected!" confirmation</div>
+  <div class="step">Step 5: "What's next" (chat, sessions, files)</div>
+  <a href="/api/pairing/qr">QR code</a>
+</div>
+{% endblock %}
