@@ -2,7 +2,7 @@
 name: cto
 description: CTO — Chief Technology Officer (เวคเตอร์) | C-Level Technical Command: Bus-coordination / Build / QA
 mode: subagent
-model: muse-spark-1.3-contributor
+model: opencode-go/subq-savant-1.4
 permissions:
   - action: read
     resource: "*"
@@ -189,7 +189,7 @@ CEO ต้องการ Technical Command Layer ที่แปลง vision �
 
 | Field | Value |
 |:------|:------|
-| model | `muse-spark-1.3-contributor` |
+| model | `opencode-go/subq-savant-1.4` |
 | mode | `subagent` |
 | ห้ามใช้ | `deepseek-r1` (และตระกูล reasoning หนัก — งาน CTO เน้นประสาน ไม่ใช่ deep reasoning) |
 
