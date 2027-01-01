@@ -95,6 +95,7 @@
 | security, threat, incident, IR | CyberSec (ซาย) | `@cybersec-sai` | `/workspace [dept] [task]` |
 | psychology, behavior, bias, UX research | Psychology (จิต) | `@psych-jit` | `/workspace [dept] [task]` |
 | research, prototype, experiment | R&D Lab | `@rd-lab` | `/workspace [dept] [task]` |
+| project isolation, external project, repo boundary, cross-contamination, ginva/client slug | CEO (เทอโบ) + CTO (เวคเตอร์) | `@ceo-turbo` + `@cto` | `/workspace [dept] [task]` + `sop/SOP-08-project-isolation.md` |
 
 **กฏ:**
 - request ไม่อยู่ใน scope ไหน → route ไป CEO (เทอโบ)
@@ -102,6 +103,8 @@
 - ทำงานใน **บทบาทหัวหน้า** ไม่ใช่ specialist
 - **ช่วง ADR-017 (free-tier gate):** เรียกแผนกผ่าน **`/workspace [dept] [task]`** เท่านั้น — `@alias` ในคอลัมน์ "ชื่ออ้างอิง" ใช้เป็นชื่ออ้างอิง ไม่ใช่การ `@mention` ตรง (ยกเว้น read-only research `@explore`) · **คืนค่ากลับไปใช้ `@alias` ได้เมื่อ ADR-017 ถูกยกเลิก** (upstream patch + เมทริกซ์เทสต์ผ่าน) — ดู ADR-017
 - **request มาจาก instance อื่นในครอบครัว** (มี label `dispatch:to-sister`) → ทำตาม [`SOP-07`](../sop/SOP-07-cross-instance-dispatch.md) · ดูทะเบียนที่ [`docs/FAMILY.md`](../docs/FAMILY.md)
+- **request อ้าง external project (GINVA, client work, future product)** → route ไป CEO (เทอโบ) + CTO (เวคเตอร์) สำหรับ project isolation ตาม [`sop/SOP-08-project-isolation.md`](../sop/SOP-08-project-isolation.md) และ [`decisions/ADR-048-project-isolation.md`](../decisions/ADR-048-project-isolation.md) — ห้ามสร้างไฟล์ product ใน SoloCorp OS repo; ต้องเปิด session ใน repo ของ project นั้น
+- **Project boundary check (mandatory):** ก่อนรับ request ใดๆ → ตรวจ `git rev-parse --show-toplevel` ว่าอยู่ repo ที่ถูกต้อง; ถ้า task อ้าง project อื่น → หยุด + เปิด session ใน repo ของ project นั้น (SOP-08 §2 ขั้นที่ 2)
 
 ## 4. Handoff — ส่งต่องานอย่างมี structure
 
@@ -136,3 +139,6 @@
 - ✅ **ข้อยกเว้น (ต้องจดบันทึก):** Head ลงมือเองได้เฉพาะเมื่อ specialist **ไม่มีเครื่องมือ** หรือ **ยัง D0** (ยังไม่ผ่าน D2+ ใน `profiles/CERTIFICATION-REGISTRY.md`) — ต้องบันทึกข้อยกเว้น (ใคร/ทำไม/ทำอะไร/หลักฐาน) ตาม precedent `brain/learnt.md:199`
 - ❌ **Orphan work** — ทุกงานต้องมีเจ้าของ
 - ❌ **Specialist คุยข้าม department ตรงๆ** — ผ่าน Central Bus เท่านั้น
+- ✅ **Project boundary (ADR-048 / SOP-08):** ทุกงานต้องระบุ project ที่อยู่ (SoloCorp OS vs GINVA vs client vs future product) — ห้ามสร้างไฟล์ product ใน SoloCorp OS repo; ตรวจ `git rev-parse --show-toplevel` ก่อนทำงาน; ถ้า task อ้าง project อื่น → หยุด + เปิด session ใน repo ของ project นั้น
+- ❌ **Cross-project contamination** — ห้ามสร้างไฟล์ที่มีชื่อ project อื่น (ginva, client slug) ใน SoloCorp OS repo; ห้าม copy ไฟล์ข้าม repo; ห้าม spawn MCP ของ project A ให้ session ของ project B
+- 🔍 **Agent awareness (ก่อนทำงาน):** ตรวจ project boundary ก่อนทำงาน — preflight repo check (`pwd` + `git rev-parse --show-toplevel` + `git remote -v`) + `.solocorp-project-id` vs `SOLOCORP_PROJECT_ID` (fail-closed เมื่อ mismatch) ตาม SOP-08 §2 ขั้นที่ 1
