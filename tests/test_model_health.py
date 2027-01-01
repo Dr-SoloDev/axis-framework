@@ -57,10 +57,13 @@ class TestModelChain:
         ):
             assert gone in lp.DEAD_MODELS
 
-    def test_chain_length_is_5(self):
+    def test_chain_length_is_4(self):
         """chain ถูกวัดใหม่ 2026-11-12 (muse-spark 1M + deepseek fallback)
-        2026-11-13 (W1b): ตัด nemotron-3-ultra-free ที่หาย upstream → เหลือ 5"""
-        assert len(lp.MODEL_FALLBACKS) == 5
+        2026-11-13 (W1b): ตัด nemotron-3-ultra-free ที่หาย upstream → เหลือ 5
+        2027-01-01: ตัด opencode-go/nemotron-3.5-lightning + opencode-go/big-pickle
+        (ไม่มีใน `opencode models` — --verify-all = model unavailable) → เหลือ 4
+        หลักฐาน: scripts/check-model-health.py --verify-all = 4/4 ใช้ได้"""
+        assert len(lp.MODEL_FALLBACKS) == 4
 
     def test_upstream_gone_models_are_dead(self):
         """minimax (default เดิม) + longcat หาย upstream 2026-10-25 → ต้องเป็น dead"""

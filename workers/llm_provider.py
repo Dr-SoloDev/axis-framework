@@ -64,11 +64,14 @@ DEFAULT_MODEL = "opencode-go/beam-contributor"
 MODEL_FALLBACKS = [
     "opencode-go/beam-contributor",  # ตัวหลัก · subscription · 1M context (verified 2026-12-25)
     "opencode-go/deepseek-v4.1-flash",  # fallback 1 · 4.6s · steadier
-    "opencode-go/nemotron-3.5-lightning",  # fallback 2 · 13.2s · ไทย 1087
-    "opencode-go/big-pickle",  # fallback 3 · 19.8s · ไทย 871
+    "opencode-go/subq-savant-1.4",  # fallback 2 · Owner-picked (agents use it) · verified 2027-01-01
+    "opencode-go/deepseek-v4-pro",  # fallback 3 · verified 2027-01-01
 ]
 # Removed (2026-12-26): muse-spark-1.3-contributor (disabled), deepseek-v4.1-flash-free (quota exhausted),
 # mimo-v2.6-flash-free (quota exhausted), nemotron-3.5-lightning-free (not in catalog)
+# Removed (2027-01-01): opencode-go/nemotron-3.5-lightning, opencode-go/big-pickle — ไม่มีใน
+# `opencode models` และ check-model-health --verify-all คืน "model unavailable" → ย้ายเข้า DEAD_MODELS;
+# แทนด้วย opencode-go/subq-savant-1.4 + opencode-go/deepseek-v4-pro (--verify = ✅ ใช้ได้)
 # 2026-11-13 (W1b): ตัด opencode/nemotron-3-ultra-free ออก — ยืนยันหายจาก
 # `opencode models` แล้ว (grep=0) เหลือ chain 5 ตัวที่ verify ว่ามีจริงทั้งหมด
 # Dead models — ถ้ามี caller ส่งชื่อเก่ามา ให้ map เข้า fallback chain ทันที
@@ -87,6 +90,9 @@ DEAD_MODELS = {
     "opencode/deepseek-v4.1-flash-free",
     "opencode/mimo-v2.6-flash-free",
     "opencode/nemotron-3.5-lightning-free",
+    # ไม่มีใน catalog + gateway ปฏิเสธ (model unavailable) 2027-01-01 — เดิมอยู่ใน chain
+    "opencode-go/nemotron-3.5-lightning",
+    "opencode-go/big-pickle",
     # ยืนยันหาย 2026-11-13 (W1b: grep=0 ใน `opencode models`) — เดิม fallback 3
     "opencode/nemotron-3-ultra-free",
     # มีอยู่แต่ gateway free-tier ปฏิเสธ agents_md / unknown_parameter
