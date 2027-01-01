@@ -116,8 +116,11 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 - **Alert evaluation not running** — no `*/5 evaluate` cron (installed only in 5.2 after
   baseline accepted + thresholds frozen); `config/ops-monitor.json` is `v1-draft`,
   `baselines: {}`.
-- **7-day baseline window in progress** — 2026-12-21T00:00Z → 2026-12-28T00:00Z; no baseline
-  artifact yet; no runtime/config change during window (§10.2).
+- **Baseline window v2 CLOSED (invalid)** — 2026-12-24 → 2026-12-31 ended 2027-01-01
+  with `repo_head_sha_mismatch_pin` (46 commits after pin `0789fa6`). CEO chose
+  **Option B — CEO Waiver §10.5** (accept drift, open Phase 5.2 with conditions)
+  over re-pin v3. Waiver recorded: `bus/evidence/2027-01-01/phase5-waiver/`.
+  Fresh baseline window can start when repo stabilizes (7+ days no commits).
 - **`sec.auth_failures` / `health.error_rate` unavailable** — I-11 findings (no structured
   source; "ตรวจไม่ได้" ≠ pass; recorded unavailable in the baseline artifact, needs CEO
   waiver/fix before 5.2).
@@ -151,7 +154,7 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 | MCP pooling (`"pool": true`) | **NO-GO** for the 10 local `axis_mcp` servers (10/10 location-bound; pool key includes resolved cwd) — PR #212 | `docs/plans/POOL-AUDIT-D1.md` · `scripts/pool-audit-evidence.py` |
 | Phase 5 monitor (2026-12-20) | crontab `*/5 collect` + `*/5 blind-check` **only** (evaluator NOT installed — 5.2) · `SOLOCORP_RUNTIME_ROOT` pinned `/data/projects/Lab-solocorp-os2.4` · logs `bus/monitor/logs/` · daily aggregator loop `ops_monitor` (loop_runner `*/30`, date-gate ≥06:00) → `bus/monitor/daily/<date>.json` | crontab · `scripts/ops-monitor.py` · `loop_runner/loops/ops_monitor.py` |
 | systemd user services (2026-12-20) | `solocorp-bus.service` + `solocorp-app.service` **enabled/active** · app `:8766/healthz` ok (F-7a app as service with supervision) | `systemctl --user status solocorp-bus solocorp-app` |
-| Baseline pin (Day 1) | runtime `bus/evidence/2026-12-20/phase5/b0-12-day1-pin.json` sha `240993f3…` · window `2026-12-21T00:00:00Z` → `2026-12-28T00:00:00Z` (7 UTC days) · runtime/runner commit `412f4ab` · config shas `e6f916c9…` (sdlc-loop) / `b1148026…` (ops-monitor) / `089fddd4…` (manifest) · `origin/main` `8429526` is source-only until after window (§10.2) | pin file · `PHASE5-B0-GATE-CEO-DECISION-2026-12-20.md` |
+| Baseline pin (Day 1) | runtime `bus/evidence/2026-12-20/phase5/b0-12-day1-pin.json` sha `240993f3…` · **window v2 CLOSED invalid** (2026-12-24 → 2026-12-31, `repo_head_sha_mismatch_pin`) · CEO waiver §10.5 Option B accepted 2027-01-01 · Phase 5.2 may proceed with incomplete baseline · fresh window when repo stabilizes | `bus/evidence/2027-01-01/phase5-waiver/CEO-WAIVER-BASELINE-v2-DRIFT.md` |
 | Day-1 known conditions (B0-9, accepted) | K1 watchdog LLM-health FAIL · K2 duplicate host `axis_mcp` sets (3×9) · K3 stale expired quota lock (inert) · `ALERT-20261220-01` (`monitor.no_baseline`) active by design until baselines accepted · blind live negative **861 s** (14m21s ≤ 15m) resolved | `PHASE5-B0-9-KNOWN-FAIL-DISPOSITIONS-2026-12-20.md` (`ded88264…`) · `bus/evidence/2026-12-20/phase5/` |
 
 ## 6. Verify
