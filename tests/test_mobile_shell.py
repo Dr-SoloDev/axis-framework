@@ -166,8 +166,9 @@ def test_mobile_css_is_media_scoped_and_accessible() -> None:
     # desktop shell elements are hidden only inside the mobile block
     mobile_block = css.split("@media (max-width: 720px)", 1)[1]
     assert ".topbar .nav" in mobile_block
-    assert ".sidebar" in mobile_block
-    assert "#mobileSidebar" in mobile_block
+    # the sidebar is the mobile drawer now (CEO decision): home.css owns its
+    # closed transform, mobile.css stacks it above the bottom tab bar
+    assert ".app.sb-open .sidebar" in mobile_block
 
 
 def test_tab_bar_partial_has_no_script_or_style() -> None:

@@ -675,7 +675,7 @@ Decision Records (ADRs) in the `decisions/` directory:
 
 ## Sources & References
 
-- **Repository:** `Lab-solocorp-os2.4` (Private — Dr-SoloDev)
+- **Repository:** `axis-framework` (Public) — github.com/Dr-SoloDev/axis-framework
 - **App shell:** `solocorp_app/` — local-first UI, provider settings, module registry, app-level tracked task path
 - **Current status:** [`docs/STATUS.md`](STATUS.md) — facts, inventory, certification snapshot
 - **OpenCode Profiles:** `profiles/` — Department Heads + Specialist agents

@@ -293,13 +293,32 @@
     display: none;
   }
 
-  /* ---- home shell: no sidebar / drawer on mobile (v1 §1) ----------------- */
-  .sidebar,
-  .app.sb-open .sidebar,
-  #mobileSidebar,
-  .app.sb-open .sb-backdrop {
-    display: none !important;
+  /* ---- home shell: the sidebar is the mobile drawer ----------------------
+     Re-enabled by CEO decision (the AXIS-HOME-DESIGN-v1 §1 "no drawer on
+     mobile" rule stays PARKED). home.css owns the drawer itself: fixed,
+     translateX(-100%) when closed, .app.sb-open .sidebar { transform: none },
+     plus the history/nav/settings reveal. The entry point is .mh-nav in the
+     mobile header; while open the drawer and backdrop sit above the bottom
+     tab bar (z 60) so the whole sidebar is reachable, and the toggle stays
+     above both so the same button closes it again. */
+  .mh-nav {
+    position: relative;
+    z-index: 75;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
   }
+
+  .app.sb-open .sidebar {
+    z-index: 70;
+    /* room for .mh-nav, which floats above the open drawer at the top-left */
+    padding-top: 56px;
+  }
+
+  .app.sb-open .sb-backdrop {
+    z-index: 65;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

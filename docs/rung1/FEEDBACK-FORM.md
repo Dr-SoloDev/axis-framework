@@ -5,18 +5,18 @@
 
 ---
 
-## 0. ข้อมูลพื้นฐาน
+## 0. ข้อมูลพื้นฐาน (= kit ข้อ 2 · ข้อ 4)
 
 | | |
 |:--|:--|
 | ชื่อ / บทบาท | |
-| ระบบปฏิบัติการ | เช่น Ubuntu 24.04 / Windows 11 / macOS 14 |
+| ระบบปฏิบัติการ | เช่น Ubuntu 24.04 / macOS 14 / Windows 11 (**ผ่าน WSL เท่านั้น**) |
 | `python3 --version` | |
 | ติดตั้งด้วย | pipx / venv / อื่น ๆ |
 
 ---
 
-## 0.1 ลอง path ไหน + ใช้ AI ผู้ช่วยไหม
+## 0.1 ลอง path ไหน + ใช้ AI ผู้ช่วยไหม (= kit «เริ่มตรงไหนก่อน» · OpenCode O1–O4 / App ข้อ 3–9)
 
 > 2 ทางใน [`OUTSIDER-KIT.md`](OUTSIDER-KIT.md) — «เริ่มตรงไหนก่อน» · ลองทั้งคู่ได้
 > **การนับผล (อนุมัติโดย CEO 2026-12-15):** **E1 วัดที่ App path เท่านั้น** · OpenCode path = **explorer track** (บันทึกเชิงคุณภาพ ไม่นับ M1–M6 ไม่ปิด E1) · ถ้าลองทั้งคู่ บันทึก M1–M6 **แยกตาม path**
@@ -31,13 +31,13 @@
 | ถ้าใช้ — ตัวไหน (ชื่อ/รุ่น) | |
 | **ติดตรงไหน** (สรุปสั้น ๆ 1–2 บรรทัด) | |
 
-### ถ้าลอง OpenCode path (explorer track — เชิงคุณภาพ)
+### ถ้าลอง OpenCode path (explorer track — เชิงคุณภาพ) (= kit O1–O4)
 
 - [ ] clone + เปิด OpenCode ใน repo ได้
 - [ ] คุยกับ CEO agent ได้
 - [ ] OpenCode V2 `opencode --version` = v2.6.x (ไม่ใช่ 1.x)
 - [ ] รัน `python3 scripts/setup-outside.py` ได้ (ถ้าไม่ได้ วาง error ด้านล่าง)
-- [ ] `opencode mcp list` — MCP ใน repo 10 ตัว registered (9 connected + `outreach` disabled): ___ ตัว connected / ไม่ connected: ___ ตัว
+- [ ] `opencode mcp list` — 13 MCP registered = 9 connected + 4 disabled (`stealth-browser`, `outreach`, `legal-new`, `sales-new`): ___ ตัว connected / ไม่ connected: ___ ตัว
 - [ ] ลอง turn แรก: `opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัสดี"` ได้ / ไม่ได้
 - [ ] MCP server ไม่สตาร์ท (ระบุชื่อ + error — ถ้ามี)
 - ทำได้อะไร / ติดอะไร / เวลา (นาที):
@@ -49,10 +49,11 @@
 
 ---
 
-## 1. ติดตั้งผ่านไหม
+## 1. ติดตั้งผ่านไหม (= kit ข้อ 4)
 
-- [ ] ผ่าน (`pipx install …` สำเร็จ)
-- [ ] ไม่ผ่าน → คัดลอก error ทั้งบรรทัด:
+- ทาง A (pipx): [ ] ผ่าน (`pipx install …` สำเร็จ) / [ ] ไม่ผ่าน
+- ทาง B (venv): [ ] ผ่าน (`source ~/.venvs/solocorp/bin/activate` แล้ว `solocorp --help` ได้) / [ ] ไม่ผ่าน
+- ไม่ผ่าน (ทางไหนก็ได้) → คัดลอก error ทั้งบรรทัด:
 
 ```
 (วางตรงนี้)
@@ -60,15 +61,21 @@
 
 ---
 
-## 2. ใส่ key ของตัวเองผ่านไหม (`/settings`)
+## 2. ใส่ key ของตัวเองผ่านไหม (`/settings`) + AI turn (= kit ข้อ 7)
 
 - [ ] ผ่าน — หน้า Settings ขึ้นชื่อ provider/model
 - [ ] ไม่ผ่าน → error:
 - ถ้าใช้ key ของตัวเอง: ใช้ผู้ให้บริการอะไร (ไม่ต้องบอก key): ______________
+- [ ] ส่งบรีฟในแชตแล้วได้คำตอบไหม (AI turn)
+- [ ] ไม่ได้คำตอบ → วางข้อความ error:
+
+```
+(วางตรงนี้)
+```
 
 ---
 
-## 3. ได้ไฟล์จริงไหม
+## 3. ได้ไฟล์จริงไหม (= kit ข้อ 6)
 
 > **ก่อนสั่งงาน:** ต้องเปิด **Content Creator** ที่หน้า `/modules` 1 คลิกก่อน
 > (ดู [`OUTSIDER-KIT.md` §6.0](OUTSIDER-KIT.md)) — ถ้ายังไม่เปิดจะได้ **exit 1** + hint ให้ไปเปิดที่ MCP hub
@@ -76,7 +83,7 @@
 คำสั่งที่ลอง:
 
 ```bash
-solocorp draft --title "…" --topic "…" --audience "…"
+solocorp draft --title "ทดสอบระบบครั้งแรก" --topic "อธิบายว่าทำไมทีมเล็กควรมีระบบจัดการงาน" --audience "เจ้าของธุรกิจ 10 คน"
 ```
 
 - [ ] ได้ไฟล์ `.md` จริง (เปิดอ่านได้)
@@ -88,7 +95,7 @@ solocorp draft --title "…" --topic "…" --audience "…"
 
 ---
 
-## 4. เห็นต้นทุนก่อนรันไหม
+## 4. เห็นต้นทุนก่อนรันไหม (= kit ข้อ 7)
 
 - [ ] เห็นตัวเลข เช่น `≈ $0.0006`
 - [ ] เห็น `unknown`
@@ -96,7 +103,7 @@ solocorp draft --title "…" --topic "…" --audience "…"
 
 ---
 
-## 5. `solocorp evidence` + `verify.sh`
+## 5. `solocorp evidence` + `verify.sh` (= kit ข้อ 8)
 
 - [ ] สร้าง bundle ได้ + `verify.sh` exit 0
 - [ ] ไม่ผ่าน → วางข้อความ:
@@ -104,7 +111,7 @@ solocorp draft --title "…" --topic "…" --audience "…"
 
 ---
 
-## 6. ตัวเลขที่เราอยากได้ที่สุด
+## 6. ตัวเลขที่เราอยากได้ที่สุด (= kit ข้อ 11–12)
 
 | คำถาม | ตอบ |
 |:--|:--|
@@ -116,7 +123,7 @@ solocorp draft --title "…" --topic "…" --audience "…"
 
 ---
 
-## 7. คำถามเปิด
+## 7. คำถามเปิด (= kit ข้อ 1 · ข้อ 10)
 
 1. ถ้าต้องใช้ทุกวัน จะใช้ต่อไหม เพราะอะไร
 2. จะแนะนำให้เพื่อนที่ทำงานคล้ายกันลองไหม
@@ -127,3 +134,4 @@ solocorp draft --title "…" --topic "…" --audience "…"
 
 *ตอบแล้วส่งคืนให้ Owner · ข้อมูลนี้ใช้ปรับ Rung 1 ไม่ใช่การประเมินตัวคุณ*
 *ปรับปรุง 2026-12-15: เพิ่มข้อ 0.1 (path ที่ลอง · ใช้ AI ผู้ช่วยส่วนตัวไหม · ติดตรงไหน) + CEO ruling — App = path ที่ E1 วัด · OpenCode = explorer track · ถาม AI ผู้ช่วยตัวเองไม่นับใน M2*
+*ปรับปรุง 2027-01-02: newcomer desk-check — MCP counts ชุดเดียว (13 = 9 connected + 4 disabled) · ช่อง AI turn ในข้อ 2 · ตัวอย่าง `--title` ที่รันได้จริง · map «(= kit ข้อ X)» ทุกหัวข้อ*

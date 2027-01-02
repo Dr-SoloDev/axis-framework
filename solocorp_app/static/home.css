@@ -374,14 +374,19 @@
     justify-content: flex-end;
     gap: 2px;
   }
-  .settings-row { display: flex; gap: 2px; }
+  /* The row must never be wider than the bar: a nowrap label keeps its
+     min-content width by default, which pushed the gear past the sidebar's
+     edge (clipped, under the scrollbar, unclickable) once the bar got narrow.
+     min-width: 0 lets the items shrink; the label ellipsises instead. */
+  .settings-row { display: flex; gap: 2px; min-width: 0; }
   .settings-item {
-    flex: 1;
+    flex: 1; min-width: 0;
     display: flex; align-items: center; gap: 9px;
     border: 0; background: transparent; color: var(--muted);
     padding: 7px 10px; border-radius: 999px; text-align: left; font-size: 12.5px;
     white-space: nowrap;
   }
+  .settings-item .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .settings-item:hover { background: var(--hover); color: var(--text); }
   .settings-item.active { background: var(--panel-2); color: var(--text); }
   .settings-item.icon-only { flex: 0 0 32px; justify-content: center; padding: 7px 0; }

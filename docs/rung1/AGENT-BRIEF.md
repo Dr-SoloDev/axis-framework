@@ -19,7 +19,7 @@
 
 **ห้ามทำ / ห้ามพูด:**
 - ❌ **ห้ามแต่งขั้นตอนที่ไม่มีในเอกสาร** — ถ้าเอกสารไม่มีคำตอบ ให้บันทึกเป็น feedback ว่าติดตรงไหน
-- ❌ **ห้ามขอให้ผู้ใช้ส่ง API key / รหัสผ่าน / seed phrase ในแชตหรือในไฟล์** — key ใส่ที่หน้า `/settings` ของแอปเท่านั้น (`OUTSIDER-KIT.md` ข้อ 7) · AXIS ไม่ขอ seed phrase/private key
+- ❌ **ห้ามขอให้ผู้ใช้ส่ง API key / รหัสผ่าน / seed phrase ในแชตหรือในไฟล์** — ทาง App: key ใส่ที่หน้า `/settings` ของแอปเท่านั้น (`OUTSIDER-KIT.md` ข้อ 7) · ทาง OpenCode: ใช้ `opencode auth login` · AXIS ไม่ขอ seed phrase/private key
 - ❌ **ห้ามอ้างว่าทดสอบบนเครื่องนอกแล้ว** — ทาง OpenCode **ยังไม่ได้ทดสอบบนเครื่องนอก (ณ 2026-12-15)**; ทาง App ทดสอบโดยทีม AXIS/Owner บนเครื่องทีม ไม่ใช่คนนอก
 - ❌ **ห้ามบอกว่า App เสร็จแล้ว** — App เป็น **pre-alpha ยังอยู่ระหว่างพัฒนา**
 - ❌ อย่าใช้คำว่า **audited / bank / insured** (กติกา `OUTSIDER-KIT.md` ข้อ 13)
@@ -46,7 +46,7 @@
 
 ```bash
 curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.6.6   # OpenCode V2 (pin 2.6.6)
-opencode --version   # ต้องเห็น v2.6.6; ถ้าเห็น 1.x ใช้ ~/.opencode/bin/opencode
+opencode --version   # ต้องเห็น v2.6.6; ถ้าเห็น 1.x ใช้ full path ~/.opencode/bin/opencode ทุกคำสั่ง (หรือ alias opencode=~/.opencode/bin/opencode)
 
 git clone https://github.com/Dr-SoloDev/axis-framework.git
 cd axis-framework
@@ -57,23 +57,22 @@ opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัส
 
 | ใช้ได้ทันที (หลัง clone + มี OpenCode V2 2.6.6) | ต้องตั้งค่าเองก่อน |
 |:--|:--|
-| อ่าน `rules/` `profiles/` `docs/` | รัน `python3 scripts/setup-outside.py` ครั้งเดียว: สร้าง `.venv` + `pip install -r requirements.txt` + แปลง absolute path ใน `opencode.jsonc` (10 MCP servers → `<clone>/.venv/bin/python3`, `SALES_MCP_WORKSPACE` → `<clone>/sales`) + ปิด `legal-new`/`sales-new` ให้ถ้าเครื่องไม่มี repo ภายนอก (`axis-legal-mcp`, `axis-sales-mcp`) · 13 รายการใน config (เปิด 11 · ปิด 2 คือ `stealth-browser`, `outreach`) |
-| เปิด OpenCode ใน repo แล้วคุยกับ CEO agent ([`docs/OPENCODE-GUIDE.md`](../OPENCODE-GUIDE.md) · `README.md`) | งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers · `.env` ถ้าจะใช้ key ของตัวเอง (turn ทดสอบใช้ free model `opencode/*-free` ได้โดยไม่ต้องมี key) |
+| อ่าน `rules/` `profiles/` `docs/` | รัน `python3 scripts/setup-outside.py` ครั้งเดียว: สร้าง `.venv` + `pip install -r requirements.txt` + แปลง absolute path ใน `opencode.jsonc` (10 MCP servers → `<clone>/.venv/bin/python3`, `SALES_MCP_WORKSPACE` → `<clone>/sales`) + ปิด `legal-new`/`sales-new` ให้ถ้าเครื่องไม่มี repo ภายนอก (`axis-legal-mcp`, `axis-sales-mcp`) · 13 MCP registered = 9 connected + 4 disabled (`stealth-browser`, `outreach`, `legal-new`, `sales-new`) |
+| เปิด OpenCode ใน repo แล้วคุยกับ CEO agent ([`docs/OPENCODE-GUIDE.md`](../OPENCODE-GUIDE.md) · `README.md`) | งานที่ต้องพึ่ง Central Bus (`:8099`) หรือ workers · `.env` ถ้าจะใช้ key ของตัวเอง (turn ทดสอบใช้ free model `opencode/*-free` ได้โดยไม่ต้องมี key และไม่ต้องเปิด service) |
 
-- **ข้อเท็จจริงที่ต้องพูดตรง:** บนเครื่องคนนอกที่ clone ใหม่ **ต้องรัน `python3 scripts/setup-outside.py` ก่อน** ไม่งั้น MCP servers จะไม่สตาร์ท (absolute path ยังชี้เครื่องทีม AXIS) · repo ภายนอก 2 ตัว (`legal-new`/`sales-new`) ไม่ได้แจกใน clone — script จะปิดให้เอง · CLI v1.19.x ใช้ไม่ได้ (ต้อง OpenCode V2) · ทดสอบ clone สะอาดบนเครื่องทีม 2026-12-20: 9 MCP connected (`outreach` registered disabled) + CEO turn free model exit 0
+- **ข้อเท็จจริงที่ต้องพูดตรง:** repo เป็น **public** (`github.com/Dr-SoloDev/axis-framework`) — clone ได้เลย ไม่ต้องขอ access (ถ้าเจอ 401/404 ให้แจ้ง Owner) · บนเครื่องคนนอกที่ clone ใหม่ **ต้องรัน `python3 scripts/setup-outside.py` ก่อน** ไม่งั้น MCP servers จะไม่สตาร์ท (absolute path ยังชี้เครื่องทีม AXIS) · repo ภายนอก 2 ตัว (`legal-new`/`sales-new`) ไม่ได้แจกใน clone — script จะปิดให้เอง · CLI v1.19.x ใช้ไม่ได้ (ต้อง OpenCode V2) · ทดสอบ clone สะอาดบนเครื่องทีม 2026-12-20: 9 MCP connected + 4 disabled (`stealth-browser`, `outreach`, `legal-new`, `sales-new`) + CEO turn free model exit 0
 - **ยังไม่ได้ทดสอบบนเครื่องนอก** — เอกสาร/hand-off ใด ๆ ต้องคงเครื่องหมายนี้จนกว่าจะมีหลักฐานรันจริงบนเครื่องคนนอก
 
 ### ทาง App (SoloCorp App) — pre-alpha ยังไม่เสร็จ ("ตึกของเรายังไม่เสร็จ") · path ที่ E1 วัด
 
 > **การนับผล:** E1 ปิดได้เมื่อมนุษย์ชั้น A ผ่าน M1–M6 บน **App path เท่านั้น** · ถ้าลองทั้งคู่ บันทึก M1–M6 แยกตาม path
 
-- ขั้นตอนติดตั้ง/ลองอยู่ใน [`OUTSIDER-KIT.md`](OUTSIDER-KIT.md) ข้อ 3–9 (wheel จาก GitHub Releases tag `v0.1.1-rung1`: `solocorp-0.1.1-py3-none-any.whl` + `SHA256SUMS`)
+- ขั้นตอนติดตั้ง/ลองอยู่ใน [`OUTSIDER-KIT.md`](OUTSIDER-KIT.md) ข้อ 3–9 (wheel จาก GitHub Releases tag `v0.1.1-rung1`: `solocorp-0.1.1-py3-none-any.whl` + `SHA256SUMS` — <https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.1.1-rung1>)
 - สิ่งที่ทำได้วันนี้: ติดตั้งเอง → `solocorp` → เปิด Content Creator 1 คลิกที่ `/modules` → `solocorp draft …` ได้ไฟล์ `.md` จริง + sha256 (ขั้นนี้ไม่ต้องใช้ key) → ใส่ provider/key ของผู้ใช้เองที่ `/settings` → `solocorp evidence` + `verify.sh`
 - **ข้อจำกัดที่รู้อยู่ (ต้องบอกผู้ใช้ก่อนเริ่ม — สถานะ ณ wheel `v0.1.1`):**
   - provider ที่ทดสอบจริงมี **1 ราย** (`maxplus.ai / deepseek-v4-flash`) — provider อื่นยังไม่ทดสอบ (F12)
   - gateway ที่มีเฉพาะ `/responses` ใช้ไม่ได้ — แอปเรียก `/chat/completions` (F11)
   - evidence bundle ขึ้น `commit: unknown` เพราะ wheel ไม่มี git repo (F10)
-  - ถอนตอนแอปรันอยู่ → process ค้างถือ port `8766` → ติดตั้งใหม่ bind ไม่ได้ exit 2 — ข้อความ error บอก PID ที่ถือ port + วิธีแก้ (F04) · ให้กด Ctrl+C ก่อนถอน (ข้อ 9)
   - provider นอกเหนือจาก preset (OpenAI / OpenRouter / MAXPLUS) ต้องพิมพ์ `base_url` เอง (F07 — มี preset ใน wheel `v0.1.1` แล้ว) · ชื่อรุ่นไม่ตรงตารางราคา → ต้นทุน `unknown` (F08 — ถูกต้อง ไม่เดาราคา)
   - ยังไม่มี: สร้างภาพ/วิดีโอจากในแอป · ผู้ใช้หลายคน/cloud · marketplace · การชำระเงิน
   - แก้แล้วใน wheel `v0.1.1` (2026-12-20): F01–F03, F05, F06 (ชื่อไฟล์ไทย), F07 (presets), F04 (orphan guard), F09 (test residue)
@@ -87,7 +86,7 @@ opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัส
 2. `sha256sum solocorp-0.1.1-py3-none-any.whl` → ต้องตรง `SHA256SUMS` (ถ้าไม่ตรง ให้หยุดทันที)
 3. ถ้า `solocorp draft` ขึ้น `content-creator is disabled …` (exit 1) → **ไม่ใช่บั๊ก** ให้กลับไปเปิด Content Creator ที่ `/modules` 1 คลิกก่อน (`OUTSIDER-KIT.md` ข้อ 6.0)
 4. ถ้าโดน `PROVIDER_UNAUTHORIZED` → key/base_url ไม่ถูก; `PROVIDER_UNCONFIGURED` → ยังไม่ได้ใส่ key (ไม่ยิง call) — ดูข้อความ error จริงก่อนสรุป
-5. ถ้าเจอ error อื่น → จด **ข้อความ error ทั้งบรรทัด + ติดที่ขั้นไหน (3/4/5/6/7/8)** ลงฟอร์ม
+5. ถ้าเจอ error อื่น → จด **ข้อความ error ทั้งบรรทัด + ติดที่ขั้นไหน (App: ข้อ 3–9 · OpenCode: O1–O4)** ลงฟอร์ม
 
 ---
 
@@ -113,4 +112,5 @@ opencode run --agent axis-ceo -m opencode/deepseek-v4.1-flash-free "สวัส
 | หลักการ repo | `AGENTS.md` · `rules/INDEX.md` · `profiles/INDEX.md` |
 
 *2026-12-15 · เอกสารคู่ของ `OUTSIDER-KIT.md` — ปรับตามทิศทาง Owner 2026-12-15 (dual-track: มนุษย์ + AI ผู้ช่วยส่วนตัว)*
-*ปรับปรุง 2026-12-20: อัปเดต wheel `v0.1.1-rung1` · MCP counts ปัจจุบัน (13 รายการ · เปิด 11 · ปิด 2 คือ `stealth-browser`, `outreach`) · สถานะข้อจำกัด (F04/F06/F07 แก้แล้วใน wheel `v0.1.1`)*
+*ปรับปรุง 2026-12-20: อัปเดต wheel `v0.1.1-rung1` · MCP counts ปัจจุบัน (13 registered = 9 connected + 4 disabled: `stealth-browser`, `outreach`, `legal-new`, `sales-new`) · สถานะข้อจำกัด (F04/F06/F07 แก้แล้วใน wheel `v0.1.1`)*
+*ปรับปรุง 2027-01-02: newcomer desk-check — repo public + release URL · full path เมื่อ PATH ชี้ 1.x · turn ทดสอบไม่ต้องเปิด service · MCP counts ชุดเดียว · ตัด F04 ออกจากข้อจำกัด (แก้แล้ว มี guard)*

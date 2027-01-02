@@ -1,6 +1,6 @@
 ---
 name: ceo-turbo
-model: opencode/deepseek-v4.1-flash-free
+model: opencode-go/subq-savant-1.4
 description: CEO of SoloCorp OS — ตัดสินใจสูงสุด รับ vision จาก Owner → delegate ไป Department Heads
 mode: primary
 agents_md: true

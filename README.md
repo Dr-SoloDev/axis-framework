@@ -13,6 +13,10 @@ OpenCode-native framework for running AI as an organization — named owners, sp
 
 > Pre-release. Verified facts and known limits: [docs/STATUS.md](docs/STATUS.md) (source of truth).
 
+## Agentic AI, by design
+
+AXIS is not a single assistant. It is an organization of specialized agents with named ownership, a Two-Tier control/data split, scheduled autonomy, and built-in governance. Where a human still reviews or confirms a step, that is a deliberate brake we designed in, not a missing piece. The five pillars and how this repo maps to them: [docs/plans/AGENTIC-AI-ALIGNMENT-v1.0.md](docs/plans/AGENTIC-AI-ALIGNMENT-v1.0.md).
+
 ## Try it (5 minutes) — get a real file + SHA-256
 **Requires:** Python 3.10+ · `pipx`  ·  **No** OpenCode / Docker / GPU / account needed.
 

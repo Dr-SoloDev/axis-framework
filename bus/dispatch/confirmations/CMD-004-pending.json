@@ -1,1 +1,8 @@
-{}
+{
+  "id": "CMD-004",
+  "status": "closed",
+  "closed_at": "2027-01-02",
+  "closed_by": "CEO (เทอโบ)",
+  "note": "ไฟล์นี้เคยว่างเปล่า ({}) ไม่มี id/payload — ปิดพร้อมบันทึกตาม Legal audit F5 (2027-01-02) โดยไม่ลบไฟล์",
+  "verified": "ls bus/dispatch/confirmations/ → ไฟล์เดิมมีขนาด 2 bytes ({} เท่านั้น)"
+}
