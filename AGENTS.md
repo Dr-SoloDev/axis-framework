@@ -4,11 +4,12 @@ SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**.
 
 ## Repo state (2027-01-02) — อ่านก่อนเชื่อ git
 
-> ⚠️ **ประวัติ git หายเมื่อ 2027-01-02**: database กลางที่ `/data/projects/Lab-solocorp-os2.4` หายไปทั้งโฟลเดอร์
-> worktree นี้จึงถูกตั้งเป็น recovery repo เดี่ยว (branch `recover/axis-work-20270102` · **ไม่มี remote**)
-> มี checkout ที่รอดชีวิตแต่อดีตต่างกันที่ `~/projects_on_ssd/Lab-solocorp-os2.4`
-> — อย่า assume ว่า `origin/main` มีอยู่ · `docs/STATUS.md` เป็น snapshot ก่อนเหตุการณ์ ไม่ใช่ current
+> ⚠️ **เหตุการณ์ 2027-01-02 (แก้แล้ว):** ไฟตกทำให้ HDD 1TB หลุด mount → `/data` หายชั่วคราว (`nofail`)
+> ทำให้ git DB/MCP paths ดูเหมือนหาย — mount คืนแล้วด้วย `udisksctl mount -b /dev/sdb1`
+> **ประวัติ git ครบถ้วน ไม่สูญหาย** · สถานะปัจจุบัน: worktree นี้เป็น branch ปกติของ repo เดิม
+> มี remote `origin` ใช้งานได้ (github.com/Dr-SoloDev/axis-framework.git) · `docs/STATUS.md` เป็น snapshot ก่อนเหตุการณ์
 > runtime files (`central_bus/content/`, `config/provider.json`, `config/module-registry.json`) ถูก exclude ในเครื่องนี้ — ห้าม commit
+> กันซ้ำ: watchdog `~/.opencode/bin/check-data-mount.sh` + cron */5
 
 ## Start here
 
@@ -86,7 +87,7 @@ CI uses **Python 3.12**. Run repo MCP servers with the project `.venv` and their
 
 ## Repo & CI (what an agent gets wrong)
 
-- Default branch is **`main`**; CI triggers on push/PR to `main` (`.github/workflows/ci.yml`). Work lands on feature branches (e.g. `feat/registry-c2`). *(No remote exists in this worktree since 2027-01-02 — see Repo state.)*
+- Default branch is **`main`**; CI triggers on push/PR to `main` (`.github/workflows/ci.yml`). Work lands on feature branches (e.g. `feat/registry-c2`).
 - Commit style observed in history, not enforced: conventional commits with Thai descriptions (`feat(registry): …`, `fix(content): …`).
 - Campaign artifacts are deliberately gitignored, not source: `campaign-*-manifest_*.json`, `*-publish-gate-*.md`, `*-approval-*.json`, `central_bus/content/local_media/`, `concat_renders/`. To commit an evidence file (precedent: approval records linked from README), `git add -f` with a reason.
 - The repo can be dirty from earlier sessions/automation (`brain/*` auto-commits churn) — always `git status` + `git diff` before edits or commits; never clean or overwrite unrelated files.
