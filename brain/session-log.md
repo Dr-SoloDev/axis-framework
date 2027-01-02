@@ -2082,3 +2082,34 @@ State tracking files: 0
 - Owner decisions post-window: OQ-P4-3 branch protection · reviewer identity · 5.2 caps (F-6)
 
 **หลักฐาน:** `bus/evidence/sdlc-loop/phase5/` (prep drafts shas ใน NEXT) · `bus/evidence/2026-12-20/phase5/` · PR #254/#255/#258 · release `v0.1.1-rung1`
+
+---
+
+## 2027-01-02 (Sat) — E1 prep · mobile QA · hardware recovery · audit closures
+
+**Mode:** Owner session (mobile-first direction) · branch `fix/sidebar-settings-hover` (worktree playful-orchid)
+
+**Decisions**
+- Owner: mobile-first เป็นทิศทาง — PC เป็น host ของ AI agent, คนรีโมทจากมือถือ · QR pairing = ทิศทาง P1 (ยังไม่เริ่ม)
+- CEO: รับ Mobile Runner MCP เข้า QA stack แบบ Android-only (หลัง CTO spike + QA ตรวจซ้ำ + remediation `-gpu guest`)
+- CEO: E1 campaign 30 วัน (Owner โพสต์เองทุกวัน) · ไม่ priming ผู้ทดสอบ · E1 นับเฉพาะชั้น A
+
+**Done (หลักฐาน)**
+- Mobile Runner: install ถาวร `~/.opencode/mobile-runner/` · runbook `docs/runbooks/MOBILE-RUNNER-QA.md` · MCP registered · evidence `bus/evidence/mobile-runner-spike-20270101/` · preview `bus/evidence/mobile-preview-20270101/`
+- Sidebar gear bug: 2 root causes (row overflow ตอน sidebar แคบ + stale resize listener) → fix + 81 passed
+- Mobile drawer history: ปุ่ม `#mobileNavToggle` 40×40 · drawer 280px · 81 passed · SQL/JS diff + tests
+- E1 prep: kit แก้ 24+9 findings (independent re-check: Linux/macOS READY · Windows = WSL เท่านั้น) · outreach kit TH/EN · 30-day plan · Google Form spec · email sequences
+- Certification audit: F2 กู้ `scripts/d3_sales_eval.py` · F1 sales D3 → มีเงื่อนไข · F3 CAIO path แก้ · F5 ปิด CMD-004 · registry มี Audit notes แล้ว
+- Permissions: deny read `secret/**` 20 scopes (validator OK 156 rules)
+- AGENTS.md: synchronized กับสภาพจริง
+
+**Incident: ไฟตก → HDD 1TB หลุด mount → /data หายเงียบ (`nofail`)**
+- กู้: `udisksctl mount -b /dev/sdb1` → git history ครบ คืน worktree link แล้ว
+- กันซ้ำ: watchdog `~/.opencode/bin/check-data-mount.sh` + cron */5
+- SMART: SSD PASSED (2,907h, 0 bad) · HDD PASSED (9,077h, Load_Cycle 133,615 เฝ้า) · baseline `docs/ops/HARDWARE-HEALTH-2027-01-02.md`
+
+**Open / next**
+- E1 campaign: รอ Owner เริ่มโพสต์ · forms ยังต้องสร้าง (spec พร้อม)
+- Sellbird: Gmail `axis.ai32@gmail.com` ยังไม่เชื่อม (OAuth ผ่าน dashboard · loopback port 8770)
+- P1 Pairing MVP: ยังไม่เริ่ม (ตาม DEVELOPMENT-SEQUENCE)
+- Windows native ของ kit = ยังไม่รองรับ
