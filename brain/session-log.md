@@ -2113,3 +2113,9 @@ State tracking files: 0
 - Sellbird: Gmail `axis.ai32@gmail.com` ยังไม่เชื่อม (OAuth ผ่าน dashboard · loopback port 8770)
 - P1 Pairing MVP: ยังไม่เริ่ม (ตาม DEVELOPMENT-SEQUENCE)
 - Windows native ของ kit = ยังไม่รองรับ
+
+**เพิ่มเติม (ท้าย session):**
+- Git status สะอาด: runtime files → `.git/info/exclude` · `config/module-registry.json` → `skip-worktree` (คืนด้วย `--no-skip-worktree`)
+- Repo เป็น public: แก้ `docs/ARCHITECTURE.md` (Private → Public `axis-framework`) commit `5ce73421`
+- `docs/plans/AGENTIC-AI-ALIGNMENT-v1.0.md` (5 pillars: multi-agents · orchestration · planning · bounded autonomy · governance & evidence) commit `b18db8a1` — ตรวจกับระบบจริงก่อน commit
+- Hardware sweep: CPU 54°C · RAM ok · SSD 70% · HDD Load_Cycle 133,615 (เฝ้า) · ไม่มี process ค้าง
