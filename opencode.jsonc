@@ -25,7 +25,8 @@
       "level": 4,
       "color": "#FFD700",
       "permissions": [
-        { "action": "read", "resource": "*", "effect": "allow" }
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "ceo-turbo": {
@@ -34,7 +35,8 @@
       "level": 4,
       "color": "#FFD700",
       "permissions": [
-        { "action": "read", "resource": "*", "effect": "allow" }
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "coo-kit": {
@@ -43,7 +45,8 @@
       "level": 3,
       "color": "#00BFFF",
       "permissions": [
-        { "action": "read", "resource": "*", "effect": "allow" }
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "orchestrator-wut": {
@@ -63,7 +66,8 @@
       "level": 2,
       "color": "#6B8E23",
       "permissions": [
-        { "action": "read", "resource": "*", "effect": "allow" }
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
 
@@ -77,6 +81,7 @@
         { "action": "read", "resource": "docs/**", "effect": "allow" },
         { "action": "edit", "resource": "docs/**", "effect": "allow" },
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" },
         { "action": "read", "resource": "finance/**", "effect": "deny" }
       ]
     },
@@ -88,7 +93,8 @@
       "permissions": [
         { "action": "read", "resource": "finance/**", "effect": "allow" },
         { "action": "edit", "resource": "finance/**", "effect": "allow" },
-        { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
+        { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "cmo-mark": {
@@ -110,6 +116,7 @@
         { "action": "read", "resource": "media/**", "effect": "allow" },
         { "action": "edit", "resource": "media/**", "effect": "allow" },
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" },
         { "action": "read", "resource": "finance/**", "effect": "deny" }
       ]
     },
@@ -123,7 +130,8 @@
         { "action": "read", "resource": "components/**", "effect": "allow" },
         { "action": "read", "resource": "mockups/**", "effect": "allow" },
         { "action": "edit", "resource": "design/**", "effect": "allow" },
-        { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
+        { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "legal-tulya": {
@@ -147,6 +155,7 @@
         { "action": "read", "resource": "central_bus/**", "effect": "allow" },
         { "action": "edit", "resource": "src/**", "effect": "allow" },
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" },
         { "action": "read", "resource": "finance/**", "effect": "deny" }
       ]
     },
@@ -160,7 +169,8 @@
         { "action": "read", "resource": "bus/evidence/**", "effect": "allow" },
         { "action": "edit", "resource": "tests/**", "effect": "allow" },
         { "action": "edit", "resource": "bus/evidence/**", "effect": "allow" },
-        { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
+        { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "ui-designer": {
@@ -172,7 +182,8 @@
         { "action": "read", "resource": "design/**", "effect": "allow" },
         { "action": "read", "resource": "components/**", "effect": "allow" },
         { "action": "edit", "resource": "components/**", "effect": "allow" },
-        { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
+        { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "sales": {
@@ -183,7 +194,8 @@
       "permissions": [
         { "action": "read", "resource": "sales/**", "effect": "allow" },
         { "action": "read", "resource": "pipeline/**", "effect": "allow" },
-        { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
+        { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "support": {
@@ -194,7 +206,8 @@
       "permissions": [
         { "action": "read", "resource": "support/**", "effect": "allow" },
         { "action": "read", "resource": "bus/evidence/**", "effect": "allow" },
-        { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
+        { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "web3-aywa": {
@@ -205,7 +218,8 @@
       "permissions": [
         { "action": "read", "resource": "web3/**", "effect": "allow" },
         { "action": "read", "resource": "smart_contracts/**", "effect": "allow" },
-        { "action": "read", "resource": "legal_vault/**", "effect": "deny" }
+        { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" }
       ]
     },
     "neteng-neet": {
@@ -219,6 +233,7 @@
         { "action": "read", "resource": "docs/runbooks/**", "effect": "allow" },
         { "action": "edit", "resource": "config/**", "effect": "allow" },
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" },
         { "action": "read", "resource": "finance/**", "effect": "deny" }
       ]
     },
@@ -233,6 +248,7 @@
         { "action": "read", "resource": "docs/**", "effect": "allow" },
         { "action": "edit", "resource": "bus/evidence/**", "effect": "allow" },
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" },
         { "action": "read", "resource": "finance/**", "effect": "deny" }
       ]
     },
@@ -246,6 +262,7 @@
         { "action": "read", "resource": "design/**", "effect": "allow" },
         { "action": "read", "resource": "bus/evidence/**", "effect": "allow" },
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" },
         { "action": "read", "resource": "finance/**", "effect": "deny" }
       ]
     },
@@ -260,6 +277,7 @@
         { "action": "read", "resource": "bus/evidence/**", "effect": "allow" },
         { "action": "edit", "resource": "tools/**", "effect": "allow" },
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" },
         { "action": "read", "resource": "finance/**", "effect": "deny" }
       ]
     },
@@ -282,6 +300,7 @@
       "color": "#228B22",
       "permissions": [
         { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+        { "action": "read", "resource": "secret/**", "effect": "deny" },
         { "action": "read", "resource": "finance/**", "effect": "deny" },
         { "action": "edit", "resource": "legal_vault/**", "effect": "deny" },
         { "action": "edit", "resource": "finance/**", "effect": "deny" },
@@ -330,6 +349,9 @@
     { "action": "read", "resource": "**/.env*", "effect": "ask" },
     // Protect secret folders by default (except departments explicitly allowed)
     { "action": "read", "resource": "legal_vault/**", "effect": "deny" },
+    // secret/ holds this installation's admin key (0600, gitignored). Audit 2027-01-02:
+    // no rule matched it, so it fell through to the read * allow above. Deny, never ask.
+    { "action": "read", "resource": "secret/**", "effect": "deny" },
     { "action": "read", "resource": "finance/**", "effect": "ask" },
     { "action": "read", "resource": "bus/**", "effect": "ask" },
     { "action": "read", "resource": "central_bus/**", "effect": "ask" },

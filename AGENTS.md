@@ -2,6 +2,14 @@
 
 SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**. The current repo contains docs-as-code (`profiles/*/SOUL.md`, `rules/`, `sop/`), the Central Bus service, the legacy Core MCP, independent department MCP adapters, and the local-first app shell in `solocorp_app`. The approved product target is a local-first SoloCorp App with one CEO experience, a module registry, and a task queue. The app shell/home UI/registry/provider/app-level tracked task path are implemented; the real Content MCP path is verified with **one real vendor** (2026-12-04); independent app-shell certification and the external-user test (E1) are still pending. Product direction and MVP scope live in [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md); current facts live in [`docs/STATUS.md`](docs/STATUS.md). Authoritative roster: `profiles/INDEX.md`. Auto-loaded behavior context: `opencode.jsonc` → `instructions` (`CLAUDE.md` + `rules/INDEX.md`).
 
+## Repo state (2027-01-02) — อ่านก่อนเชื่อ git
+
+> ⚠️ **ประวัติ git หายเมื่อ 2027-01-02**: database กลางที่ `/data/projects/Lab-solocorp-os2.4` หายไปทั้งโฟลเดอร์
+> worktree นี้จึงถูกตั้งเป็น recovery repo เดี่ยว (branch `recover/axis-work-20270102` · **ไม่มี remote**)
+> มี checkout ที่รอดชีวิตแต่อดีตต่างกันที่ `~/projects_on_ssd/Lab-solocorp-os2.4`
+> — อย่า assume ว่า `origin/main` มีอยู่ · `docs/STATUS.md` เป็น snapshot ก่อนเหตุการณ์ ไม่ใช่ current
+> runtime files (`central_bus/content/`, `config/provider.json`, `config/module-registry.json`) ถูก exclude ในเครื่องนี้ — ห้าม commit
+
 ## Start here
 
 ```
@@ -72,11 +80,13 @@ Owner — L5: vision / org / core product ONLY
 source .venv/bin/activate && export PYTHONPATH=.
 ```
 
+Worktree `.venv` ถูกสร้างใหม่ 2027-01-02 (Python 3.12) — ถ้าหายอีก สร้างด้วย `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+
 CI uses **Python 3.12**. Run repo MCP servers with the project `.venv` and their documented module command. `SOLOCORP_API_KEY` applies to scoped Core MCP / API operations that require it; do not make it a dependency of standalone department MCPs.
 
 ## Repo & CI (what an agent gets wrong)
 
-- Default branch is **`main`**; CI triggers on push/PR to `main` (`.github/workflows/ci.yml`). Work lands on feature branches (e.g. `feat/registry-c2`).
+- Default branch is **`main`**; CI triggers on push/PR to `main` (`.github/workflows/ci.yml`). Work lands on feature branches (e.g. `feat/registry-c2`). *(No remote exists in this worktree since 2027-01-02 — see Repo state.)*
 - Commit style observed in history, not enforced: conventional commits with Thai descriptions (`feat(registry): …`, `fix(content): …`).
 - Campaign artifacts are deliberately gitignored, not source: `campaign-*-manifest_*.json`, `*-publish-gate-*.md`, `*-approval-*.json`, `central_bus/content/local_media/`, `concat_renders/`. To commit an evidence file (precedent: approval records linked from README), `git add -f` with a reason.
 - The repo can be dirty from earlier sessions/automation (`brain/*` auto-commits churn) — always `git status` + `git diff` before edits or commits; never clean or overwrite unrelated files.
@@ -89,6 +99,10 @@ CI uses **Python 3.12**. Run repo MCP servers with the project `.venv` and their
 | Central Bus (busd) | `uvicorn central_bus.main:app --host 127.0.0.1 --port 8099` | 8099 |
 | govctl API | `python -m govctl_cli api start` | 8765 |
 | Loop Runner | `python -m loop_runner.main` | cron 30m |
+
+- **Mobile Runner (Android QA MCP):** `mobile-runner` ลงทะเบียนใน `opencode.jsonc` — boot AVD ด้วย `-gpu guest -no-window` แล้ว `attach_android`; สูตรเต็มอยู่ `docs/runbooks/MOBILE-RUNNER-QA.md` (host-side GPU ให้จอดำ)
+- **Sellbird:** MCP ต้องมี dashboard รันอยู่ (`sellbird dashboard` · `SELLBIRD_HOME=~/.opencode/sellbird-home`) · OAuth loopback ใช้พอร์ต 8770 เพราะ govctl ถือ 8765
+- **SoloCorp App:** Host-header guard รับเฉพาะ loopback (`127.0.0.1/localhost/::1`) — จาก emulator/mobile ใช้ `adb reverse tcp:8766 tcp:8766` แล้วเปิด `http://127.0.0.1:8766` (ห้ามใช้ LAN IP ตรงๆ)
 
 **MCP servers load their code once at startup.** An edit afterwards is invisible
 to the running process — a tool can answer from code that no longer exists.
@@ -145,7 +159,7 @@ From `rules/06-certification.md` (incident: work reported complete with zero cod
 | `profiles/` | Department identities (`SOUL.md`); roster in `profiles/INDEX.md` |
 | `central_bus/` | FastAPI daemon (30+ modules): queue, routing, mirror |
 | `docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md` | Current product direction and MVP source of truth |
-| `docs/STATUS.md` | Current implementation facts, inventory, certification snapshot |
+| `docs/STATUS.md` | Implementation facts/inventory snapshot — **ก่อน 2027-01-02** (ไม่ใช่ current หลัง git history หาย) |
 | `solocorp_app/` | Local-first app shell: home, chat, modules, tasks, settings, live |
 | `docs/design/` | Approved AXIS Home design spec, mockup, screenshots |
 | `axis_mcp/` | Core MCP and independent department MCP adapters |
